@@ -419,7 +419,9 @@
     "now": "Ahora",
     "later": "Horario",
     "time": "Hora",
-    "futureTime": "Elige una hora en el futuro"
+    "futureTime": "Elige una hora en el futuro",
+    "date": "Fecha",
+    "minutes": "minutos"
   },
   "channels": "Canales",
   "accessibility": {
