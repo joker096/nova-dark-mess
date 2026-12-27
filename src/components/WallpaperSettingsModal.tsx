@@ -19,6 +19,7 @@ import {
 import { DoodleBackground } from './DoodleBackground';
 import { usePremium } from '../hooks/usePremium';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
+import { useLanguage } from '../context/LanguageContext';
 
 interface WallpaperSettingsModalProps {
   isOpen: boolean;
@@ -39,6 +40,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
   onCycle,
   onClose,
 }) => {
+  const { t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<WallpaperCategory>('all');
   const [localIntensity, setLocalIntensity] = useState<number>(intensity);
   const { canUse } = usePremium();
@@ -85,11 +87,8 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
             </div>
             <div>
               <h3 id="wallpaper-modal-title" className="font-bold text-sm text-[var(--nova-text-primary)] leading-tight">
-                Chat Background
+                {t('wallpaper.title')}
               </h3>
-              <p className="text-[10.5px] text-[var(--nova-text-muted)]">
-                Dark abstract gradients & geometric patterns
-              </p>
             </div>
           </div>
 
@@ -98,17 +97,17 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
             <button
               onClick={onCycle}
               className="nova-wallpaper-cycle px-2.5 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--nova-on-accent)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] transition flex items-center gap-1.5 text-[11px] font-medium cursor-pointer active:scale-95"
-              title="Cycle to next wallpaper"
+              title={t('common.next')}
             >
               <RotateCw className="w-3 h-3" />
-              <span>Cycle</span>
+              <span>{t('common.next')}</span>
             </button>
 
             <button
               data-testid="wallpaper-close-button"
               onClick={onClose}
               className="nova-wallpaper-close w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
-              title="Close menu"
+              title={t('common.close')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -125,11 +124,11 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
                 {activeOption.name}
               </span>
               <span className="text-[9px] text-[var(--nova-accent-color)] font-medium bg-[var(--nova-accent-color)]/15 px-1.5 py-0.5 rounded-full border border-[var(--nova-accent-color)]/30 uppercase tracking-wider">
-                Active
+                {t('settings.accounts.active')}
               </span>
             </div>
             <span className="text-[9.5px] text-[var(--nova-text-secondary)] bg-black/40 px-2 py-0.5 rounded-full">
-              Live Preview
+              {t('wallpaper.preview')}
             </span>
           </div>
 
@@ -160,7 +159,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
             }`}
           >
             <Layers className="w-3 h-3" />
-            <span>All ({WALLPAPER_OPTIONS.length})</span>
+            <span>{t('common.all')} ({WALLPAPER_OPTIONS.length})</span>
           </button>
 
           <button
@@ -172,7 +171,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
             }`}
           >
             <Sparkles className="w-3 h-3" />
-            <span>Abstract Gradients</span>
+            <span>{t('wallpaper.gradients')}</span>
           </button>
 
           <button
@@ -184,7 +183,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
             }`}
           >
             <Sliders className="w-3 h-3" />
-            <span>Geometric</span>
+            <span>{t('wallpaper.patterns')}</span>
           </button>
         </div>
 
@@ -233,7 +232,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
                     </span>
                   ) : (
                     <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] font-medium">
-                      {item.category === 'gradients' ? 'Gradient' : 'Geometric'}
+                      {item.category === 'gradients' ? t('wallpaper.gradients') : t('wallpaper.patterns')}
                     </span>
                   )}
 
@@ -269,7 +268,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
           <div className="flex items-center justify-between text-[11px]">
             <span className="text-[var(--nova-text-secondary)] font-medium flex items-center gap-1.5">
               <Sliders className="w-3 h-3 text-[var(--nova-accent-color)]" />
-              Pattern & Glow Intensity
+              {t('wallpaper.intensity')}
             </span>
             <span className="text-[var(--nova-text-primary)] font-mono text-[10px] bg-[var(--nova-overlay-weak)] px-2 py-0.5 rounded-md">
               {localIntensity}%
@@ -277,10 +276,11 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-[9px] text-[var(--nova-text-muted)]">Subtle</span>
+            <span className="text-[9px] text-[var(--nova-text-muted)]">20</span>
             <input
               data-testid="wallpaper-intensity-slider"
               type="range"
+              aria-label={t('wallpaper.intensity')}
               min="20"
               max="100"
               step="5"
@@ -288,18 +288,18 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
               onChange={handleIntensitySlider}
               className="nova-wallpaper-intensity-slider flex-1 h-1.5 bg-[var(--nova-overlay-medium)] rounded-lg appearance-none cursor-pointer accent-[var(--nova-accent-color)]"
             />
-            <span className="text-[9px] text-[var(--nova-text-muted)]">Vivid</span>
+            <span className="text-[9px] text-[var(--nova-text-muted)]">100</span>
           </div>
         </div>
 
         {/* Footer info */}
         <div className="nova-wallpaper-footer text-center pt-1 border-t border-[var(--nova-border-subtle)] flex items-center justify-between text-[10.5px] text-[var(--nova-text-muted)]">
-          <span>Saved across sessions in browser</span>
+          <span>{t('common.saved')}</span>
           <button
             onClick={() => onSelect('neon-nebula')}
             className="nova-wallpaper-reset text-[var(--nova-accent-color)] hover:underline cursor-pointer"
           >
-            Reset default
+            {t('wallpaper.resetToDefault')}
           </button>
         </div>
       </div>
