@@ -396,3 +396,45 @@ describe('Velvet Monolith geometry and density', () => {
   });
 
 });
+
+
+describe('Trackizer-inspired messenger surface system', () => {
+  it('adds dimensional, theme-aware card surfaces without replacing Nova brand tokens', () => {
+    expect(css).toContain('--nova-card-outline:');
+    expect(css).toContain('--nova-card-gradient:');
+    expect(css).toContain('--nova-card-shadow-depth:');
+    expect(css).toContain('--nova-nav-gradient:');
+    expect(css).toContain('color-mix(in srgb, var(--nova-accent) 13%, var(--nova-surface))');
+    expect(css).toContain('--nova-accent: #881337;');
+    expect(css).toContain('--nova-accent: #2C5EA8;');
+    expect(css).toContain('--nova-accent: #7A4BB8;');
+    expect(css).toContain('--nova-accent: #1E825E;');
+  });
+
+  it('uses the raised-card treatment for chat rows and floating primary navigation', () => {
+    expect(css).toContain('.nova-chat-list-row {');
+    expect(css).toContain('background: var(--nova-card-gradient) !important;');
+    expect(css).toContain('.nova-primary-nav,');
+    expect(css).toContain('.nova-primary-nav button[aria-current="page"]');
+    expect(css).toContain('box-shadow: var(--nova-card-shadow-depth) !important;');
+  });
+
+  it('keeps high-frequency WebView surfaces free of backdrop blur', () => {
+    const rowStart = css.lastIndexOf('.nova-chat-list-row {');
+    const navStart = css.lastIndexOf('.nova-primary-nav,');
+    const inputStart = css.lastIndexOf('.nova-chat-input {');
+    const rowRule = css.slice(rowStart, css.indexOf('}', rowStart));
+    const navRule = css.slice(navStart, css.indexOf('}', navStart));
+    const inputRule = css.slice(inputStart, css.indexOf('}', inputStart));
+    expect(rowRule).not.toContain('backdrop-filter');
+    expect(navRule).toContain('backdrop-filter: none;');
+    expect(inputRule).not.toContain('backdrop-filter');
+  });
+
+  it('preserves compact messenger geometry while introducing layered elevation', () => {
+    expect(css).toContain('min-height: 72px;');
+    expect(css).toContain('border-radius: var(--nova-radius-lg) !important;');
+    expect(css).toContain('border-radius: var(--nova-radius-xl) !important;');
+    expect(css).toContain('--nova-card-shadow-depth:');
+  });
+});
