@@ -695,6 +695,12 @@
     "searchEmpty": "Nothing found",
     "socialPrivacy": "Social privacy",
     "socialPrivacyDesc": "Who can see your profile, status and last seen.",
+    "scopeEveryone": "Tutti",
+    "scopeContacts": "I miei contatti",
+    "scopeNobody": "Nessuno",
+    "notificationAll": "Tutti i messaggi",
+    "notificationMentions": "Solo menzioni",
+    "notificationNone": "Nessuno",
     "unblock": "Unblock",
     "unblockedUser": "{{name}} is unblocked"
   },
