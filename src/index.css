@@ -1024,7 +1024,7 @@ html[data-theme='light'] [data-testid='chats-search-bar-container'] {
 .nova-channel-search {
   min-height: 46px;
   border: 1px solid var(--nova-field-border) !important;
-  border-radius: 14px !important;
+  border-radius: var(--nova-radius-md, 10px) !important;
   background: var(--nova-field-bg) !important;
   padding: 0.35rem 0.85rem !important;
   transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
