@@ -1836,7 +1836,16 @@
     "testMessageSent": "ส่งข้อความแล้ว!",
     "dataCopied": "คัดลอกข้อมูลกลุ่มแล้ว!",
     "imported": "นำเข้ากลุ่มแล้ว!",
-    "invalidData": "ข้อมูลกลุ่มไม่ถูกต้อง"
+    "invalidData": "ข้อมูลกลุ่มไม่ถูกต้อง",
+    "created": "สร้างกลุ่ม \"{{name}}\" แล้ว!",
+    "distributionFailed": "ไม่สามารถแจกจ่ายคีย์ให้: {{members}}",
+    "createdAndDistributed": "สร้างกลุ่มและแจกจ่ายคีย์ให้สมาชิก {{count}} คนแล้ว!",
+    "createFailed": "ไม่สามารถสร้างกลุ่มได้",
+    "removeFailed": "ไม่สามารถนำสมาชิกออกได้",
+    "sendFailed": "ไม่สามารถส่งข้อความได้",
+    "keyRotatedDistributed": "หมุนเวียนคีย์และแจกจ่ายให้สมาชิก {{count}} คนแล้ว",
+    "rotateFailed": "ไม่สามารถหมุนเวียนคีย์กลุ่มได้",
+    "testMessageBody": "ข้อความทดสอบ"
   },
   "groupCall": {
     "activeCall": "Group call",
