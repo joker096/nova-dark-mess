@@ -1292,7 +1292,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       >
         <div data-testid="settings-dialog-header" className="nova-settings-dialog-header flex items-center justify-between px-3.5 py-2.5 border-b border-[var(--nova-border-subtle)] shrink-0">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div data-testid="settings-title-icon" className="nova-settings-title-icon w-9 h-9 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
+            <div data-testid="settings-title-icon" className="nova-settings-title-icon w-9 h-9 rounded-[10px] bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
               <Palette className="w-4 h-4" />
             </div>
             <div>
@@ -1302,7 +1302,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+            className="h-11 w-11 min-h-11 min-w-11 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
             aria-label={t('common.close')}
             title={t('common.close')}
           >
@@ -1335,7 +1335,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               )}
             </label>
             {normalizedSettingsQuery && (
-              <div data-testid="settings-search-results" className="mt-1.5 max-h-56 overflow-y-auto rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] p-1 shadow-[var(--shadow-2)]">
+              <div data-testid="settings-search-results" className="mt-1.5 max-h-56 overflow-y-auto rounded-[10px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] p-1 shadow-[var(--shadow-2)]">
                 {settingsSearchResults.length > 0 ? (
                   settingsSearchResults.map((entry) => (
                     <button
@@ -1343,7 +1343,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       type="button"
                       data-testid={`settings-search-result-${entry.id}`}
                       onClick={() => jumpToSetting(entry.id)}
-                      className="flex min-h-10 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[12px] font-medium text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-weak)]"
+                      className="flex min-h-10 w-full items-center justify-between gap-2 rounded-[8px] px-3 py-2 text-left text-[12px] font-medium text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--nova-overlay-weak)]"
                     >
                       <span className="min-w-0 truncate">{t(entry.labelKey)}</span>
                       <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--nova-text-muted)]" />
@@ -2294,7 +2294,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {!secureStorage && (
             <div
               role="alert"
-              className="mx-1 mb-2 rounded-2xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[11px] leading-relaxed text-amber-200"
+              className="mx-1 mb-2 rounded-[10px] border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[11px] leading-relaxed text-amber-200"
             >
               <div className="font-semibold">{t('settings.secureStorageUnavailable')}</div>
               <div className="mt-0.5 text-amber-200/80">{t('settings.secureStorageUnavailableHint')}</div>
@@ -2303,7 +2303,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {!dbAvailable && (
             <div
               role="alert"
-              className="mx-1 mb-2 rounded-2xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[11px] leading-relaxed text-amber-200"
+              className="mx-1 mb-2 rounded-[10px] border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[11px] leading-relaxed text-amber-200"
             >
               {t('settings.encryptedStorageUnavailable')}
             </div>
@@ -2893,7 +2893,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h3 id="settings-seed-phrase-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.showSeedPhrase')}</h3>
               <button
                 onClick={() => setShowSeedPhraseModal(false)}
-                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -2954,7 +2954,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h3 id="settings-blocked-users-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.blockedUsers')}</h3>
               <button
                 onClick={() => setBlockedUsersOpen(false)}
-                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -3043,7 +3043,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.title')}</h3>
               <button
                 onClick={() => setBotsOpen(false)}
-                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -3252,7 +3252,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.install')}</h3>
               <button
                 onClick={() => setInstallOpen(false)}
-                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -3356,7 +3356,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h3 id="settings-bot-developer-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.devRegistryTitle', { defaultValue: 'Developer registry' })}</h3>
               <button
                 onClick={() => setDevRegistryOpen(false)}
-                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -3437,7 +3437,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h3 id="settings-bot-import-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.installFileTitle', { defaultValue: 'Install from file' })}</h3>
               <button
                 onClick={() => setInstallFromFile(false)}
-                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />

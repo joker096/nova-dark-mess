@@ -123,8 +123,11 @@ describe('SettingsModal', () => {
     const closeButton = screen.getByRole('button', { name: 'common.close' });
     expect(closeButton.className).toContain('min-w-11');
     expect(closeButton.className).toContain('min-h-11');
+    expect(closeButton.className).toContain('rounded-[10px]');
+    expect(closeButton.className).toContain('motion-reduce:transition-none');
     expect(screen.getByTestId('settings-dialog-header')).toBeTruthy();
     expect(screen.getByTestId('settings-title-icon').className).toContain('nova-settings-title-icon');
+    expect(screen.getByTestId('settings-title-icon').className).toContain('rounded-[10px]');
     expect(screen.getByTestId('open-account-switcher')).toBeTruthy();
     expect(screen.getByTestId('settings-scroll-content').className).toContain('nova-settings-scroll-content');
     expect(dialog.className).toContain('rounded-t-[14px]');
