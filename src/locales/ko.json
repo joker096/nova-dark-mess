@@ -1830,7 +1830,13 @@
     "sendTestMessage": "Send test message",
     "session": "Session",
     "settings": "Group settings",
-    "you": "You"
+    "you": "You",
+    "minMembersAndName": "최소 2명의 구성원을 선택하고 그룹 이름을 입력하세요",
+    "memberRemovedRotated": "구성원이 제거되고 키가 교체되었습니다!",
+    "testMessageSent": "메시지를 보냈습니다!",
+    "dataCopied": "그룹 데이터를 복사했습니다!",
+    "imported": "그룹을 가져왔습니다!",
+    "invalidData": "그룹 데이터가 올바르지 않습니다"
   },
   "groupCall": {
     "activeCall": "Group call",
