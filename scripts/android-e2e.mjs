@@ -4138,9 +4138,13 @@ async function main() {
         const style = getComputedStyle(row);
         const avatarSlot = row.firstElementChild;
         const avatar = avatarSlot?.firstElementChild;
+        const borderWidthCss = Number.parseFloat(style.borderTopWidth);
         return {
           borderRadius: style.borderTopLeftRadius,
-          borderWidth: style.borderTopWidth,
+          borderWidthCss,
+          borderWidthDevicePixels: Math.round(borderWidthCss * window.devicePixelRatio * 100) / 100,
+          borderStyle: style.borderTopStyle,
+          devicePixelRatio: window.devicePixelRatio,
           backgroundImage: style.backgroundImage,
           boxShadow: style.boxShadow,
           minHeight: style.minHeight,
@@ -4151,7 +4155,10 @@ async function main() {
     if (
       !restoredChatRowAppearance ||
       restoredChatRowAppearance.borderRadius !== '10px' ||
-      restoredChatRowAppearance.borderWidth !== '1px' ||
+      !Number.isFinite(restoredChatRowAppearance.borderWidthCss) ||
+      restoredChatRowAppearance.borderWidthCss < 0.65 ||
+      restoredChatRowAppearance.borderWidthCss > 1.35 ||
+      restoredChatRowAppearance.borderStyle !== 'solid' ||
       restoredChatRowAppearance.backgroundImage === 'none' ||
       restoredChatRowAppearance.boxShadow === 'none' ||
       restoredChatRowAppearance.minHeight !== '72px' ||
