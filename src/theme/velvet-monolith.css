@@ -1535,3 +1535,148 @@ html[data-theme="light"] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
     gap: 6px;
   }
 }
+
+
+/* Stabilize settings chrome at large system font scales. All copy remains
+   scalable; only spacing, icon tiles and control hit-area geometry are fixed. */
+.nova-settings-dialog-header {
+  min-height: 64px;
+  gap: 10px;
+  padding: 12px 14px !important;
+  border-color: var(--nova-card-outline) !important;
+  background: var(--nova-nav-gradient);
+}
+.nova-settings-title-icon {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  flex: 0 0 40px !important;
+  border-radius: var(--nova-radius-md) !important;
+}
+.nova-settings-title-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+.nova-settings-dialog-header > button {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  border-radius: var(--nova-radius-md) !important;
+}
+.nova-settings-scroll-content {
+  padding: 12px 14px !important;
+}
+.nova-settings-scroll-content > * + * {
+  margin-top: 4px !important;
+}
+.nova-settings-search-container {
+  padding-bottom: 8px !important;
+}
+.nova-settings-search-container > .nova-search-pill {
+  min-height: 44px !important;
+  gap: 8px !important;
+  padding: 8px 12px !important;
+  border-radius: var(--nova-radius-md) !important;
+  border: 1px solid var(--nova-card-outline);
+  background: var(--nova-card-gradient);
+}
+.nova-settings-search-container > .nova-search-pill > svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+.nova-settings-search-container > .nova-search-pill > input {
+  min-width: 0;
+  min-height: 28px;
+}
+.nova-settings-search-container [data-testid="settings-search-results"] {
+  max-height: 224px !important;
+  border-radius: var(--nova-radius-md) !important;
+}
+.nova-settings-search-container [data-testid^="settings-search-result-"] {
+  min-height: 44px !important;
+  padding: 8px 12px !important;
+  border-radius: var(--nova-radius-sm) !important;
+}
+.nova-settings-dialog-header + .nova-settings-scroll-content #settings-language
+  + .nova-settings-language-control > button {
+  min-height: 44px !important;
+  gap: 8px !important;
+  padding: 8px 12px !important;
+  border-radius: var(--nova-radius-md) !important;
+}
+.nova-settings-language-control > button > svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+.nova-settings-section-header {
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 12px 4px 4px !important;
+}
+.nova-settings-section-icon {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  flex: 0 0 40px !important;
+  border-radius: var(--nova-radius-md) !important;
+}
+.nova-settings-section-icon svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+.nova-settings-theme-option,
+.nova-settings-font-size-option {
+  min-height: 68px !important;
+  gap: 6px !important;
+  padding: 10px 8px !important;
+  border-radius: var(--nova-radius-md) !important;
+}
+.nova-settings-theme-option > svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+.nova-settings-chat-color-swatch {
+  width: 28px !important;
+  height: 28px !important;
+  flex: 0 0 28px !important;
+}
+.nova-settings-scroll-content [data-testid="settings-font-scale"] {
+  min-height: 44px !important;
+  height: 44px !important;
+}
+.nova-settings-toggle-row {
+  min-height: 44px !important;
+  gap: 10px !important;
+  padding: 8px !important;
+  border-radius: var(--nova-radius-md) !important;
+}
+.nova-settings-toggle-row > span:last-child {
+  width: 36px !important;
+  height: 20px !important;
+  flex: 0 0 36px !important;
+}
+.nova-settings-toggle-row > span:last-child > span {
+  width: 16px !important;
+  height: 16px !important;
+}
+.nova-settings-choice-grid {
+  gap: 4px !important;
+}
+.nova-settings-choice-grid > button {
+  min-height: 44px !important;
+  padding: 8px !important;
+  border-radius: var(--nova-radius-sm) !important;
+}
+@media (max-width: 380px) {
+  .nova-settings-scroll-content {
+    padding: 10px 12px !important;
+  }
+  .nova-settings-theme-option,
+  .nova-settings-font-size-option {
+    min-height: 64px !important;
+    padding: 8px 6px !important;
+  }
+}
