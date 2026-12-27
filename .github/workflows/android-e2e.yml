@@ -133,6 +133,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Validate Android E2E script syntax
+        run: node --check scripts/android-e2e.mjs
+
       - name: Build Android debug APK (x86_64)
         run: |
           rm -rf src-tauri/gen/android/.gradle src-tauri/gen/android/build src-tauri/gen/android/app/build
