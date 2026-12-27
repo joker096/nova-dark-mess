@@ -733,6 +733,74 @@ async function main() {
 
     log(`attached to ${targets.url}`);
 
+    // Exercise the Android-only Offline Mesh plugin through the real Tauri IPC
+    // bridge. This is a capability probe only: it must not request permissions,
+    // start radio activity, or expose any persistent device identifier.
+    const offlineMeshCapabilities = await waitFor(
+      async () => {
+        try {
+          return await cdpEvaluate(targets.webSocketDebuggerUrl, `(async () => {
+            const invoke = window.__TAURI_INTERNALS__?.invoke;
+            if (typeof invoke !== 'function') return null;
+            return await invoke('plugin:offline-mesh|get_capabilities');
+          })()`, 10000);
+        } catch {
+          return null;
+        }
+      },
+      'Offline Mesh native capability probe',
+      30000,
+      1000,
+    );
+    const capabilityKeys = [
+      'platform',
+      'apiLevel',
+      'bleSupported',
+      'bluetoothEnabled',
+      'bleScannerAvailable',
+      'bleAdvertiserAvailable',
+      'wifiDirectSupported',
+      'wifiAwareSupported',
+      'wifiAwareAvailable',
+      'backgroundScanningSupported',
+      'screenAwakeRequired',
+      'stableIdentityAdvertised',
+      'sessionActive',
+      'permissions',
+    ];
+    const missingCapabilityKeys = capabilityKeys.filter(
+      (key) => !Object.prototype.hasOwnProperty.call(offlineMeshCapabilities, key),
+    );
+    if (
+      offlineMeshCapabilities.platform !== 'android' ||
+      !Number.isInteger(offlineMeshCapabilities.apiLevel) ||
+      missingCapabilityKeys.length > 0 ||
+      offlineMeshCapabilities.backgroundScanningSupported !== false ||
+      offlineMeshCapabilities.screenAwakeRequired !== true ||
+      offlineMeshCapabilities.stableIdentityAdvertised !== false ||
+      offlineMeshCapabilities.sessionActive !== false ||
+      !offlineMeshCapabilities.permissions ||
+      typeof offlineMeshCapabilities.permissions.scan !== 'boolean' ||
+      typeof offlineMeshCapabilities.permissions.advertise !== 'boolean' ||
+      typeof offlineMeshCapabilities.permissions.connect !== 'boolean'
+    ) {
+      fail(
+        'Offline Mesh native capability probe returned an invalid or unsafe status: ' +
+        JSON.stringify({ offlineMeshCapabilities, missingCapabilityKeys }),
+      );
+    }
+    log(
+      'Offline Mesh Tauri/Kotlin bridge verified without starting radio discovery: ' +
+      JSON.stringify({
+        apiLevel: offlineMeshCapabilities.apiLevel,
+        bleSupported: offlineMeshCapabilities.bleSupported,
+        wifiDirectSupported: offlineMeshCapabilities.wifiDirectSupported,
+        wifiAwareSupported: offlineMeshCapabilities.wifiAwareSupported,
+        backgroundScanningSupported: offlineMeshCapabilities.backgroundScanningSupported,
+        stableIdentityAdvertised: offlineMeshCapabilities.stableIdentityAdvertised,
+      }),
+    );
+
     // Verify the OS-level accessibility preference before exercising the UI.
     // Restore no-preference immediately so the rest of the visual E2E is stable.
     await verifyReducedMotionPreference(targets.webSocketDebuggerUrl);
