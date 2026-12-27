@@ -3732,3 +3732,14 @@ html[data-theme='light'] .nova-chat-header > .nova-glass-surface[data-search-mod
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+/* The search field is the sole framed surface. Reset browser/theme input
+   chrome that otherwise creates a second rounded rectangle inside it. */
+html[data-theme='dark'] .nova-chat-header [data-search-mode='active'] input[data-testid="chat-search-input"],
+html[data-theme='light'] .nova-chat-header [data-search-mode='active'] input[data-testid="chat-search-input"] {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
