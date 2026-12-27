@@ -113,7 +113,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
               aria-label={t('chat.chatActions')}
               onKeyDown={handleMenuKeyDown}
               style={{ top: moreMenuPosition?.top ?? 8, left: moreMenuPosition?.left ?? 8 }}
-              className="fixed z-50 max-h-[calc(100dvh-1rem)] w-64 overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/[0.98] shadow-[var(--shadow-2)] backdrop-blur-xl animate-in fade-in slide-in-from-top-1 duration-150"
+              className="fixed z-50 max-h-[calc(100dvh-1rem)] w-64 overflow-y-auto nova-chat-more-menu rounded-[12px] border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-[var(--shadow-2)]"
             >
               <div role="presentation" className="px-3 py-2 border-b border-[var(--border-strong)] text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
                 {t('chat.chatActions')}

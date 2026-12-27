@@ -38,7 +38,7 @@ afterEach(() => {
 });
 
 describe('ChatMoreMenu modal transitions', () => {
-  it('opens the wallpaper dialog immediately and closes the appearance menu', () => {
+  it('uses compact menu geometry and avoids heavyweight blur transitions', () => {\n    const props = buildProps();\n    render(<ChatMoreMenu {...props} />);\n    const menu = screen.getByRole('menu');\n    expect(menu).toHaveClass('nova-chat-more-menu', 'rounded-[12px]');\n    expect(menu).not.toHaveClass('backdrop-blur-xl', 'slide-in-from-top-1');\n    expect(menu).toHaveAttribute('aria-label', 'chat.chatActions');\n  });\n\n  it('opens the wallpaper dialog immediately and closes the appearance menu', () => {
     vi.useFakeTimers();
     const props = buildProps();
     render(<ChatMoreMenu {...props} />);

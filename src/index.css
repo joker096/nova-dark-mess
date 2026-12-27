@@ -3767,4 +3767,3726 @@ html[data-theme='light'] .nova-chat-header [data-search-mode='active'] input[dat
   from { opacity: 0; transform: translateY(8px) scale(0.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
+@media (prefers-reduced-motion: reduce) {\n  .nova-modal-enter,\n  .nova-modal-backdrop,\n  .nova-chat-more-menu {\n    animation: none !important;\n    transition: none !important;\n  }\n}
+
+/* The Android shell pads the native content view with WindowInsets, so the
+   webview viewport already starts inside the system bars. Keep CSS insets at
+   zero there to avoid double padding on WebViews that report env() values. */
+html.native-safe-insets {
+  --nova-safe-top: 0px;
+  --nova-safe-bottom: 0px;
+  --nova-safe-left: 0px;
+  --nova-safe-right: 0px;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background-color: var(--nova-canvas);
+    color: var(--nova-text-primary);
+    overscroll-behavior: none;
+  }
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+  --nova-warning-text: #92400e;
+  --nova-canvas: #fafaf9;
+  --nova-surface: #ffffff;
+  --nova-surface-raised: #f5f5f4;
+  --nova-surface-high: #e7e5e4;
+  --nova-text-primary: #1c1917;
+  --nova-text-secondary: #57534e;
+  --nova-text-muted: #78716c;
+  --nova-border-color: rgba(41, 37, 36, 0.12);
+  --nova-overlay-weak: rgba(41, 37, 36, 0.045);
+  --nova-overlay-medium: rgba(41, 37, 36, 0.06);
+  --nova-overlay-strong: rgba(41, 37, 36, 0.08);
+  --nova-border-subtle: rgba(41, 37, 36, 0.08);
+  --nova-elev-1: 0 1px 4px rgba(28, 25, 23, 0.06);
+  --nova-elev-2: 0 8px 22px rgba(28, 25, 23, 0.1);
+  --nova-elev-3: 0 12px 34px rgba(28, 25, 23, 0.16);
+  --nova-glass-nav-bg:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(250, 250, 249, 0.96));
+  --nova-glass-nav-border: rgba(136, 19, 55, 0.14);
+  --nova-glass-nav-highlight: rgba(255, 255, 255, 0.92);
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --nova-canvas: #0c0a09;
+  --nova-surface: #1c1917;
+  --nova-surface-raised: #292524;
+  --nova-surface-high: #3f3f46;
+  --nova-text-primary: #f5f5f4;
+  --nova-text-secondary: #d6d3d1;
+  --nova-text-muted: #a8a29e;
+  --nova-border-color: rgba(255, 255, 255, 0.1);
+  --nova-glass-nav-bg:
+    linear-gradient(145deg, rgba(41, 37, 36, 0.94), rgba(12, 10, 9, 0.97));
+  --nova-glass-nav-border: rgba(225, 29, 72, 0.22);
+  --nova-glass-nav-highlight: rgba(255, 255, 255, 0.06);
+}
+
+/* Mineral accent: icons and labels use a readable theme-aware tint; filled
+   buttons retain the deeper gradient for clear contrast with their label. */
+html[data-theme='dark'] [class*='text-[var(--nova-accent-color'] {
+  color: var(--nova-accent-text, var(--nova-accent-color)) !important;
+}
+
+html[data-theme='light'] [class*='text-[var(--nova-accent-color'] {
+  color: var(--nova-accent-text, var(--nova-accent-color)) !important;
+}
+
+html[data-theme='dark'] [class*='border-[var(--nova-accent-color'] {
+  border-color: color-mix(in srgb, var(--nova-accent-text, var(--nova-accent-color)) 38%, transparent) !important;
+}
+
+/* Neutral utility classes are remapped for light mode; media calls opt out. */
+html[data-theme='light']
+  :is(
+    [class^='bg-[#0'],
+    [class*=' bg-[#0']
+  ):not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
+  background-color: var(--nova-canvas) !important;
+}
+
+html[data-theme='light']
+  :is(
+    [class^='bg-[#1'],
+    [class*=' bg-[#1']
+  ):not([class^='bg-[#10b981]']):not([class*=' bg-[#10b981]']):not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
+  background-color: var(--nova-surface) !important;
+}
+
+html[data-theme='light']
+  :is(
+    [class^='bg-[#2'],
+    [class*=' bg-[#2']
+  ):not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
+  background-color: var(--nova-surface-raised) !important;
+}
+
+html[data-theme='light']
+  :is(
+    [class*='hover:bg-[#0'],
+    [class*='hover:bg-[#1'],
+    [class*='hover:bg-[#2']
+  ):hover:not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
+  background-color: var(--nova-surface-raised) !important;
+}
+
+html[data-theme='light'] [class~='from-[#0b0c10]'],
+html[data-theme='light'] [class~='to-[#0b0c10]'],
+html[data-theme='light'] [class~='from-[#12131c]'],
+html[data-theme='light'] [class~='via-[#12131c]'],
+html[data-theme='light'] [class~='to-[#14151d]'],
+html[data-theme='light'] [class~='to-[#15161f]'],
+html[data-theme='light'] [class~='via-[#151b1d]'],
+html[data-theme='light'] [class~='via-[#1a1620]'] {
+  --tw-gradient-from: var(--nova-surface);
+  --tw-gradient-via: var(--nova-surface-raised);
+  --tw-gradient-to: var(--nova-canvas);
+}
+
+html[data-theme='light'] [data-theme-wallpaper] {
+  --tw-gradient-from: var(--nova-surface) !important;
+  --tw-gradient-via: var(--nova-surface-raised) !important;
+  --tw-gradient-to: var(--nova-canvas) !important;
+}
+
+html[data-theme='light']
+  :is(
+    [class*='text-white'],
+    [class*='text-[#5'],
+    [class*='text-[#6'],
+    [class*='text-[#7'],
+    [class*='text-[#8'],
+    [class*='text-[#9']
+  ):not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
+  color: var(--nova-text-secondary) !important;
+}
+
+html[data-theme='light']
+  :is([class*='text-[#a'], [class*='text-[#b'], [class*='text-[#c']):not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
+  color: var(--nova-text-muted) !important;
+}
+
+/* Inputs & textareas in light mode always adopt primary ink */
+html[data-theme='light'] input:not([type='checkbox']):not([type='radio']),
+html[data-theme='light'] textarea {
+  color: var(--nova-text-primary) !important;
+}
+html[data-theme='light'] input::placeholder,
+html[data-theme='light'] textarea::placeholder {
+  color: rgba(15, 23, 42, 0.45) !important;
+}
+
+/* Pure white is the primary ink in the dark theme, so it has to become the
+   primary ink here as well; otherwise headings drop to the secondary grey.
+   Text sitting on a filled accent or status chip stays white. */
+html[data-theme='light']
+  [class~='text-white']:not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *):not(
+    :is(
+      [class^='bg-[var(--nova-accent-color'], [class*=' bg-[var(--nova-accent-color'],
+      [class^='from-[var(--nova-accent-color'], [class*=' from-[var(--nova-accent-color'],
+      [class^='bg-[#ff'], [class*=' bg-[#ff'],
+      [class^='from-[#ff'], [class*=' from-[#ff'],
+      [class*='bg-red-'],
+      [class*='bg-rose-'],
+      [class*='bg-emerald-'],
+      [class*='bg-green-'],
+      [class*='bg-amber-'],
+      [class*='bg-sky-'],
+      [class*='bg-blue-'],
+      [class*='bg-violet-'],
+      [class*='bg-purple-'],
+      [class*='bg-[#10b981]']
+    )
+    *
+  ) {
+  color: var(--nova-text-primary) !important;
+}
+
+/* White opacity variants (text-white/10 through text-white/90) also need
+   remapping in light mode so they don't disappear on white backgrounds. */
+html[data-theme='light']
+  :is(
+    [class*='text-white/10'],
+    [class*='text-white/20'],
+    [class*='text-white/30'],
+    [class*='text-white/40'],
+    [class*='text-white/50'],
+    [class*='text-white/60'],
+    [class*='text-white/70'],
+    [class*='text-white/80'],
+    [class*='text-white/90']
+  ):not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *):not(
+    :is(
+      [class^='bg-[var(--nova-accent-color'], [class*=' bg-[var(--nova-accent-color'],
+      [class^='from-[var(--nova-accent-color'], [class*=' from-[var(--nova-accent-color'],
+      [class^='bg-[#ff'], [class*=' bg-[#ff'],
+      [class^='from-[#ff'], [class*=' from-[#ff'],
+      [class*='bg-red-'],
+      [class*='bg-rose-'],
+      [class*='bg-emerald-'],
+      [class*='bg-green-'],
+      [class*='bg-amber-'],
+      [class*='bg-sky-'],
+      [class*='bg-blue-'],
+      [class*='bg-violet-'],
+      [class*='bg-purple-'],
+      [class*='bg-[#10b981]']
+    )
+    *
+  ) {
+  color: var(--nova-text-primary) !important;
+  opacity: 1 !important;
+}
+
+/* Placeholders stay a hint, but a white veil disappears on a white field. */
+html[data-theme='light'] [class*='placeholder-white']:not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *)::placeholder {
+  color: rgba(15, 23, 42, 0.45) !important;
+}
+
+/* Status colours are tuned for a near-black canvas: the 300-500 pastels sink
+   into white, so the light theme walks them down to their readable depths. */
+html[data-theme='light']
+  :is([class*='text-red-'], [class*='text-rose-'], [class*='text-pink-']):not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
+  color: #b91c1c !important;
+}
+html[data-theme='light']
+  :is([class*='text-emerald-'], [class*='text-green-'], [class*='text-teal-']):not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
+  color: #047857 !important;
+}
+html[data-theme='light']
+  :is([class*='text-amber-'], [class*='text-yellow-'], [class*='text-orange-']):not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
+  color: #b45309 !important;
+}
+html[data-theme='light']
+  :is([class*='text-sky-'], [class*='text-blue-'], [class*='text-cyan-'], [class*='text-indigo-']):not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
+  color: #881337 !important;
+}
+html[data-theme='light']
+  :is([class*='text-violet-'], [class*='text-purple-'], [class*='text-fuchsia-']):not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
+  color: #6d28d9 !important;
+}
+
+/* Borders written as dark hex values read as hairline ink on white. */
+html[data-theme='light']
+  :is([class*='border-[#0'], [class*='border-[#1'], [class*='border-[#2']):not([class*='border-[#10b981]']):not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
+  border-color: var(--nova-border-color) !important;
+}
+
+html[data-theme='light'] [class*='border-white']:not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
+  border-color: var(--nova-border-color) !important;
+}
+
+html[data-theme='light'] [class*='bg-white/']:not([class*='hover:bg-white/']):not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
+  background-color: rgba(41, 37, 36, 0.045) !important;
+}
+
+html[data-theme='light'] [class~='bg-black/10']:not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *),
+html[data-theme='light'] [class~='bg-black/20']:not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *),
+html[data-theme='light'] [class~='bg-black/25']:not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *),
+html[data-theme='light'] [class~='bg-black/30']:not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *),
+html[data-theme='light'] [class~='bg-black/35']:not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *),
+html[data-theme='light'] [class~='bg-black/40']:not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *),
+html[data-theme='light'] [class~='bg-black/45']:not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *),
+html[data-theme='light'] [class~='bg-black/50']:not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
+  background-color: rgba(41, 37, 36, 0.06) !important;
+}
+
+html[data-theme='light'] [class*='hover:bg-white/']:hover:not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *),
+html[data-theme='light'] [class*='hover:bg-black/']:hover:not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
+  background-color: rgba(41, 37, 36, 0.08) !important;
+}
+
+html[data-theme='light'] :is(
+  [class^='bg-[var(--nova-accent-color'], [class*=' bg-[var(--nova-accent-color'],
+  [class^='from-[var(--nova-accent-color'], [class*=' from-[var(--nova-accent-color'],
+  [class^='bg-[#ff'], [class*=' bg-[#ff'],
+  [class^='from-[#ff'], [class*=' from-[#ff'],
+  [class^='bg-red-'], [class*=' bg-red-'],
+  [class^='bg-emerald-'], [class*=' bg-emerald-'],
+  [class^='bg-green-'], [class*=' bg-green-'],
+  [class^='bg-blue-'], [class*=' bg-blue-'],
+  [class^='bg-purple-'], [class*=' bg-purple-'],
+  [class^='bg-violet-'], [class*=' bg-violet-'],
+  [class^='bg-rose-'], [class*=' bg-rose-'],
+  [class^='bg-amber-'], [class*=' bg-amber-']
+) :is([class*='text-white'], [class*='text-[#']):not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *),
+html[data-theme='light'] :is(
+  [class^='bg-[var(--nova-accent-color'], [class*=' bg-[var(--nova-accent-color'],
+  [class^='from-[var(--nova-accent-color'], [class*=' from-[var(--nova-accent-color'],
+  [class^='bg-[#ff'], [class*=' bg-[#ff'],
+  [class^='from-[#ff'], [class*=' from-[#ff'],
+  [class^='bg-red-'], [class*=' bg-red-'],
+  [class^='bg-emerald-'], [class*=' bg-emerald-'],
+  [class^='bg-green-'], [class*=' bg-green-'],
+  [class^='bg-blue-'], [class*=' bg-blue-'],
+  [class^='bg-purple-'], [class*=' bg-purple-'],
+  [class^='bg-violet-'], [class*=' bg-violet-'],
+  [class^='bg-rose-'], [class*=' bg-rose-'],
+  [class^='bg-amber-'], [class*=' bg-amber-']
+):is([class*='text-white'], [class*='text-[#']):not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
+  color: #ffffff !important;
+}
+
+html[data-theme='light'] ::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.22);
+}
+html[data-theme='light'] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 23, 42, 0.36);
+}
+
+/* System UI safe areas (notch, status bar, gesture bar).
+   Keep screen chrome out from under the OS bars while letting full-bleed
+   backgrounds extend to the display edges. */
+.safe-area-screen {
+  padding-top: var(--nova-safe-top);
+  padding-bottom: var(--nova-safe-bottom);
+  padding-left: var(--nova-safe-left);
+  padding-right: var(--nova-safe-right);
+}
+
+.safe-area-top {
+  padding-top: var(--nova-safe-top);
+}
+
+.safe-area-bottom {
+  padding-bottom: var(--nova-safe-bottom);
+}
+
+/* Pinned composer (one-handed use). The chat is a `flex flex-col h-full`
+   column whose only scroller is the message list, so the composer stays at the
+   bottom edge and rides above the on-screen keyboard instead of being pushed
+   out of view. It must carry the bottom safe area itself: the Tauri shell may
+   run edge-to-edge, and on Android (`html.native-safe-insets`) the native
+   WindowInsets padding already covers the navigation bar. */
+.chat-composer {
+  position: relative;
+  z-index: 20;
+  flex-shrink: 0;
+  padding-bottom: calc(0.75rem + var(--nova-safe-bottom));
+}
+
+/* One-handed operation: keep floating controls above the gesture bar.
+   `fixed` children don't pick up padding, so add the system safe area to the
+   offset. Outside the padded app shell they must also clear the home
+   indicator, and on Android the webview is edge-to-edge underneath the native
+   insets — `native-safe-insets` zeroes `--nova-safe-*` for the shell, but these
+   elements float in the window itself. */
+.safe-bottom-fab {
+  bottom: calc(80px + max(var(--nova-safe-bottom), env(safe-area-inset-bottom, 0px)));
+}
+.safe-bottom-nav {
+  bottom: calc(3px + max(var(--nova-safe-bottom), env(safe-area-inset-bottom, 0px)));
+}
+
+html.native-safe-insets .safe-bottom-fab {
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+}
+
+html.native-safe-insets .safe-bottom-nav {
+  bottom: calc(3px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* ── Message deletion animation ──────────────────────────────────────────────
+   A message bubble "collapses" out when deleted: it fades, scales slightly,
+   and its height shrinks to 0. The handler in ChatScreen keeps the bubble in
+   the DOM for this duration, then removes it from state entirely so the
+   placeholder never remains after the animation finishes.
+   Duration must stay in sync with DELETE_ANIMATION_MS in ChatScreen.tsx.    */
+@keyframes nova-msg-delete {
+  0%   { opacity: 1;    transform: scale(1);    max-height: 480px; }
+  30%  { opacity: 0.5;  transform: scale(0.97); max-height: 480px; }
+  100% { opacity: 0;    transform: scale(0.88); max-height: 0; }
+}
+
+.msg-deleting {
+  animation: nova-msg-delete 300ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Smooth the reflow of the surrounding list once the removed row is gone. */
+.msg-delete-collapse {
+  transition: opacity 160ms ease;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Subtle always-visible thin scrollbar for horizontal lists */
+.scrollbar-x {
+  scrollbar-width: thin;
+}
+.scrollbar-x::-webkit-scrollbar {
+  height: 6px;
+}
+.scrollbar-x::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-x::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 9999px;
+}
+.scrollbar-x::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* ── Visual polish (audit 2026-11) ──────────────────────────────────────────
+   Small, non-invasive upgrades that came out of the desktop/mobile screenshot
+   audit. They only touch tokens already used across the app, so no screen
+   layout changes. */
+
+/* Text a touch above 10px must stay readable: bump the app-wide minimum.
+   Tabs, badges and meta rows use 9-9.5px utilities; instead of hunting every
+   instance, relax their color slightly via a shared class. */
+.text-\[9px\],
+.text-\[9\.5px\] {
+  letter-spacing: 0.01em;
+}
+
+/* Softer, wider focus ring for keyboard users (was only the default outline). */
+:focus-visible {
+  outline: 2px solid var(--nova-accent-color);
+  outline-offset: 2px;
+}
+
+/* SVG icons inside buttons inherit text color from parent.
+   Lucide icons are stroke-based and must keep fill:none, otherwise the
+   shape becomes a solid block of the button colour. */
+button svg,
+[role="button"] svg {
+  stroke: currentColor;
+  fill: none;
+}
+
+/* Ensure lucide icons render correctly */
+.lucide {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Buttons and rows: keep taps obvious without changing layout. */
+button,
+[role='button'] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Light theme: surfaces built from dark hex utilities are remapped to light
+   ones, so literal white text inside them becomes invisible. Accent buttons,
+   colored badges and dark media overlays keep their white text. */
+html[data-theme='light']
+  .nova-chat-surface
+  :is([class~='text-white'], [class~='text-white/90'], [class~='text-white/80'])
+  :not([class*='bg-[var(--nova-accent-color']):not([class*='bg-red-']):not([class*='bg-emerald-']):not([class*='bg-sky-']):not([class*='bg-black/']):not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
+  color: var(--nova-text-primary);
+}
+
+html[data-theme='light']
+  .nova-chat-surface
+  :is([class~='text-white/70'], [class~='text-white/60'], [class~='text-white/50'], [class~='text-white/40'])
+  :not([class*='bg-[var(--nova-accent-color']):not([class*='bg-red-']):not([class*='bg-emerald-']):not([class*='bg-sky-']):not([class*='bg-black/']):not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
+  color: var(--nova-text-secondary);
+}
+
+/* A disabled primary action must read as unavailable, not as a pale version of
+   a live button whose label has become unreadable. */
+button:disabled[class*='bg-[var(--nova-accent-color'] {
+  background-color: var(--nova-surface-raised) !important;
+  border-color: var(--nova-border-color) !important;
+  color: var(--nova-text-muted) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+
+/* ── Interaction states ─────────────────────────────────────────────────────
+   Every clickable surface should answer a press and every text field should
+   answer focus. Component utilities (active:scale-95, focus:ring-*, …) stay
+   more specific and keep working; these rules only cover what did not have a
+   state at all. `scale` is used instead of `transform` so positioning
+   transforms are never clobbered. */
+:root {
+  --nova-ease-out: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):not([data-no-press]),
+  [role='button']:not([aria-disabled='true']):not([data-no-press]) {
+    transition-property: scale, background-color, border-color, color, box-shadow, filter, opacity;
+    transition-duration: 150ms;
+    transition-timing-function: var(--nova-ease-out);
+  }
+
+  button:not(:disabled):not([data-no-press]):active,
+  [role='button']:not([aria-disabled='true']):not([data-no-press]):active {
+    scale: 0.96;
+  }
+
+  .nova-pressable {
+    transition: scale 150ms var(--nova-ease-out), background-color 150ms ease;
+  }
+
+  .nova-pressable:active {
+    scale: 0.99;
+  }
+}
+
+/* Touch screens apply :hover after a tap and it sticks; keep hover-only
+   feedback on real pointers. */
+@media (hover: none) {
+  button:hover,
+  [role='button']:hover {
+    filter: none;
+  }
+}
+
+/* Text fields: accent caret, a soft focus ring instead of the browser outline,
+   and a hover hint on fields that actually draw a border. Fields marked
+   `data-inline-focus` live inside a styled container (the chat composer pill)
+   that owns the focus ring itself. */
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+textarea,
+select {
+  caret-color: var(--nova-accent-color);
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+/* No extra inner glow on text fields: the caret and the field's own border
+   are enough feedback. Ringed containers (the chat composer) opt out. */
+input:focus-visible:not([data-inline-focus]),
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  input:hover:not(:disabled):not(:focus-visible),
+  textarea:hover:not(:disabled):not(:focus-visible),
+  select:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--nova-accent-color) 35%, transparent);
+  }
+}
+
+input:disabled,
+textarea:disabled,
+select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Recording beacon: an expanding ring around the live dot, used by the voice
+   memo composer while capture is running. */
+@keyframes nova-rec-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--nova-accent-color) 55%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.nova-rec-pulse {
+  animation: nova-rec-pulse 1.6s var(--nova-ease-out) infinite;
+}
+
+/* Smooth screens transitions between rail tabs (no jank on mobile). */
+@media (prefers-reduced-motion: no-preference) {
+  .safe-area-screen > * {
+    transition: background-color 220ms ease;
+  }
+}
+
+/* Respect the OS reduced-motion setting for every animated surface. */
+/* Honor the OS accessibility setting globally: reduce transitions and
+   animations to an imperceptible duration, stop decorative loops, and avoid
+   smooth scrolling while preserving immediate state feedback. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Selectable message text: bubbles and other readable surfaces must allow
+   text selection so users can copy without relying solely on the Copy button. */
+.select-text,
+.select-text * {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* RTL: direction comes from <html dir>; mirror only directional glyphs. */
+[dir='rtl'] .rtl-flip {
+  transform: scaleX(-1);
+}
+
+[dir='rtl'] input[type='tel'],
+[dir='rtl'] input[type='email'],
+[dir='rtl'] input[type='url'],
+[dir='rtl'] .font-mono {
+  direction: ltr;
+  text-align: right;
+}
+
+
+/* Cross-platform interaction polish: visible keyboard focus, native-feeling
+   touch feedback, and comfortable form controls on small mobile viewports. */
+:where(button, [role='button'], a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--nova-accent-text, var(--nova-accent-color));
+  outline-offset: 3px;
+}
+
+:where(button, [role='button'], a, input, textarea, select) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(button, [role='button'], a) {
+  touch-action: manipulation;
+}
+
+::selection {
+  color: var(--nova-text-primary);
+  background: color-mix(in srgb, var(--nova-accent-color) 28%, transparent);
+}
+
+@media (max-width: 640px) {
+  /* Prevent iOS Safari from zooming the viewport when a form field receives
+     focus, without inflating labels or other small supporting text. */
+  :where(input:not([type='checkbox']):not([type='radio']), textarea, select) {
+    font-size: max(16px, 1em);
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  :where(button, [role='button'], a) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+
+/* Responsive layout guardrails: icons keep their own width and text is
+   allowed to shrink/wrap instead of painting underneath adjacent controls. */
+.nova-chat-surface,
+.nova-chat-surface * {
+  min-width: 0;
+}
+
+.nova-chat-surface :where(button, [role='button'], svg) {
+  flex-shrink: 0;
+}
+
+.nova-chat-surface :where(p, h1, h2, h3, label, span) {
+  overflow-wrap: anywhere;
+}
+
+.nova-chat-surface :where(input, textarea, select) {
+  max-width: 100%;
+}
+
+@media (max-width: 380px) {
+  .nova-chat-surface :where(.text-\\[10px\\], .text-\\[10\\.5px\\], .text-\\[11px\\]) {
+    letter-spacing: 0;
+  }
+}
+
+
+/* Obsidian / burgundy art direction: warm graphite surfaces and restrained glass. */
+html[data-theme='dark'] {
+  --nova-accent-text: var(--nova-accent-bright);
+  --nova-on-accent: #ffffff;
+  --nova-canvas: #0c0a09;
+  --nova-overlay-weak: rgba(245, 245, 244, 0.045);
+  --nova-overlay-medium: rgba(245, 245, 244, 0.075);
+  --nova-overlay-strong: rgba(245, 245, 244, 0.12);
+  --nova-border-subtle: rgba(245, 245, 244, 0.08);
+  --nova-border-color: rgba(245, 245, 244, 0.12);
+  --nova-surface: #1c1917;
+  --nova-surface-raised: #292524;
+  --nova-surface-high: #3f3f46;
+  --nova-text-primary: #f5f5f4;
+  --nova-text-secondary: #d6d3d1;
+  --nova-text-muted: #a8a29e;
+  --nova-glass-nav-bg: linear-gradient(145deg, rgba(41, 37, 36, 0.94), rgba(12, 10, 9, 0.97));
+  --nova-glass-nav-border: rgba(225, 29, 72, 0.22);
+  --nova-glass-nav-highlight: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme='dark'] body {
+  background-color: var(--nova-canvas);
+  background-image: var(--nova-bg-ambient);
+}
+
+html[data-theme='dark'] :where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):focus-visible {
+  outline-color: var(--nova-accent-bright);
+  box-shadow: 0 0 0 4px rgba(136, 19, 55, 0.22);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme='dark'] :where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):not([data-no-press]) {
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease, filter 180ms ease, scale 150ms var(--nova-ease-out);
+  }
+}
+
+html[data-theme='dark'] .nova-glass-nav {
+  background: var(--nova-glass-nav-bg);
+  border-color: var(--nova-glass-nav-border);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 var(--nova-glass-nav-highlight);
+  -webkit-backdrop-filter: blur(22px) saturate(132%);
+  backdrop-filter: blur(22px) saturate(132%);
+}
+
+.nova-glass-surface {
+  background:
+    linear-gradient(118deg, rgba(255, 255, 255, 0.035), transparent 52%),
+    linear-gradient(155deg, rgba(41, 37, 36, 0.96), rgba(28, 25, 23, 0.97));
+  border: 1px solid rgba(245, 245, 244, 0.1);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.055);
+  -webkit-backdrop-filter: blur(24px) saturate(124%);
+  backdrop-filter: blur(24px) saturate(124%);
+}
+
+html[data-theme='light'] .nova-glass-surface {
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.78), transparent 58%), rgba(250, 250, 249, 0.96);
+  border-color: rgba(68, 64, 60, 0.12);
+  box-shadow: 0 8px 22px rgba(36, 28, 32, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+html[data-theme='dark'] .nova-chat-list-row {
+  border-color: rgba(245, 245, 244, 0.1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.21), inset 0 1px 0 rgba(255, 255, 255, 0.025);
+}
+
+html[data-theme='dark'] .nova-chat-list-row:hover {
+  border-color: rgba(190, 24, 93, 0.34);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.27), 0 0 0 1px rgba(136, 19, 55, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+
+html[data-theme='dark'] .nova-message-bubble-in {
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.025), transparent 58%), linear-gradient(145deg, #292524, #1c1917);
+  border: 1px solid rgba(245, 245, 244, 0.1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+html[data-theme='dark'] .nova-message-bubble-out {
+  background: linear-gradient(145deg, #9f1239, #881337);
+  border: 1px solid rgba(253, 164, 175, 0.2);
+  box-shadow: 0 10px 26px rgba(76, 5, 25, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme='dark'] .nova-chat-composer {
+  background: linear-gradient(180deg, rgba(28, 25, 23, 0.9), rgba(12, 10, 9, 0.98));
+  border-top-color: rgba(245, 245, 244, 0.1);
+  box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.2);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+}
+
+html[data-theme='dark'] .nova-chat-input {
+  background: linear-gradient(145deg, rgba(41, 37, 36, 0.98), rgba(28, 25, 23, 0.99));
+  border-color: rgba(245, 245, 244, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 5px 18px rgba(0, 0, 0, 0.2);
+  min-height: 46px;
+}
+
+html[data-theme='dark'] .nova-chat-input:focus-within {
+  border-color: rgba(190, 24, 93, 0.68);
+  box-shadow: 0 0 0 3px rgba(136, 19, 55, 0.17), 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+
+html[data-theme='dark'] .nova-message-bubble-in,
+html[data-theme='dark'] .nova-message-bubble-out {
+  border-radius: 20px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme='dark'] .nova-chat-list-row,
+  .nova-message-bubble-in,
+  .nova-message-bubble-out,
+  .nova-chat-input {
+    transition: background-color 180ms var(--nova-ease-out), border-color 180ms var(--nova-ease-out), box-shadow 180ms var(--nova-ease-out), transform 180ms var(--nova-ease-out);
+  }
+}
+
+html[data-theme='dark'] .nova-chat-input { min-height: 46px; }
+
+@media (max-width: 420px) {
+  html[data-theme='dark'] .nova-chat-composer { padding-top: 0.45rem; }
+}
+
+:root {
+  --nova-field-bg: rgba(255, 255, 255, 0.035);
+  --nova-field-bg-hover: rgba(255, 255, 255, 0.055);
+  --nova-field-border: rgba(245, 245, 244, 0.14);
+  --nova-field-border-focus: rgba(190, 24, 93, 0.68);
+  --nova-field-placeholder: var(--nova-text-muted, #a8a29e);
+  --nova-field-focus-ring: rgba(136, 19, 55, 0.14);
+}
+html[data-theme='light'] {
+  --nova-field-bg: rgba(255, 255, 255, 0.72);
+  --nova-field-bg-hover: #ffffff;
+  --nova-field-border: rgba(68, 64, 60, 0.16);
+  --nova-field-border-focus: rgba(136, 19, 55, 0.58);
+  --nova-field-placeholder: rgba(15, 23, 42, 0.48);
+  --nova-field-focus-ring: rgba(136, 19, 55, 0.1);
+}
+html[data-theme='dark'] {
+  --nova-field-bg: rgba(41, 37, 36, 0.92);
+  --nova-field-bg-hover: #3f3f46;
+  --nova-field-border: rgba(245, 245, 244, 0.14);
+  --nova-field-border-focus: rgba(190, 24, 93, 0.68);
+  --nova-field-placeholder: #a8a29e;
+  --nova-field-focus-ring: rgba(136, 19, 55, 0.16);
+}
+
+.nova-action-cta {
+  background: linear-gradient(122deg, var(--nova-action-color-hover), var(--nova-action-color)) !important;
+  border: 1px solid color-mix(in srgb, var(--nova-action-color) 72%, white) !important;
+  color: var(--nova-on-action, #ffffff) !important;
+  box-shadow:
+    0 8px 20px color-mix(in srgb, var(--nova-action-color) 30%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--nova-on-action) 18%, transparent) !important;
+}
+.nova-action-cta:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow:
+    0 10px 24px rgba(190, 99, 48, 0.3),
+    inset 0 1px 0 rgba(255, 238, 219, 0.25) !important;
+}
+.nova-action-cta:active:not(:disabled) {
+  filter: brightness(0.96);
+}
+.nova-action-cta:disabled {
+  filter: saturate(0.45);
+}
+
+/* Unified input system: warm graphite surfaces and burgundy focus state. */
+:root {
+  --nova-field-bg: rgba(255, 255, 255, 0.035);
+  --nova-field-bg-hover: rgba(255, 255, 255, 0.055);
+  --nova-field-border: rgba(245, 245, 244, 0.14);
+  --nova-field-border-focus: rgba(190, 24, 93, 0.68);
+  --nova-field-placeholder: var(--nova-text-muted, #a8a29e);
+  --nova-field-focus-ring: rgba(136, 19, 55, 0.14);
+}
+html[data-theme='light'] {
+  --nova-field-bg: rgba(255, 255, 255, 0.72);
+  --nova-field-bg-hover: #ffffff;
+  --nova-field-border: rgba(68, 64, 60, 0.16);
+  --nova-field-border-focus: rgba(136, 19, 55, 0.58);
+  --nova-field-placeholder: rgba(15, 23, 42, 0.48);
+  --nova-field-focus-ring: rgba(136, 19, 55, 0.1);
+}
+html[data-theme='dark'] {
+  --nova-field-bg: rgba(41, 37, 36, 0.92);
+  --nova-field-bg-hover: #3f3f46;
+  --nova-field-border: rgba(245, 245, 244, 0.14);
+  --nova-field-border-focus: rgba(190, 24, 93, 0.68);
+  --nova-field-placeholder: #a8a29e;
+  --nova-field-focus-ring: rgba(136, 19, 55, 0.16);
+}
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='search']):not([data-inline-focus]),
+textarea:not([data-inline-focus]),
+select:not([data-inline-focus]) {
+  min-width: 0;
+  color: var(--nova-text-primary);
+  background-color: var(--nova-field-bg);
+  border: 1px solid var(--nova-field-border);
+  border-radius: 12px;
+  padding: 0.65rem 0.8rem;
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+}
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='search']):not([data-inline-focus])::placeholder,
+textarea:not([data-inline-focus])::placeholder {
+  color: var(--nova-field-placeholder);
+  opacity: 1;
+}
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='search']):not([data-inline-focus]):focus,
+textarea:not([data-inline-focus]):focus,
+select:not([data-inline-focus]):focus {
+  border-color: var(--nova-field-border-focus);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--nova-field-focus-ring), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+@media (hover: hover) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='search']):not([data-inline-focus]):hover:not(:focus),
+  textarea:not([data-inline-focus]):hover:not(:focus),
+  select:not([data-inline-focus]):hover:not(:focus) {
+    background-color: var(--nova-field-bg-hover);
+    border-color: color-mix(in srgb, var(--nova-field-border-focus) 48%, transparent);
+  }
+}
+
+/* Search bars use one consistent 50px graphite control, not a bright gradient
+   frame. Focus is visible without a neon halo. */
+html[data-theme='dark'] [data-testid='chats-search-bar-container'],
+html[data-theme='light'] [data-testid='chats-search-bar-container'] {
+  height: 48px;
+  min-height: 48px;
+  border: 1px solid var(--nova-field-border);
+  border-radius: var(--nova-radius-md);
+  background: var(--nova-field-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 5px 16px rgba(0, 0, 0, 0.12) !important;
+}
+[data-testid='chats-search-bar-container']:focus-within {
+  border-color: var(--nova-field-border-focus);
+  box-shadow: 0 0 0 3px var(--nova-field-focus-ring), 0 7px 20px rgba(0, 0, 0, 0.16) !important;
+}
+[data-testid='chats-search-bar-container'] input {
+  min-height: 44px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+[data-testid='chats-search-bar-container'] input[type='search'] {
+  appearance: none;
+  min-width: 0;
+  width: 100%;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  outline: none;
+}
+[data-testid='chats-search-bar-container'] input[type='search']:focus {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none;
+}
+[data-testid='chats-search-bar-container'] input[type='search']::-webkit-search-cancel-button {
+  appearance: none;
+}
+.nova-channel-search {
+  min-height: 46px;
+  border: 1px solid var(--nova-field-border) !important;
+  border-radius: var(--nova-radius-md, 10px) !important;
+  background: var(--nova-field-bg) !important;
+  padding: 0.35rem 0.85rem !important;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.nova-channel-search:focus-within {
+  border-color: var(--nova-field-border-focus) !important;
+  box-shadow: 0 0 0 3px var(--nova-field-focus-ring);
+}
+.nova-channel-search input {
+  min-height: 40px;
+  font-size: 14px !important;
+  line-height: 1.4;
+}
+.nova-chat-input {
+  min-height: 50px;
+  border-color: var(--nova-field-border) !important;
+  background: linear-gradient(145deg, #202124, #17181a) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 4px 14px rgba(0, 0, 0, 0.16) !important;
+}
+.nova-chat-input:focus-within {
+  border-color: var(--nova-field-border-focus) !important;
+  box-shadow: 0 0 0 3px var(--nova-field-focus-ring), 0 6px 18px rgba(0, 0, 0, 0.2) !important;
+}
+.nova-chat-input input {
+  min-height: 40px;
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+  font-size: 15px;
+  line-height: 1.4;
+}
+html[data-theme='light'] .nova-chat-input {
+  background: linear-gradient(145deg, #fbfaf7, #f0eee9) !important;
+  border-color: rgba(83, 67, 62, 0.18) !important;
+}
+
+
+/* Keep a two-line localized placeholder fully visible on narrow Android screens.
+   The textarea's one-row scrollHeight does not account for placeholder wrapping,
+   so give the field enough height for both visual lines. */
+@media (max-width: 360px) {
+  /* Recover room for the localized placeholder without shrinking type: keep
+     every composer action, but reduce row gaps and outer side padding. */
+  .nova-chat-composer {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  .nova-chat-composer [data-testid='chat-composer-row'] {
+    gap: 4px;
+  }
+
+  html[data-theme='dark'] .nova-chat-input {
+    min-height: 70px;
+    align-items: center;
+    padding-left: 10px;
+    padding-right: 4px;
+  }
+
+  html[data-theme='dark'] .nova-chat-input textarea {
+    min-height: 48px;
+    line-height: 1.2;
+  }
+}
+
+
+/* Apply the selected text scale to Tailwind's arbitrary pixel-size utilities.
+   Standard Tailwind text sizes already follow the scaled root rem size. */
+html [class*="text-[8px]"] {
+  font-size: calc(8px * var(--nova-effective-font-scale, 1)) !important;
+}
+
+html [class*="text-[9px]"] {
+  font-size: calc(9px * var(--nova-effective-font-scale, 1)) !important;
+}
+
+html [class*="text-[9.5px]"] {
+  font-size: calc(9.5px * var(--nova-effective-font-scale, 1)) !important;
+}
+
+html [class*="text-[10px]"] {
+  font-size: calc(10px * var(--nova-effective-font-scale, 1)) !important;
+}
+
+html [class*="text-[10.5px]"] {
+  font-size: calc(10.5px * var(--nova-effective-font-scale, 1)) !important;
+}
+
+html [class*="text-[11px]"] {
+  font-size: calc(11px * var(--nova-effective-font-scale, 1)) !important;
+}
+
+html [class*="text-[11.5px]"] {
+  font-size: calc(11.5px * var(--nova-effective-font-scale, 1)) !important;
+}
+
+html [class*="text-[12px]"] {
+  font-size: calc(12px * var(--nova-effective-font-scale, 1)) !important;
+}
+
+html [class*="text-[12.5px]"] {
+  font-size: calc(12.5px * var(--nova-effective-font-scale, 1)) !important;
+}
+
+html [class*="text-[13px]"] {
+  font-size: calc(13px * var(--nova-effective-font-scale, 1)) !important;
+}
+
+html [class*="text-[14px]"] {
+  font-size: calc(14px * var(--nova-effective-font-scale, 1)) !important;
+}
+
+html [class*="text-[14.5px]"] {
+  font-size: calc(14.5px * var(--nova-effective-font-scale, 1)) !important;
+}
+
+html [class*="text-[15px]"] {
+  font-size: calc(15px * var(--nova-effective-font-scale, 1)) !important;
+}
+
+html [class*="text-[16px]"] {
+  font-size: calc(16px * var(--nova-effective-font-scale, 1)) !important;
+}
+
+html [class*="text-[17px]"] {
+  font-size: calc(17px * var(--nova-effective-font-scale, 1)) !important;
+}
+
+html [class*="text-[18px]"] {
+  font-size: calc(18px * var(--nova-effective-font-scale, 1)) !important;
+}
+
+html [class*="text-[20px]"] {
+  font-size: calc(20px * var(--nova-effective-font-scale, 1)) !important;
+}
+
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Mess&Anger obsidian-crimson design system.
+   RedThread contributes layout, motion and component patterns only.
+   Brand surfaces stay warm graphite/ivory with restrained burgundy and amber.
+   ────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --nova-design-card-radius: 1.5rem;
+  --nova-design-control-radius: 0.95rem;
+  --nova-design-motion-fast: 140ms;
+  --nova-design-motion-standard: 220ms;
+  --nova-design-motion-emphasis: 360ms;
+  --nova-design-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --nova-design-shadow-card: 0 18px 48px -34px rgb(12 10 9 / 72%);
+  --nova-design-shadow-accent: 0 12px 32px -22px rgb(136 19 55 / 42%);
+}
+
+/* Dark theme — warm obsidian, graphite surfaces and restrained burgundy actions. */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --nova-canvas: #0c0a09;
+  --nova-surface: #1c1917;
+  --nova-surface-raised: #292524;
+  --nova-surface-high: #3f3f46;
+  --nova-text-primary: #f5f5f4;
+  --nova-text-secondary: #d6d3d1;
+  --nova-text-subtle: #c9c4bf;
+  --nova-text-muted: #a8a29e;
+  --nova-border-color: rgb(255 255 255 / 12%);
+  --nova-border-subtle: rgb(255 255 255 / 9%);
+  --nova-overlay-weak: rgb(255 255 255 / 5%);
+  --nova-overlay-medium: rgb(255 255 255 / 9%);
+  --nova-overlay-strong: rgb(255 255 255 / 14%);
+  --nova-accent-color: #881337;
+  --nova-accent-text: #ff8a72;
+  --nova-on-accent: #ffffff;
+  --nova-accent-gradient-from: #b61b45;
+  --nova-accent-gradient-to: #881337;
+  --nova-action-color: #9f1239;
+  --nova-action-color-hover: #b61b45;
+  --nova-on-action: #ffffff;
+  --nova-field-bg: rgb(41 37 36 / 92%);
+  --nova-field-bg-hover: #3f3f46;
+  --nova-field-border: rgb(255 255 255 / 12%);
+  --nova-field-border-focus: rgb(225 29 72 / 68%);
+  --nova-field-placeholder: #a8a29e;
+  --nova-field-focus-ring: rgb(225 29 72 / 18%);
+  --nova-glass-nav-bg: linear-gradient(145deg, rgb(41 37 36 / 94%), rgb(12 10 9 / 97%));
+  --nova-glass-nav-border: rgb(225 29 72 / 22%);
+  --nova-glass-nav-highlight: rgb(255 255 255 / 6%);
+
+  --bg-app: #0c0a09;
+  --bg-surface: #1c1917;
+  --bg-surface-2: #292524;
+  --bg-hover: #3f3f46;
+  --bg-pressed: #57534e;
+  --bg-overlay: rgb(12 10 9 / 76%);
+  --bg-screen: #0c0a09;
+  --bg-card: #1c1917;
+  --bg-field: #292524;
+  --bg-quote: #292524;
+  --text-primary: #f5f5f4;
+  --text-secondary: #d6d3d1;
+  --text-tertiary: #a8a29e;
+  --text-disabled: #78716c;
+  --text-on-accent: #ffffff;
+  --text-link: #ff8a9e;
+  --border: rgb(255 255 255 / 12%);
+  --border-divider: rgb(255 255 255 / 9%);
+  --border-strong: rgb(255 255 255 / 18%);
+  --focus-ring: #ff5252;
+  --accent: var(--nova-accent-color);
+  --accent-hover: #b61b45;
+  --accent-soft: rgb(225 29 72 / 18%);
+  --c-primary: #9f1239;
+  --c-primary-soft: #4c0519;
+  --c-on-primary: #ffffff;
+  --c-forward: #f59e0b;
+  --bubble-in-bg: #292524;
+  --bubble-in-text: #f5f5f4;
+  --bubble-out-bg: #9f1239;
+  --bubble-out-text: #ffffff;
+  --bubble-meta: #ffe4e6;
+  --nova-chat-shell-bg: #1c1917;
+  --nova-chat-sidebar-bg: #0c0a09;
+  --nova-chat-header-bg: #1c1917;
+  --nova-chat-subbar-bg: #292524;
+  --nova-chat-canvas-bg: #0c0a09;
+  --nova-chat-footer-bg: rgb(28 25 23 / 96%);
+  --nova-chat-sender-shadow: 0 8px 22px -10px rgb(136 19 55 / 42%);
+}
+
+/* Light theme — warm ivory surfaces with graphite ink. */
+html[data-theme='light'] {
+  color-scheme: light;
+  --nova-canvas: #fafaf9;
+  --nova-surface: #ffffff;
+  --nova-surface-raised: #f5f5f4;
+  --nova-surface-high: #e7e5e4;
+  --nova-text-primary: #1c1917;
+  --nova-text-secondary: #57534e;
+  --nova-text-subtle: #78716c;
+  --nova-text-muted: #78716c;
+  --nova-border-color: rgb(41 37 36 / 12%);
+  --nova-border-subtle: rgb(41 37 36 / 8%);
+  --nova-overlay-weak: rgb(41 37 36 / 4.5%);
+  --nova-overlay-medium: rgb(41 37 36 / 6%);
+  --nova-overlay-strong: rgb(41 37 36 / 8%);
+  --nova-accent-color: #9f1239;
+  --nova-accent-text: #881337;
+  --nova-on-accent: #ffffff;
+  --nova-accent-gradient-from: #b61b45;
+  --nova-accent-gradient-to: #881337;
+  --nova-action-color: #9f1239;
+  --nova-action-color-hover: #881337;
+  --nova-on-action: #ffffff;
+  --nova-field-bg: #ffffff;
+  --nova-field-bg-hover: #fafaf9;
+  --nova-field-border: rgb(41 37 36 / 14%);
+  --nova-field-border-focus: rgb(159 18 57 / 58%);
+  --nova-field-placeholder: #78716c;
+  --nova-field-focus-ring: rgb(159 18 57 / 12%);
+  --nova-glass-nav-bg: linear-gradient(145deg, rgb(255 255 255 / 94%), rgb(250 250 249 / 97%));
+  --nova-glass-nav-border: rgb(136 19 55 / 14%);
+  --nova-glass-nav-highlight: rgb(255 255 255 / 92%);
+
+  --bg-app: #fafaf9;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #f5f5f4;
+  --bg-hover: #e7e5e4;
+  --bg-pressed: #d6d3d1;
+  --bg-overlay: rgb(12 10 9 / 44%);
+  --bg-screen: #fafaf9;
+  --bg-card: #ffffff;
+  --bg-field: #ffffff;
+  --bg-quote: #f5f5f4;
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --text-tertiary: #78716c;
+  --text-disabled: #a8a29e;
+  --text-on-accent: #ffffff;
+  --text-link: #9f1239;
+  --border: rgb(41 37 36 / 12%);
+  --border-divider: rgb(41 37 36 / 8%);
+  --border-strong: rgb(41 37 36 / 20%);
+  --focus-ring: #9f1239;
+  --accent: var(--nova-accent-color);
+  --accent-hover: #881337;
+  --accent-soft: rgb(225 29 72 / 10%);
+  --c-primary: #9f1239;
+  --c-primary-soft: #ffe4e6;
+  --c-on-primary: #ffffff;
+  --c-forward: #b45309;
+  --bubble-in-bg: #f5f5f4;
+  --bubble-in-text: #1c1917;
+  --bubble-out-bg: #9f1239;
+  --bubble-out-text: #ffffff;
+  --bubble-meta: #ffe4e6;
+  --nova-chat-shell-bg: #ffffff;
+  --nova-chat-sidebar-bg: #fafaf9;
+  --nova-chat-header-bg: #ffffff;
+  --nova-chat-subbar-bg: #f5f5f4;
+  --nova-chat-canvas-bg: #fafaf9;
+  --nova-chat-footer-bg: rgb(250 250 249 / 96%);
+  --nova-chat-sender-shadow: 0 7px 18px -9px rgb(136 19 55 / 24%);
+}
+
+/* Container, typography and safe-area guardrails. Clip preserves sticky. */
+html {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: clip;
+  scroll-padding-top: 5rem;
+  scrollbar-gutter: stable;
+}
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: clip;
+  overflow-y: visible;
+  overscroll-behavior-x: none;
+}
+#root {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 85% 48% at 50% -12%, rgb(136 19 55 / 8%), transparent 62%),
+    radial-gradient(ellipse 65% 42% at 88% 14%, rgb(245 158 11 / 4%), transparent 56%),
+    var(--nova-canvas);
+}
+html[data-theme='dark'] body {
+  background-color: var(--nova-canvas);
+  background-image: var(--nova-bg-ambient);
+}
+html[data-theme='light'] #root {
+  background:
+    radial-gradient(ellipse 85% 46% at 50% -10%, rgb(136 19 55 / 7%), transparent 62%),
+    radial-gradient(ellipse 60% 38% at 88% 12%, rgb(217 130 70 / 3.5%), transparent 56%),
+    var(--nova-canvas);
+}
+
+@layer base {
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--nova-text-primary);
+    word-spacing: 0.015em;
+  }
+  h1, h2, h3, .font-heading {
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+  h1 { font-weight: 800; }
+  h2, h3 { font-weight: 750; }
+  button, input, select, textarea { font: inherit; }
+  button, [role='button'], select { border-radius: var(--nova-design-control-radius); }
+  button, [role='button'], a, select, input[type='checkbox'], input[type='radio'] {
+    touch-action: manipulation;
+  }
+  button, [role='button'] {
+    overflow-wrap: break-word;
+    word-break: normal;
+    text-wrap: pretty;
+    line-height: 1.25;
+  }
+  @media (max-width: 639px) {
+    :where(button:not([role='switch']), [role='button']:not([role='switch'])) {
+      min-height: 36px;
+    }
+    :where(input, select) { min-height: 42px; }
+    input, select, textarea { font-size: max(16px, 1em); }
+  }
+}
+
+:where(button, [role='button'], a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--nova-accent-text, var(--nova-accent-color));
+  outline-offset: 3px;
+}
+
+/* Subtle smoked-glass chrome with theme-aware translucency. */
+.nova-glass-surface,
+.nova-glass-nav {
+  position: relative;
+  background:
+    linear-gradient(118deg, rgb(255 255 255 / 5%), transparent 54%),
+    linear-gradient(155deg, color-mix(in srgb, var(--nova-surface-raised) 92%, transparent), color-mix(in srgb, var(--nova-surface) 96%, transparent));
+  border: 1px solid var(--nova-border-subtle);
+  box-shadow: var(--nova-design-shadow-card), inset 0 1px 0 rgb(255 255 255 / 8%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  backdrop-filter: blur(22px) saturate(135%);
+}
+.nova-glass-surface { border-radius: var(--nova-design-card-radius); }
+.nova-glass-nav {
+  border-color: var(--nova-glass-nav-border);
+  background: var(--nova-glass-nav-bg);
+  border-radius: var(--nova-radius-lg);
+  box-shadow: var(--nova-design-shadow-card), inset 0 1px 0 var(--nova-glass-nav-highlight);
+}
+html[data-theme='light'] .nova-glass-surface,
+html[data-theme='light'] .nova-glass-nav {
+  background: linear-gradient(118deg, rgb(255 255 255 / 76%), transparent 58%), color-mix(in srgb, var(--nova-surface) 96%, transparent);
+  box-shadow: 0 12px 32px rgb(41 37 36 / 8%), inset 0 1px 0 #ffffff;
+}
+
+.nova-chat-list-row {
+  border-color: var(--nova-border-subtle);
+  border-radius: var(--nova-radius-lg);
+  background: color-mix(in srgb, var(--nova-surface-raised) 78%, transparent);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%), inset 0 1px 0 rgb(255 255 255 / 3%);
+  transition: background-color var(--nova-design-motion-fast) ease, border-color var(--nova-design-motion-fast) ease, box-shadow var(--nova-design-motion-fast) ease;
+}
+.nova-chat-list-row:hover {
+  border-color: color-mix(in srgb, var(--nova-accent-color) 32%, var(--nova-border-subtle));
+  background: color-mix(in srgb, var(--nova-surface-high) 82%, transparent);
+}
+.nova-chat-list-row[aria-selected='true'],
+.nova-chat-list-row[data-active='true'] {
+  border-color: color-mix(in srgb, var(--nova-accent-color) 46%, transparent);
+  background: color-mix(in srgb, var(--nova-accent-color) 10%, var(--nova-surface-raised));
+  box-shadow: 0 8px 24px rgb(0 0 0 / 14%), inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+html[data-theme='light'] .nova-chat-list-row {
+  box-shadow: 0 8px 22px rgb(41 37 36 / 6%), inset 0 1px 0 #ffffff;
+}
+html[data-theme='light'] .nova-chat-list-row:hover {
+  background: #ffffff;
+  border-color: color-mix(in srgb, var(--nova-accent-color) 26%, var(--nova-border-subtle));
+}
+
+/* Message bubbles and the pinned composer. */
+.nova-message-bubble-in {
+  background: linear-gradient(120deg, rgb(255 255 255 / 3%), transparent 58%), var(--bubble-in-bg, #262322);
+  color: var(--bubble-in-text, var(--nova-text-primary));
+  border: 1px solid var(--nova-border-color);
+  border-radius: var(--nova-radius-lg);
+  border-end-start-radius: 0.375rem;
+  box-shadow: 0 4px 14px -8px rgb(0 0 0 / 52%), inset 0 1px 0 rgb(255 255 255 / 3%);
+}
+.nova-message-bubble-out {
+  background: linear-gradient(135deg, var(--nova-accent-gradient-from), var(--nova-accent-gradient-to));
+  color: #ffffff;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: var(--nova-radius-lg);
+  border-end-end-radius: 0.375rem;
+  box-shadow: var(--nova-chat-sender-shadow), inset 0 1px 0 rgb(255 255 255 / 18%);
+}
+.nova-chat-composer,
+.chat-composer,
+.nova-composer-shell {
+  background: var(--nova-chat-footer-bg);
+  border-top: 1px solid var(--nova-border-subtle);
+  box-shadow: 0 -12px 30px rgb(0 0 0 / 12%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  backdrop-filter: blur(18px) saturate(120%);
+  padding-bottom: calc(0.75rem + var(--nova-safe-bottom));
+}
+.nova-chat-input {
+  background: var(--nova-field-bg);
+  border: 1px solid var(--nova-field-border);
+  border-radius: var(--nova-radius-md);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 18%);
+  transition: border-color 160ms var(--nova-design-ease), box-shadow 160ms var(--nova-design-ease), background-color 160ms ease;
+}
+.nova-chat-input:focus-within {
+  border-color: var(--nova-field-border-focus);
+  box-shadow: 0 0 0 3px var(--nova-field-focus-ring), inset 0 1px 2px rgb(0 0 0 / 16%);
+}
+.nova-chat-input textarea,
+.nova-chat-input input,
+.nova-composer-input {
+  min-width: 0;
+  max-width: 100%;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--nova-text-primary) !important;
+  caret-color: var(--nova-accent-color);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.nova-chat-input textarea::placeholder,
+.nova-chat-input input::placeholder,
+.nova-composer-input::placeholder {
+  color: var(--nova-field-placeholder) !important;
+  opacity: 1;
+}
+
+.nova-action-cta {
+  background-image: linear-gradient(180deg, #e99a5d 0%, #f59e0b 56%, #aa5d33 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgb(255 255 255 / 18%) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%), 0 10px 24px -10px rgb(190 99 48 / 46%);
+  transition: filter 160ms ease, box-shadow 160ms ease, transform 160ms var(--nova-design-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nova-action-cta:hover:not(:disabled) {
+    filter: brightness(1.07);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 34%), 0 14px 30px -10px rgb(190 99 48 / 54%);
+  }
+}
+.nova-action-cta:disabled { filter: saturate(0.35); box-shadow: none; }
+
+.nova-modal-backdrop {
+  background: rgb(12 10 9 / 78%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(115%);
+  backdrop-filter: blur(14px) saturate(115%);
+}
+.nova-modal-surface {
+  background: color-mix(in srgb, var(--nova-surface) 96%, transparent);
+  border: 1px solid var(--nova-border-color);
+  border-radius: 1.5rem;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 42%), inset 0 1px 0 rgb(255 255 255 / 6%);
+  overscroll-behavior: contain;
+}
+html[data-theme='light'] .nova-modal-backdrop { background: rgb(28 25 23 / 42%) !important; }
+html[data-theme='light'] .nova-modal-surface { box-shadow: 0 20px 50px rgb(41 37 36 / 16%), inset 0 1px 0 #ffffff; }
+
+.nova-icon-btn,
+.vow-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--nova-radius-sm);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--nova-surface-high) 92%, transparent), var(--nova-surface));
+  border: 1px solid var(--nova-border-subtle);
+  color: var(--nova-text-secondary);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%), 0 5px 14px -6px rgb(0 0 0 / 36%);
+}
+
+@keyframes nova-message-enter {
+  0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.975); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.nova-message-enter { animation: nova-message-enter 200ms var(--nova-design-ease) both; }
+@keyframes nova-typing-wave {
+  0%, 60%, 100% { transform: translate3d(0, 0, 0); opacity: 0.42; }
+  30% { transform: translate3d(0, -3px, 0); opacity: 1; }
+}
+.nova-typing-dot { animation: nova-typing-wave 1.15s cubic-bezier(0.32, 0.72, 0, 1) infinite; }
+.nova-typing-dot:nth-child(2) { animation-delay: 150ms; }
+.nova-typing-dot:nth-child(3) { animation-delay: 300ms; }
+
+.nova-chat-surface { min-width: 0; }
+.nova-chat-surface :where([role='log'], [data-testid='chat-composer-row'], .nova-chat-input) {
+  min-width: 0;
+  max-width: 100%;
+}
+.nova-chat-surface :where(button, [role='button'], svg) { flex-shrink: 0; }
+.nova-chat-surface :where(p, h1, h2, h3, label, span) { overflow-wrap: anywhere; }
+.nova-chat-surface :where(input, textarea, select) { min-width: 0; max-width: 100%; }
+@media (max-width: 380px) {
+  .nova-chat-surface .grid.grid-cols-2 { grid-template-columns: minmax(0, 1fr); }
+  .nova-chat-surface :where(input, select, textarea) { min-width: 0; max-width: 100%; }
+  .nova-chat-surface [role='log'] { padding: 0.75rem; }
+}
+@media (max-width: 640px) {
+  .nova-modal-backdrop { align-items: flex-end !important; padding: 0 !important; }
+  .nova-modal-backdrop > div {
+    width: 100%; max-width: 100%; max-height: 100dvh; height: auto; min-height: 0;
+    align-items: flex-end; padding: 0;
+  }
+  .nova-modal-surface {
+    width: 100%; max-width: 100%; max-height: calc(100dvh - 0.75rem);
+    border-radius: 1.5rem 1.5rem 0 0;
+    padding-bottom: calc(env(safe-area-inset-bottom) + 0.75rem);
+  }
+  .nova-chat-composer, .chat-composer {
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+  }
+}
+@media (max-width: 380px) {
+  .nova-glass-surface { border-radius: 1rem; }
+  .nova-chat-list-row { border-radius: 1rem; }
+}
+@media (min-width: 640px) {
+  .nova-chat-input textarea,
+  .nova-chat-input input,
+  .nova-composer-input { font-size: 0.9375rem; line-height: 1.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nova-message-enter, .nova-typing-dot { animation: none !important; }
+  .nova-glass-surface, .nova-glass-nav, .nova-chat-list-row,
+  .nova-message-bubble-in, .nova-message-bubble-out, .nova-chat-input, .nova-modal-surface {
+    transition: none !important;
+  }
+}
+
+
+/* Final surface pass: all component states read from the active theme tokens. */
+.nova-glass-surface {
+  background:
+    linear-gradient(118deg, rgb(255 255 255 / 6%), transparent 54%),
+    linear-gradient(155deg, color-mix(in srgb, var(--nova-surface-raised) 92%, transparent), color-mix(in srgb, var(--nova-surface) 96%, transparent));
+  border-color: var(--nova-border-subtle);
+  box-shadow: var(--nova-design-shadow-card), inset 0 1px 0 var(--nova-glass-nav-highlight);
+}
+.nova-glass-nav {
+  background: var(--nova-glass-nav-bg);
+  border-color: var(--nova-glass-nav-border);
+  box-shadow: var(--nova-design-shadow-card), inset 0 1px 0 var(--nova-glass-nav-highlight);
+}
+html[data-theme='light'] .nova-glass-surface {
+  background:
+    linear-gradient(118deg, rgb(255 255 255 / 82%), transparent 58%),
+    color-mix(in srgb, var(--nova-surface) 96%, transparent);
+}
+
+.nova-chat-list-row {
+  background: color-mix(in srgb, var(--nova-surface-raised) 78%, transparent);
+  border-color: var(--nova-border-subtle);
+  box-shadow: var(--nova-design-shadow-card), inset 0 1px 0 var(--nova-glass-nav-highlight);
+}
+.nova-chat-list-row:hover {
+  background: color-mix(in srgb, var(--nova-surface-high) 82%, transparent);
+  border-color: color-mix(in srgb, var(--nova-accent-color) 32%, var(--nova-border-subtle));
+}
+html[data-theme='light'] .nova-chat-list-row {
+  box-shadow: 0 8px 22px rgb(25 57 83 / 7%), inset 0 1px 0 #ffffff;
+}
+
+.nova-message-bubble-in {
+  background:
+    linear-gradient(120deg, rgb(255 255 255 / 4%), transparent 58%),
+    var(--bubble-in-bg);
+  color: var(--bubble-in-text);
+  border-color: var(--nova-border-subtle);
+  border-end-start-radius: 0.375rem;
+  box-shadow: 0 4px 14px -8px rgb(2 14 27 / 30%), inset 0 1px 0 var(--nova-glass-nav-highlight);
+}
+.nova-message-bubble-out {
+  background: linear-gradient(135deg, var(--nova-accent-gradient-from), var(--nova-accent-gradient-to));
+  color: var(--bubble-out-text, #ffffff);
+  border-color: color-mix(in srgb, var(--nova-accent-color) 35%, transparent);
+  border-end-end-radius: 0.375rem;
+  box-shadow: var(--nova-chat-sender-shadow), inset 0 1px 0 rgb(255 255 255 / 18%);
+}
+
+.nova-chat-composer,
+.chat-composer,
+.nova-composer-shell {
+  background: var(--nova-chat-footer-bg);
+  border-top-color: var(--nova-border-subtle);
+  box-shadow: 0 -12px 30px rgb(2 14 27 / 10%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  backdrop-filter: blur(18px) saturate(120%);
+}
+.nova-chat-input {
+  background: var(--nova-field-bg);
+  border-color: var(--nova-field-border);
+  box-shadow: inset 0 1px 2px rgb(2 14 27 / 10%);
+}
+.nova-chat-input:focus-within {
+  border-color: var(--nova-field-border-focus);
+  box-shadow: 0 0 0 3px var(--nova-field-focus-ring), inset 0 1px 2px rgb(2 14 27 / 9%);
+}
+.nova-chat-input textarea,
+.nova-chat-input input,
+.nova-composer-input {
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--nova-text-primary) !important;
+  caret-color: var(--nova-accent-color);
+  font-size: 1rem;
+}
+.nova-chat-input textarea::placeholder,
+.nova-chat-input input::placeholder,
+.nova-composer-input::placeholder {
+  color: var(--nova-field-placeholder) !important;
+  opacity: 1;
+}
+
+.nova-modal-backdrop {
+  background: var(--bg-overlay) !important;
+}
+.nova-modal-surface {
+  background: color-mix(in srgb, var(--nova-surface) 96%, transparent);
+  border-color: var(--nova-border-color);
+  box-shadow: var(--nova-design-shadow-card), inset 0 1px 0 var(--nova-glass-nav-highlight);
+}
+.nova-icon-btn {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--nova-surface-high) 92%, transparent), var(--nova-surface));
+  border-color: var(--nova-border-subtle);
+  color: var(--nova-text-secondary);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: inset 0 1px 0 var(--nova-glass-nav-highlight), 0 5px 14px -6px rgb(2 14 27 / 30%);
+}
+
+@media (max-width: 640px) {
+  .nova-chat-composer,
+  .chat-composer,
+  .nova-composer-shell {
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .nova-message-enter,
+  .nova-typing-dot {
+    animation: none !important;
+  }
+
+  .nova-modal-backdrop,
+  .nova-modal-surface,
+  .nova-glass-surface,
+  .nova-glass-nav {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+
+/* Shared message primitive: keep all inline text legible on both sides of
+   the conversation, including the light theme's white outgoing bubble. */
+.nova-message-bubble {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.nova-message-bubble-out :where(p, span, strong, em, code, a):not(.nova-link-preview *) {
+  color: var(--bubble-out-text, #ffffff);
+}
+.nova-message-bubble-in :where(p, span, strong, em, code, a) {
+  color: var(--bubble-in-text, var(--nova-text-primary));
+}
+.nova-message-bubble-out a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.nova-message-bubble-in a {
+  color: var(--nova-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (min-width: 640px) {
+  .nova-message-bubble { padding: 0.75rem 1.125rem; line-height: 1.52; }
+}
+
+
+/* Android WebView compositor fallback:
+   Keep the obsidian surface treatment through translucent fills, highlights and borders,
+   but avoid GPU backdrop readbacks on the native Tauri surface. */
+html.native-safe-insets .nova-glass-surface,
+html.native-safe-insets .nova-glass-nav,
+html.native-safe-insets .nova-chat-composer,
+html.native-safe-insets .chat-composer,
+html.native-safe-insets .nova-composer-shell,
+html.native-safe-insets .nova-modal-backdrop,
+html.native-safe-insets .nova-modal-surface,
+html.native-safe-insets .nova-icon-btn {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.native-safe-insets body {
+  background-attachment: scroll;
+}
+
+/* Final CTA contrast pass: keep the theme token authoritative after legacy
+   component rules, including the late surface layer above. */
+.nova-action-cta {
+  background: linear-gradient(122deg, var(--nova-action-color-hover), var(--nova-action-color)) !important;
+  border: 1px solid color-mix(in srgb, var(--nova-action-color) 72%, white) !important;
+  color: var(--nova-on-action, #ffffff) !important;
+  box-shadow:
+    0 8px 20px color-mix(in srgb, var(--nova-action-color) 30%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--nova-on-action, #0c0a09) 18%, transparent) !important;
+  transition: filter 160ms ease, box-shadow 160ms ease, transform 160ms var(--nova-design-ease);
+}
+.nova-action-cta:hover:not(:disabled) {
+  filter: brightness(1.04);
+  box-shadow:
+    0 10px 24px color-mix(in srgb, var(--nova-action-color) 36%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--nova-on-action, #0c0a09) 22%, transparent) !important;
+}
+.nova-action-cta:active:not(:disabled) {
+  filter: brightness(0.96);
+}
+.nova-action-cta:disabled {
+  filter: saturate(0.45);
+  box-shadow: none !important;
+}
+
+
+/* RedThread visual reference translated for Mess&Anger:
+   warm obsidian + graphite surfaces, burgundy/crimson identity and amber utility states.
+   Fonts remain local/system so the app keeps working offline and within its CSP. */
+:root {
+  --nova-design-card-radius: 1.5rem;
+  --nova-design-control-radius: 0.95rem;
+  --nova-design-motion-fast: 140ms;
+  --nova-design-motion-standard: 220ms;
+  --nova-design-motion-emphasis: 360ms;
+  --nova-design-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --nova-design-shadow-card: 0 18px 48px -34px rgb(0 0 0 / 76%);
+  --nova-design-shadow-accent: 0 12px 32px -22px rgb(136 19 55 / 48%);
+
+  --nova-accent-color: #881337;
+  --nova-accent-text: #ff8a72;
+  --nova-on-accent: #ffffff;
+  --nova-accent-gradient-from: #b61b45;
+  --nova-accent-gradient-to: #881337;
+  --nova-action-color: #9f1239;
+  --nova-action-color-hover: #b61b45;
+  --nova-on-action: #ffffff;
+  --nova-danger-gradient-from: #ef4444;
+  --nova-danger-gradient-to: #991b1b;
+
+  --nova-canvas: #0c0a09;
+  --nova-surface: #1c1917;
+  --nova-surface-raised: #292524;
+  --nova-surface-high: #3f3f46;
+  --nova-text-primary: #f5f5f4;
+  --nova-text-secondary: #d6d3d1;
+  --nova-text-subtle: #c8c3bf;
+  --nova-text-muted: #a8a29e;
+  --nova-border-color: rgb(255 255 255 / 10%);
+  --nova-border-subtle: rgb(255 255 255 / 7%);
+  --nova-overlay-weak: rgb(255 255 255 / 3%);
+  --nova-overlay-medium: rgb(255 255 255 / 6%);
+  --nova-overlay-strong: rgb(255 255 255 / 10%);
+  --nova-on-action: #ffffff;
+
+  --nova-field-bg: rgb(41 37 36 / 90%);
+  --nova-field-bg-hover: rgb(63 63 70 / 92%);
+  --nova-field-border: rgb(255 255 255 / 10%);
+  --nova-field-border-focus: rgb(190 18 60 / 64%);
+  --nova-field-placeholder: #a8a29e;
+  --nova-field-focus-ring: rgb(159 18 57 / 18%);
+
+  --nova-glass-nav-bg: linear-gradient(145deg, rgb(41 37 36 / 96%), rgb(12 10 9 / 97%));
+  --nova-glass-nav-border: rgb(255 255 255 / 10%);
+  --nova-glass-nav-highlight: rgb(255 255 255 / 6%);
+
+  --nova-chat-shell-bg: #1c1917;
+  --nova-chat-sidebar-bg: #100d0c;
+  --nova-chat-header-bg: #1c1917;
+  --nova-chat-subbar-bg: #141110;
+  --nova-chat-canvas-bg: #0c0a09;
+  --nova-chat-footer-bg: rgb(28 25 23 / 96%);
+  --nova-chat-sender-shadow: 0 8px 22px -10px rgb(136 19 55 / 54%);
+
+  --bg-app: #0c0a09;
+  --bg-surface: #1c1917;
+  --bg-surface-2: #292524;
+  --bg-hover: #3f3f46;
+  --bg-pressed: #57534e;
+  --bg-overlay: rgb(12 10 9 / 76%);
+  --bg-screen: #0c0a09;
+  --bg-card: #1c1917;
+  --bg-field: #292524;
+  --bg-quote: #292524;
+  --text-primary: #f5f5f4;
+  --text-secondary: #d6d3d1;
+  --text-tertiary: #a8a29e;
+  --text-disabled: #78716c;
+  --text-on-accent: #ffffff;
+  --text-link: #ff8a72;
+  --border: rgb(255 255 255 / 10%);
+  --border-divider: rgb(255 255 255 / 8%);
+  --border-strong: rgb(255 255 255 / 18%);
+  --focus-ring: #ff8a72;
+  --accent: var(--nova-accent-color);
+  --accent-hover: #b61b45;
+  --accent-soft: rgb(159 18 57 / 18%);
+  --c-primary: #881337;
+  --c-primary-soft: #4c0519;
+  --c-on-primary: #ffffff;
+  --c-forward: #f59e0b;
+  --bubble-in-bg: #292524;
+  --bubble-in-text: #f5f5f4;
+  --bubble-out-bg: #9f1239;
+  --bubble-out-text: #ffffff;
+  --bubble-meta: #f3c1c9;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --nova-accent-color: #881337;
+  --nova-accent-text: #ff8a72;
+  --nova-canvas: #0c0a09;
+  --nova-surface: #1c1917;
+  --nova-surface-raised: #292524;
+  --nova-surface-high: #3f3f46;
+  --nova-text-primary: #f5f5f4;
+  --nova-text-secondary: #d6d3d1;
+  --nova-text-subtle: #c8c3bf;
+  --nova-text-muted: #a8a29e;
+  --nova-border-color: rgb(255 255 255 / 10%);
+  --nova-border-subtle: rgb(255 255 255 / 7%);
+  --nova-overlay-weak: rgb(255 255 255 / 3%);
+  --nova-overlay-medium: rgb(255 255 255 / 6%);
+  --nova-overlay-strong: rgb(255 255 255 / 10%);
+  --nova-accent-gradient-from: #b61b45;
+  --nova-accent-gradient-to: #881337;
+  --nova-action-color: #9f1239;
+  --nova-action-color-hover: #b61b45;
+  --nova-on-action: #ffffff;
+  --nova-field-bg: rgb(41 37 36 / 90%);
+  --nova-field-bg-hover: rgb(63 63 70 / 92%);
+  --nova-field-border: rgb(255 255 255 / 10%);
+  --nova-field-border-focus: rgb(190 18 60 / 64%);
+  --nova-field-placeholder: #a8a29e;
+  --nova-field-focus-ring: rgb(159 18 57 / 18%);
+  --nova-glass-nav-bg: linear-gradient(145deg, rgb(41 37 36 / 96%), rgb(12 10 9 / 97%));
+  --nova-glass-nav-border: rgb(255 255 255 / 10%);
+  --nova-glass-nav-highlight: rgb(255 255 255 / 6%);
+  --nova-chat-shell-bg: #1c1917;
+  --nova-chat-sidebar-bg: #100d0c;
+  --nova-chat-header-bg: #1c1917;
+  --nova-chat-subbar-bg: #141110;
+  --nova-chat-canvas-bg: #0c0a09;
+  --nova-chat-footer-bg: rgb(28 25 23 / 96%);
+  --nova-chat-sender-shadow: 0 8px 22px -10px rgb(136 19 55 / 54%);
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+  --nova-accent-color: #9f1239;
+  --nova-accent-text: #9f1239;
+  --nova-canvas: #fafaf9;
+  --nova-surface: #ffffff;
+  --nova-surface-raised: #f5f5f4;
+  --nova-surface-high: #e7e5e4;
+  --nova-text-primary: #1c1917;
+  --nova-text-secondary: #57534e;
+  --nova-text-subtle: #44403c;
+  --nova-text-muted: #78716c;
+  --nova-border-color: rgb(41 37 36 / 14%);
+  --nova-border-subtle: rgb(41 37 36 / 10%);
+  --nova-overlay-weak: rgb(41 37 36 / 4%);
+  --nova-overlay-medium: rgb(41 37 36 / 7%);
+  --nova-overlay-strong: rgb(41 37 36 / 10%);
+  --nova-accent-gradient-from: #b61b45;
+  --nova-accent-gradient-to: #881337;
+  --nova-action-color: #9f1239;
+  --nova-action-color-hover: #b61b45;
+  --nova-on-action: #ffffff;
+  --nova-field-bg: rgb(255 255 255 / 92%);
+  --nova-field-bg-hover: #ffffff;
+  --nova-field-border: rgb(41 37 36 / 14%);
+  --nova-field-border-focus: rgb(159 18 57 / 58%);
+  --nova-field-placeholder: #78716c;
+  --nova-field-focus-ring: rgb(159 18 57 / 14%);
+  --nova-glass-nav-bg: linear-gradient(145deg, rgb(255 255 255 / 97%), rgb(245 245 244 / 96%));
+  --nova-glass-nav-border: rgb(41 37 36 / 12%);
+  --nova-glass-nav-highlight: rgb(255 255 255 / 92%);
+  --nova-chat-shell-bg: #ffffff;
+  --nova-chat-sidebar-bg: #fafaf9;
+  --nova-chat-header-bg: #ffffff;
+  --nova-chat-subbar-bg: #f5f5f4;
+  --nova-chat-canvas-bg: #f5f5f4;
+  --nova-chat-footer-bg: rgb(255 255 255 / 96%);
+  --nova-chat-sender-shadow: 0 8px 22px -9px rgb(136 19 55 / 24%);
+
+  --bg-app: #fafaf9;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #f5f5f4;
+  --bg-hover: #e7e5e4;
+  --bg-pressed: #d6d3d1;
+  --bg-overlay: rgb(12 10 9 / 44%);
+  --bg-screen: #fafaf9;
+  --bg-card: #ffffff;
+  --bg-field: #ffffff;
+  --bg-quote: #f5f5f4;
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --text-tertiary: #78716c;
+  --text-disabled: #a8a29e;
+  --text-on-accent: #ffffff;
+  --text-link: #9f1239;
+  --border: rgb(41 37 36 / 14%);
+  --border-divider: rgb(41 37 36 / 10%);
+  --border-strong: rgb(41 37 36 / 22%);
+  --focus-ring: #9f1239;
+  --accent: var(--nova-accent-color);
+  --accent-hover: #881337;
+  --accent-soft: #ffe4e6;
+  --c-primary: #9f1239;
+  --c-primary-soft: #ffe4e6;
+  --c-on-primary: #ffffff;
+  --c-forward: #b45309;
+  --bubble-in-bg: #f5f5f4;
+  --bubble-in-text: #1c1917;
+  --bubble-out-bg: #9f1239;
+  --bubble-out-text: #ffffff;
+  --bubble-meta: #ffe4e6;
+}
+
+#root {
+  background:
+    radial-gradient(ellipse 85% 48% at 50% -12%, rgb(136 19 55 / 12%), transparent 62%),
+    radial-gradient(ellipse 65% 42% at 88% 14%, rgb(245 158 11 / 5%), transparent 56%),
+    var(--nova-canvas);
+}
+html[data-theme='dark'] body {
+  background-color: var(--nova-canvas);
+  background-image: var(--nova-bg-ambient);
+}
+html[data-theme='light'] #root {
+  background:
+    radial-gradient(ellipse 85% 46% at 50% -10%, rgb(225 29 72 / 5%), transparent 62%),
+    radial-gradient(ellipse 60% 38% at 88% 12%, rgb(217 119 6 / 3%), transparent 56%),
+    var(--nova-canvas);
+}
+@layer base {
+  body {
+    font-family: var(--font-ui, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif);
+    color: var(--nova-text-primary);
+    word-spacing: 0.015em;
+  }
+  h1, h2, h3, .font-heading {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    letter-spacing: -0.025em;
+    text-wrap: pretty;
+  }
+  h1 { font-weight: 800; }
+  h2, h3 { font-weight: 750; }
+}
+
+/* Obsidian panels stay mostly matte; glass is reserved for navigation and overlays. */
+.nova-glass-surface {
+  position: relative;
+  background: linear-gradient(155deg,
+    color-mix(in srgb, var(--nova-surface-raised) 96%, transparent),
+    color-mix(in srgb, var(--nova-surface) 98%, transparent));
+  border: 1px solid var(--nova-border-subtle);
+  border-radius: var(--nova-design-card-radius);
+  box-shadow: var(--nova-design-shadow-card), inset 0 1px 0 rgb(255 255 255 / 4%);
+  -webkit-backdrop-filter: blur(16px) saturate(112%);
+  backdrop-filter: blur(16px) saturate(112%);
+}
+.nova-glass-nav {
+  position: relative;
+  background: var(--nova-glass-nav-bg);
+  border: 1px solid var(--nova-glass-nav-border);
+  border-radius: var(--nova-radius-lg);
+  box-shadow: 0 14px 34px rgb(0 0 0 / 40%), inset 0 1px 0 var(--nova-glass-nav-highlight);
+  -webkit-backdrop-filter: blur(20px) saturate(118%);
+  backdrop-filter: blur(20px) saturate(118%);
+}
+html[data-theme='light'] .nova-glass-surface {
+  background: linear-gradient(155deg, rgb(255 255 255 / 98%), rgb(245 245 244 / 96%));
+  box-shadow: 0 14px 34px rgb(41 37 36 / 8%), inset 0 1px 0 #ffffff;
+}
+html[data-theme='light'] .nova-glass-nav {
+  box-shadow: 0 12px 30px rgb(41 37 36 / 10%), inset 0 1px 0 #ffffff;
+}
+
+.nova-chat-list-row {
+  background: var(--nova-surface);
+  border: 1px solid var(--nova-border-subtle);
+  border-radius: var(--nova-radius-md);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%), inset 0 1px 0 rgb(255 255 255 / 2%);
+  transition: background-color 180ms var(--nova-design-ease), border-color 180ms var(--nova-design-ease), box-shadow 180ms var(--nova-design-ease);
+}
+.nova-chat-list-row:hover {
+  background: var(--nova-surface-raised);
+  border-color: color-mix(in srgb, var(--nova-accent-color) 34%, var(--nova-border-subtle));
+}
+.nova-chat-list-row[aria-selected='true'],
+.nova-chat-list-row[data-active='true'] {
+  background: color-mix(in srgb, var(--nova-accent-color) 14%, var(--nova-surface));
+  border-color: color-mix(in srgb, var(--nova-accent-color) 48%, var(--nova-border-subtle));
+  box-shadow: 0 8px 22px rgb(0 0 0 / 22%), 0 0 0 1px color-mix(in srgb, var(--nova-accent-color) 12%, transparent);
+}
+html[data-theme='light'] .nova-chat-list-row {
+  box-shadow: 0 8px 22px rgb(41 37 36 / 6%), inset 0 1px 0 #ffffff;
+}
+html[data-theme='light'] .nova-chat-list-row:hover {
+  background: #ffffff;
+}
+
+.nova-message-bubble-in {
+  background: var(--bubble-in-bg);
+  color: var(--bubble-in-text);
+  border: 1px solid var(--nova-border-subtle);
+  border-radius: var(--nova-radius-lg);
+  border-end-start-radius: 0.375rem;
+  box-shadow: 0 4px 14px -8px rgb(0 0 0 / 32%), inset 0 1px 0 rgb(255 255 255 / 3%);
+}
+.nova-message-bubble-out {
+  background: linear-gradient(135deg, var(--nova-accent-gradient-from), var(--nova-accent-gradient-to));
+  color: var(--bubble-out-text, #ffffff);
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: var(--nova-radius-lg);
+  border-end-end-radius: 0.375rem;
+  box-shadow: var(--nova-chat-sender-shadow), inset 0 1px 0 rgb(255 255 255 / 14%);
+}
+.nova-chat-composer,
+.chat-composer,
+.nova-composer-shell {
+  background: var(--nova-chat-footer-bg);
+  border-top: 1px solid var(--nova-border-subtle);
+  box-shadow: 0 -12px 30px rgb(0 0 0 / 16%);
+  -webkit-backdrop-filter: blur(16px) saturate(112%);
+  backdrop-filter: blur(16px) saturate(112%);
+}
+.nova-chat-input {
+  background: var(--nova-field-bg);
+  border: 1px solid var(--nova-field-border);
+  border-radius: 1rem;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 14%);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.nova-chat-input:focus-within {
+  border-color: var(--nova-field-border-focus);
+  box-shadow: 0 0 0 3px var(--nova-field-focus-ring), inset 0 1px 2px rgb(0 0 0 / 12%);
+}
+.nova-chat-input textarea,
+.nova-chat-input input,
+.nova-composer-input {
+  min-width: 0;
+  max-width: 100%;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--nova-text-primary) !important;
+  caret-color: var(--nova-accent-color);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.nova-action-cta {
+  background: linear-gradient(135deg, var(--nova-action-color-hover), var(--nova-action-color)) !important;
+  border: 1px solid color-mix(in srgb, var(--nova-action-color) 72%, white) !important;
+  color: var(--nova-on-action, #ffffff) !important;
+  box-shadow:
+    0 8px 20px color-mix(in srgb, var(--nova-action-color) 34%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 22%) !important;
+  transition: filter 160ms ease, box-shadow 160ms ease, transform 160ms var(--nova-design-ease);
+}
+.nova-action-cta:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow:
+    0 10px 24px color-mix(in srgb, var(--nova-action-color) 40%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 28%) !important;
+}
+.nova-action-cta:active:not(:disabled) { filter: brightness(0.96); }
+.nova-action-cta:disabled { filter: saturate(0.45); box-shadow: none !important; }
+
+.nova-modal-backdrop {
+  background: var(--bg-overlay) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.nova-modal-surface {
+  background: color-mix(in srgb, var(--nova-surface) 98%, transparent);
+  border: 1px solid var(--nova-border-color);
+  border-radius: 1.5rem;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 42%), inset 0 1px 0 var(--nova-glass-nav-highlight);
+}
+.nova-icon-btn {
+  background: var(--nova-surface-raised);
+  border: 1px solid var(--nova-border-subtle);
+  border-radius: 0.95rem;
+  color: var(--nova-text-secondary);
+}
+html[data-theme='light'] .nova-modal-surface {
+  box-shadow: 0 20px 50px rgb(41 37 36 / 14%), inset 0 1px 0 #ffffff;
+}
+:where(button, [role='button'], a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--nova-accent-text, var(--nova-accent-color));
+  outline-offset: 3px;
+}
+
+/* Onboarding uses the same app theme as every other screen.
+   Rebind its historical fixed-white utility scale locally, preserving existing
+   component markup while making its surfaces, labels and borders theme-aware. */
+.nova-onboarding-wizard {
+  /* The wizard uses a small legacy token vocabulary. Bridge it to the current
+     semantic theme tokens locally so it follows the document's live palette,
+     instead of inheriting stale dark values from the app shell. */
+  --bg-app: var(--nova-canvas);
+  --bg-surface: var(--nova-surface);
+  --bg-surface-2: var(--nova-surface-raised);
+  --bg-hover: var(--nova-surface-raised);
+  --text-primary: var(--nova-text-primary);
+  --text-secondary: var(--nova-text-secondary);
+  --text-tertiary: var(--nova-text-muted);
+  --border: var(--nova-border-color);
+  --border-subtle: var(--nova-border-subtle);
+  --text-on-accent: var(--nova-on-accent);
+  background-color: var(--nova-canvas) !important;
+  color: var(--nova-text-primary) !important;
+  --fixed-white-3: var(--nova-overlay-weak);
+  --fixed-white-4: var(--nova-overlay-weak);
+  --fixed-white-5: var(--nova-overlay-weak);
+  --fixed-white-7: var(--nova-overlay-medium);
+  --fixed-white-8: var(--nova-overlay-medium);
+  --fixed-white-10: var(--nova-border-color);
+  --fixed-white-30: var(--nova-field-placeholder);
+  --fixed-white-40: var(--nova-text-muted);
+  --fixed-white-55: var(--nova-text-muted);
+  --fixed-white-60: var(--nova-text-muted);
+  --fixed-white-65: var(--nova-text-secondary);
+  --fixed-white-70: var(--nova-text-secondary);
+  --fixed-white-75: var(--nova-text-secondary);
+  --fixed-white-80: var(--nova-text-secondary);
+  --fixed-white-85: var(--nova-text-primary);
+  --fixed-white-100: var(--nova-text-primary);
+}
+
+/* The root surface follows the live semantic tokens above. Avoid hard-coded
+   per-theme paint rules here: they can pin the wizard to the previous theme
+   during WebView theme transitions. */
+
+/* Onboarding inherits the canonical theme tokens from the document root.
+   A component-local palette would drift from the rest of the application. */
+
+.nova-onboarding-wizard :is(input:not([type='checkbox']):not([type='radio']), textarea, select) {
+  background-color: var(--nova-field-bg) !important;
+  color: var(--nova-text-primary) !important;
+  border-color: var(--nova-field-border) !important;
+}
+.nova-onboarding-wizard :is(input:not([type='checkbox']):not([type='radio']), textarea, select):focus {
+  border-color: var(--nova-field-border-focus) !important;
+  box-shadow: 0 0 0 3px var(--nova-field-focus-ring);
+}
+.nova-onboarding-wizard :is(input, textarea, select)::placeholder {
+  color: var(--nova-field-placeholder);
+  opacity: 1;
+}
+
+/* The primary action is deliberately wine-toned, not neon pink. */
+.nova-action-cta {
+  background: linear-gradient(135deg, var(--nova-action-color-hover), var(--nova-action-color)) !important;
+}
+
+
+/* Mess&Anger messenger composition layer.
+   Ported from the approved Vow guide: warm matte surfaces, compact hierarchy,
+   split-pane-friendly sizing, safe touch targets and compositor-only motion.
+   Product flows and existing component behavior remain owned by the app. */
+.nova-chat-list-screen {
+  --nova-list-row-radius: var(--nova-radius-md);
+  --nova-list-row-gap: 0.5rem;
+  --nova-list-row-padding: 0.75rem 0.875rem;
+  min-width: 0;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 78% 28% at 50% -10%, color-mix(in srgb, var(--nova-accent-color) 7%, transparent), transparent 72%),
+    var(--nova-canvas);
+}
+.nova-chat-list-screen > .nova-chats-header {
+  margin-inline: 0;
+  margin-top: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--nova-border-subtle);
+  background: color-mix(in srgb, var(--nova-canvas) 92%, transparent);
+  border-color: var(--nova-border-subtle);
+  box-shadow: 0 12px 34px -26px rgb(0 0 0 / 56%), inset 0 1px 0 var(--nova-glass-nav-highlight);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  backdrop-filter: blur(18px) saturate(125%);
+}
+.nova-chat-list-screen [data-testid="chats-search-bar-container"] > .group {
+  height: 48px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 4px 8px;
+}
+.nova-chat-list-screen [data-testid="chats-search-bar-container"] > .group:focus-within {
+  border-color: transparent;
+  box-shadow: none;
+}
+.nova-chat-list-screen [data-testid="chats-search-bar-container"]:focus-within {
+  border-color: var(--nova-field-border-focus);
+  box-shadow: 0 0 0 3px var(--nova-field-focus-ring), inset 0 1px 2px rgb(0 0 0 / 10%);
+}
+.nova-chat-list-screen .nova-chat-list-row {
+  min-width: 0;
+  padding: var(--nova-list-row-padding);
+  gap: 0.875rem;
+  border-radius: var(--nova-list-row-radius);
+  border-color: var(--nova-border-subtle);
+  background: color-mix(in srgb, var(--nova-surface) 92%, transparent);
+  box-shadow: 0 8px 24px -22px rgb(0 0 0 / 58%), inset 0 1px 0 var(--nova-glass-nav-highlight);
+  transition:
+    transform 160ms var(--nova-design-ease),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.nova-chat-list-screen .nova-chat-list-row[aria-current="true"],
+.nova-chat-list-screen .nova-chat-list-row:focus-visible {
+  border-color: color-mix(in srgb, var(--nova-accent-color) 58%, var(--nova-border-subtle));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nova-accent-color) 18%, transparent), 0 12px 28px -22px rgb(0 0 0 / 60%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nova-chat-list-screen .nova-chat-list-row:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--nova-accent-color) 34%, var(--nova-border-subtle));
+    box-shadow: 0 12px 28px -22px rgb(0 0 0 / 64%), inset 0 1px 0 var(--nova-glass-nav-highlight);
+  }
+}
+.nova-chat-list-screen .nova-primary-nav {
+  border: 1px solid var(--nova-border-color);
+  border-radius: var(--nova-radius-lg);
+  background: color-mix(in srgb, var(--nova-surface) 82%, transparent);
+  box-shadow: 0 18px 44px -20px rgb(0 0 0 / 68%), inset 0 1px 0 var(--nova-glass-nav-highlight);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+}
+.nova-chat-surface {
+  min-width: 0;
+  background:
+    radial-gradient(ellipse 76% 24% at 50% 0%, color-mix(in srgb, var(--nova-accent-color) 5%, transparent), transparent 75%),
+    var(--nova-canvas);
+}
+.nova-chat-header > .nova-glass-surface {
+  min-height: 3.25rem;
+  border-radius: var(--nova-radius-md);
+  border-color: var(--nova-border-subtle);
+  background: color-mix(in srgb, var(--nova-surface) 90%, transparent);
+  box-shadow: 0 12px 32px -26px rgb(0 0 0 / 62%), inset 0 1px 0 var(--nova-glass-nav-highlight);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  backdrop-filter: blur(18px) saturate(125%);
+}
+.nova-chat-surface .nova-chat-composer,
+.nova-chat-surface .chat-composer,
+.nova-chat-surface .nova-composer-shell {
+  border-top-color: var(--nova-border-subtle);
+  background: color-mix(in srgb, var(--nova-chat-footer-bg) 92%, transparent);
+  box-shadow: 0 -12px 32px -24px rgb(0 0 0 / 56%), inset 0 1px 0 var(--nova-glass-nav-highlight);
+}
+.nova-chat-surface .nova-chat-input {
+  border-radius: var(--nova-radius-md);
+}
+.nova-chat-surface .nova-message-bubble-in {
+  border-radius: var(--nova-radius-xl);
+  border-end-start-radius: var(--nova-radius-xs);
+}
+.nova-chat-surface .nova-message-bubble-out {
+  border-radius: var(--nova-radius-xl);
+  border-end-end-radius: var(--nova-radius-xs);
+}
+@media (max-width: 380px) {
+  .nova-chat-list-screen .nova-chat-list-row { gap: 0.625rem; padding: 0.625rem; }
+  .nova-chat-header > .nova-glass-surface { padding-inline: 0.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nova-chat-list-screen .nova-chat-list-row,
+  .nova-chat-header > .nova-glass-surface { transition: none !important; }
+}
+
+
+/* Mobile primary navigation: floating dock with a quiet active state. */
+.nova-primary-nav {
+  min-height: 3.5rem;
+  border: 1px solid var(--nova-border-color);
+  border-radius: var(--nova-radius-lg);
+  background:
+    linear-gradient(145deg, var(--nova-glass-nav-highlight), transparent 58%),
+    color-mix(in srgb, var(--nova-surface) 86%, transparent);
+  box-shadow:
+    0 18px 44px -22px rgb(0 0 0 / 66%),
+    inset 0 1px 0 var(--nova-glass-nav-highlight);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+}
+.nova-primary-nav button[aria-current="page"] {
+  border-color: color-mix(in srgb, var(--nova-accent-color) 30%, transparent);
+  background:
+    radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--nova-accent-color) 22%, transparent), transparent 74%);
+}
+@media (max-width: 380px) {
+  .nova-primary-nav { padding: 0.25rem; }
+  .nova-primary-nav button { border-radius: var(--nova-radius-sm); }
+}
+
+/* Keep the onboarding root paint above utility-class background declarations.
+   The wizard is mounted as a full-screen layer, so its canvas must switch
+   with the document theme even when utility CSS is emitted later. */
+html[data-theme='light'] body .nova-onboarding-wizard {
+  background-color: var(--nova-canvas) !important;
+  color: var(--nova-text-primary) !important;
+}
+html[data-theme='dark'] body .nova-onboarding-wizard {
+  background-color: var(--nova-canvas) !important;
+  color: var(--nova-text-primary) !important;
+}
+
+
+/* This is the first-declared layer, so its important declarations outrank
+   Tailwind utilities and later layers. Set the complete background shorthand:
+   legacy background utilities may otherwise keep a dark paint on the root. */
+@layer onboarding-important {
+  html[data-theme='light'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
+    background: var(--nova-canvas) !important;
+    background-color: var(--nova-canvas) !important;
+    color: var(--nova-text-primary) !important;
+    color-scheme: light;
+  }
+  html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
+    background: var(--nova-canvas) !important;
+    background-color: var(--nova-canvas) !important;
+    color: var(--nova-text-primary) !important;
+    color-scheme: dark;
+  }
+  html[data-theme='light'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
+    color: var(--nova-text-primary) !important;
+  }
+  html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
+    color: var(--nova-text-primary) !important;
+  }
+}
+
+/* Anonymous Relay — amber-graphite, dashed contour, distinct from P2P chats. */
+.relay-shell {
+  --nova-accent-color: var(--relay-accent, #b45309);
+  --nova-accent-text: #fbbf24;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgb(180 83 9 / 10%), transparent 60%),
+    var(--relay-bg, #1a1712);
+}
+.relay-shell .rounded-2xl,
+.relay-shell .rounded-xl {
+  border-color: color-mix(in srgb, var(--relay-border, #d97706) 28%, transparent);
+}
+.relay-shell [data-testid="local-contacts-panel"] {
+  background: var(--relay-surface, #241f18);
+  border-bottom-style: dashed;
+}
+
+
+/* Compact geometry for the current NOVA four-tab Chats surface. */
+.nova-chat-list-screen .nova-chat-list-row {
+  --nova-list-row-radius: var(--nova-radius-md);
+  min-height: 72px;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--nova-list-row-radius);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 14%);
+}
+.nova-chat-list-screen .nova-primary-nav {
+  border-radius: var(--nova-radius-lg);
+  background: color-mix(in srgb, var(--nova-surface) 86%, transparent);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 24%), inset 0 1px 0 var(--nova-glass-nav-highlight);
+}
+.nova-chat-surface .nova-chat-input {
+  min-height: 44px;
+  border-radius: var(--nova-radius-md);
+}
+
+/* ==========================================================================
+   Messenger UI Kit (Community) — graphite & amber theme
+   Palette sampled from examples/mess_ui_kit_extracted:
+   dark  canvas #404040 · raised #474747 · sheet #595959 · dock #1a1a1a
+         accent #f4a135 · CTA #f15223 · text #cccccc / #959595 / #727272
+   light canvas #fafafa · raised #f5f5f5 · accent #f4a135 · CTA #f15223
+   ========================================================================== */
+
+html[data-theme='dark'] {
+  --nova-accent-color: #f4a135;
+  --nova-accent-text: #f4a135;
+  --nova-on-accent: #ffffff;
+  --nova-accent-gradient-from: #f4a135;
+  --nova-accent-gradient-to: #f4a135;
+  --nova-action-color: #f15223;
+  --nova-action-color-hover: #f4673c;
+  --nova-on-action: #ffffff;
+  --nova-danger-gradient-from: #f15223;
+  --nova-danger-gradient-to: #d9431a;
+
+  --nova-canvas: #3f3f3f;
+  --nova-surface: #404040;
+  --nova-surface-raised: #474747;
+  --nova-surface-high: #595959;
+  --nova-text-primary: #d9d9d9;
+  --nova-text-secondary: #a8a8a8;
+  --nova-text-subtle: #bdbdbd;
+  --nova-text-muted: #8c8c8c;
+  --nova-border-color: rgb(255 255 255 / 8%);
+  --nova-border-subtle: rgb(255 255 255 / 6%);
+  --nova-overlay-weak: rgb(255 255 255 / 4%);
+  --nova-overlay-medium: rgb(255 255 255 / 7%);
+  --nova-overlay-strong: rgb(255 255 255 / 12%);
+
+  --nova-field-bg: #474747;
+  --nova-field-bg-hover: #4f4f4f;
+  --nova-field-border: rgb(255 255 255 / 7%);
+  --nova-field-border-focus: #f4a135;
+  --nova-field-placeholder: #8c8c8c;
+  --nova-field-focus-ring: rgb(244 161 53 / 20%);
+
+  --nova-glass-nav-bg: #1a1a1a;
+  --nova-glass-nav-border: rgb(255 255 255 / 6%);
+  --nova-glass-nav-highlight: rgb(255 255 255 / 4%);
+
+  --nova-chat-shell-bg: #404040;
+  --nova-chat-sidebar-bg: #3a3a3a;
+  --nova-chat-header-bg: #404040;
+  --nova-chat-subbar-bg: #3a3a3a;
+  --nova-chat-canvas-bg: #404040;
+  --nova-chat-footer-bg: #404040;
+  --nova-chat-sender-shadow: 0 0 0 transparent;
+
+  --color-primary: #f4a135;
+  --color-accent: #f4a135;
+  --color-info: #f4a135;
+  --color-info-dark: #e08a1f;
+
+  --text-strong: #e0e0e0;
+  --text-soft: #a8a8a8;
+  --text-control-primary: #e0e0e0;
+  --text-control-secondary: #a8a8a8;
+  --bg-white: #404040;
+  --bg-weak: #474747;
+  --bg-soft: #595959;
+  --bg-screen: #3f3f3f;
+  --stroke-soft: rgb(255 255 255 / 8%);
+  --static-black: #1a1a1a;
+
+  --c-primary: #f4a135;
+  --c-primary-soft: rgb(244 161 53 / 16%);
+  --c-on-primary: #ffffff;
+  --bg-card: #404040;
+  --bg-field: #474747;
+  --bg-quote: #3a3a3a;
+  --text-primary: #e0e0e0;
+  --text-secondary: #a8a8a8;
+  --text-control: #e0e0e0;
+  --border-divider: rgb(255 255 255 / 6%);
+  --c-forward: #f4a135;
+  --c-online: #4ade80;
+  --c-badge: #f4a135;
+  --c-badge-muted: #8c8c8c;
+  --c-bubble-own: #f4a135;
+  --c-danger: #ff6b4a;
+
+  --c-name-1: #f4a135;
+  --c-name-2: #fbbf24;
+  --c-name-3: #86efac;
+  --c-name-4: #c4b5fd;
+  --c-name-5: #fda4af;
+  --c-name-6: #fdba74;
+  --c-name-7: #cbd5e1;
+  --c-name-8: #a8a29e;
+
+  --c-icon-1: #f4a135;
+  --c-icon-2: #fbbf24;
+  --c-icon-3: #86efac;
+  --c-icon-4: #c4b5fd;
+
+  --bg-app: #3f3f3f;
+  --bg-surface: #404040;
+  --bg-surface-2: #474747;
+  --bg-hover: #4f4f4f;
+  --bg-pressed: #595959;
+  --bg-overlay: rgb(0 0 0 / 58%);
+  --text-tertiary: #8c8c8c;
+  --text-disabled: #6f6f6f;
+  --text-on-accent: #ffffff;
+  --text-link: #f4a135;
+  --border: rgb(255 255 255 / 8%);
+  --border-strong: rgb(255 255 255 / 16%);
+  --focus-ring: #f4a135;
+  --accent: #f4a135;
+  --accent-hover: #f6ad4b;
+  --accent-soft: rgb(244 161 53 / 16%);
+  --danger: #ff6b4a;
+  --danger-soft: #4a2418;
+  --success: #4ade80;
+  --success-soft: #1f3a2a;
+  --warning: #f4a135;
+  --warning-soft: #45351c;
+
+  --bubble-in-bg: #474747;
+  --bubble-in-text: #cccccc;
+  --bubble-out-bg: #f4a135;
+  --bubble-out-text: #ffffff;
+  --bubble-out-border: #f4a135;
+  --bubble-meta: #ffe9c7;
+  --unread-badge-bg: #f4a135;
+  --unread-badge-text: #ffffff;
+  --online: #4ade80;
+
+  --chat-theme-default-from: #f4a135;
+  --chat-theme-default-to: #e8942a;
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 22%);
+  --shadow-2: 0 4px 12px rgb(0 0 0 / 28%);
+  --shadow-3: 0 8px 24px rgb(0 0 0 / 34%);
+  --shadow-4: 0 16px 48px rgb(0 0 0 / 42%);
+  --shadow-glass: 0 2px 8px rgb(0 0 0 / 24%);
+  --nova-elev-1: 0 1px 4px rgb(0 0 0 / 22%);
+  --nova-elev-2: 0 6px 18px rgb(0 0 0 / 28%);
+  --nova-elev-3: 0 12px 34px rgb(0 0 0 / 40%);
+  --nova-design-shadow-card: 0 8px 24px -18px rgb(0 0 0 / 45%);
+  --nova-design-shadow-accent: 0 8px 20px -12px rgb(241 82 35 / 40%);
+}
+
+html[data-theme='light'] {
+  --nova-accent-color: #f15223;
+  --nova-accent-text: #d96a12;
+  --nova-accent-gradient-from: #f4a135;
+  --nova-accent-gradient-to: #f4a135;
+  --nova-action-color: #f15223;
+  --nova-action-color-hover: #f4673c;
+  --nova-canvas: #fafafa;
+  --nova-surface: #ffffff;
+  --nova-surface-raised: #f5f5f5;
+  --nova-surface-high: #ebebeb;
+  --nova-text-primary: #2b2b2b;
+  --nova-text-secondary: #5c5c5c;
+  --nova-text-muted: #707070;
+  --nova-border-color: rgb(0 0 0 / 8%);
+  --nova-border-subtle: rgb(0 0 0 / 6%);
+  --nova-field-bg: #ffffff;
+  --nova-field-bg-hover: #ffffff;
+  --nova-field-border: rgb(0 0 0 / 7%);
+  --nova-field-border-focus: #f4a135;
+  --nova-field-focus-ring: rgb(244 161 53 / 18%);
+  --nova-glass-nav-bg: #ffffff;
+  --nova-glass-nav-border: rgb(0 0 0 / 6%);
+  --nova-chat-footer-bg: #fafafa;
+  --nova-chat-sender-shadow: 0 0 0 transparent;
+  --color-primary: #f4a135;
+  --color-accent: #f15223;
+  --color-info: #f4a135;
+  --c-primary: #f4a135;
+  --c-primary-soft: rgb(244 161 53 / 16%);
+  --c-badge: #f4a135;
+  --c-bubble-own: #f4a135;
+  --bg-app: #fafafa;
+  --bg-screen: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #f5f5f5;
+  --bg-hover: #ebebeb;
+  --bg-pressed: #e0e0e0;
+  --bg-card: #ffffff;
+  --bg-field: #f5f5f5;
+  --bg-quote: #f5f5f5;
+  --text-primary: #2b2b2b;
+  --text-secondary: #5c5c5c;
+  --text-tertiary: #707070;
+  --text-link: #d96a12;
+  --focus-ring: #f4a135;
+  --accent: #f15223;
+  --accent-hover: #e0461a;
+  --accent-soft: rgb(244 161 53 / 16%);
+  --bubble-in-bg: #f0f0f0;
+  --bubble-in-text: #2b2b2b;
+  --bubble-out-bg: #f4a135;
+  --bubble-out-text: #ffffff;
+  --bubble-meta: #fff3e0;
+  --unread-badge-bg: #f4a135;
+  --unread-badge-text: #ffffff;
+  --chat-theme-default-from: #f4a135;
+  --chat-theme-default-to: #e8942a;
+  --nova-chat-shell-bg: #fafafa;
+  --nova-chat-sidebar-bg: #f5f5f5;
+  --nova-chat-header-bg: #fafafa;
+  --nova-chat-subbar-bg: #f5f5f5;
+  --nova-chat-canvas-bg: #fafafa;
+}
+/* Flat graphite canvas instead of the old obsidian gradient. */
+html[data-theme='dark'] body {
+  background-color: #3f3f3f;
+  background-image: none;
+}
+
+/* Flat surfaces: the kit uses solid fills and almost no glass. */
+html[data-theme='dark'] .nova-glass-surface,
+html[data-theme='light'] .nova-glass-surface {
+  background: var(--nova-surface);
+  border-color: var(--nova-border-subtle);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-theme='dark'] .nova-glass-nav {
+  background: #1a1a1a;
+  border-color: transparent;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 35%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-theme='light'] .nova-glass-nav {
+  background: #ffffff;
+  border-color: rgb(0 0 0 / 6%);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 10%);
+}
+
+/* Chat list: flat full-width rows with alternating graphite stripes. */
+html[data-theme='dark'] .nova-chat-list-screen,
+html[data-theme='light'] .nova-chat-list-screen {
+  background: var(--nova-canvas);
+}
+
+html[data-theme='dark'] .nova-chat-list-screen {
+  --nova-list-row-gap: 0px;
+}
+
+html[data-theme='dark'] .nova-chats-header {
+  background: var(--nova-canvas) !important;
+  border-bottom-color: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row {
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid rgb(255 255 255 / 5%);
+  background: transparent;
+  box-shadow: none;
+  padding: 12px 16px;
+  transform: none !important;
+}
+
+html[data-theme='dark'] .nova-chat-list-screen :where(div):has(> .nova-chat-list-row):nth-child(even) > .nova-chat-list-row {
+  background: #454545;
+}
+
+html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row:hover,
+html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row[aria-selected='true'],
+html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row[data-active='true'] {
+  background: #4d4d4d;
+  border-color: rgb(255 255 255 / 5%);
+  box-shadow: none;
+}
+
+/* The outer search wrapper owns the only field surface and 10px radius.
+   Keep this inner icon/input row transparent to avoid a nested capsule. */
+html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div,
+html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 4px 8px;
+  gap: 8px;
+  box-shadow: none;
+}
+
+html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div > span:first-child {
+  background: transparent !important;
+  color: #d9d9d9 !important;
+  width: 28px;
+  height: 28px;
+}
+
+html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] input::placeholder {
+  color: #d0d0d0;
+}
+
+html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div > span:first-child {
+  background: transparent !important;
+  color: var(--text-tertiary) !important;
+  width: 28px;
+  height: 28px;
+}
+/* Message bubbles: flat #474747 incoming, amber outgoing. */
+html[data-theme='dark'] .nova-message-bubble-in {
+  background: #474747;
+  border: 0;
+  border-radius: 16px;
+  border-end-start-radius: 4px;
+  box-shadow: none;
+  color: #cccccc;
+}
+
+html[data-theme='dark'] .nova-message-bubble-out {
+  background: #f4a135;
+  border: 0;
+  border-radius: 16px;
+  border-end-end-radius: 4px;
+  box-shadow: none;
+  color: #1a1a1a;
+}
+
+html[data-theme='light'] .nova-message-bubble-in {
+  background: #f0f0f0;
+  border: 0;
+  border-radius: 16px;
+  border-end-start-radius: 4px;
+  box-shadow: none;
+}
+
+html[data-theme='light'] .nova-message-bubble-out {
+  background: #f4a135;
+  border: 0;
+  border-radius: 16px;
+  border-end-end-radius: 4px;
+  box-shadow: none;
+  color: #1a1a1a;
+}
+
+/* Composer: flat bar with a pill input. */
+html[data-theme='dark'] .nova-chat-composer,
+html[data-theme='dark'] .chat-composer,
+html[data-theme='dark'] .nova-composer-shell,
+html[data-theme='dark'] .nova-chat-surface .nova-chat-composer,
+html[data-theme='dark'] .nova-chat-surface .chat-composer,
+html[data-theme='dark'] .nova-chat-surface .nova-composer-shell {
+  background: #404040;
+  border-top-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-theme='dark'] .nova-chat-input,
+html[data-theme='dark'] .nova-chat-surface .nova-chat-input {
+  background: #474747 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+
+html[data-theme='dark'] .nova-chat-input:focus-within {
+  border-color: transparent !important;
+  box-shadow: 0 0 0 2px rgb(244 161 53 / 45%) !important;
+}
+
+/* Chat header: flat bar with amber contact name. */
+html[data-theme='dark'] .nova-chat-header > .nova-glass-surface {
+  background: #404040;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-theme='dark'] .nova-chat-header [data-testid="chat-header-name"] {
+  color: #f4a135;
+}
+
+/* Primary CTA: solid orange-red rounded rectangle from the kit. */
+.nova-action-cta {
+  background: #f15223 !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px -12px rgb(241 82 35 / 55%) !important;
+}
+
+.nova-action-cta:hover:not(:disabled) {
+  background: #f4673c !important;
+  filter: none;
+}
+
+/* Avatar rings follow the selected accent across themes and presets. */
+.nova-avatar-ring {
+  outline: 2px solid var(--nova-accent-color);
+  outline-offset: 2px;
+  border-radius: 9999px;
+}
+
+/* Mobile dock: dark #1a1a1a bar, amber active icon. */
+.nova-primary-nav {
+  background: #1a1a1a;
+  border: 1px solid rgb(255 255 255 / 6%);
+  border-radius: 20px;
+  padding: 6px;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 35%);
+}
+
+.nova-primary-nav button[aria-current="page"] {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: #f4a135 !important;
+}
+
+.nova-primary-nav button[aria-current="page"] svg {
+  filter: none !important;
+}
+
+.nova-primary-nav button:not([aria-current="page"]) {
+  color: var(--text-tertiary) !important;
+}
+
+html[data-theme='light'] .nova-primary-nav {
+  background: #ffffff;
+  border-color: rgb(0 0 0 / 6%);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 12%);
+}
+
+html[data-theme='light'] .nova-primary-nav button:not([aria-current="page"]) {
+  color: var(--text-tertiary) !important;
+}
+
+/* Onboarding wizard follows the graphite canvas. */
+html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
+  background: #3f3f3f !important;
+  background-color: #3f3f3f !important;
+  color: #d9d9d9 !important;
+}
+
+html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
+  color: #e6e6e6 !important;
+}
+
+/* Keep the onboarding root paint in the UI Kit palette (same layer as above,
+   declared later so it wins). */
+@layer onboarding-important {
+  html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
+    background: #3f3f3f !important;
+    background-color: #3f3f3f !important;
+    color: #d9d9d9 !important;
+  }
+  html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
+    color: #e6e6e6 !important;
+  }
+}
+
+/* Normal chat rows (data-testid chat-row-*) become flat kit list rows. */
+html[data-theme='dark'] .nova-chat-list-screen > div:has([data-testid^="chat-row-"]) {
+  padding-left: 0;
+  padding-right: 0;
+  padding-top: 0;
+}
+
+html[data-theme='dark'] .nova-chat-list-screen > div:has([data-testid^="chat-row-"]) > div + div {
+  margin-top: 0;
+}
+
+html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]) {
+  border-radius: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgb(255 255 255 / 5%) !important;
+  background: #404040 !important;
+  box-shadow: none !important;
+  padding: 12px 16px !important;
+}
+
+html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):nth-child(even) {
+  background: #454545 !important;
+}
+
+html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):hover,
+html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):focus-visible {
+  background: #4d4d4d !important;
+}
+
+/* Round chat-row avatars with the active theme accent. */
+html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]) > div:first-child > div {
+  border-radius: 9999px !important;
+  outline: 2px solid var(--nova-accent-color);
+  outline-offset: 2px;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Search input sits transparently inside the grey pill. */
+html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar"] {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar"] {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Dock buttons are borderless; only the active icon is amber. */
+.nova-primary-nav button {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* FAB is the round light button with a dark plus, as in the kit. */
+html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-mobile-fab"] {
+  background: #d9d9d9 !important;
+  color: #1a1a1a !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 35%) !important;
+}
+
+html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-mobile-fab"] {
+  background: #ffffff !important;
+  color: #2b2b2b !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 14%) !important;
+}
+
+/* The chats search input is borderless inside the grey pill. */
+html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] input {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #e6e6e6 !important;
+}
+
+html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] input {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--nova-text-primary) !important;
+}
+
+/* Chat canvas: the kit uses a flat graphite canvas without ambient wallpaper. */
+/* Hide only the chat canvas wallpaper; keep nested wallpaper-picker
+   previews visible when the modal is rendered inside ChatScreen. */
+html[data-theme='dark'] .nova-chat-surface > [data-wallpaper-root] {
+  display: none;
+}
+
+html[data-theme='dark'] .nova-chat-surface {
+  background: #404040;
+}
+
+html[data-theme='light'] .nova-chat-input {
+  background: #f0f0f0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+
+/* Composer floating buttons in the kit are round white chips on dark canvas. */
+html[data-theme='dark'] .nova-chat-composer button:not(.nova-action-cta),
+html[data-theme='dark'] .nova-chat-surface .nova-chat-composer button:not(.nova-action-cta) {
+  border-radius: 9999px;
+}
+
+/* ==========================================================================
+   Second pass — screens from the full Messenger UI Kit (Chat / Call tabs,
+   calls log, call overlay, chat rows, composer, profile tabs).
+   Same graphite & amber palette as above.
+   ========================================================================== */
+
+/* Segmented Chat | Call switch from the kit. */
+.nova-list-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 4px 16px 10px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--nova-surface-raised);
+  flex-shrink: 0;
+  flex: 0 0 auto;
+}
+html[data-theme='dark'] .nova-list-switch { background: #474747; }
+html[data-theme='light'] .nova-list-switch { background: #f0f0f0; }
+.nova-list-switch button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nova-text-secondary);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+html[data-theme='dark'] .nova-list-switch button[aria-selected='true'] {
+  background: #595959;
+  color: #f2f2f2;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 28%);
+}
+html[data-theme='light'] .nova-list-switch button[aria-selected='true'] {
+  background: #ffffff;
+  color: #2b2b2b;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+}
+
+/* Calls log (Call.png from the kit): flat rows with chevron. */
+.nova-call-list { background: var(--nova-canvas); }
+.nova-call-row {
+  border: 0;
+  border-bottom: 1px solid var(--nova-border-subtle);
+  border-radius: 0;
+  background: transparent;
+}
+.nova-call-row:hover { background: var(--nova-overlay-weak); }
+.nova-call-row-meta { color: var(--nova-text-secondary); }
+.nova-call-row-meta svg { color: #4ade80; }
+.nova-call-row-meta.is-missed,
+.nova-call-row-meta.is-missed svg { color: #ff6b4a; }
+
+/* Full-screen call overlay: blurred photo + centred avatar + three controls. */
+.nova-call-overlay { background: #232323; color: #ffffff; }
+.nova-call-backdrop { opacity: 0.55; }
+.nova-call-scrim {
+  background: linear-gradient(180deg, rgb(26 26 26 / 55%) 0%, rgb(26 26 26 / 72%) 55%, rgb(26 26 26 / 94%) 100%);
+}
+.nova-call-name { color: #ffffff; }
+.nova-call-status { color: rgb(255 255 255 / 74%); }
+.nova-call-control {
+  border: 0;
+  background: rgb(255 255 255 / 16%);
+  color: #ffffff;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.nova-call-control.is-on { background: rgb(255 255 255 / 28%); }
+.nova-call-end { border: 0; background: #ff4d3d; }
+.nova-call-end:hover { background: #ff6153; }
+
+/* Chat list rows: plain flat rows with dividers (no stripes), chevron on the right. */
+html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]),
+html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):nth-child(even) {
+  background: #404040 !important;
+  border-bottom: 1px solid rgb(255 255 255 / 6%) !important;
+  padding: 12px 16px !important;
+}
+html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]) {
+  background: #ffffff !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgb(0 0 0 / 7%) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 12px 16px !important;
+}
+html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):nth-child(even) {
+  background: #ffffff !important;
+}
+
+/* The inline archive/pin chips are replaced by the row chevron; actions stay on swipe. */
+.nova-row-quick-action { display: none !important; }
+.nova-row-chevron { display: block; flex-shrink: 0; }
+
+/* Hide the one-time swipe hint banner: the kit rows stay clean. */
+.nova-chat-list-screen [data-testid="folder-tabs"] + div { display: none !important; }
+
+/* Profile tabs: underlined segments like Chat | Call | Files in the kit. */
+[data-testid="profile-tabs"] button {
+  flex: 0 0 auto !important;
+  flex-direction: row !important;
+  gap: 4px;
+  min-height: 40px !important;
+  padding: 8px 10px !important;
+  border: 0 !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--nova-text-secondary) !important;
+  font-size: 13px !important;
+}
+[data-testid="profile-tabs"] button[aria-pressed="true"] {
+  border-bottom-color: var(--nova-accent-text, var(--nova-accent-color)) !important;
+  color: var(--nova-accent-text, var(--nova-accent-color)) !important;
+}
+[data-testid="profile-tabs"] button span {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+/* Composer on phones: pill input + round send + round amber attach button. */
+@media (max-width: 1023px) {
+  .nova-chat-composer { padding: 8px 12px 10px !important; }
+  [data-testid="chat-composer-row"] { gap: 8px; align-items: center; }
+  [data-testid="chat-composer-row"] > button:nth-of-type(1) { display: none !important; }
+  [data-testid="chat-composer-row"] > .nova-chat-input { order: 1; min-height: 44px; padding-left: 16px; padding-right: 6px; }
+  [data-testid="chat-composer-row"] > div.relative { order: 2; }
+  [data-testid="chat-composer-row"] > button:nth-of-type(2) {
+    order: 3;
+    background: #f4a135 !important;
+    color: #1a1a1a !important;
+    border: 0 !important;
+    box-shadow: 0 6px 16px -8px rgb(244 161 53 / 65%) !important;
+  }
+  [data-testid="chat-composer-row"] .nova-chat-input textarea { font-size: 15px; }
+  [data-testid="chat-composer-row"] .nova-chat-input button { color: #b5b5b5; }
+  .nova-chat-composer .nova-action-cta { width: 44px !important; height: 44px !important; border-radius: 9999px !important; }
+}
+
+/* Outgoing amber bubble: dark ink for every nested label, graphite link card. */
+.nova-message-bubble-out {
+  --nova-text-primary: #1a1a1a;
+  --nova-text-secondary: #2b2114;
+  --nova-text-tertiary: #3a2c18;
+  --nova-text-muted: #3a2c18;
+  --text-primary: #1a1a1a;
+  --text-secondary: #2b2114;
+  --text-tertiary: #3a2c18;
+  --text-disabled: #3a2c18;
+  --bubble-meta: #2b2114;
+}
+html[data-theme='dark'] .nova-message-bubble-out .nova-link-preview {
+  --nova-text-primary: #e6e6e6;
+  --nova-text-secondary: #b5b5b5;
+  --nova-text-muted: #b0b0b0;
+  --nova-border: #5a5a5a;
+  --nova-surface-raised: #3a3a3a;
+}
+html[data-theme='light'] .nova-message-bubble-out .nova-link-preview {
+  --nova-text-primary: #2b2b2b;
+  --nova-text-secondary: #5c5c5c;
+  --nova-text-muted: #707070;
+  --nova-border: #d9d9d9;
+  --nova-surface-raised: #f5f5f5;
+}
+
+/* One clean input focus: no inner/outer double ring. */
+.nova-chat-input:focus-within {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.nova-chat-composer textarea:focus,
+.nova-chat-composer textarea:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* ==========================================================================
+   Second pass — round 2: profile edit screen, call picker (Call_Create),
+   contact-list modal rows and onboarding polish.
+   ========================================================================== */
+
+/* Round grey back button used in kit screen headers. */
+.nova-round-back {
+  border: 0;
+  background: #d6d6d6;
+  color: #2b2b2b;
+}
+html[data-theme='light'] .nova-round-back { background: #e6e6e6; color: #2b2b2b; }
+
+/* Profile edit screen (Profile.png from the kit). */
+.nova-profile-edit-header { background: var(--bg-app); }
+.nova-profile-edit-label {
+  color: var(--text-tertiary);
+  letter-spacing: 0.06em;
+}
+.nova-profile-edit-input {
+  color: var(--text-primary);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding-left: 0;
+  padding-right: 0;
+  background: transparent;
+}
+.nova-profile-edit-input:focus,
+.nova-profile-edit-input:focus-visible {
+  border-bottom-color: #f4a135;
+  outline: none;
+  box-shadow: none;
+}
+.nova-profile-edit-input::placeholder { color: var(--text-tertiary); }
+.nova-avatar-pencil {
+  border: 0;
+  background: #f4a135;
+  box-shadow: 0 6px 16px -8px rgb(244 161 53 / 70%);
+}
+
+/* Call picker full-screen sheet (Call_Create from the kit). */
+.nova-call-picker { background: var(--bg-app); }
+html[data-theme='dark'] .nova-call-picker { background: #3f3f3f; }
+.nova-call-picker-search { background: var(--nova-surface-raised); }
+html[data-theme='dark'] .nova-call-picker-search { background: #595959; }
+.nova-call-new-icon {
+  background: var(--nova-accent-color);
+  color: #1a1a1a;
+}
+.nova-contact-dot.is-online { background: #4ade80; }
+.nova-contact-dot.is-busy { background: #ff6b4a; }
+.nova-contact-state.is-online { color: #4ade80; }
+.nova-contact-state.is-busy { color: #ff6b4a; }
+.nova-call-row-meta svg { color: #4ade80; }
+
+/* Contact-list rows inside the "New dialog" modal (Chat_Create from the kit). */
+[data-testid="new-conversation-dialog"] {
+  border-radius: 22px;
+  padding: 16px;
+}
+[data-testid="new-conversation-dialog"] .space-y-2 > button {
+  position: relative;
+  border: 0 !important;
+  border-bottom: 1px solid var(--nova-border-subtle) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 12px 2px !important;
+}
+[data-testid="new-conversation-dialog"] .space-y-2 > button::after {
+  content: '›';
+  margin-left: auto;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--nova-text-tertiary);
+}
+[data-testid="new-conversation-dialog"] .space-y-2 > button:hover {
+  background: var(--nova-overlay-weak) !important;
+}
+[data-testid="new-conversation-dialog"] .space-y-2 > button > span:first-child {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 9999px !important;
+}
+
+/* Onboarding: pill fields and larger kit-style CTAs. */
+body [data-testid='onboarding-wizard'] :where(input, textarea) {
+  border-radius: 14px !important;
+}
+body [data-testid='onboarding-wizard'] .nova-action-cta {
+  min-height: 52px;
+}
+
+/* Call picker search: single clean pill without the inner input box. */
+.nova-call-picker-search input {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  color: var(--text-primary) !important;
+}
+.nova-call-picker-search input:focus,
+.nova-call-picker-search input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+/* Profile edit: override generic input chrome — underline fields like the kit. */
+.nova-profile-edit .nova-profile-edit-input {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  color: var(--text-primary) !important;
+  min-height: 0 !important;
+  font-size: 16px !important;
+}
+.nova-profile-edit .nova-profile-edit-input:focus,
+.nova-profile-edit .nova-profile-edit-input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid #f4a135 !important;
+  border-radius: 0 !important;
+}
+.nova-profile-edit .nova-profile-edit-input::placeholder { color: var(--text-tertiary) !important; }
+.nova-profile-edit .nova-profile-edit-label {
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  color: var(--text-tertiary) !important;
+  margin: 0 !important;
+  text-transform: uppercase;
+}
+.nova-profile-edit .nova-avatar-pencil {
+  border: 3px solid var(--bg-app) !important;
+  color: #1a1a1a !important;
+}
+.nova-profile-edit h2.nova-profile-edit-label { margin-bottom: 12px !important; }
+
+/* Outgoing amber bubble: every nested label inherits the light ink. */
+.nova-message-bubble-out :where(span, p, time, small, strong, em, a, div):not(.nova-link-preview *) {
+  color: inherit !important;
+}
+
+/* Onboarding fields: one amber ring on focus, no double outline. */
+body [data-testid='onboarding-wizard'] :where(input, textarea):focus-visible {
+  outline: none !important;
+}
+body [data-testid='onboarding-wizard'] :where(input, textarea):focus {
+  border-color: #f4a135 !important;
+  box-shadow: 0 0 0 1px #f4a135 !important;
+}
+
+/* Outgoing amber bubble: keep small labels fully opaque so they stay readable. */
+.nova-message-bubble-out :where(span, p, time, small, strong, em, a):not(.nova-link-preview *) {
+  color: inherit !important;
+  opacity: 1 !important;
+}
+
+/* Search pill used on Channels, Movies and Settings: same look as the chat list. */
+.nova-search-pill {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  border: 0 !important;
+  border-radius: var(--nova-radius-md, 10px) !important;
+  padding: 4px 16px !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+  background: #595959 !important;
+  box-shadow: none !important;
+}
+html[data-theme='light'] .nova-search-pill {
+  background: #ffffff !important;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 6%) !important;
+}
+.nova-search-pill:focus-within {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.nova-search-pill input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  height: auto !important;
+  padding: 0 !important;
+  font-size: 14px !important;
+  color: #e6e6e6 !important;
+}
+html[data-theme='light'] .nova-search-pill input { color: var(--nova-text-primary) !important; }
+.nova-search-pill input::placeholder { color: #d0d0d0 !important; opacity: 1 !important; }
+html[data-theme='light'] .nova-search-pill input::placeholder { color: var(--text-tertiary) !important; }
+
+/* The channel-list search icon is absolutely positioned; preserve its input gutter. */
+.nova-search-pill input.nova-channel-list-search-input { padding-left: 36px !important; }
+
+/* Profile tabs fit on a 390px phone without a cut-off tab. */
+[data-testid="profile-tabs"] button {
+  padding: 8px 5px !important;
+  gap: 3px !important;
+  font-size: 12px !important;
+}
+
+
+/* Final semantic palette guard.
+   Legacy UI-kit rules above still contain graphite/amber literals; keep the
+   app canvas and onboarding root on the canonical Obsidian-Crimson tokens. */
+html[data-theme='dark'] {
+  --nova-canvas: #0c0a09;
+  --nova-surface: #1c1917;
+  --nova-surface-raised: #292524;
+  --nova-surface-high: #292524;
+  --nova-text-primary: #f5f5f4;
+  --nova-text-secondary: #d6d3d1;
+  --nova-text-subtle: #a8a29e;
+  --nova-text-muted: #a8a29e;
+  --bg-screen: #0c0a09;
+  --bg-app: #0c0a09;
+  --bg-card: #1c1917;
+  --bg-white: #1c1917;
+  --bg-weak: #292524;
+  --text-primary: #f5f5f4;
+  --text-strong: #f5f5f4;
+  --text-control-primary: #f5f5f4;
+}
+html[data-theme='light'] {
+  --nova-canvas: #fafaf9;
+  --nova-surface: #ffffff;
+  --nova-surface-raised: #f5f5f4;
+  --nova-surface-high: #f5f5f4;
+  --nova-text-primary: #1c1917;
+  --nova-text-secondary: #57534e;
+  --nova-text-subtle: #78716c;
+  --nova-text-muted: #78716c;
+  --bg-screen: #fafaf9;
+  --bg-app: #fafaf9;
+  --bg-card: #ffffff;
+  --bg-white: #ffffff;
+  --bg-weak: #f5f5f4;
+  --text-primary: #1c1917;
+  --text-strong: #1c1917;
+  --text-control-primary: #1c1917;
+}
+html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard,
+html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
+  background-color: #0c0a09 !important;
+  color: #f5f5f4 !important;
+}
+html[data-theme='light'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard,
+html[data-theme='light'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
+  background-color: #fafaf9 !important;
+  color: #1c1917 !important;
+}
+
+
+/* Canonical component-level palette overrides.
+   The legacy Messenger UI Kit contains literal amber/graphite declarations;
+   semantic variables alone cannot override those declarations. */
+html[data-theme='dark'],
+html[data-theme='light'] {
+  --accent: var(--nova-accent-color);
+  --accent-hover: var(--nova-accent-gradient-from);
+  --accent-soft: var(--nova-accent-soft, rgb(136 19 55 / 16%));
+  --color-primary: var(--nova-accent-color);
+  --color-accent: var(--nova-accent-color);
+  --c-primary: var(--nova-accent-color);
+  --c-primary-soft: var(--nova-accent-soft, rgb(136 19 55 / 16%));
+  --text-link: var(--nova-accent-text, var(--nova-accent-color));
+  --focus-ring: var(--nova-focus-ring, #ff5252);
+  --bubble-out-bg: var(--nova-bubble-out-from, #9f1239);
+  --bubble-out-border: var(--nova-bubble-out-edge, #e11d48);
+  --chat-theme-default-from: var(--nova-bubble-out-from, #9f1239);
+  --chat-theme-default-to: var(--nova-bubble-out-to, #4c0519);
+  --nova-action-color: var(--nova-accent-color);
+  --nova-action-color-hover: var(--nova-accent-gradient-from);
+}
+html[data-theme='dark'] {
+  --bg-surface: #1c1917;
+  --bg-surface-2: #292524;
+  --bg-hover: #292524;
+  --bg-pressed: #3a3030;
+  --bg-card: #1c1917;
+  --bg-field: #1c1917;
+  --bg-quote: #292524;
+  --bubble-in-bg: #292524;
+  --bubble-out-bg: #9f1239;
+  --bubble-out-text: #fff1f2;
+  --unread-badge-bg: #881337;
+}
+html[data-theme='light'] {
+  --bg-surface: #ffffff;
+  --bg-surface-2: #f5f5f4;
+  --bg-hover: #f5f5f4;
+  --bg-pressed: #e7e5e4;
+  --bg-card: #ffffff;
+  --bg-field: #ffffff;
+  --bg-quote: #f5f5f4;
+  --bubble-in-bg: #f5f5f4;
+  --bubble-out-bg: #881337;
+  --bubble-out-text: #fff1f2;
+  --unread-badge-bg: #881337;
+}
+.nova-action-cta,
+.nova-action-cta:hover:not(:disabled) {
+  background: var(--nova-accent-color) !important;
+  background-image: linear-gradient(135deg, var(--nova-accent-gradient-from, #b61b45), var(--nova-accent-gradient-to, #881337)) !important;
+  color: #fff1f2 !important;
+  box-shadow: 0 8px 20px -12px rgb(136 19 55 / 48%) !important;
+}
+.nova-primary-nav {
+  background: var(--nova-glass-nav-bg) !important;
+  border-color: var(--nova-glass-nav-border) !important;
+}
+.nova-primary-nav button[aria-current='page'],
+.nova-primary-nav button[aria-selected='true'] {
+  color: var(--nova-accent-text, #ff5252) !important;
+}
+.nova-primary-nav button[aria-current='page'] :is(svg, span),
+.nova-primary-nav button[aria-selected='true'] :is(svg, span) {
+  color: inherit !important;
+}
+.nova-search-pill {
+  background: var(--nova-surface-raised) !important;
+  color: var(--nova-text-primary) !important;
+}
+html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div {
+  color: var(--nova-text-primary) !important;
+}
+html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row,
+html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]),
+html[data-theme='dark'] .nova-chat-surface,
+html[data-theme='dark'] .nova-chat-composer,
+html[data-theme='dark'] .chat-composer,
+html[data-theme='dark'] .nova-composer-shell {
+  background-color: var(--nova-canvas) !important;
+}
+html[data-theme='dark'] .nova-message-bubble-in {
+  background: #292524 !important;
+  color: #e7e5e4 !important;
+}
+html[data-theme='dark'] .nova-message-bubble-out,
+html[data-theme='light'] .nova-message-bubble-out {
+  background: linear-gradient(135deg, #9f1239, #4c0519) !important;
+  border: 1px solid #e11d48 !important;
+  color: #fff1f2 !important;
+}
+.nova-avatar-ring,
+html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]) > div:first-child > div {
+  outline-color: var(--nova-accent-color) !important;
+}
+
+/* Final Obsidian-Crimson component sweep.
+   The original UI-kit pass above contains hardcoded graphite/amber declarations.
+   Rebind those high-visibility chat controls to the semantic palette last. */
+html[data-theme='dark'] .nova-chat-header > .nova-glass-surface,
+html[data-theme='light'] .nova-chat-header > .nova-glass-surface {
+  background: var(--nova-chat-header-bg, var(--nova-surface)) !important;
+  border-color: var(--nova-border-subtle) !important;
+}
+html[data-theme='dark'] .nova-chat-header [data-testid="chat-header-name"],
+html[data-theme='light'] .nova-chat-header [data-testid="chat-header-name"] {
+  color: var(--nova-text-primary) !important;
+}
+html[data-theme='dark'] .nova-chat-composer,
+html[data-theme='dark'] .chat-composer,
+html[data-theme='dark'] .nova-composer-shell,
+html[data-theme='light'] .nova-chat-composer,
+html[data-theme='light'] .chat-composer,
+html[data-theme='light'] .nova-composer-shell {
+  background: var(--nova-chat-footer-bg, var(--nova-surface)) !important;
+  border-top-color: var(--nova-border-subtle) !important;
+  box-shadow: none !important;
+}
+html[data-theme='dark'] .nova-chat-input,
+html[data-theme='dark'] .nova-chat-surface .nova-chat-input,
+html[data-theme='light'] .nova-chat-input,
+html[data-theme='light'] .nova-chat-surface .nova-chat-input {
+  background: var(--nova-surface-raised) !important;
+  border: 1px solid var(--nova-border-subtle) !important;
+  border-radius: var(--nova-radius-md) !important;
+  color: var(--nova-text-primary) !important;
+  box-shadow: none !important;
+}
+html[data-theme='dark'] .nova-chat-input:focus-within,
+html[data-theme='light'] .nova-chat-input:focus-within {
+  border-color: var(--nova-accent-color) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--nova-accent-color) 38%, transparent) !important;
+}
+html[data-theme='dark'] [data-testid="chat-composer-row"] > button:nth-of-type(2),
+html[data-theme='light'] [data-testid="chat-composer-row"] > button:nth-of-type(2) {
+  background: linear-gradient(135deg, var(--nova-accent-gradient-from, #b61b45), var(--nova-accent-gradient-to, #881337)) !important;
+  border-color: var(--nova-accent-color) !important;
+  color: var(--nova-text-on-accent, #fff1f2) !important;
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--nova-accent-color) 70%, transparent) !important;
+}
+html[data-theme='dark'] .nova-action-cta,
+html[data-theme='light'] .nova-action-cta {
+  background: var(--nova-accent-color) !important;
+  background-image: linear-gradient(135deg, var(--nova-accent-gradient-from, #b61b45), var(--nova-accent-gradient-to, #881337)) !important;
+  color: var(--nova-text-on-accent, #fff1f2) !important;
+}
+html[data-theme='dark'] .nova-avatar-ring,
+html[data-theme='light'] .nova-avatar-ring {
+  outline-color: var(--nova-accent-color) !important;
+}
+.nova-profile-edit .nova-profile-edit-input:focus,
+.nova-profile-edit .nova-profile-edit-input:focus-visible {
+  border-bottom-color: var(--nova-accent-color) !important;
+}
+.nova-profile-edit .nova-avatar-pencil {
+  background: var(--nova-accent-color) !important;
+  color: var(--nova-text-on-accent, #fff1f2) !important;
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--nova-accent-color) 70%, transparent) !important;
+}
+body [data-testid='onboarding-wizard'] :where(input, textarea):focus {
+  border-color: var(--nova-accent-color) !important;
+  box-shadow: 0 0 0 1px var(--nova-accent-color) !important;
+}
+.nova-search-pill {
+  background: var(--nova-surface-raised) !important;
+  color: var(--nova-text-primary) !important;
+}
+.nova-search-pill input {
+  color: var(--nova-text-primary) !important;
+}
+.nova-search-pill input::placeholder {
+  color: var(--nova-text-muted) !important;
+}
+
+/* Keep the mobile Chats FAB in the selected Obsidian-Crimson accent.
+   The legacy Messenger UI Kit assigned a white button on the dark theme;
+   this final override makes the action follow every active Nova preset. */
+html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-mobile-fab"][aria-expanded="false"],
+html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-mobile-fab"][aria-expanded="false"] {
+  background: var(--nova-accent-color) !important;
+  background-image: linear-gradient(135deg, var(--nova-accent-gradient-from, #b61b45), var(--nova-accent-gradient-to, #881337)) !important;
+  border: 1px solid var(--nova-accent-color) !important;
+  border-radius: 9999px !important;
+  color: var(--nova-text-on-accent, #fff1f2) !important;
+  box-shadow:
+    0 8px 20px -12px color-mix(in srgb, var(--nova-accent-color) 58%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 18%) !important;
+}
+
+html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-mobile-fab"][aria-expanded="true"],
+html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-mobile-fab"][aria-expanded="true"] {
+  background: var(--nova-overlay-medium) !important;
+  background-image: none !important;
+  border: 1px solid var(--nova-border-subtle) !important;
+  border-radius: 9999px !important;
+  color: var(--nova-text-primary) !important;
+  box-shadow: 0 8px 20px -12px rgb(0 0 0 / 24%) !important;
+}
+
+/* Active in-chat search uses the input as its only raised surface.
+   The surrounding shell stays transparent so mobile widths don't show a
+   second framed panel nested around the field. */
+html[data-theme='dark'] .nova-chat-header > .nova-glass-surface[data-search-mode='active'],
+html[data-theme='light'] .nova-chat-header > .nova-glass-surface[data-search-mode='active'] {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* The search field is the sole framed surface. Reset browser/theme input
+   chrome that otherwise creates a second rounded rectangle inside it. */
+html[data-theme='dark'] .nova-chat-header [data-search-mode='active'] input[data-testid="chat-search-input"],
+html[data-theme='light'] .nova-chat-header [data-search-mode='active'] input[data-testid="chat-search-input"] {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+
+/* Lightweight Obsidian-Crimson modal motion. Animate only opacity/transform
+   so the Android WebView avoids expensive blur and layout work. */
+.nova-modal-backdrop {
+  background-color: rgb(0 0 0 / 78%) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(8px) !important;
+}
+.nova-modal-surface {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.nova-modal-enter {
+  animation: nova-modal-enter 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transform-origin: center;
+}
+@keyframes nova-modal-enter {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 @media (prefers-reduced-motion: reduce) {\n  .nova-modal-enter,\n  .nova-modal-backdrop {\n    animation: none !important;\n    transition: none !important;\n  }\n}
+\n\n/* Lightweight anchored chat-action menu motion. */\n.nova-chat-more-menu { animation: nova-chat-menu-enter 140ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }\n@keyframes nova-chat-menu-enter { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }\n
