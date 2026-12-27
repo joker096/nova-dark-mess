@@ -3647,6 +3647,7 @@ html[data-theme='light'] .nova-chat-input,
 html[data-theme='light'] .nova-chat-surface .nova-chat-input {
   background: var(--nova-surface-raised) !important;
   border: 1px solid var(--nova-border-subtle) !important;
+  border-radius: var(--nova-radius-md) !important;
   color: var(--nova-text-primary) !important;
   box-shadow: none !important;
 }
