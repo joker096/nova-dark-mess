@@ -996,6 +996,43 @@ async function main() {
       log(`dispatched native Android touch tap for ${testId}: ${JSON.stringify({ ...target, ...point, density: display.density })}`);
     };
 
+    const activateKeyboardTestId = async (testId) => {
+      const focused = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const control = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
+          if (!(control instanceof HTMLElement) || control.getAttribute('aria-disabled') === 'true' || control.disabled) return false;
+          control.focus({ preventScroll: true });
+          return document.activeElement === control;
+        })()`,
+      );
+      if (!focused) fail(`could not focus visible keyboard target for ${testId}`);
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchKeyEvent', {
+        type: 'keyDown',
+        key: 'Enter',
+        code: 'Enter',
+        windowsVirtualKeyCode: 13,
+        nativeVirtualKeyCode: 13,
+      });
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchKeyEvent', {
+        type: 'keyUp',
+        key: 'Enter',
+        code: 'Enter',
+        windowsVirtualKeyCode: 13,
+        nativeVirtualKeyCode: 13,
+      });
+      log(`dispatched keyboard Enter activation for ${testId}`);
+    };
+
     const setInputTestId = async (testId, value) => {
       const filled = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -2977,7 +3014,28 @@ async function main() {
         }
         log('Retrying wallpaper appearance with native Android input against the current visible menu item');
         await clickNativeTestId('chat-menu-appearance');
-        await waitForTestId('wallpaper-modal-dialog', 'wallpaper settings dialog after native Android touch', 10000);
+        try {
+          await waitForTestId('wallpaper-modal-dialog', 'wallpaper settings dialog after native Android touch', 3500);
+        } catch {
+          const menuItemStillVisible = await cdpEvaluate(
+            targets.webSocketDebuggerUrl,
+            visibleTestIdExpression('chat-menu-appearance'),
+          );
+          if (!menuItemStillVisible) {
+            const dialogOpenedAfterNativeTap = await cdpEvaluate(
+              targets.webSocketDebuggerUrl,
+              visibleTestIdExpression('wallpaper-modal-dialog'),
+            );
+            if (!dialogOpenedAfterNativeTap) {
+              log('Native wallpaper menu tap did not open the picker; reopening the menu for keyboard activation');
+              await clickTestId('chat-header-more-menu');
+              await waitForTestId('chat-menu-appearance', 'chat appearance menu item before keyboard activation', 5000);
+            }
+          }
+          log('Activating Chat appearance with keyboard Enter as an accessible fallback');
+          await activateKeyboardTestId('chat-menu-appearance');
+          await waitForTestId('wallpaper-modal-dialog', 'wallpaper settings dialog after keyboard activation', 10000);
+        }
       }
     }
     const wallpaperLayout = await cdpEvaluate(
