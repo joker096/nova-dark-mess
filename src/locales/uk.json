@@ -1836,7 +1836,13 @@
     "sendTestMessage": "Send test message",
     "session": "Session",
     "settings": "Group settings",
-    "you": "You"
+    "you": "You",
+    "minMembersAndName": "Потрібно вибрати щонайменше двох учасників і вказати назву групи",
+    "memberRemovedRotated": "Учасника видалено, ключ оновлено!",
+    "testMessageSent": "Повідомлення надіслано!",
+    "dataCopied": "Дані групи скопійовано!",
+    "imported": "Групу імпортовано!",
+    "invalidData": "Некоректні дані групи"
   },
   "groupCall": {
     "activeCall": "Group call",
