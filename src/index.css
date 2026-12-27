@@ -2299,14 +2299,19 @@ html[data-theme='light'] .nova-modal-surface {
 .nova-chat-list-screen [data-testid="chats-search-bar-container"] > .group {
   height: 48px;
   min-height: 48px;
-  border-radius: var(--nova-radius-md);
-  background: var(--nova-field-bg);
-  border: 1px solid var(--nova-field-border);
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 10%), 0 8px 22px -20px rgb(0 0 0 / 55%);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 4px 8px;
+}
+.nova-chat-list-screen [data-testid="chats-search-bar-container"] > .group:focus-within {
+  border-color: transparent;
+  box-shadow: none;
 }
 .nova-chat-list-screen [data-testid="chats-search-bar-container"]:focus-within {
   border-color: var(--nova-field-border-focus);
-  box-shadow: 0 0 0 3px var(--nova-field-focus-ring), inset 0 1px 2px rgb(0 0 0 / 10%);
+  box-shadow: 0 0 0 3px var(--nova-field-focus-ring), 0 7px 20px rgba(0, 0, 0, 0.16) !important;
 }
 .nova-chat-list-screen .nova-chat-list-row {
   min-width: 0;
@@ -2764,12 +2769,16 @@ html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row[data-active='
   box-shadow: none;
 }
 
-/* Search pill from the kit: grey capsule with a trailing magnifier. */
-html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div {
-  background: #595959;
-  border-radius: 999px;
-  padding: 4px 14px;
+/* The outer search wrapper owns the only field surface and 10px radius.
+   Keep this inner icon/input row transparent to avoid a nested capsule. */
+html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div,
+html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 4px 8px;
   gap: 8px;
+  box-shadow: none;
 }
 
 html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div > span:first-child {
@@ -2781,14 +2790,6 @@ html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-co
 
 html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] input::placeholder {
   color: #d0d0d0;
-}
-
-html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div {
-  background: #ffffff;
-  border-radius: 999px;
-  padding: 4px 14px;
-  gap: 8px;
-  box-shadow: 0 4px 14px rgb(0 0 0 / 6%);
 }
 
 html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div > span:first-child {
@@ -3588,9 +3589,11 @@ html[data-theme='light'] {
 .nova-primary-nav button[aria-selected='true'] :is(svg, span) {
   color: inherit !important;
 }
-.nova-search-pill,
-html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div {
+.nova-search-pill {
   background: var(--nova-surface-raised) !important;
+  color: var(--nova-text-primary) !important;
+}
+html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div {
   color: var(--nova-text-primary) !important;
 }
 html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row,

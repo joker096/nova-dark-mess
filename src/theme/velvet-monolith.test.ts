@@ -264,14 +264,42 @@ describe('Velvet Monolith geometry and density', () => {
     expect(finalSweep).not.toContain('#f4a135');
   });
 
+  it('uses one compact 10px Chats search surface instead of a nested pill', () => {
+    const outerStart = indexCss.indexOf("html[data-theme='dark'] [data-testid='chats-search-bar-container'],");
+    const outerEnd = indexCss.indexOf('}', outerStart);
+    const outerRule = indexCss.slice(outerStart, outerEnd);
+    expect(outerStart).toBeGreaterThanOrEqual(0);
+    expect(outerRule).toContain('border-radius: var(--nova-radius-md);');
+
+    const innerStart = indexCss.indexOf('.nova-chat-list-screen [data-testid="chats-search-bar-container"] > .group {');
+    const innerEnd = indexCss.indexOf('}', innerStart);
+    const innerRule = indexCss.slice(innerStart, innerEnd);
+    expect(innerStart).toBeGreaterThanOrEqual(0);
+    expect(innerRule).toContain('border: 0;');
+    expect(innerRule).toContain('border-radius: 0;');
+    expect(innerRule).toContain('background: transparent;');
+
+    const themeSelectors = [
+      "html[data-theme='dark'] .nova-chat-list-screen [data-testid=\"chats-search-bar-container\"] > div,",
+      "html[data-theme='light'] .nova-chat-list-screen [data-testid=\"chats-search-bar-container\"] > div {"
+    ];
+    const themedStart = indexCss.indexOf(themeSelectors[0]);
+    const themedEnd = indexCss.indexOf('}', themedStart);
+    const themedRule = indexCss.slice(themedStart, themedEnd);
+    expect(themedStart).toBeGreaterThanOrEqual(0);
+    expect(themedRule).toContain('border-radius: 0;');
+    expect(themedRule).toContain('background: transparent;');
+    expect(themedRule).not.toContain('999px');
+
+    const velvetStart = css.indexOf('.nova-chat-list-screen [data-testid="chats-search-bar-container"] > .group {');
+    const velvetEnd = css.indexOf('}', velvetStart);
+    const velvetRule = css.slice(velvetStart, velvetEnd);
+    expect(velvetStart).toBeGreaterThanOrEqual(0);
+    expect(velvetRule).toContain('border-radius: 0;');
+    expect(velvetRule).toContain('background: transparent;');
+  });
+
   it('uses compact theme-scoped search and low-elevation chat row styles', () => {
-    const searchStart = indexCss.indexOf('.nova-chat-list-screen [data-testid="chats-search-bar-container"] > .group');
-    const searchEnd = indexCss.indexOf('}', searchStart);
-    const searchRule = indexCss.slice(searchStart, searchEnd);
-    expect(searchStart).toBeGreaterThanOrEqual(0);
-    expect(searchRule).toContain('height: 48px;');
-    expect(searchRule).toContain('min-height: 48px;');
-    expect(searchRule).toContain('border-radius: var(--nova-radius-md);');
     expect(indexCss).toContain('box-shadow: 0 2px 8px rgb(0 0 0 / 14%);');
   });
 
