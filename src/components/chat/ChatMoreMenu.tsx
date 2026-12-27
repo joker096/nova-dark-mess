@@ -162,9 +162,10 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                 data-testid="chat-menu-appearance"
                 onClick={() => {
                   closeMenu();
-                  // Let the native tap finish against the menu before the full-screen
-                  // modal backdrop mounts beneath the same touch coordinates.
-                  window.setTimeout(() => setIsWallpaperModalOpen(true), 0);
+                  // Android may dispatch the synthesized click just after touch-end.
+                  // Keep the menu backdrop mounted until that tap has fully settled so
+                  // the newly mounted modal cannot immediately consume the same gesture.
+                  window.setTimeout(() => setIsWallpaperModalOpen(true), 120);
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
               >
