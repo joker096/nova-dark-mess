@@ -462,3 +462,22 @@ describe('Trackizer-inspired secondary screen surfaces', () => {
     expect(css).toContain('color-mix(in srgb, var(--nova-accent) 14%, var(--nova-surface-elevated))');
   });
 });
+
+
+describe('Trackizer-inspired channel and call surfaces', () => {
+  it('gives channel rows and channel search the shared raised surface', () => {
+    expect(css).toContain('[data-testid^="channel-list-row-"]');
+    expect(css).toContain('[data-testid="channel-list-screen"] .nova-search-pill');
+    expect(css).toContain('background: var(--nova-card-gradient) !important;');
+    expect(css).toContain('[aria-current="page"] {');
+  });
+
+  it('uses compact cards for calls without losing the semantic call-state colors', () => {
+    expect(css).toContain('.nova-call-list-rows {');
+    expect(css).toContain('.nova-call-row {');
+    expect(css).toContain('.nova-call-new-icon {');
+    expect(readSource('src/index.css')).toContain('.nova-call-row-meta.is-missed');
+    expect(css).toContain('--nova-status-danger');
+    expect(css).toContain('--nova-status-online');
+  });
+});
