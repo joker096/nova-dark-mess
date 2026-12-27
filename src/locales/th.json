@@ -420,7 +420,9 @@
     "time": "เวลา",
     "futureTime": "เลือกเวลาในอนาคต",
     "date": "วันที่",
-    "minutes": "นาที"
+    "minutes": "นาที",
+    "inFiveSeconds": "ใน 5 วินาที",
+    "inFifteenMinutes": "ใน 15 นาที"
   },
   "channels": "ช่อง",
   "accessibility": {
