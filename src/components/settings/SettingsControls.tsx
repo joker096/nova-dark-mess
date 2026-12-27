@@ -1,6 +1,7 @@
 import React from 'react';
 import type { PrivacyScope } from '../../lib/social/socialPrivacy';
 import type { NotificationLevel } from '../../lib/notifications/notificationPrefs';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const SettingsSectionHeader: React.FC<{ icon: React.ReactNode; title: string; id?: string }> = ({ icon, title, id }) => (
   <div id={id} data-settings-section={id} data-testid="settings-section-header" className="nova-settings-section-header scroll-mt-16 flex min-w-0 items-start gap-2 px-1 pt-3 pb-1 first:pt-0">
@@ -42,20 +43,24 @@ export const PrivacyScopeSelector: React.FC<{ value: PrivacyScope; onChange: (v:
   value,
   onChange,
 }) => {
+  const { t } = useLanguage();
   const scopes: { value: PrivacyScope; label: string }[] = [
-    { value: 'everyone', label: 'Everyone' },
-    { value: 'contacts', label: 'My Contacts' },
-    { value: 'nobody', label: 'Nobody' },
+    { value: 'everyone', label: t('settings.scopeEveryone') },
+    { value: 'contacts', label: t('settings.scopeContacts') },
+    { value: 'nobody', label: t('settings.scopeNobody') },
   ];
 
   return (
-    <div data-testid="privacy-scope-selector" className="nova-settings-choice-grid grid w-full min-w-0 grid-cols-3 gap-1 sm:flex sm:w-auto sm:shrink-0">
+    <div data-testid="privacy-scope-selector" className="nova-settings-choice-grid grid w-full min-w-0 grid-cols-2 gap-1 sm:flex sm:w-auto sm:shrink-0">
       {scopes.map((scope) => (
         <button
           key={scope.value}
           type="button"
           onClick={() => onChange(scope.value)}
-          className={`min-h-11 min-w-0 px-1 py-2 text-[11px] sm:px-3 sm:text-xs rounded-lg font-medium whitespace-normal break-words text-center leading-tight transition cursor-pointer ${
+          aria-pressed={value === scope.value}
+          className={`min-h-11 min-w-0 px-2 py-2 text-[11px] sm:px-3 sm:text-xs rounded-lg font-medium whitespace-normal text-center leading-tight transition cursor-pointer ${
+            scope.value === 'nobody' ? 'col-span-2 w-1/2 justify-self-center sm:col-span-1 sm:w-auto' : ''
+          } ${
             value === scope.value
               ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
               : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
@@ -72,20 +77,24 @@ export const NotificationLevelSelector: React.FC<{ value: NotificationLevel; onC
   value,
   onChange,
 }) => {
+  const { t } = useLanguage();
   const levels: { value: NotificationLevel; label: string }[] = [
-    { value: 'all', label: 'All Messages' },
-    { value: 'mentions', label: 'Mentions Only' },
-    { value: 'none', label: 'None' },
+    { value: 'all', label: t('settings.notificationAll') },
+    { value: 'mentions', label: t('settings.notificationMentions') },
+    { value: 'none', label: t('settings.notificationNone') },
   ];
 
   return (
-    <div data-testid="notification-level-selector" className="nova-settings-choice-grid grid w-full min-w-0 grid-cols-3 gap-1 sm:flex sm:w-auto sm:shrink-0">
+    <div data-testid="notification-level-selector" className="nova-settings-choice-grid grid w-full min-w-0 grid-cols-2 gap-1 sm:flex sm:w-auto sm:shrink-0">
       {levels.map((level) => (
         <button
           key={level.value}
           type="button"
           onClick={() => onChange(level.value)}
-          className={`min-h-11 min-w-0 px-1 py-2 text-[11px] sm:px-3 sm:text-xs rounded-lg font-medium whitespace-normal break-words text-center leading-tight transition cursor-pointer ${
+          aria-pressed={value === level.value}
+          className={`min-h-11 min-w-0 px-2 py-2 text-[11px] sm:px-3 sm:text-xs rounded-lg font-medium whitespace-normal text-center leading-tight transition cursor-pointer ${
+            level.value === 'none' ? 'col-span-2 w-1/2 justify-self-center sm:col-span-1 sm:w-auto' : ''
+          } ${
             value === level.value
               ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
               : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
