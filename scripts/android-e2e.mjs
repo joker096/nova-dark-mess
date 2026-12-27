@@ -1470,7 +1470,37 @@ async function main() {
         return true;
       })()`,
     );
-    await clickTestId('primary-nav-profile');
+    // Emulator WebView can occasionally consume the first native tap while
+    // settling after a modal dismissal. Re-check the destination and retry the
+    // same idempotent top-level tab action before treating it as a navigation bug.
+    let profileOpened = false;
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      await clickTestId('primary-nav-profile');
+      await sleep(900);
+      profileOpened = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        visibleTestIdExpression('profile-header'),
+      );
+      if (profileOpened) {
+        if (attempt > 1) log(`Profile navigation recovered after native tap retry #${attempt}`);
+        break;
+      }
+      log(`Profile screen not visible after native tap attempt ${attempt}/3`);
+    }
+    if (!profileOpened) {
+      const navigationState = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `({
+          visibleProfile: Boolean(document.querySelector('[data-testid="profile-header"]')),
+          visibleChats: Boolean(document.querySelector('[data-testid="chats-screen"]')),
+          visibleChannels: Boolean(document.querySelector('[data-testid="channel-screen"]')),
+          activeNavigation: Array.from(document.querySelectorAll('[data-testid^="primary-nav-"]'))
+            .filter((element) => element.getAttribute('aria-current') === 'page')
+            .map((element) => element.getAttribute('data-testid')),
+        })`,
+      );
+      fail(`Profile navigation did not settle after three native taps: ${JSON.stringify(navigationState)}`);
+    }
     await waitForVisibleTestId('profile-header', 'Profile screen before opening Settings', 15000);
     await clickTestId('profile-open-settings');
     let settingsDialog;
