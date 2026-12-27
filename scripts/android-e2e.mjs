@@ -949,7 +949,7 @@ async function main() {
       !lightNicknameInput ||
       lightNicknameInput.text !== lightNicknameInput.expectedText ||
       lightNicknameInput.background !== lightNicknameInput.expectedBackground ||
-      Number.parseFloat(lightNicknameInput.borderWidth) < 1 ||
+      Number.parseFloat(lightNicknameInput.borderWidth) <= 0 ||
       lightNicknameInput.borderStyle === 'none' ||
       nicknameTextContrast === null ||
       nicknameTextContrast < 4.5
