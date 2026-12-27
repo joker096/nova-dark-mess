@@ -213,7 +213,9 @@
     "now": "Now",
     "later": "Schedule",
     "time": "Time",
-    "futureTime": "Choose a time in the future"
+    "futureTime": "Choose a time in the future",
+    "date": "Date",
+    "minutes": "minutes"
   },
   "channel": {
     "searchFeed": "Search channel feed...",
