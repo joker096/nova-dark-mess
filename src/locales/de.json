@@ -418,7 +418,9 @@
     "now": "Jetzt",
     "later": "Planen",
     "time": "Zeit",
-    "futureTime": "Wählen Sie eine Zeit in der Zukunft"
+    "futureTime": "Wählen Sie eine Zeit in der Zukunft",
+    "date": "Datum",
+    "minutes": "Minuten"
   },
   "channels": "Kanäle",
   "accessibility": {
