@@ -215,7 +215,9 @@
     "time": "Time",
     "futureTime": "Choose a time in the future",
     "date": "Date",
-    "minutes": "minutes"
+    "minutes": "minutes",
+    "inFiveSeconds": "In 5 seconds",
+    "inFifteenMinutes": "In 15 minutes"
   },
   "channel": {
     "searchFeed": "Search channel feed...",
