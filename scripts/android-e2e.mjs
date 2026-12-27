@@ -3678,6 +3678,14 @@ async function main() {
           viewportWidth: window.innerWidth,
           viewportHeight: window.innerHeight,
           recipientCount: rows.length,
+          emptyState: (() => {
+            const empty = dialog.querySelector('[data-testid="forward-empty-state"]');
+            if (!(empty instanceof HTMLElement)) return null;
+            const lines = Array.from(empty.querySelectorAll('p')).map((line) =>
+              (line.textContent || '').replace(/\s+/g, ' ').trim(),
+            );
+            return { role: empty.getAttribute('role'), lines };
+          })(),
           closeTarget: Boolean(closeRect && closeRect.width >= 44 && closeRect.height >= 44),
           listScrollable: dialog.querySelector('[data-testid="forward-recipient-list"]') instanceof HTMLElement,
           rowTargets: rows.map((row) => {
@@ -3698,6 +3706,17 @@ async function main() {
       forwardLayout.rowTargets.some((row) => row.width < 44 || row.height < 44)
     ) {
       fail(`Forward recipient modal overflows or has undersized controls: ${JSON.stringify(forwardLayout)}`);
+    }
+    if (forwardLayout.recipientCount === 0) {
+      const emptyState = forwardLayout.emptyState;
+      if (
+        !emptyState ||
+        emptyState.role !== 'status' ||
+        emptyState.lines.length < 2 ||
+        emptyState.lines.some((line) => !line || /\bchat\.forwardNoRecipients(?:Hint)?\b/.test(line))
+      ) {
+        fail(`Forward recipient empty state is missing readable localized copy: ${JSON.stringify(emptyState)}`);
+      }
     }
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-forward-recipients.png', 'Forward message recipient chooser');
     await clickTestId('chat-forward-close');
