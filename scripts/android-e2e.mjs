@@ -4291,6 +4291,21 @@ async function main() {
     if (!botHeaderActions.start || botHeaderActions.voiceCall || botHeaderActions.videoCall) {
       fail(`Bot header exposes an invalid Start/call action set: ${JSON.stringify(botHeaderActions)}`);
     }
+    // Capture any seeded welcome bubble before sending /start. A pre-existing
+    // greeting must not satisfy the assertion for the new bot response.
+    const previousMovieWelcomeBubbleIds = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+        });
+        return Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || [])
+          .filter((bubble) => (bubble.innerText || '').includes('Welcome to Movie Catalog Bot'))
+          .map((bubble) => bubble.getAttribute('data-testid'))
+          .filter((id) => typeof id === 'string');
+      })()`,
+    );
     await clickTestId('chat-header-bot-start');
 
     await waitFor(
@@ -4322,7 +4337,7 @@ async function main() {
       10000,
     );
 
-    await waitFor(
+    const newMovieWelcomeBubble = await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
@@ -4330,22 +4345,30 @@ async function main() {
             const rect = element.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
           });
-          const visible = (element) => {
-            if (!(element instanceof HTMLElement)) return false;
-            const rect = element.getBoundingClientRect();
-            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
-          };
-          const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []).filter(visible);
-          const latestBubble = bubbles[bubbles.length - 1];
-          return Boolean(
-            latestBubble?.querySelector('.nova-message-bubble-in') &&
-            (latestBubble.innerText || '').includes('Welcome to Movie Catalog Bot')
+          const previousIds = new Set(${JSON.stringify(previousMovieWelcomeBubbleIds)});
+          const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []);
+          const freshReply = bubbles.find((bubble) =>
+            !previousIds.has(bubble.getAttribute('data-testid')) &&
+            Boolean(bubble.querySelector('.nova-message-bubble-in')) &&
+            (bubble.innerText || '').includes('Welcome to Movie Catalog Bot')
           );
+          if (!freshReply) return null;
+          return {
+            testId: freshReply.getAttribute('data-testid'),
+            textLength: (freshReply.innerText || '').length,
+            latestBubbleTestId: bubbles[bubbles.length - 1]?.getAttribute('data-testid') ?? null,
+            isLatestBubble: bubbles[bubbles.length - 1] === freshReply,
+          };
         })()`,
       ),
-      'new incoming Movie Catalog /start reply after the outgoing command',
+      'a new incoming Movie Catalog /start reply distinct from any seeded welcome',
       20000,
     );
+    if (!newMovieWelcomeBubble?.testId) {
+      fail(`Movie Catalog /start did not produce a new welcome bubble: ${JSON.stringify(newMovieWelcomeBubble)}`);
+    }
+    const movieWelcomeBubbleTestId = newMovieWelcomeBubble.testId;
+    log(`new Movie Catalog welcome response: ${JSON.stringify(newMovieWelcomeBubble)}`);
     let autoScrollWaitFailed = false;
     try {
       await waitFor(
@@ -4364,15 +4387,17 @@ async function main() {
             const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
               .find((element) => element.querySelector('[data-testid^="bubble-"]'));
             const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []).filter(visible);
+            const reply = bubbles.find((bubble) => bubble.getAttribute('data-testid') === ${JSON.stringify(movieWelcomeBubbleTestId)});
             const latestBubble = bubbles[bubbles.length - 1];
-            if (!scroller || !latestBubble) return false;
+            if (!scroller || !reply) return false;
             const viewport = scroller.getBoundingClientRect();
-            const latest = latestBubble.getBoundingClientRect();
+            const replyRect = reply.getBoundingClientRect();
             return Boolean(
-              latestBubble.querySelector('.nova-message-bubble-in') &&
-              (latestBubble.innerText || '').includes('Welcome to Movie Catalog Bot') &&
-              latest.top >= viewport.top - 3 &&
-              latest.bottom <= viewport.bottom + 3
+              latestBubble === reply &&
+              reply.querySelector('.nova-message-bubble-in') &&
+              (reply.innerText || '').includes('Welcome to Movie Catalog Bot') &&
+              replyRect.top >= viewport.top - 3 &&
+              replyRect.bottom <= viewport.bottom + 3
             );
           })()`,
         ),
@@ -4391,15 +4416,18 @@ async function main() {
         });
         const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
           .find((element) => element.querySelector('[data-testid^="bubble-"]'));
-        const welcomeBubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || [])
-          .filter((element) => (element.innerText || '').includes('Welcome to Movie Catalog Bot'));
-        const welcomeBubble = welcomeBubbles[welcomeBubbles.length - 1];
+        const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []);
+        const welcomeBubble = bubbles.find((element) => element.getAttribute('data-testid') === ${JSON.stringify(movieWelcomeBubbleTestId)});
+        const latestBubble = bubbles[bubbles.length - 1];
         if (!scroller) return { found: false };
         const scrollerRect = scroller.getBoundingClientRect();
         const bubbleRect = welcomeBubble?.getBoundingClientRect();
         const distanceFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
         return {
           found: true,
+          expectedBubbleTestId: ${JSON.stringify(movieWelcomeBubbleTestId)},
+          latestBubbleTestId: latestBubble?.getAttribute('data-testid') ?? null,
+          isLatestBubble: latestBubble === welcomeBubble,
           scrollTop: Math.round(scroller.scrollTop),
           scrollHeight: Math.round(scroller.scrollHeight),
           clientHeight: Math.round(scroller.clientHeight),
@@ -4412,6 +4440,7 @@ async function main() {
           welcomeBubbleHeight: bubbleRect ? Math.round(bubbleRect.height) : null,
           welcomeBubbleVisible: Boolean(
             bubbleRect &&
+            latestBubble === welcomeBubble &&
             bubbleRect.top >= scrollerRect.top - 3 &&
             bubbleRect.bottom <= scrollerRect.bottom + 3
           ),
@@ -4450,12 +4479,13 @@ async function main() {
           const rect = element.getBoundingClientRect();
           return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
         });
-        const welcomeBubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || [])
-          .filter((element) => (element.innerText || '').includes('Welcome to Movie Catalog Bot'));
-        const welcomeBubble = welcomeBubbles[welcomeBubbles.length - 1];
+        const welcomeBubble = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || [])
+          .find((element) => element.getAttribute('data-testid') === ${JSON.stringify(movieWelcomeBubbleTestId)});
+        const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []);
+        const latestBubble = bubbles[bubbles.length - 1];
         const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
           .find((element) => element.querySelector('[data-testid^="bubble-"]'));
-        if (!welcomeBubble || !scroller) return { found: false };
+        if (!welcomeBubble || !scroller) return { found: false, expectedBubbleTestId: ${JSON.stringify(movieWelcomeBubbleTestId)} };
         const bubbleRect = welcomeBubble.getBoundingClientRect();
         const scrollerRect = scroller.getBoundingClientRect();
         const text = welcomeBubble.innerText || '';
@@ -4470,13 +4500,16 @@ async function main() {
           bubbleHeight: Math.round(bubbleRect.height),
           bubbleTop: Math.round(bubbleRect.top),
           bubbleBottom: Math.round(bubbleRect.bottom),
+          expectedBubbleTestId: ${JSON.stringify(movieWelcomeBubbleTestId)},
+          latestBubbleTestId: latestBubble?.getAttribute('data-testid') ?? null,
+          isLatestBubble: latestBubble === welcomeBubble,
           scrollerTop: Math.round(scrollerRect.top),
           scrollerBottom: Math.round(scrollerRect.bottom),
           scrollTop: Math.round(scroller.scrollTop),
           scrollHeight: Math.round(scroller.scrollHeight),
           clientHeight: Math.round(scroller.clientHeight),
           distanceFromBottom: Math.round(scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight),
-          bubbleVisible: bubbleRect.top >= scrollerRect.top - 3 && bubbleRect.bottom <= scrollerRect.bottom + 3,
+          bubbleVisible: latestBubble === welcomeBubble && bubbleRect.top >= scrollerRect.top - 3 && bubbleRect.bottom <= scrollerRect.bottom + 3,
         };
       })()`,
     );
