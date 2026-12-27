@@ -174,7 +174,8 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(navigationButtons).toHaveLength(4);
     for (const button of navigationButtons) {
       expect(button.className).toContain('h-[56px]');
-      expect(button.className).toContain('min-h-[56px]');
+      expect(button.className).toContain('min-h-[52px]');
+       expect(button.className).toContain('rounded-[10px]');
       expect(button.className).toContain('min-w-[56px]');
     }
   });

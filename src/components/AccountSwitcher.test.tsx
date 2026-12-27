@@ -98,6 +98,17 @@ describe('AccountSwitcher', () => {
     expect(screen.getByText('settings.accounts.addAccount').closest('button')?.className).toContain('rounded-lg');
   });
 
+  it('uses compact account rows and keeps action targets comfortably tappable', () => {
+    renderSwitcher();
+    const list = screen.getByTestId('account-switcher-list');
+    const row = list.querySelector('.nova-account-row') as HTMLElement;
+    expect(row.className).toContain('rounded-[10px]');
+    expect(row.className).toContain('transition-colors');
+    const action = screen.getAllByTitle('settings.accounts.switch')[0];
+    expect(action.className).toContain('h-10');
+    expect(action.className).toContain('w-10');
+  });
+
   it('shows current account with primary indicator', () => {
     renderSwitcher();
     expect(screen.getByText('settings.accounts.current')).toBeTruthy();
