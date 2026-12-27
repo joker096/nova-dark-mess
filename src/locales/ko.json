@@ -1836,7 +1836,16 @@
     "testMessageSent": "메시지를 보냈습니다!",
     "dataCopied": "그룹 데이터를 복사했습니다!",
     "imported": "그룹을 가져왔습니다!",
-    "invalidData": "그룹 데이터가 올바르지 않습니다"
+    "invalidData": "그룹 데이터가 올바르지 않습니다",
+    "created": "\"{{name}}\" 그룹을 만들었습니다!",
+    "distributionFailed": "다음 구성원에게 키를 배포하지 못했습니다: {{members}}",
+    "createdAndDistributed": "그룹을 만들고 {{count}}명의 구성원에게 키를 배포했습니다!",
+    "createFailed": "그룹을 만들지 못했습니다.",
+    "removeFailed": "구성원을 제거하지 못했습니다.",
+    "sendFailed": "메시지를 보내지 못했습니다.",
+    "keyRotatedDistributed": "키를 교체하고 {{count}}명의 구성원에게 배포했습니다.",
+    "rotateFailed": "그룹 키를 교체하지 못했습니다.",
+    "testMessageBody": "테스트 메시지"
   },
   "groupCall": {
     "activeCall": "Group call",
