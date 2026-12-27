@@ -613,7 +613,9 @@
     "time": "Время",
     "futureTime": "Выберите время в будущем",
     "date": "Дата",
-    "minutes": "минут"
+    "minutes": "минут",
+    "inFiveSeconds": "Через 5 секунд",
+    "inFifteenMinutes": "Через 15 минут"
   },
   "analytics": {
     "title": "Аналитическая панель",
