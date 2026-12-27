@@ -240,6 +240,13 @@ describe('Velvet Monolith geometry and density', () => {
     expect(css).toContain('.nova-chat-composer .nova-chat-input {');
     expect(css).toContain('border-radius: var(--nova-radius-md) !important;');
     expect(css).not.toContain('.nova-chat-composer .nova-chat-input {\n  border: 1px solid var(--nova-card-outline) !important;\n  border-radius: var(--nova-radius-lg) !important;');
+    expect(indexCss).toContain(`html[data-theme='dark'] .nova-chat-input,
+html[data-theme='dark'] .nova-chat-surface .nova-chat-input,
+html[data-theme='light'] .nova-chat-input,
+html[data-theme='light'] .nova-chat-surface .nova-chat-input {
+  background: var(--nova-surface-raised) !important;
+  border: 1px solid var(--nova-border-subtle) !important;
+  border-radius: var(--nova-radius-md) !important;`);
   });
 
   it('loads the canonical Velvet layer after compatibility styles', () => {
