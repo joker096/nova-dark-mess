@@ -130,7 +130,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
     if (activeTab === 'create' && members.length === 0 && !existingGroup) {
       // Add self as first member
       const self = generateMemberInvite();
-      self.displayName = account?.displayName || 'You';
+      self.displayName = account?.displayName || t('group.you');
       self.avatar = account?.avatar;
       self.isSelf = true;
       self.isAdmin = true;
@@ -160,7 +160,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
       const newSession = await createGroupSession(memberQueueIds);
       setSession(newSession);
       setGroupId(`g_${Date.now()}`);
-      setSuccessMsg(`Group "${groupName}" created!`);
+      setSuccessMsg(t('group.created', { name: groupName }));
       
       // Distribute keys to all members
       setIsDistributing(true);
@@ -172,9 +172,9 @@ export const GroupModal: React.FC<GroupModalProps> = ({
       setIsDistributing(false);
       
       if (result.failed.length > 0) {
-        setErrorMsg(`Failed to distribute keys to: ${result.failed.join(', ')}`);
+        setErrorMsg(t('group.distributionFailed', { members: result.failed.join(', ') }));
       } else {
-        setSuccessMsg(`Group created and keys distributed to ${result.delivered.length} members!`);
+        setSuccessMsg(t('group.createdAndDistributed', { count: result.delivered.length }));
         
         // Save to localStorage
         const groupData = {
@@ -193,7 +193,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         setActiveTab('members');
       }
     } catch (err) {
-      setErrorMsg(`Failed to create group: ${err}`);
+      setErrorMsg(t('group.createFailed'));
     } finally {
       setIsCreating(false);
     }
@@ -243,7 +243,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
       
       setSuccessMsg(t('group.memberRemovedRotated'));
     } catch (err) {
-      setErrorMsg(`Failed to remove member: ${err}`);
+      setErrorMsg(t('group.removeFailed'));
     } finally {
       setIsRotating(false);
     }
@@ -261,7 +261,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
       );
       setSuccessMsg(t('group.testMessageSent'));
     } catch (err) {
-      setErrorMsg(`Failed to send: ${err}`);
+      setErrorMsg(t('group.sendFailed'));
     }
   };
 
@@ -275,9 +275,9 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         newSession
       );
       setSession(newSession);
-      setSuccessMsg(`Key rotated! Distributed to ${result.delivered.length} members.`);
+      setSuccessMsg(t('group.keyRotatedDistributed', { count: result.delivered.length }));
     } catch (err) {
-      setErrorMsg(`Failed to rotate key: ${err}`);
+      setErrorMsg(t('group.rotateFailed'));
     } finally {
       setIsRotating(false);
     }
@@ -534,7 +534,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                     {isRotating ? t('common.loading') : t('group.rotateKey')}
                   </button>
                   <button
-                    onClick={() => handleSendMessage('Test message')}
+                    onClick={() => handleSendMessage(t('group.testMessageBody'))}
                     className="flex-1 py-2 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-sm rounded-xl transition"
                   >
                     {t('group.sendTestMessage')}
