@@ -904,6 +904,67 @@ async function main() {
       log(`dispatched Android WebView touch tap for ${testId} at ${Math.round(target.x)},${Math.round(target.y)}`);
     };
 
+    const tryClickTestId = async (testId) => {
+      const target = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (
+                style.display === 'none' ||
+                style.visibility === 'hidden' ||
+                Number(style.opacity) === 0 ||
+                style.pointerEvents === 'none'
+              ) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const control = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
+          if (!control) return { ok: false, reason: 'no-visible-control' };
+          if (control.disabled) return { ok: false, reason: 'disabled' };
+          control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+          const rect = control.getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + rect.height / 2;
+          const hit = document.elementFromPoint(x, y);
+          if (!hit || !(hit === control || control.contains(hit))) {
+            return {
+              ok: false,
+              reason: 'center-point-obstructed',
+              target: {
+                testId: control.getAttribute('data-testid'),
+                rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+              },
+              blocker: hit instanceof HTMLElement ? {
+                tag: hit.tagName,
+                testId: hit.getAttribute('data-testid'),
+                role: hit.getAttribute('role'),
+                ariaLabel: hit.getAttribute('aria-label'),
+                className: typeof hit.className === 'string' ? hit.className.slice(0, 180) : '',
+              } : null,
+              openDialogs: Array.from(document.querySelectorAll('[role="dialog"], [aria-modal="true"]'))
+                .filter(isVisible)
+                .map((dialog) => ({
+                  testId: dialog.getAttribute('data-testid'),
+                  label: dialog.getAttribute('aria-label') || dialog.getAttribute('aria-labelledby'),
+                })),
+            };
+          }
+          return { ok: true, x, y };
+        })()`,
+      );
+      if (!target?.ok) {
+        log(`native tap target ${testId} is not currently available: ${JSON.stringify(target)}`);
+        return false;
+      }
+      await cdpTouchTap(targets.webSocketDebuggerUrl, target.x, target.y);
+      log(`dispatched Android WebView touch tap for ${testId} at ${Math.round(target.x)},${Math.round(target.y)}`);
+      return true;
+    };
+
     const setInputTestId = async (testId, value) => {
       const filled = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -1474,32 +1535,69 @@ async function main() {
     // settling after a modal dismissal. Re-check the destination and retry the
     // same idempotent top-level tab action before treating it as a navigation bug.
     let profileOpened = false;
+    const profileTapAttempts = [];
     for (let attempt = 1; attempt <= 3; attempt += 1) {
-      await clickTestId('primary-nav-profile');
-      await sleep(900);
-      profileOpened = await cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        visibleTestIdExpression('profile-header'),
-      );
+      const tapped = await tryClickTestId('primary-nav-profile');
+      profileTapAttempts.push({ attempt, tapped });
+      if (tapped) {
+        try {
+          await waitForVisibleTestId('profile-header', 'Profile screen after native navigation tap', 5000);
+          profileOpened = true;
+        } catch {
+          profileOpened = false;
+        }
+      }
       if (profileOpened) {
         if (attempt > 1) log(`Profile navigation recovered after native tap retry #${attempt}`);
         break;
       }
-      log(`Profile screen not visible after native tap attempt ${attempt}/3`);
+      log(`Profile screen not visible after navigation attempt ${attempt}/3`);
+      await sleep(900);
     }
     if (!profileOpened) {
       const navigationState = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `({
-          visibleProfile: Boolean(document.querySelector('[data-testid="profile-header"]')),
-          visibleChats: Boolean(document.querySelector('[data-testid="chats-screen"]')),
-          visibleChannels: Boolean(document.querySelector('[data-testid="channel-screen"]')),
-          activeNavigation: Array.from(document.querySelectorAll('[data-testid^="primary-nav-"]'))
-            .filter((element) => element.getAttribute('aria-current') === 'page')
-            .map((element) => element.getAttribute('data-testid')),
-        })`,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const profileButton = Array.from(document.querySelectorAll('[data-testid="primary-nav-profile"]')).find(visible);
+          const rect = profileButton?.getBoundingClientRect();
+          const hit = rect ? document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2) : null;
+          return {
+            attempts: ${JSON.stringify(profileTapAttempts)},
+            visibleProfileHeader: Boolean(Array.from(document.querySelectorAll('[data-testid="profile-header"]')).find(visible)),
+            visibleChatsScreen: Boolean(Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find(visible)),
+            activeNavigation: Array.from(document.querySelectorAll('[data-testid^="primary-nav-"]'))
+              .filter((element) => element.getAttribute('aria-current') === 'page')
+              .map((element) => element.getAttribute('data-testid')),
+            profileButton: profileButton ? {
+              disabled: profileButton.disabled,
+              rect: rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null,
+              blocker: hit instanceof HTMLElement ? {
+                tag: hit.tagName,
+                testId: hit.getAttribute('data-testid'),
+                role: hit.getAttribute('role'),
+                className: typeof hit.className === 'string' ? hit.className.slice(0, 180) : '',
+              } : null,
+            } : null,
+            visibleDialogs: Array.from(document.querySelectorAll('[role="dialog"], [aria-modal="true"]'))
+              .filter(visible)
+              .map((dialog) => ({
+                testId: dialog.getAttribute('data-testid'),
+                label: dialog.getAttribute('aria-label') || dialog.getAttribute('aria-labelledby'),
+              })),
+            webViewErrors: window.__androidE2ESettingsErrors || [],
+          };
+        })()`,
       );
-      fail(`Profile navigation did not settle after three native taps: ${JSON.stringify(navigationState)}`);
+      fail(`Profile navigation did not settle after three native attempts: ${JSON.stringify(navigationState)}`);
     }
     await waitForVisibleTestId('profile-header', 'Profile screen before opening Settings', 15000);
     await clickTestId('profile-open-settings');
