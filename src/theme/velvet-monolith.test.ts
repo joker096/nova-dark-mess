@@ -18,6 +18,8 @@ const indexCss = readSource('src/index.css');
 const chatHeaderSource = readSource('src/components/chat/ChatHeader.tsx');
 const profileScreenSource = readSource('src/components/ProfileScreen.tsx');
 const privacyCenterSource = readSource('src/components/PrivacyCenter.tsx');
+const legalModalSource = readSource('src/components/LegalModal.tsx');
+const contactShareModalSource = readSource('src/components/ContactShareModal.tsx');
 const chatsScreenSource = readSource('src/components/ChatsScreen.tsx');
 const vowCompatibilityCss = readSource('src/styles/vow-design-system.css');
 
@@ -835,5 +837,21 @@ describe('Privacy Center responsive modal geometry', () => {
     expect(css).toContain('.nova-privacy-toggle-track {');
     expect(css).toContain('width: 44px !important;');
     expect(css).not.toContain('.nova-privacy-tab-panel { font-size:');
+  });
+});
+
+
+describe('Theme-aware legal and contact sharing dialogs', () => {
+  it('uses semantic surfaces instead of fixed dark colors for legal and contact content', () => {
+    expect(legalModalSource).toContain('nova-legal-modal');
+    expect(legalModalSource).toContain('var(--nova-text-secondary)');
+    expect(legalModalSource).not.toContain('#151621');
+    expect(legalModalSource).not.toContain('var(--fixed-white-100)');
+    expect(contactShareModalSource).toContain('nova-contact-share-id-card');
+    expect(contactShareModalSource).toContain('var(--nova-surface-elevated)');
+    expect(contactShareModalSource).not.toContain('#171820');
+    expect(contactShareModalSource).not.toContain('#101118');
+    expect(css).toContain('.nova-legal-modal {');
+    expect(css).toContain('.nova-contact-share-copy {');
   });
 });

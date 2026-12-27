@@ -58,6 +58,8 @@ afterEach(() => {
 describe('ContactShareModal - privacy & consent', () => {
   it('renders contact ID only, not phone or email', () => {
     renderModal();
+    expect(screen.getByRole('button', { name: 'Copy' }).className).toContain('nova-contact-share-copy');
+    expect(screen.getByLabelText(/I agree to share only this contact ID/).className).toContain('nova-contact-share-checkbox');
     expect(screen.getByText(TEST_ID)).toBeInTheDocument();
     expect(screen.getByText('ID only')).toBeInTheDocument();
     expect(screen.queryByText(/^\+/)).toBeNull();

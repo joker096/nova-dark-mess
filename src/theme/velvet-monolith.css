@@ -1989,3 +1989,163 @@ html[data-theme="light"] .nova-bot-consent-dialog .nova-bot-permission-toggle[ar
     padding: 10px !important;
   }
 }
+
+
+/* Theme-aware Legal Modal: legal copy remains readable in warm ivory and
+   smoked obsidian, with all geometry independent of system text scale. */
+.nova-legal-modal {
+  max-height: calc(100dvh - 32px) !important;
+  border: 1px solid var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-xl) !important;
+  background: var(--nova-card-gradient) !important;
+  color: var(--nova-text-primary) !important;
+  box-shadow: var(--nova-card-shadow-depth) !important;
+}
+.nova-legal-modal-header,
+.nova-legal-modal-footer {
+  padding: 12px 14px !important;
+  border-color: var(--nova-card-outline) !important;
+  background: var(--nova-nav-gradient);
+  flex: 0 0 auto;
+}
+.nova-legal-modal-icon {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  flex: 0 0 40px !important;
+  border-radius: var(--nova-radius-md) !important;
+  border: 1px solid var(--nova-card-outline);
+}
+.nova-legal-modal-close {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  border-radius: var(--nova-radius-md) !important;
+  flex: 0 0 44px !important;
+}
+.nova-legal-modal-close svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+.nova-legal-modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 12px !important;
+  color: var(--nova-text-secondary) !important;
+  overscroll-behavior: contain;
+}
+.nova-legal-modal-content > * + * {
+  margin-top: 0 !important;
+}
+.nova-legal-modal-content section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.nova-legal-modal-content section > * + * {
+  margin-top: 0 !important;
+}
+.nova-legal-modal-summary {
+  padding: 12px !important;
+  border-radius: var(--nova-radius-md) !important;
+  border-color: var(--nova-card-outline) !important;
+  background: var(--nova-surface-elevated) !important;
+  color: var(--nova-text-primary) !important;
+}
+.nova-legal-modal-footer {
+  gap: 8px !important;
+}
+.nova-legal-modal-footer-action {
+  min-height: 44px !important;
+  padding: 10px 14px !important;
+  border-radius: var(--nova-radius-md) !important;
+  border-color: var(--nova-card-outline);
+}
+
+/* Contact sharing modal uses the same semantic field and text colors as
+   the rest of the messenger, including in the light theme. */
+.nova-contact-share-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.nova-contact-share-content > * + * {
+  margin-top: 0 !important;
+}
+.nova-contact-share-note,
+.nova-contact-share-id-card {
+  padding: 12px !important;
+  border: 1px solid var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-md) !important;
+  background: var(--nova-card-gradient) !important;
+  box-shadow: inset 0 1px 0 var(--nova-card-toplight);
+}
+.nova-contact-share-note > svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+.nova-contact-share-id-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px !important;
+}
+.nova-contact-share-id-card > * + * {
+  margin-top: 0 !important;
+}
+.nova-contact-share-value {
+  display: block;
+  min-height: 40px;
+  padding: 10px !important;
+  border-color: var(--nova-card-outline) !important;
+  background: var(--nova-surface-elevated) !important;
+  color: var(--nova-text-primary) !important;
+  overflow-wrap: anywhere;
+}
+.nova-contact-share-copy {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  flex: 0 0 44px !important;
+  border-radius: var(--nova-radius-md) !important;
+  border-color: var(--nova-card-outline) !important;
+  background: var(--nova-surface-elevated) !important;
+}
+.nova-contact-share-copy svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+.nova-contact-share-consent {
+  min-height: 44px;
+  gap: 10px !important;
+}
+.nova-contact-share-checkbox {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
+  flex: 0 0 20px !important;
+}
+.nova-contact-share-actions {
+  gap: 8px !important;
+  padding-top: 4px !important;
+}
+.nova-contact-share-action {
+  min-height: 44px !important;
+  border-radius: var(--nova-radius-md) !important;
+  border-color: var(--nova-card-outline) !important;
+}
+@media (max-width: 380px) {
+  .nova-legal-modal-header,
+  .nova-legal-modal-footer,
+  .nova-legal-modal-content {
+    padding: 10px 12px !important;
+  }
+  .nova-contact-share-actions {
+    gap: 6px !important;
+  }
+}

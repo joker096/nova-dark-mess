@@ -27,39 +27,39 @@ export const LegalModal: React.FC<LegalModalProps> = ({ docId, onClose }) => {
       <div
         ref={dialogRef}
         onClick={(event) => event.stopPropagation()}
-        className="bg-[#151621] border border-[var(--fixed-white-10)] rounded-3xl w-full max-w-lg text-[var(--fixed-white-100)] shadow-2xl flex flex-col max-h-[88vh] overflow-hidden"
+        className="nova-legal-modal w-full max-w-lg shadow-2xl flex flex-col max-h-[calc(100dvh-2rem)] overflow-hidden"
         role="dialog"
         aria-modal="true"
         aria-label={doc.title}
       >
-        <div className="flex items-center justify-between border-b border-[var(--fixed-white-5)] p-4 shrink-0">
+        <div className="nova-legal-modal-header flex items-center justify-between border-b p-4 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+            <div className="nova-legal-modal-icon w-9 h-9 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-bold text-sm text-[var(--fixed-white-100)] leading-tight truncate">{doc.title}</h3>
-              <p className="text-[10px] text-[#828795]">
+              <h3 className="font-bold text-sm text-[var(--nova-text-primary)] leading-tight truncate">{doc.title}</h3>
+              <p className="text-[10px] text-[var(--nova-text-muted)]">
                 {t('legal.lastUpdated')}: {doc.updated}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition cursor-pointer shrink-0"
+            className="nova-legal-modal-close w-8 h-8 rounded-full bg-[var(--nova-surface-elevated)] hover:bg-[var(--nova-surface-hover)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-4 space-y-4 overflow-y-auto no-scrollbar text-[12px] leading-relaxed text-[var(--fixed-white-80)]">
-          <p className="rounded-2xl border border-[var(--fixed-white-10)] bg-[var(--fixed-white-4)] p-3 text-[var(--fixed-white-85)]">
+        <div data-testid="legal-modal-content" className="nova-legal-modal-content p-4 space-y-4 overflow-y-auto no-scrollbar text-[12px] leading-relaxed text-[var(--nova-text-secondary)]">
+          <p className="nova-legal-modal-summary rounded-2xl border p-3 text-[var(--nova-text-primary)]">
             {doc.summary}
           </p>
           {doc.sections.map((section) => (
             <section key={section.heading} className="space-y-1.5">
-              <h4 className="text-[12.5px] font-semibold text-[var(--fixed-white-100)]">{section.heading}</h4>
+              <h4 className="text-[12.5px] font-semibold text-[var(--nova-text-primary)]">{section.heading}</h4>
               {section.paragraphs.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
@@ -74,7 +74,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ docId, onClose }) => {
           ))}
         </div>
 
-        <div className="border-t border-[var(--fixed-white-5)] p-3 flex items-center justify-between gap-2 shrink-0">
+        <div className="nova-legal-modal-footer border-t p-3 flex items-center justify-between gap-2 shrink-0">
           <a
             href={doc.url}
             target="_blank"
@@ -87,7 +87,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ docId, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] text-xs font-semibold text-[var(--fixed-white-80)] transition cursor-pointer"
+            className="nova-legal-modal-footer-action px-4 py-2 rounded-xl bg-[var(--nova-surface-elevated)] hover:bg-[var(--nova-surface-hover)] text-xs font-semibold text-[var(--nova-text-secondary)] transition cursor-pointer"
           >
             {t('common.close')}
           </button>
