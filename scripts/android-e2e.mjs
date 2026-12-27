@@ -4136,14 +4136,15 @@ async function main() {
         const row = screen?.querySelector('[data-testid="chat-row-nova_pk_0123456789abcdef"]');
         if (!(row instanceof HTMLElement)) return null;
         const style = getComputedStyle(row);
-        const avatar = row.querySelector('.nova-avatar-ring');
+        const avatarSlot = row.firstElementChild;
+        const avatar = avatarSlot?.firstElementChild;
         return {
           borderRadius: style.borderTopLeftRadius,
           borderWidth: style.borderTopWidth,
           backgroundImage: style.backgroundImage,
           boxShadow: style.boxShadow,
           minHeight: style.minHeight,
-          avatarWidth: avatar ? Math.round(avatar.getBoundingClientRect().width) : 0,
+          avatarWidth: avatar instanceof HTMLElement ? Math.round(avatar.getBoundingClientRect().width) : 0,
         };
       })()`,
     );
