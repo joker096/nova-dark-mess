@@ -7488,5 +7488,16 @@ html[data-theme='light'] .nova-chat-header [data-search-mode='active'] input[dat
   from { opacity: 0; transform: translateY(8px) scale(0.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
-@media (prefers-reduced-motion: reduce) {\n  .nova-modal-enter,\n  .nova-modal-backdrop {\n    animation: none !important;\n    transition: none !important;\n  }\n}
-\n\n/* Lightweight anchored chat-action menu motion. */\n.nova-chat-more-menu { animation: nova-chat-menu-enter 140ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }\n@keyframes nova-chat-menu-enter { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }\n
+@media (prefers-reduced-motion: reduce) {
+  .nova-modal-enter,
+  .nova-modal-backdrop,
+  .nova-chat-more-menu {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* Lightweight anchored chat-action menu motion. */
+.nova-chat-more-menu { animation: nova-chat-menu-enter 140ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes nova-chat-menu-enter { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
