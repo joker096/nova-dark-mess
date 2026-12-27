@@ -1357,7 +1357,9 @@
     "now": "Maintenant",
     "later": "Calendrier",
     "time": "Temps",
-    "futureTime": "Choisissez une heure dans le futur"
+    "futureTime": "Choisissez une heure dans le futur",
+    "date": "Date",
+    "minutes": "minutes"
   },
   "chats": {
     "joinRequestNotice": "{{who}} souhaite rejoindre",
