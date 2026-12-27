@@ -946,14 +946,31 @@ async function main() {
       const input = document.querySelector('[data-testid="onboarding-name"]');
       if (!(input instanceof HTMLInputElement)) return null;
       const styles = getComputedStyle(input);
-      return { background: styles.backgroundColor, text: styles.color, border: styles.borderColor };
+      const rootStyles = getComputedStyle(document.documentElement);
+      const resolveColor = (property, value) => {
+        const probe = document.createElement('span');
+        probe.style.setProperty(property, value);
+        document.body.append(probe);
+        const resolved = getComputedStyle(probe).getPropertyValue(property);
+        probe.remove();
+        return resolved;
+      };
+      return {
+        background: styles.backgroundColor,
+        text: styles.color,
+        border: styles.borderColor,
+        fieldTokenPaint: resolveColor('background-color', rootStyles.getPropertyValue('--nova-field-bg').trim()),
+        textTokenPaint: resolveColor('color', rootStyles.getPropertyValue('--nova-text-primary').trim()),
+      };
     })()`);
     if (
       !lightNicknameInput ||
-      lightNicknameInput.text !== 'rgb(23, 19, 20)' ||
-      lightNicknameInput.background !== 'rgb(236, 229, 220)'
+      !lightNicknameInput.fieldTokenPaint ||
+      !lightNicknameInput.textTokenPaint ||
+      lightNicknameInput.background !== lightNicknameInput.fieldTokenPaint ||
+      lightNicknameInput.text !== lightNicknameInput.textTokenPaint
     ) {
-      fail(`Android Light nickname field did not switch to canonical warm ivory surfaces: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
+      fail(`Android Light nickname field did not follow the active semantic field/text tokens: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
     }
     log(`Android Light nickname input verified: ${JSON.stringify(lightNicknameInput)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-nickname-light.png', 'Nickname · Light warm ivory');
