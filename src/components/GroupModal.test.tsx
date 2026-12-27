@@ -117,8 +117,9 @@ describe('GroupModal', () => {
     };
 
     render(<GroupModal isOpen existingGroup={existingGroup} onClose={vi.fn()} />);
-    expect(screen.getByText('group.settings')).toBeVisible();
-    expect(screen.getByText('group.members')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'group.settings' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'group.settings' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'group.members' })).toBeVisible();
   });
 
   it('adds member when add button clicked', () => {
