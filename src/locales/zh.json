@@ -1830,7 +1830,13 @@
     "sendTestMessage": "Send test message",
     "session": "Session",
     "settings": "Group settings",
-    "you": "You"
+    "you": "You",
+    "minMembersAndName": "请至少选择 2 位成员并填写群组名称",
+    "memberRemovedRotated": "成员已移除，密钥已轮换！",
+    "testMessageSent": "消息已发送！",
+    "dataCopied": "群组数据已复制！",
+    "imported": "群组已导入！",
+    "invalidData": "群组数据无效"
   },
   "groupCall": {
     "activeCall": "Group call",
