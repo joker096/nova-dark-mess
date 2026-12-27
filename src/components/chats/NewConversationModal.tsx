@@ -182,6 +182,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
                 }}
                 className="nova-new-conversation-option flex min-h-11 w-full items-center gap-3 rounded-xl bg-[var(--nova-surface-high)] p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-medium)]"
                 aria-label={newGroupLabel}
+                data-testid="new-conversation-create-group"
               >
                 <span className="nova-new-conversation-option-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
                   <Users className="h-4 w-4" aria-hidden="true" />

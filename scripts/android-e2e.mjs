@@ -1519,10 +1519,11 @@ async function main() {
     await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Channels', 20000);
 
 
-    // Check the custom GroupModal from the actual mobile New Action menu.
-    await clickTestId('chats-mobile-fab');
-    await waitFor(() => cdpEvaluate(targets.webSocketDebuggerUrl, `Boolean(document.querySelector('[role=dialog]'))`), 'Quick Actions menu before group creation', 5000, 150);
-    await clickTestId('chats-fab-new-group');
+    // The empty chats state hides the floating FAB; start from the
+    // persistent header action and open New Conversation -> New Group.
+    await clickTestId('chats-new-chat-button');
+    await waitForTestId('new-conversation-dialog', 'New Conversation dialog before group creation', 10000);
+    await clickTestId('new-conversation-create-group');
     await waitFor(() => cdpEvaluate(targets.webSocketDebuggerUrl, `Boolean(document.querySelector('[role=dialog].nova-group-dialog'))`), 'Group creation dialog from New Action', 10000, 150);
     const groupDialogLayout = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
       const dialog = document.querySelector('[role=dialog].nova-group-dialog');

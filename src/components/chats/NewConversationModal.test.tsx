@@ -95,6 +95,7 @@ describe('NewConversationModal', () => {
     expect(dialog.className).toContain('nova-new-conversation-dialog');
     expect(screen.getByTestId('new-conversation-add-direct').className).toContain('nova-new-conversation-option');
     expect(screen.getByRole('button', { name: 'New group' }).className).toContain('nova-new-conversation-option');
+    expect(screen.getByTestId('new-conversation-create-group')).toBeTruthy();
   });
 
   it('does not render while closed', () => {
