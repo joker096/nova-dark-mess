@@ -38,18 +38,15 @@ afterEach(() => {
 });
 
 describe('ChatMoreMenu modal transitions', () => {
-  it('waits for the appearance menu tap to finish before mounting the wallpaper backdrop', () => {
+  it('opens the wallpaper dialog immediately and closes the appearance menu', () => {
     vi.useFakeTimers();
     const props = buildProps();
     render(<ChatMoreMenu {...props} />);
 
     fireEvent.click(screen.getByTestId('chat-menu-appearance'));
 
-    expect(props.setIsMoreMenuOpen).toHaveBeenCalledWith(false);
-    expect(props.setIsWallpaperModalOpen).not.toHaveBeenCalled();
-
-    vi.runOnlyPendingTimers();
     expect(props.setIsWallpaperModalOpen).toHaveBeenCalledWith(true);
+    expect(props.setIsMoreMenuOpen).toHaveBeenCalledWith(false);
   });
 
   it('waits for the report menu tap to finish before mounting its modal backdrop', () => {
