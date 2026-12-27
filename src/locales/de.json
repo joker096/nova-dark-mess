@@ -420,7 +420,9 @@
     "time": "Zeit",
     "futureTime": "Wählen Sie eine Zeit in der Zukunft",
     "date": "Datum",
-    "minutes": "Minuten"
+    "minutes": "Minuten",
+    "inFiveSeconds": "In 5 Sekunden",
+    "inFifteenMinutes": "In 15 Minuten"
   },
   "channels": "Kanäle",
   "accessibility": {
