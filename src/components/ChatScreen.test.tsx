@@ -164,6 +164,7 @@ describe('ChatScreen - message rendering', () => {
 
     expect(screen.getByTestId('chat-empty-state')).toBeTruthy();
     expect(screen.getByTestId('chat-header-name').textContent).toBe('chat.newConversation');
+    expect(screen.queryByText('Today, 24 June')).toBeNull();
     expect(document.getElementById('msg-m1')).toBeNull();
   });
 

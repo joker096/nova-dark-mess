@@ -4067,13 +4067,6 @@ const longPressTimerRef = useRef<number | null>(null);
         handleUnpinMessage={handleUnpinMessage}
       />
 
-      {/* Date Pill Divider */}
-      <div className="sticky top-0 z-20 flex justify-center my-1 shrink-0 bg-[var(--nova-canvas)]/70 backdrop-blur-sm py-1">
-        <span className="text-[12px] font-medium text-[var(--nova-text-muted)] bg-[var(--nova-surface)]/80 backdrop-blur-md px-3.5 py-1 rounded-full border border-[var(--nova-border-subtle)] shadow-inner">
-          Today, 24 June
-        </span>
-      </div>
-
       {/* Banners above the (virtualized) message list */}
       <div className="shrink-0 space-y-2 px-4 pt-2 relative z-10">
         {/* Empty Search Results State */}
