@@ -1836,7 +1836,16 @@
     "testMessageSent": "メッセージを送信しました！",
     "dataCopied": "グループデータをコピーしました！",
     "imported": "グループをインポートしました！",
-    "invalidData": "グループデータが無効です"
+    "invalidData": "グループデータが無効です",
+    "created": "グループ「{{name}}」を作成しました！",
+    "distributionFailed": "次のメンバーにキーを配布できませんでした：{{members}}",
+    "createdAndDistributed": "グループを作成し、{{count}} 人のメンバーにキーを配布しました！",
+    "createFailed": "グループを作成できませんでした。",
+    "removeFailed": "メンバーを削除できませんでした。",
+    "sendFailed": "メッセージを送信できませんでした。",
+    "keyRotatedDistributed": "キーを更新し、{{count}} 人のメンバーに配布しました。",
+    "rotateFailed": "グループキーを更新できませんでした。",
+    "testMessageBody": "テストメッセージ"
   },
   "groupCall": {
     "activeCall": "Group call",
