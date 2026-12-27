@@ -613,7 +613,9 @@
     "time": "Час",
     "futureTime": "Оберіть час у майбутньому",
     "date": "Дата",
-    "minutes": "хвилин"
+    "minutes": "хвилин",
+    "inFiveSeconds": "За 5 секунд",
+    "inFifteenMinutes": "За 15 хвилин"
   },
   "analytics": {
     "title": "Аналітична панель",
