@@ -927,7 +927,7 @@ async function main() {
       const focusBorder = getComputedStyle(probe).borderColor;
       const tokens = getComputedStyle(probe);
       const toHex = (value) => {
-        const match = /rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)/i.exec(value);
+        const match = /rgba?\\(\\s*(\\d+),\\s*(\\d+),\\s*(\\d+)/i.exec(value);
         if (!match) return null;
         return '#' + match.slice(1, 4).map((channel) => Number(channel).toString(16).padStart(2, '0')).join('');
       };
