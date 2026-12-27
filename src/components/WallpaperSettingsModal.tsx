@@ -136,12 +136,12 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
           <div className="relative z-10 space-y-1.5">
             <div className="flex justify-start">
               <div className="bg-[var(--nova-surface-raised)]/90 border border-[var(--fixed-white-8)] text-[var(--nova-text-primary)] rounded-[14px] rounded-tl-[2px] px-2.5 py-1 text-[11px] shadow-sm max-w-[70%]">
-                Sounds good, let's meet at 7pm!
+                {t('wallpaper.preview')}
               </div>
             </div>
             <div className="flex justify-end">
               <div className="bg-gradient-to-r from-[var(--nova-accent-color, ff521a)] to-[var(--nova-accent-color, ff3b00)] text-[var(--nova-on-accent)] rounded-[14px] rounded-br-[2px] px-2.5 py-1 text-[11px] shadow-md shadow-[var(--nova-accent-color)]/20 flex items-center gap-1.5">
-                <span>Deal! See you there 🙌</span>
+                <span>{t('common.saved')}</span>
                 <CheckCheck className="w-3 h-3 text-[var(--nova-text-primary)]" />
               </div>
             </div>
@@ -200,7 +200,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
                 data-premium-locked={isLocked ? 'true' : undefined}
                 role="button"
                 tabIndex={isLocked ? -1 : 0}
-                aria-label={`${item.name}${isLocked ? ' (locked)' : ''}`}
+                aria-label={`${item.name}${isLocked ? `, ${t('stickers.premium')}` : ''}`}
                 aria-disabled={isLocked || undefined}
                 onClick={() => {
                   if (isLocked) return;
@@ -226,15 +226,9 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
 
                 {/* Top Badge / Active indicator */}
                 <div className="relative z-10 flex items-center justify-between">
-                  {item.badge ? (
-                    <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[var(--nova-overlay-medium)] backdrop-blur-md text-[var(--nova-text-secondary)] font-medium">
-                      {item.badge}
-                    </span>
-                  ) : (
-                    <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] font-medium">
-                      {item.category === 'gradients' ? t('wallpaper.gradients') : t('wallpaper.patterns')}
-                    </span>
-                  )}
+                  <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] font-medium">
+                    {item.category === 'gradients' ? t('wallpaper.gradients') : t('wallpaper.patterns')}
+                  </span>
 
                   {isLocked ? (
                     <span className="flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded-full bg-black/45 backdrop-blur-md text-amber-300 border border-amber-400/40 font-semibold">
@@ -253,9 +247,6 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
                 <div className="relative z-10 mt-4">
                   <p className="nova-wallpaper-card-title text-xs font-bold text-[var(--nova-text-primary)] group-hover:text-[var(--nova-accent-color)] transition">
                     {item.name}
-                  </p>
-                  <p className="nova-wallpaper-card-subtitle text-[9.5px] text-[var(--nova-text-muted)] mt-0.5">
-                    {item.subtitle}
                   </p>
                 </div>
               </div>
