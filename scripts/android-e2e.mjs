@@ -2035,7 +2035,7 @@ async function main() {
         `(() => {
           const dialog = document.querySelector('[data-testid="settings-dialog"]');
           const content = document.querySelector('[data-testid="settings-scroll-content"]');
-          const title = document.querySelector('[data-testid="settings-title"]');
+          const title = document.querySelector('#settings-title');
           if (!(dialog instanceof HTMLElement) || !(content instanceof HTMLElement)) return null;
           return {
             language: document.documentElement.lang,
