@@ -256,7 +256,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             type="button"
             onClick={(event) => openSendOptions(event.currentTarget)}
             data-testid="chat-send-options-trigger"
-            className={`relative w-11 h-11 shrink-0 rounded-[10px] border flex items-center justify-center active:scale-[0.97] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shadow-sm ${
+            className={`relative w-11 h-11 min-w-11 min-h-11 shrink-0 rounded-[10px] border flex items-center justify-center active:scale-[0.97] transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] cursor-pointer shadow-sm ${
               disappearAfter > 0 || viewOnceMode
                 ? 'bg-[var(--nova-accent-color,#881337)]/20 border-[var(--nova-accent-color,#881337)]/50 text-[var(--nova-accent-color,#881337)]'
                 : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -439,13 +439,14 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                 setIsEmojiPickerOpen((prev) => !prev);
                 setIsAttachmentMenuOpen(false);
               }}
-              className={`min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded-[8px] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shrink-0 active:scale-[0.97] ${
+              className={`w-11 h-11 min-w-11 min-h-11 inline-flex shrink-0 items-center justify-center p-1.5 rounded-[8px] transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] cursor-pointer active:scale-[0.97] ${
                 isEmojiPickerOpen
                   ? 'text-[var(--nova-accent-color,#881337)] bg-[var(--nova-overlay-medium)]'
                   : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-overlay-medium)]'
               }`}
               title={t('common.react')}
               aria-label={t('common.react')}
+              aria-expanded={isEmojiPickerOpen}
               data-testid="chat-emoji-picker-toggle"
             >
               <Smile className="w-4 h-4" />
