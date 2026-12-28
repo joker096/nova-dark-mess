@@ -103,6 +103,29 @@ describe('MessageReactionActions', () => {
     await waitFor(() => expect(screen.queryByTestId('reaction-picker-expanded-grid')).toBeNull());
   });
 
+  it('shows a keyboard focus indicator on every primary reaction and message action', () => {
+    renderActions({ emojis: REACTION_EMOJI_OPTIONS });
+    const dialog = screen.getByRole('dialog', { name: 'chat.chatActions' });
+    const primaryActions = [
+      screen.getByRole('button', { name: 'React with: ❤️' }),
+      screen.getByRole('button', { name: 'Emojis' }),
+      screen.getByRole('button', { name: 'Reply' }),
+      screen.getByRole('button', { name: 'Pin message' }),
+      screen.getByRole('button', { name: 'Copy' }),
+      screen.getByRole('button', { name: 'Translate' }),
+      screen.getByRole('button', { name: 'Forward message' }),
+      screen.getByRole('button', { name: 'common.close' }),
+    ];
+
+    for (const button of primaryActions) {
+      expect(dialog).toContainElement(button);
+      expect(button).toHaveClass('min-h-11', 'min-w-11');
+      expect(button.className).toContain('focus-visible:ring-2');
+      button.focus();
+      expect(button).toHaveFocus();
+    }
+  });
+
   it('moves focus into the dialog, wraps Tab, and restores focus to its trigger', () => {
     const trigger = document.createElement('button');
     trigger.setAttribute('aria-label', 'Message actions');
