@@ -7532,3 +7532,23 @@ html[data-theme='light'] .nova-chat-header [data-search-mode='active'] input[dat
     gap: 4px !important;
   }
 }
+
+
+
+/* Narrow phones: reclaim horizontal space for the composer text field without shrinking any 44px action. */
+@media (max-width: 359px) {
+  .nova-chat-composer {
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+
+  [data-testid="chat-composer-row"] {
+    gap: 4px !important;
+  }
+
+  [data-testid="chat-composer-row"] > .nova-chat-input {
+    min-width: 0;
+    padding-left: 10px !important;
+    padding-right: 4px !important;
+  }
+}
