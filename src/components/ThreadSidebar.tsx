@@ -120,9 +120,22 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
                   : 'bg-[var(--nova-surface-high)]/90 hover:bg-[var(--nova-surface-raised)] border-[var(--nova-border-color)]/20'
               }`}
               onClick={() => onScrollToMessage(msg.id)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  if (!event.repeat) onScrollToMessage(msg.id);
+                  return;
+                }
+                if (event.key === ' ' || event.key === 'Spacebar') event.preventDefault();
+              }}
+              onKeyUp={(event) => {
+                if (event.key === ' ' || event.key === 'Spacebar') {
+                  event.preventDefault();
+                  onScrollToMessage(msg.id);
+                }
+              }}
               role="button"
               tabIndex={0}
-              aria-label={`Thread message from ${senderInfo.name}`}
             >
               {/* Avatar */}
               <div className="relative shrink-0">
