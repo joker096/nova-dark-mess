@@ -1028,6 +1028,8 @@
     "sendNow": "Jetzt senden",
     "scheduledMessageSentNow": "Geplante Nachricht jetzt gesendet",
     "scheduledMessagesCancelled": "Geplante Nachrichten abgebrochen",
+    "offlineDeliveryNotice": "Du bist offline — Nachrichten werden gesendet, sobald die Verbindung wiederhergestellt ist",
+    "scrollToLatest": "Zu den neuesten Nachrichten springen",
     "searchSuggested": "Vorschläge:",
     "searchNoWordsFound": "Keine Wörter in diesem Chat gefunden",
     "searchNoMessagesMatch": "Keine Nachrichten stimmen mit „{{query}}“ überein.",
