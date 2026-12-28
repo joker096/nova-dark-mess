@@ -1,5 +1,49 @@
-import { describe, expect, it } from 'vitest';
-import { extractLinkPreviewUrls } from './LinkPreview';
+/// <reference types="vitest/globals" />
+/// <reference types="@testing-library/jest-dom" />
+
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { extractLinkPreviewUrls, LinkPreview } from './LinkPreview';
+
+vi.mock('../lib/api', () => ({
+  cachedFetch: vi.fn(async () => ({
+    title: 'Example title',
+    description: 'Example description',
+    siteName: 'example.com',
+    favicon: 'https://example.com/favicon.ico',
+  })),
+}));
+
+vi.mock('./LazyMedia', () => ({
+  LazyMedia: ({ alt }: { alt?: string }) => <img alt={alt ?? ''} />,
+}));
+
+describe('LinkPreview mobile close action', () => {
+  it('keeps the remove action visible and touch-friendly on phones', async () => {
+    const onClose = vi.fn();
+    const onParentClick = vi.fn();
+    const onParentPointerDown = vi.fn();
+
+    render(
+      <div onClick={onParentClick} onPointerDown={onParentPointerDown}>
+        <LinkPreview url="https://example.com" onClose={onClose} />
+      </div>,
+    );
+
+    const close = await screen.findByRole('button', { name: 'Remove link preview' });
+    expect(close).toHaveAttribute('data-testid', 'link-preview-close');
+    expect(close).toHaveClass('h-11', 'w-11', 'min-h-11', 'min-w-11', 'opacity-100', 'focus-visible:ring-2');
+
+    close.focus();
+    expect(close).toHaveFocus();
+    fireEvent.pointerDown(close);
+    fireEvent.click(close);
+
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(onParentPointerDown).not.toHaveBeenCalled();
+    expect(onParentClick).not.toHaveBeenCalled();
+  });
+});
 
 describe('extractLinkPreviewUrls', () => {
   it('returns unique HTTP and HTTPS URLs in message order', () => {
