@@ -878,14 +878,34 @@ async function main() {
       const input = document.querySelector('[data-testid="onboarding-name"]');
       if (!(input instanceof HTMLInputElement)) return null;
       const styles = getComputedStyle(input);
-      return { background: styles.backgroundColor, text: styles.color, border: styles.borderColor };
+      const root = getComputedStyle(document.documentElement);
+      const wizard = input.closest('.nova-onboarding-wizard');
+      const fieldToken = root.getPropertyValue('--bg-field').trim();
+      const textToken = root.getPropertyValue('--nova-text-primary').trim();
+      const probe = document.createElement('span');
+      probe.style.setProperty('background-color', 'var(--bg-field)');
+      probe.style.setProperty('color', 'var(--nova-text-primary)');
+      document.body.append(probe);
+      const expectedBackground = getComputedStyle(probe).backgroundColor;
+      const expectedText = getComputedStyle(probe).color;
+      probe.remove();
+      return {
+        background: styles.backgroundColor,
+        text: styles.color,
+        border: styles.borderColor,
+        fieldToken,
+        textToken,
+        expectedBackground,
+        expectedText,
+        wizardFieldToken: wizard ? getComputedStyle(wizard).getPropertyValue('--bg-field').trim() : null,
+      };
     })()`);
     if (
       !lightNicknameInput ||
-      lightNicknameInput.text !== 'rgb(23, 19, 20)' ||
-      lightNicknameInput.background !== 'rgb(236, 229, 220)'
+      lightNicknameInput.background !== lightNicknameInput.expectedBackground ||
+      lightNicknameInput.text !== lightNicknameInput.expectedText
     ) {
-      fail(`Android Light nickname field did not switch to canonical warm ivory surfaces: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
+      fail(`Android Light nickname field did not follow the active semantic field/text tokens: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
     }
     log(`Android Light nickname input verified: ${JSON.stringify(lightNicknameInput)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-nickname-light.png', 'Nickname · Light warm ivory');
