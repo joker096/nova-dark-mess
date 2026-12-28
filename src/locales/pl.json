@@ -1147,6 +1147,7 @@
   },
   "stickers": {
     "title": "Naklejki",
+    "tabs": "Sekcje wyboru naklejek",
     "gifs": "GIF-y",
     "tapToInsert": "Kliknij emoji, aby wstawić:",
     "searchGifs": "Wyszukaj GIF-y...",
