@@ -657,7 +657,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                               e.stopPropagation();
                               handleReplyMessage(msg);
                             }}
-                            className="min-h-10 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
+                            className="min-h-11 min-w-11 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
                             title={t('common.reply')}
                           >
                             <Reply className="w-2.5 h-2.5" />
@@ -691,7 +691,8 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                             <button
                               type="button"
                               onClick={() => handleDownloadDocument(msg.document!)}
-                              className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
+                              className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
+                              aria-label={t('chat.downloadDocument')}
                               title={t('chat.downloadDocument')}
                             >
                               <Download className="w-3.5 h-3.5" />
@@ -740,7 +741,8 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                                       setTranslationResult(null);
                                       triggerPinnedToast('Translation dismissed');
                                     }}
-                                    className="ml-auto p-0.5 text-[var(--nova-text-secondary)] hover:text-[var(--fixed-white-100)] rounded transition cursor-pointer"
+                                    className="ml-auto min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 text-[var(--nova-text-secondary)] hover:text-[var(--fixed-white-100)] rounded transition cursor-pointer"
+                                    aria-label={t('common.dismiss', 'Dismiss')}
                                     title={t('common.dismiss', 'Dismiss')}
                                   >
                                     <X className="w-3 h-3" />
@@ -776,7 +778,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                                 handleReplyMessage(msg);
                               }}
                               aria-label={t('common.reply')}
-                              className="min-h-10 shrink-0 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
+                              className="min-h-11 min-w-11 shrink-0 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
                               title={t('common.reply')}
                             >
                               <Reply className="w-2.5 h-2.5" />
@@ -872,7 +874,8 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                           <button
                             type="button"
                             onClick={() => handleDownloadDocument(msg.document!)}
-                            className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
+                            className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
+                            aria-label={t('chat.downloadDocument')}
                             title={t('chat.downloadDocument')}
                           >
                             <Download className="w-3.5 h-3.5" />
@@ -900,7 +903,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                               e.stopPropagation();
                               handleReplyMessage(msg);
                             }}
-                            className="min-h-10 text-[var(--nova-accent-color,#881337)] hover:text-[var(--nova-accent-text)] flex items-center gap-1 py-0.5 px-1.5 rounded-md hover:bg-[var(--nova-overlay-weak)] cursor-pointer transition active:scale-90"
+                            className="min-h-11 min-w-11 text-[var(--nova-accent-color,#881337)] hover:text-[var(--nova-accent-text)] flex items-center gap-1 py-0.5 px-1.5 rounded-md hover:bg-[var(--nova-overlay-weak)] cursor-pointer transition active:scale-90"
                             title={t('common.reply')}
                           >
                             <Reply className="w-3 h-3" />
@@ -914,7 +917,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                               e.stopPropagation();
                               setActiveReactionMsgId((curr) => (curr === msg.id ? null : msg.id));
                             }}
-                            className="min-w-10 min-h-10 text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color)] p-1 rounded-md hover:bg-[var(--nova-overlay-weak)] transition active:scale-90 cursor-pointer"
+                            className="min-w-11 min-h-11 text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color)] p-1 rounded-md hover:bg-[var(--nova-overlay-weak)] transition active:scale-90 cursor-pointer"
                             title={t('common.customReaction')}
                           >
                             <Heart className="w-3 h-3" />
@@ -940,7 +943,8 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                             e.stopPropagation();
                             handleSelectReaction(msg.id, r.emoji);
                           }}
-                          className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs transition-all duration-200 cursor-pointer active:scale-90 shadow-lg ${
+                          aria-label={`${t('chat.messageActions.react')}: ${r.emoji} (${r.count})`}
+                          className={`flex min-h-11 min-w-11 items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs transition-all duration-200 cursor-pointer active:scale-90 shadow-lg ${
                             r.fromMe
                               ? 'bg-[var(--nova-surface-high)]/95 border border-[var(--nova-accent-color,#881337)]/70 text-[var(--nova-text-primary)] font-bold ring-1 ring-[var(--nova-accent-color,#881337)]/40 shadow-[var(--nova-accent-color,#881337)]/25'
                               : 'bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-high)]'
