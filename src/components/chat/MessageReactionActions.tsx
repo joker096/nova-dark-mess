@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   CheckCheck,
@@ -22,6 +22,7 @@ interface MessageReactionActionsProps {
   translating: boolean;
   translate: (key: string) => string;
   onDismiss: () => void;
+  returnFocusTo?: HTMLButtonElement | null;
   onSelectReaction: (messageId: string, emoji: string) => void;
   onReply: (message: ChatMessage) => void;
   onTogglePin: (messageId: string) => void;
@@ -39,6 +40,7 @@ export function MessageReactionActions({
   translating,
   translate,
   onDismiss,
+  returnFocusTo = null,
   onSelectReaction,
   onReply,
   onTogglePin,
@@ -47,6 +49,37 @@ export function MessageReactionActions({
   onForward,
 }: MessageReactionActionsProps) {
   const prefersReducedMotion = useReducedMotion();
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    const firstAction = panel?.querySelector<HTMLButtonElement>('button:not(:disabled)');
+    firstAction?.focus({ preventScroll: true });
+
+    return () => {
+      returnFocusTo?.focus({ preventScroll: true });
+    };
+  }, [message.id, returnFocusTo]);
+
+  const handlePanelKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Tab') return;
+    const panel = panelRef.current;
+    if (!panel) return;
+    const focusable = Array.from(
+      panel.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
+    );
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus({ preventScroll: true });
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus({ preventScroll: true });
+    }
+  };
   const [isExpanded, setIsExpanded] = useState(false);
   const emojiGridId = useId();
   const quickEmojis = emojis.slice(0, 5);
@@ -63,9 +96,9 @@ export function MessageReactionActions({
 
   return createPortal(
     <>
-      <motion.button
-        type="button"
-        aria-label={translate('common.close')}
+      <motion.div
+        aria-hidden="true"
+        role="presentation"
         onClick={(event) => {
           event.stopPropagation();
           onDismiss();
@@ -74,12 +107,17 @@ export function MessageReactionActions({
         animate={{ opacity: 1 }}
         exit={prefersReducedMotion ? undefined : { opacity: 0 }}
         transition={fadeTransition}
-        className="fixed inset-0 z-30 border-0 bg-black/35 p-0"
+        className="fixed inset-0 z-30 bg-black/35"
         data-testid="reaction-picker-backdrop"
+        onClick={onDismiss}
       />
       <motion.div
-        role="group"
+        ref={panelRef}
+        id={`message-reaction-actions-${message.id}`}
+        role="dialog"
+        aria-modal="true"
         aria-label={translate('chat.chatActions')}
+        onKeyDown={handlePanelKeyDown}
         onClick={(event) => event.stopPropagation()}
         initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94, y: 9 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}

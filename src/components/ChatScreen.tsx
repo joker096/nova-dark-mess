@@ -4148,6 +4148,10 @@ const longPressTimerRef = useRef<number | null>(null);
         isDraggingRef={isDraggingRef}
         pickerPosition={pickerPosition}
         pickerTriggerRef={pickerTriggerRef}
+        onOpenReactionMenu={(messageId, x, y) => {
+          longPressPosRef.current = { x, y };
+          setActiveReactionMsgId(messageId);
+        }}
         copiedMsgId={copiedMsgId}
         translatingMsgId={translatingMsgId}
         translationResult={translationResult}

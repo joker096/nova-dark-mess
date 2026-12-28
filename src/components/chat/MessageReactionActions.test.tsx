@@ -30,6 +30,7 @@ function renderActions(overrides: Partial<ComponentProps<typeof MessageReactionA
     translating: false,
     translate,
     onDismiss: vi.fn(),
+    returnFocusTo: null,
     onSelectReaction: vi.fn(),
     onReply: vi.fn(),
     onTogglePin: vi.fn(),
@@ -100,6 +101,28 @@ describe('MessageReactionActions', () => {
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await waitFor(() => expect(screen.queryByTestId('reaction-picker-expanded-grid')).toBeNull());
+  });
+
+  it('moves focus into the dialog, wraps Tab, and restores focus to its trigger', () => {
+    const trigger = document.createElement('button');
+    trigger.setAttribute('aria-label', 'Message actions');
+    document.body.appendChild(trigger);
+
+    const view = renderActions({ returnFocusTo: trigger });
+    const dialog = screen.getByRole('dialog', { name: 'chat.chatActions' });
+    const buttons = Array.from(dialog.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
+
+    expect(buttons[0]).toHaveFocus();
+
+    fireEvent.keyDown(buttons[0], { key: 'Tab', shiftKey: true });
+    expect(buttons[buttons.length - 1]).toHaveFocus();
+
+    fireEvent.keyDown(buttons[buttons.length - 1], { key: 'Tab' });
+    expect(buttons[0]).toHaveFocus();
+
+    view.unmount();
+    expect(trigger).toHaveFocus();
+    trigger.remove();
   });
 
   it('dispatches reaction and message actions with the current message', () => {

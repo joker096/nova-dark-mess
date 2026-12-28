@@ -753,6 +753,24 @@ describe('ChatScreen - long press and double tap', () => {
     vi.useRealTimers();
   });
 
+  it('opens message actions from the keyboard-accessible trigger and restores focus on Escape', async () => {
+    renderChat();
+    const trigger = screen.getByTestId('message-actions-trigger-m1');
+
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    const dialog = await screen.findByRole('dialog', { name: 'chat.chatActions' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'chat.messageActions.react: ❤️' })).toHaveFocus();
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'chat.chatActions' })).toBeNull());
+    expect(trigger).toHaveFocus();
+  });
+
   it('opens the reaction picker after a long press', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
     renderChat();

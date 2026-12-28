@@ -65,6 +65,7 @@ interface ChatMessageListProps {
   isDraggingRef: React.RefObject<boolean>;
   pickerPosition: { top?: number; bottom?: number; left: number } | null;
   pickerTriggerRef: React.RefObject<HTMLButtonElement | null>;
+  onOpenReactionMenu: (messageId: string, x: number, y: number) => void;
   copiedMsgId: string | null;
   translatingMsgId: string | null;
   translationResult: { msgId: string; translatedText: string } | null;
@@ -136,6 +137,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
   isDraggingRef,
   pickerPosition,
   pickerTriggerRef,
+  onOpenReactionMenu,
   copiedMsgId,
   translatingMsgId,
   translationResult,
@@ -177,6 +179,17 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
 }) => {
   const { t } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
+
+  const reactionTriggerRefs = React.useRef(new Map<string, HTMLButtonElement>());
+  const previousReactionMessageIdRef = React.useRef<string | null>(null);
+
+  React.useEffect(() => {
+    const previousMessageId = previousReactionMessageIdRef.current;
+    if (previousMessageId && !activeReactionMsgId) {
+      reactionTriggerRefs.current.get(previousMessageId)?.focus({ preventScroll: true });
+    }
+    previousReactionMessageIdRef.current = activeReactionMsgId;
+  }, [activeReactionMsgId]);
   const swipeSettleTransition = prefersReducedMotion
     ? { duration: 0 }
     : { type: 'spring' as const, stiffness: 560, damping: 44, mass: 0.48 };
@@ -324,6 +337,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                 {isPickerOpen && (
                   <MessageReactionActions
                   message={msg}
+                  returnFocusTo={reactionTriggerRefs.current.get(msg.id) ?? null}
                   emojis={REACTION_EMOJI_OPTIONS}
                   position={pickerPosition ?? {}}
                   copied={copiedMsgId === msg.id}
@@ -366,6 +380,30 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
               )}
               <div className={`flex items-center max-w-full group/row relative ${isMine ? 'justify-end' : 'justify-start'}`}>
                 {/* Message Bubble Container with Touch and Pointer Handlers */}
+                <button
+                  ref={(node) => {
+                    if (node) reactionTriggerRefs.current.set(msg.id, node);
+                    else reactionTriggerRefs.current.delete(msg.id);
+                  }}
+                  type="button"
+                  aria-label={t('chat.chatActions')}
+                  aria-haspopup="dialog"
+                  aria-expanded={isPickerOpen}
+                  aria-controls={`message-reaction-actions-${msg.id}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    const rect = event.currentTarget.getBoundingClientRect();
+                    onOpenReactionMenu(
+                      msg.id,
+                      rect.left + rect.width / 2,
+                      rect.top + rect.height / 2,
+                    );
+                  }}
+                  className={`absolute top-1 z-30 flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)] opacity-0 pointer-events-none focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] ${isMine ? 'left-0' : 'right-0'}`}
+                  data-testid={`message-actions-trigger-${msg.id}`}
+                >
+                  <MoreHorizontal className="h-4 w-4" />
+                </button>
                 <motion.div
                   data-testid={`bubble-${msg.id}`}
                   data-swipe-motion={prefersReducedMotion ? 'reduced' : 'spring'}
