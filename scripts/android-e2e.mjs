@@ -5089,12 +5089,17 @@ async function main() {
           const rect = item.getBoundingClientRect();
           return rect.width > 0 && rect.height > 0 && getComputedStyle(item).display !== 'none';
         });
-        if (!button) return false;
+        if (!button) return null;
+        const rect = button.getBoundingClientRect();
+        const target = { width: rect.width, height: rect.height };
         button.click();
-        return true;
+        return target;
       })()`,
     );
     if (!searchCleared) fail('search clear action is missing after entering a query');
+    if (searchCleared.width < 44 || searchCleared.height < 44) {
+      fail('search clear action is below the 44px touch-target minimum: ' + JSON.stringify(searchCleared));
+    }
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
