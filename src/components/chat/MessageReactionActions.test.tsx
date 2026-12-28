@@ -142,6 +142,12 @@ describe('MessageReactionActions', () => {
     expect(props.onReply).toHaveBeenCalledWith(props.message);
   });
 
+  it('dismisses the reaction dialog with Escape', () => {
+    const { props } = renderActions();
+    fireEvent.keyDown(screen.getByRole('dialog', { name: 'chat.chatActions' }), { key: 'Escape' });
+    expect(props.onDismiss).toHaveBeenCalledOnce();
+  });
+
   it('dismisses on backdrop click and disables translation for empty messages', () => {
     const { props } = renderActions({ message: message({ text: '' }) });
     expect(screen.getByRole('button', { name: 'Translate' })).toBeDisabled();
