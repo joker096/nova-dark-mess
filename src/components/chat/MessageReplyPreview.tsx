@@ -64,22 +64,30 @@ interface MessageReplyPreviewProps {
 export function MessageReplyPreview({ reply, variant, onJump, title }: MessageReplyPreviewProps) {
   const style = REPLY_PREVIEW_STYLES[variant];
 
+  const accessibleLabel = [
+    title,
+    reply.senderName,
+    reply.text?.trim() || undefined,
+  ].filter(Boolean).join(': ');
+
   return (
-    <div
+    <button
+      type="button"
       onPointerDown={(event) => event.stopPropagation()}
       onClick={(event) => {
         event.stopPropagation();
         onJump(reply.id);
       }}
-      className={style.container}
+      className={`min-h-11 w-full text-left flex flex-col justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--nova-surface)] ${style.container}`}
       title={title}
+      aria-label={accessibleLabel}
       data-testid="message-reply-preview"
     >
-      <div className={style.sender}>
+      <span className={style.sender}>
         {style.icon && <Reply className="w-2.5 h-2.5" />}
         {style.icon ? <span>{reply.senderName}</span> : reply.senderName}
-      </div>
-      <p className={style.text}>{reply.text}</p>
-    </div>
+      </span>
+      <span className={style.text}>{reply.text}</span>
+    </button>
   );
 }

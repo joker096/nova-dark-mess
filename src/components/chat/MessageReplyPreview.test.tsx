@@ -23,6 +23,27 @@ describe('MessageReplyPreview', () => {
     expect(onJump).toHaveBeenCalledWith('source-1');
   });
 
+
+  it('is a 44px keyboard-focusable button with an accessible label', () => {
+    const onJump = vi.fn();
+    render(
+      <MessageReplyPreview
+        reply={{ id: 'source-3', senderName: 'Morgan', text: 'Earlier context' }}
+        variant="incoming-compact"
+        onJump={onJump}
+      />,
+    );
+
+    const preview = screen.getByRole('button', { name: 'Morgan: Earlier context' });
+    expect(preview).toHaveAttribute('type', 'button');
+    expect(preview).toHaveClass('min-h-11', 'focus-visible:ring-2');
+    preview.focus();
+    expect(preview).toHaveFocus();
+
+    fireEvent.click(preview);
+    expect(onJump).toHaveBeenCalledWith('source-3');
+  });
+
   it('stops pointer and click events from reaching the message bubble', () => {
     const onJump = vi.fn();
     const onParentClick = vi.fn();
