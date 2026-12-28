@@ -298,8 +298,8 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         onClick={(e) => e.stopPropagation()}
         className="nova-group-dialog bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-t-[14px] sm:rounded-[14px] p-4 sm:p-5 max-w-2xl w-full max-h-[90dvh] overflow-y-auto overscroll-contain pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-xl animate-in slide-in-from-bottom-2 motion-reduce:animate-none"
       >
-        <div className="nova-group-header flex items-center justify-between">
-          <h3 id="group-modal-title" className="font-bold text-lg text-[var(--nova-text-primary)]">
+        <div className="nova-group-header flex min-w-0 items-center justify-between gap-2">
+          <h3 id="group-modal-title" className="min-w-0 flex-1 break-words font-bold text-lg text-[var(--nova-text-primary)]">
             {existingGroup ? t('group.settings') : t('group.create')}
           </h3>
           <button
@@ -323,10 +323,10 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         )}
 
         {/* Tabs */}
-        <div className="nova-group-tabs flex gap-1 border-b border-[var(--nova-border-subtle)] mb-4">
+        <div className="nova-group-tabs flex flex-wrap gap-x-1 border-b border-[var(--nova-border-subtle)] mb-4">
           <button
             onClick={() => setActiveTab('create')}
-            className={`nova-group-tab inline-flex min-h-11 items-center px-3 py-2 text-sm font-medium border-b-2 transition-colors duration-150 motion-reduce:transition-none ${
+            className={`nova-group-tab inline-flex min-h-11 min-w-0 flex-1 items-center justify-center px-2 sm:px-3 py-2 text-center text-xs sm:text-sm font-medium border-b-2 transition-colors duration-150 motion-reduce:transition-none ${
               activeTab === 'create'
                 ? 'border-[var(--nova-accent-color)] text-[var(--nova-accent-color)]'
                 : 'border-transparent text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
