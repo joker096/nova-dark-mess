@@ -135,11 +135,16 @@ export function LinkPreview({ url, onClose }: LinkPreviewProps) {
       {onClose && (
         <button
           type="button"
-          onClick={(e) => { e.stopPropagation(); onClose?.(); }}
-          className="absolute right-2 top-2 z-10 rounded-full bg-black/50 p-1 text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)] hover:bg-black/70 cursor-pointer opacity-0 group-hover:opacity-100 transition"
+          data-testid="link-preview-close"
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={(event) => {
+            event.stopPropagation();
+            onClose?.();
+          }}
+          className="absolute right-2 top-2 z-10 h-11 w-11 min-h-11 min-w-11 inline-flex items-center justify-center rounded-full bg-black/65 text-[var(--fixed-white-100)] shadow-md cursor-pointer opacity-100 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
           aria-label="Remove link preview"
         >
-          <X className="h-3.5 w-3.5" />
+          <X className="h-4 w-4" />
         </button>
       )}
 
