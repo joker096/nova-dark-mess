@@ -792,7 +792,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                                 handleStartEdit(msg);
                               }}
                               aria-label={t('chat.messageActions.edit')}
-                              className="min-h-10 shrink-0 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
+                              className="min-h-11 min-w-11 shrink-0 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
                               title={t('chat.messageActions.edit')}
                             >
                               <Pencil className="w-2.5 h-2.5" />
