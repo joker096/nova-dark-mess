@@ -2041,7 +2041,44 @@ async function main() {
         await clickTestId('language-switcher-trigger');
         await waitForVisibleTestId('language-switcher-menu', 'language menu for English retry', 8000);
         await clickNativeTestId('language-option-en');
-        await waitFor(languageReady, 'document language and direction for English native retry', 15000, 250);
+        try {
+          await waitFor(languageReady, 'document language and direction for English native retry', 10000, 250);
+        } catch (nativeError) {
+          const readEnglishRestoreState = () => cdpEvaluate(
+            targets.webSocketDebuggerUrl,
+            `(() => {
+              const menu = document.querySelector('[data-testid="language-switcher-menu"]');
+              const english = document.querySelector('[data-testid="language-option-en"]');
+              const active = document.activeElement;
+              return {
+                language: document.documentElement.lang,
+                direction: document.documentElement.dir,
+                storedLanguage: localStorage.getItem('appLanguage'),
+                menuVisible: menu instanceof HTMLElement && menu.getBoundingClientRect().width > 0,
+                englishPressed: english?.getAttribute('aria-pressed') ?? null,
+                englishVisible: english instanceof HTMLElement && english.getBoundingClientRect().width > 0,
+                activeTestId: active instanceof HTMLElement ? active.dataset.testid ?? null : null,
+              };
+            })()`,
+          );
+          const stateBeforeMouseRetry = await readEnglishRestoreState();
+          log(`English locale native touch did not complete; trying CDP mouse input: ${JSON.stringify({ error: nativeError.message, state: stateBeforeMouseRetry })}`);
+          if (!stateBeforeMouseRetry.menuVisible) {
+            await clickTestId('language-switcher-trigger');
+            await waitForVisibleTestId('language-switcher-menu', 'language menu for English mouse retry', 8000);
+          }
+          await clickMouseTestId('language-option-en');
+          try {
+            await waitFor(languageReady, 'document language and direction for English CDP mouse retry', 10000, 250);
+          } catch (mouseError) {
+            const finalState = await readEnglishRestoreState();
+            fail(`English locale restore failed after WebView, native Android and CDP mouse input: ${JSON.stringify({
+              nativeError: nativeError.message,
+              mouseError: mouseError.message,
+              state: finalState,
+            })}`);
+          }
+        }
       }
       const localeLayout = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
