@@ -37,13 +37,13 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
         className="nova-forward-dialog w-full max-w-sm mx-0 sm:mx-4 bg-[var(--nova-surface)] border border-[var(--nova-border-color)] rounded-t-[14px] rounded-b-none sm:rounded-[14px] shadow-2xl shadow-black/50 overflow-hidden max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom))] animate-in slide-in-from-bottom-3 fade-in duration-180 motion-reduce:animate-none"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="nova-forward-header p-4 border-b border-[var(--nova-border-subtle)] flex items-center justify-between">
-          <h3 id="chat-forward-title" className="font-bold text-lg text-[var(--nova-text-primary)]">{t('common.forward')}</h3>
+        <div className="nova-forward-header flex min-w-0 items-center justify-between gap-2 border-b border-[var(--nova-border-subtle)] p-3 sm:p-4">
+          <h3 id="chat-forward-title" className="min-w-0 flex-1 break-words font-bold text-lg text-[var(--nova-text-primary)]">{t('common.forward')}</h3>
           <button
             type="button"
             data-testid="chat-forward-close"
             onClick={onClose}
-            className="nova-forward-close min-h-11 min-w-11 flex items-center justify-center rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+            className="nova-forward-close min-h-11 min-w-11 shrink-0 flex items-center justify-center rounded-[8px] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
             aria-label={t('common.close')}
             title={t('common.close')}
           >
