@@ -21,6 +21,10 @@ describe('ChatForwardToolbar', () => {
     const cancelButton = screen.getByTestId('chat-forward-cancel');
 
     expect(toolbar).toBeInTheDocument();
+    expect(toolbar.className).toContain('flex-wrap');
+    expect(toolbar.className).toContain('gap-2');
+    expect(forwardButton.className).toContain('min-w-0');
+    expect(cancelButton.className).toContain('min-w-0');
     expect(toolbar.className).toContain('backdrop-blur-[2px]');
     expect(toolbar.className).toContain('px-3 py-2');
     expect(forwardButton.className).toContain('min-h-11');
