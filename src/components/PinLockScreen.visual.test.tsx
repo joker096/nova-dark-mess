@@ -16,6 +16,9 @@ const securityMock = vi.hoisted(() => ({
   recoverAccessWithMnemonic: vi.fn(async (_mnemonic: string) => undefined),
   recoverAccessWithBackup: vi.fn(async (_content: string, _passphrase: string) => ({})),
   resetLocalAccount: vi.fn(async () => undefined),
+  requestPinReset: vi.fn(() => Date.now() + 7 * 24 * 60 * 60 * 1000),
+  isPinResetAllowed: vi.fn(() => false),
+  performPinReset: vi.fn(async () => undefined),
 }));
 
 vi.mock('../context/LanguageContext', () => ({
@@ -39,6 +42,9 @@ vi.mock('../hooks/useSecurity', () => ({
     recoverAccessWithMnemonic: securityMock.recoverAccessWithMnemonic,
     recoverAccessWithBackup: securityMock.recoverAccessWithBackup,
     resetLocalAccount: securityMock.resetLocalAccount,
+    requestPinReset: securityMock.requestPinReset,
+    isPinResetAllowed: securityMock.isPinResetAllowed,
+    performPinReset: securityMock.performPinReset,
   }),
 }));
 
@@ -176,6 +182,20 @@ describe('PinLockScreen visual snapshot', () => {
     expect(screen.queryByRole('button', { name: 'onboarding.skip' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /common.forgotPin/ }));
     expect(screen.getByText('common.recoverTitle')).toBeTruthy();
+  });
+
+  it('starts a seven-day PIN reset request without bypassing the wait', () => {
+    securityMock.pinHash = 'stored-pin-hash';
+    render(<PinLockScreen onUnlock={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /common.forgotPin/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'common.pinReset7Days' }));
+    fireEvent.click(screen.getByRole('button', { name: 'settings.pinResetRequest' }));
+
+    expect(securityMock.requestPinReset).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('settings.pinResetRequested')).toBeTruthy();
+    expect(screen.getByRole('timer').textContent).toContain('7d');
+    expect(screen.getByRole('button', { name: 'settings.pinResetNow' })).toBeDisabled();
   });
 
   it('recovers access from the recovery phrase and reloads the app', async () => {
