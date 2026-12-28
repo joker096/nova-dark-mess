@@ -294,6 +294,47 @@ describe('VirtualizedList offset lookup', () => {
 
 
 
+  it('syncs the virtual window when the WebView changes scrollTop without a scroll event', () => {
+    const makeItems = (count: number) => Array.from({ length: count }, (_, index) => ({
+      id: `external-${index + 1}`,
+      text: `Message ${index + 1}`,
+    }));
+    const props = (items: ReturnType<typeof makeItems>) => ({
+      items,
+      itemHeight: 40,
+      height: 120,
+      ariaLabel: 'Externally adjusted scroll list',
+      getItemKey: (item: (typeof items)[number]) => item.id,
+      followBottom: false,
+      renderItem: (item: (typeof items)[number]) => React.createElement('p', null, item.text),
+    });
+
+    const rendered = render(React.createElement(VirtualizedList, props(makeItems(60))));
+    const scroller = screen.getByRole('list', { name: 'Externally adjusted scroll list' });
+    let scrollTop = 0;
+    Object.defineProperty(scroller, 'clientHeight', { configurable: true, get: () => 120 });
+    Object.defineProperty(scroller, 'scrollHeight', { configurable: true, get: () => 2400 });
+    Object.defineProperty(scroller, 'scrollTop', {
+      configurable: true,
+      get: () => scrollTop,
+      set: (value: number) => { scrollTop = value; },
+    });
+
+    act(() => {
+      // Simulate WebView/native scroll anchoring: the DOM viewport moves but
+      // the browser does not dispatch a scroll event before content reflows.
+      scrollTop = 600;
+      rendered.rerender(React.createElement(VirtualizedList, props(makeItems(61))));
+    });
+
+    const rows = within(scroller).getAllByRole('listitem');
+    expect(scroller).toHaveAttribute('data-virtualized-scroll-top', '600');
+    expect(scroller).toHaveAttribute('data-virtualized-start-index', '15');
+    expect(rows[0]).toHaveAttribute('aria-posinset', '16');
+    expect(rows[0]).toHaveTextContent('Message 16');
+    rendered.unmount();
+  });
+
   it('uses the latest DOM offset when scroll events are coalesced into one frame', () => {
     const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
     const originalCancelAnimationFrame = globalThis.cancelAnimationFrame;
