@@ -41,11 +41,7 @@ export function ChatAttachmentMenu({
   const transition = prefersReducedMotion
     ? { duration: 0 }
     : { type: 'spring' as const, stiffness: 420, damping: 36, mass: 0.6 };
-  const recentImages = useMemo(() =>
-    recentMedia
-      .filter(m => m.type === 'image')
-      .slice(0, 6)
-  , [recentMedia]);
+  const recentImages = useMemo(() => recentMedia.slice(0, 6), [recentMedia]);
 
   return (
     <AnimatePresence initial={false}>
@@ -94,7 +90,7 @@ export function ChatAttachmentMenu({
                   onAttach('photo');
                 }}
                 className={mediaThumbClassName}
-                aria-label={`${t('chat.attachMenu.recent')} ${media.date}`}
+                aria-label={`${t('chat.attachMenu.recent')} ${media.type} ${media.date}`}
               >
               <LazyMedia
                 src={media.thumbnail || media.url}
