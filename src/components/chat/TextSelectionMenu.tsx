@@ -17,6 +17,17 @@ export function TextSelectionMenu({
   onTranslate,
 }: TextSelectionMenuProps) {
   const { t } = useLanguage();
+  const viewportWidth = typeof window === 'undefined' ? 360 : window.innerWidth;
+  const viewportHeight = typeof window === 'undefined' ? 640 : window.innerHeight;
+  const halfMenuWidth = Math.min(88, Math.max(0, (viewportWidth - 24) / 2));
+  const horizontalPosition = Math.min(
+    Math.max(position.x, halfMenuWidth + 12),
+    viewportWidth - halfMenuWidth - 12,
+  );
+  const verticalPosition = Math.min(
+    Math.max(position.y - 60, 12),
+    Math.max(12, viewportHeight - 124),
+  );
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -30,6 +41,7 @@ export function TextSelectionMenu({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
+        event.stopPropagation();
         onCloseRef.current();
         return;
       }
@@ -66,8 +78,10 @@ export function TextSelectionMenu({
         onClick={(event) => event.stopPropagation()}
         className="fixed z-[85] max-w-[calc(100vw-24px)] min-w-[min(176px,calc(100vw-24px))] bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-[10px] p-2 shadow-[var(--shadow-2)] animate-in zoom-in-95 fade-in duration-150 motion-reduce:animate-none"
         style={{
-          top: position.y - 60,
-          left: position.x,
+          top: verticalPosition,
+          left: horizontalPosition,
+          maxHeight: 'calc(100dvh - 24px)',
+          overflowY: 'auto',
           transform: 'translateX(-50%)',
         }}
       >
