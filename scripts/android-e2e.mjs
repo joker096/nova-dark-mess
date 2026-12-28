@@ -4737,37 +4737,116 @@ async function main() {
     const chatHeaderActionPreflight = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const controls = ${JSON.stringify(chatHeaderActionIds)}.map((id) => {
-          const button = document.querySelector('[data-testid="' + id + '"]');
-          if (!(button instanceof HTMLElement)) return { id, exists: false };
-          button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-          const rect = button.getBoundingClientRect();
-          const style = getComputedStyle(button);
+        const screens = Array.from(document.querySelectorAll('[data-testid="chat-screen"]'))
+          .map((screen) => {
+            const rect = screen.getBoundingClientRect();
+            const style = getComputedStyle(screen);
+            return {
+              screen,
+              width: Math.round(rect.width),
+              height: Math.round(rect.height),
+              area: rect.width * rect.height,
+              display: style.display,
+              visibility: style.visibility,
+              opacity: style.opacity,
+            };
+          })
+          .filter((entry) => entry.width > 0 && entry.height > 0 &&
+            entry.display !== 'none' && entry.visibility !== 'hidden' && Number(entry.opacity) > 0)
+          .sort((a, b) => b.area - a.area);
+        const screen = screens[0]?.screen ?? null;
+        const ancestorState = (element) => {
+          const chain = [];
+          for (let node = element; node && chain.length < 8; node = node.parentElement) {
+            const rect = node.getBoundingClientRect();
+            const style = getComputedStyle(node);
+            chain.push({
+              tag: node.tagName,
+              testId: node.getAttribute('data-testid'),
+              className: typeof node.className === 'string' ? node.className.slice(0, 100) : '',
+              width: Math.round(rect.width),
+              height: Math.round(rect.height),
+              display: style.display,
+              visibility: style.visibility,
+              opacity: style.opacity,
+              transform: style.transform,
+            });
+          }
+          return chain;
+        };
+        const controls = ["chat-header-back-button","chat-search-open","chat-header-more-menu"].map((id) => {
+          const candidates = Array.from(screen?.querySelectorAll('[data-testid="' + id + '"]') || []);
+          const measured = candidates.map((button) => {
+            const rect = button.getBoundingClientRect();
+            const style = getComputedStyle(button);
+            return {
+              button,
+              width: Math.round(rect.width),
+              height: Math.round(rect.height),
+              display: style.display,
+              visibility: style.visibility,
+              opacity: style.opacity,
+            };
+          });
+          const visible = measured.filter((entry) => entry.width > 0 && entry.height > 0 &&
+            entry.display !== 'none' && entry.visibility !== 'hidden' && Number(entry.opacity) > 0);
+          const selected = visible.sort((a, b) => b.width * b.height - a.width * a.height)[0] ?? measured[0];
+          if (!selected) return { id, found: false, candidateCount: 0 };
+          selected.button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
           return {
             id,
-            exists: true,
-            width: Math.round(rect.width),
-            height: Math.round(rect.height),
-            display: style.display,
-            visibility: style.visibility,
-            parent: button.parentElement?.tagName ?? null,
-            parentClass: button.parentElement?.className?.toString?.().slice(0, 120) ?? null,
+            found: selected.width > 0 && selected.height > 0,
+            candidateCount: candidates.length,
+            width: selected.width,
+            height: selected.height,
+            display: selected.display,
+            visibility: selected.visibility,
+            opacity: selected.opacity,
+            ancestors: ancestorState(selected.button),
           };
         });
-        return controls;
+        return {
+          screenCount: screens.length,
+          screen: screens[0] ? {
+            width: screens[0].width,
+            height: screens[0].height,
+            display: screens[0].display,
+            visibility: screens[0].visibility,
+            opacity: screens[0].opacity,
+          } : null,
+          controls,
+        };
       })()`,
     );
     log(`Open chat header action preflight: ${JSON.stringify(chatHeaderActionPreflight)}`);
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `(() => ${JSON.stringify(chatHeaderActionIds)}.every((id) => {
-          const button = document.querySelector('[data-testid="' + id + '"]');
-          if (!(button instanceof HTMLElement)) return false;
-          const rect = button.getBoundingClientRect();
-          const style = getComputedStyle(button);
-          return rect.width >= 44 && rect.height >= 44 && style.display !== 'none' && style.visibility !== 'hidden';
-        }))()`,
+        `(() => {
+          const screens = Array.from(document.querySelectorAll('[data-testid="chat-screen"]'))
+            .filter((screen) => {
+              const rect = screen.getBoundingClientRect();
+              const style = getComputedStyle(screen);
+              return rect.width > 0 && rect.height > 0 && style.display !== 'none' &&
+                style.visibility !== 'hidden' && Number(style.opacity) > 0;
+            })
+            .sort((a, b) => {
+              const ar = a.getBoundingClientRect();
+              const br = b.getBoundingClientRect();
+              return (br.width * br.height) - (ar.width * ar.height);
+            });
+          const screen = screens[0];
+          return Boolean(screen) && ["chat-header-back-button","chat-search-open","chat-header-more-menu"].every((id) => {
+            const candidates = Array.from(screen.querySelectorAll('[data-testid="' + id + '"]'));
+            return candidates.some((button) => {
+              if (!(button instanceof HTMLElement)) return false;
+              const rect = button.getBoundingClientRect();
+              const style = getComputedStyle(button);
+              return rect.width >= 44 && rect.height >= 44 &&
+                style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > 0;
+            });
+          });
+        })()`,
       ),
       'visible open-chat header actions at 44px',
       5000,
@@ -4776,13 +4855,32 @@ async function main() {
     const chatHeaderActionAudit = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const controls = ${JSON.stringify(chatHeaderActionIds)}.map((id) => {
-          const button = document.querySelector('[data-testid="' + id + '"]');
-          if (!(button instanceof HTMLElement)) return { id, found: false };
+        const screens = Array.from(document.querySelectorAll('[data-testid="chat-screen"]'))
+          .filter((screen) => {
+            const rect = screen.getBoundingClientRect();
+            const style = getComputedStyle(screen);
+            return rect.width > 0 && rect.height > 0 && style.display !== 'none' &&
+              style.visibility !== 'hidden' && Number(style.opacity) > 0;
+          })
+          .sort((a, b) => {
+            const ar = a.getBoundingClientRect();
+            const br = b.getBoundingClientRect();
+            return (br.width * br.height) - (ar.width * ar.height);
+          });
+        const screen = screens[0];
+        const controls = ["chat-header-back-button","chat-search-open","chat-header-more-menu"].map((id) => {
+          const candidates = Array.from(screen?.querySelectorAll('[data-testid="' + id + '"]') || []);
+          const button = candidates.find((candidate) => {
+            const rect = candidate.getBoundingClientRect();
+            const style = getComputedStyle(candidate);
+            return rect.width > 0 && rect.height > 0 && style.display !== 'none' &&
+              style.visibility !== 'hidden' && Number(style.opacity) > 0;
+          });
+          if (!(button instanceof HTMLElement)) return { id, found: false, candidateCount: candidates.length };
           const rect = button.getBoundingClientRect();
           return {
             id,
-            found: rect.width > 0 && rect.height > 0,
+            found: true,
             width: Math.round(rect.width),
             height: Math.round(rect.height),
             focusRing: button.className.includes('focus-visible:ring-2'),
@@ -4790,9 +4888,10 @@ async function main() {
           };
         });
         return {
+          screenCount: screens.length,
           controls,
           missing: controls.filter((control) => !control.found),
-          undersized: controls.filter((control) => control.width < 44 || control.height < 44),
+          undersized: controls.filter((control) => !control.found || control.width < 44 || control.height < 44),
           missingFocus: controls.filter((control) => !control.focusRing),
         };
       })()`,
