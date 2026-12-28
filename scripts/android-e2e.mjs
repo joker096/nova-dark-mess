@@ -1662,6 +1662,19 @@ async function main() {
       'Folders dialog after mobile navigation tap',
       10000,
     );
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.querySelector('[data-testid="folder-name-input"]')?.blur()`,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `window.innerHeight >= 700 && (!window.visualViewport || window.visualViewport.height >= 700)`,
+      ),
+      'FolderModal initial input focus and Android keyboard dismissal',
+      10000,
+      200,
+    );
     const folderCreateLayout = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
       const dialog = document.querySelector('[data-testid="folder-modal-dialog"]');
       if (!(dialog instanceof HTMLElement)) return null;
@@ -1678,7 +1691,7 @@ async function main() {
         icons: measure('[data-testid^="folder-icon-option-"]'),
         input: measure('[data-testid="folder-name-input"]'),
         actions: measure('[data-testid="folder-save"], [data-testid="folder-cancel"]'),
-        close: measure('button[aria-label]'),
+        close: measure('[data-testid="folder-close"]'),
       };
     })()`);
     const folderCreateTargets = [
@@ -1711,9 +1724,19 @@ async function main() {
       setter.call(input, 'Android touch audit');
       input.dispatchEvent(new Event('input', { bubbles: true }));
       input.dispatchEvent(new Event('change', { bubbles: true }));
+      input.blur();
       return input.value === 'Android touch audit';
     })()`);
     if (!folderNameSet) fail('Could not prepare the temporary FolderModal touch-target fixture');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `window.innerHeight >= 700 && (!window.visualViewport || window.visualViewport.height >= 700)`,
+      ),
+      'Temporary FolderModal input blur and Android keyboard dismissal',
+      10000,
+      200,
+    );
     await clickTestId('folder-save');
     await waitFor(
       () => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="folder-modal-dialog"]')`),
@@ -1726,6 +1749,19 @@ async function main() {
       () => cdpEvaluate(targets.webSocketDebuggerUrl, `Boolean(document.querySelector('[data-testid="folder-modal-dialog"]'))`),
       'Folders dialog reopened for notification touch-target audit',
       10000,
+    );
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.querySelector('[data-testid="folder-name-input"]')?.blur()`,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `window.innerHeight >= 700 && (!window.visualViewport || window.visualViewport.height >= 700)`,
+      ),
+      'Reopened FolderModal input focus and Android keyboard dismissal',
+      10000,
+      200,
     );
     await clickTestId('folder-tab-notifications');
     await waitFor(
