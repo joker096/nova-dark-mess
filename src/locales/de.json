@@ -323,6 +323,7 @@
   },
   "stickers": {
     "title": "Sticker",
+    "tabs": "Bereiche der Sticker-Auswahl",
     "gifs": "GIFs",
     "tapToInsert": "Emoji zum Einfügen antippen:",
     "searchGifs": "GIFs suchen...",
