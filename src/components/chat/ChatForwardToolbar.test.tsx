@@ -34,6 +34,10 @@ describe('ChatForwardToolbar', () => {
     expect(cancelButton.className).toContain('min-h-11');
     expect(cancelButton.className).toContain('rounded-[8px]');
     expect(cancelButton.className).toContain('transition-colors');
+    expect(forwardButton.className).toContain('focus-visible:ring-2');
+    expect(forwardButton.className).toContain('motion-reduce:active:scale-100');
+    expect(cancelButton.className).toContain('focus-visible:ring-2');
+    expect(cancelButton.className).toContain('motion-reduce:active:scale-100');
     fireEvent.click(forwardButton);
   });
 
