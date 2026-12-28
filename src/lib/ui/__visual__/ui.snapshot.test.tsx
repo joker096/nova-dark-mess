@@ -57,9 +57,9 @@ describe('UI visual snapshot - NovaCard', () => {
 
   it('matches default card visual snapshot', () => {
     const { container } = renderWithLanguage(<NovaCard>Content</NovaCard>);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="rounded-2xl transition-colors duration-200 bg-[var(--bg-surface)] border border-[var(--border)] p-4">Content</div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="rounded-[var(--nova-radius-xl)] transition-colors duration-200 bg-[var(--bg-surface)] border border-[var(--border)] p-4">Content</div>"`);
     const card = container.firstChild as HTMLElement;
-    expect(card.className).toContain('rounded-2xl');
+    expect(card.className).toContain('rounded-[var(--nova-radius-xl)]');
     expect(card.className).toContain('bg-[var(--bg-surface)]');
     expect(card.className).toContain('border-[var(--border)]');
     expect(card.className).toContain('p-4');
@@ -67,7 +67,7 @@ describe('UI visual snapshot - NovaCard', () => {
 
   it('matches accent variant visual snapshot', () => {
     const { container } = renderWithLanguage(<NovaCard variant="accent" padding="lg">Accent</NovaCard>);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="rounded-2xl transition-colors duration-200 bg-[var(--accent-soft)] border border-[var(--accent)] p-5">Accent</div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="rounded-[var(--nova-radius-xl)] transition-colors duration-200 bg-[var(--accent-soft)] border border-[var(--accent)] p-5">Accent</div>"`);
     const card = container.firstChild as HTMLElement;
     expect(card.className).toContain('bg-[var(--accent-soft)]');
     expect(card.className).toContain('p-5');
@@ -75,7 +75,7 @@ describe('UI visual snapshot - NovaCard', () => {
 
   it('matches hover visual snapshot', () => {
     const { container } = renderWithLanguage(<NovaCard hover>Hover</NovaCard>);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="rounded-2xl transition-colors duration-200 bg-[var(--bg-surface)] border border-[var(--border)] p-4 hover:bg-[var(--bg-hover)] hover:border-[var(--border-strong)]">Hover</div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="rounded-[var(--nova-radius-xl)] transition-colors duration-200 bg-[var(--bg-surface)] border border-[var(--border)] p-4 hover:bg-[var(--bg-hover)] hover:border-[var(--border-strong)]">Hover</div>"`);
     const card = container.firstChild as HTMLElement;
     expect(card.className).toContain('hover:bg-[var(--bg-hover)]');
     expect(card.className).toContain('hover:border-[var(--border-strong)]');
