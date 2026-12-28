@@ -85,6 +85,8 @@ describe('VoiceMemoInput visual snapshot', () => {
     expect(btn.className).toContain('border-[var(--fixed-white-10)]');
     expect(btn.className).toContain('hover:bg-[var(--nova-accent-color)]');
     expect(btn.className).toContain('touch-none');
+    expect(btn.className).toContain('focus-visible:ring-2');
+    expect(btn.className).toContain('motion-reduce:transition-none');
     const mic = btn.querySelector('svg')!;
     const micClass = mic.getAttribute('class') ?? '';
     expect(micClass).toContain('text-[var(--nova-accent-color)]');
@@ -192,6 +194,7 @@ describe('VoiceMemoInput visual snapshot', () => {
     fireEvent.pointerUp(window, { pointerId: 1, pointerType: 'touch', clientX: 10, clientY: 10 });
 
     await waitFor(() => expect(screen.getByTitle('Stop and preview voice waveform')).toBeTruthy());
+    expect(screen.getByTitle('Stop and preview voice waveform').className).toContain('focus-visible:ring-2');
     expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'recording');
     // Stopping the recorder is async and findBy* can resolve the detached node
     // from the previous render, so wait until the composer really renders the
@@ -201,6 +204,8 @@ describe('VoiceMemoInput visual snapshot', () => {
       await new Promise((resolve) => setTimeout(resolve, 50));
     });
     expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'preview');
+    expect(screen.getByTitle('Discard voice recording').className).toContain('focus-visible:ring-2');
+    expect(screen.getByTitle('Re-record voice note').className).toContain('focus-visible:ring-2');
     let sendButton: HTMLElement | null = null;
     await waitFor(() => {
       const candidate = screen.getByTitle('Send voice note (hold to schedule)');
@@ -208,6 +213,8 @@ describe('VoiceMemoInput visual snapshot', () => {
       expect(candidate.isConnected).toBe(true);
     });
     expect(sendButton!.className).toContain('hover:brightness-110');
+    expect(sendButton!.className).toContain('focus-visible:ring-2');
+    expect(sendButton!.className).toContain('motion-reduce:transition-none');
     expect(sendButton!.className).not.toContain('ff5d2b');
     await act(async () => {
       fireEvent.click(sendButton!);
