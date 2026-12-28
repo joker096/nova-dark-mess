@@ -5,7 +5,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { FileSelectionModal } from './FileSelectionModal';
 vi.mock('./ModalOverlay', () => ({ ModalOverlay: ({ children, isOpen, className }: { children: React.ReactNode; isOpen: boolean; className?: string }) => isOpen ? <div data-testid="modal-overlay" className={className}>{children}</div> : null }));
-vi.mock('./LazyMedia', () => ({ LazyMedia: () => <div aria-hidden="true" /> }));
+vi.mock('./LazyMedia', () => ({ LazyMedia: ({ alt }: { alt?: string }) => <img alt={alt ?? ''} aria-hidden="true" /> }));
 vi.mock('../lib/media/mediaCache', () => ({ mediaCache: { get: () => undefined } }));
 vi.mock('../lib/media/imageThumbnail', () => ({ createThumbnail: vi.fn() }));
 vi.mock('../lib/media/videoCompress', () => ({ compressVideo: vi.fn() }));
@@ -37,6 +37,7 @@ describe('FileSelectionModal compact mobile sheet', () => {
   expect(photo.tagName).toBe('BUTTON');
   expect(photo).toHaveAttribute('aria-pressed', 'true');
   expect(photo).toHaveClass('focus-visible:ring-2');
+  expect(photo.querySelector('div, p')).toBeNull();
   expect(photo.className).toContain('rounded-[14px]');
   expect(photo.className).toContain('motion-reduce:transition-none');
   photo.focus();
@@ -49,6 +50,7 @@ describe('FileSelectionModal compact mobile sheet', () => {
   expect(documentRow.tagName).toBe('BUTTON');
   expect(documentRow).toHaveAttribute('aria-pressed', 'false');
   expect(documentRow).toHaveClass('focus-visible:ring-2');
+  expect(documentRow.querySelector('div, p')).toBeNull();
   expect(documentRow.className).toContain('rounded-[10px]');
   expect(documentRow.className).toContain('motion-reduce:transition-none');
   documentRow.focus();
