@@ -1566,12 +1566,13 @@ html[data-theme="light"] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
   border-radius: var(--nova-radius-md) !important;
 }
 .nova-settings-scroll-content {
-  padding: 12px 14px !important;
+  padding: 0 14px 12px !important;
 }
 .nova-settings-scroll-content > * + * {
   margin-top: 4px !important;
 }
 .nova-settings-search-container {
+  padding-top: 12px !important;
   padding-bottom: 8px !important;
 }
 .nova-settings-search-container > .nova-search-pill {
