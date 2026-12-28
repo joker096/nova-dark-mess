@@ -38,7 +38,7 @@ export const ChatForwardToolbar: React.FC<ChatForwardToolbarProps> = ({
               type="button"
               data-testid="chat-forward-open-recipient"
               onClick={handleOpenForwardModal}
-              className="min-h-11 min-w-0 px-3 py-2 rounded-[8px] bg-[var(--nova-accent-color,#881337)] hover:brightness-110 text-[var(--nova-on-accent)] text-xs font-semibold transition-colors duration-150 motion-reduce:transition-none cursor-pointer shadow-sm active:scale-95 flex items-center gap-1.5"
+              className="min-h-11 min-w-0 px-3 py-2 rounded-[8px] bg-[var(--nova-accent-color,#881337)] hover:brightness-110 text-[var(--nova-on-accent)] text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2 transition-colors duration-150 motion-reduce:transition-none cursor-pointer shadow-sm active:scale-95 motion-reduce:active:scale-100 flex items-center gap-1.5"
             >
               <Forward className="w-3.5 h-3.5" />
               <span>{t('common.forward')}</span>
@@ -46,7 +46,7 @@ export const ChatForwardToolbar: React.FC<ChatForwardToolbarProps> = ({
             <button
               data-testid="chat-forward-cancel"
               onClick={handleCancelForward}
-              className="inline-flex min-h-11 min-w-0 items-center justify-center px-2 py-1 rounded-[8px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none flex items-center gap-1 text-[12px] font-semibold cursor-pointer active:scale-95"
+              className="inline-flex min-h-11 min-w-0 items-center justify-center px-2 py-1 rounded-[8px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2 transition-colors duration-150 motion-reduce:transition-none items-center gap-1 text-[12px] font-semibold cursor-pointer active:scale-95 motion-reduce:active:scale-100"
               title={t('common.cancel')}
             >
               <X className="w-3.5 h-3.5 text-[var(--nova-text-secondary)]" />
