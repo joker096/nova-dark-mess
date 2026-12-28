@@ -4023,7 +4023,7 @@ const longPressTimerRef = useRef<number | null>(null);
           {/* QUICK SEARCH KEYWORD CHIPS (when search is open) */}
       {isSearchOpen && (
         <div ref={quickSearchChipsRef} className="px-3 -mt-1 mb-2 shrink-0 z-20 flex items-center gap-1.5 overflow-x-auto no-scrollbar animate-in slide-in-from-top-1 fade-in" data-testid="quick-search-chips">
-          <span className="text-[11px] text-[var(--nova-text-muted)] shrink-0 font-medium pl-1">Suggested:</span>
+          <span className="text-[11px] text-[var(--nova-text-muted)] shrink-0 font-medium pl-1">{t('chat.searchSuggested')}</span>
           {QUICK_SEARCH_CHIPS.map((chip) => (
             <button
               key={chip}
@@ -4075,22 +4075,22 @@ const longPressTimerRef = useRef<number | null>(null);
             <div className="w-12 h-12 rounded-full bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-muted)] mb-3 shadow-inner">
               <Search className="w-5 h-5 text-[var(--nova-text-muted)]" />
             </div>
-            <p className="text-sm font-semibold text-[var(--nova-text-primary)]">No words found in this chat</p>
+            <p className="text-sm font-semibold text-[var(--nova-text-primary)]">{t('chat.searchNoWordsFound')}</p>
             <p className="text-xs text-[var(--nova-text-muted)] mt-1 max-w-[240px]">
-              No messages match &quot;{searchQuery}&quot;. Try searching for words like &quot;Harry&apos;s&quot;, &quot;hang out&quot;, or &quot;Sunday&quot;.
+              {t('chat.searchNoMessagesMatch', { query: searchQuery })}
             </p>
             <div className="flex items-center gap-2 mt-4">
               <button
                 onClick={() => setSearchQuery('')}
                 className="px-3.5 py-1.5 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] text-xs font-semibold transition cursor-pointer"
               >
-                Clear Search
+                {t('common.clear')}
               </button>
               <button
                 onClick={() => handleSelectSearchQuery("Harry's")}
                 className="px-3.5 py-1.5 rounded-full bg-[var(--nova-accent-color,#881337)]/20 border border-[var(--nova-accent-color,#881337)]/40 text-[var(--nova-accent-color,#881337)] text-xs font-semibold hover:bg-[var(--nova-accent-color,#881337)]/30 transition cursor-pointer"
               >
-                Try &quot;Harry&apos;s&quot;
+                {t('chat.searchTryExample', { example: "Harry's" })}
               </button>
             </div>
           </div>
