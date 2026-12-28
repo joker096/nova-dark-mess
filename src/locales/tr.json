@@ -323,6 +323,7 @@
   },
   "stickers": {
     "title": "Çıkartmalar",
+    "tabs": "Çıkartma seçici bölümleri",
     "gifs": "GIF'ler",
     "tapToInsert": "Eklemek için emojiye dokun:",
     "searchGifs": "GIF ara...",
