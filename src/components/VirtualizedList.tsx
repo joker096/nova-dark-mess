@@ -149,7 +149,12 @@ export function VirtualizedList<T>({
       scrollFrameRef.current = requestAnimationFrame(() => {
         scrollFrameRef.current = null;
         scrollTicking.current = false;
-        setScrollTop((prev) => (prev === value ? prev : value));
+        // Scroll events are coalesced to one animation frame. Read the live
+        // DOM offset here rather than the first event's captured value: a
+        // ResizeObserver or follow-bottom correction may have moved the
+        // viewport again before this frame runs.
+        const latestScrollTop = innerContainerRef.current?.scrollTop ?? value;
+        setScrollTop((prev) => (prev === latestScrollTop ? prev : latestScrollTop));
       });
     },
     [followBottom, itemHeight],
