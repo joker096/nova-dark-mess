@@ -2037,9 +2037,35 @@ async function main() {
         );
       } catch (error) {
         if (localeCase.code !== 'en') throw error;
-        log(`Retrying English locale restore through native Android input after WebView tap: ${error.message}`);
-        await clickTestId('language-switcher-trigger');
+        const nativeRetryState = await cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const menu = document.querySelector('[data-testid="language-switcher-menu"]');
+            const english = document.querySelector('[data-testid="language-option-en"]');
+            const isVisible = (element) => element instanceof HTMLElement &&
+              element.getBoundingClientRect().width > 0 &&
+              element.getBoundingClientRect().height > 0;
+            return {
+              language: document.documentElement.lang,
+              direction: document.documentElement.dir,
+              menuVisible: isVisible(menu),
+              englishVisible: isVisible(english),
+              englishPressed: english?.getAttribute('aria-pressed') ?? null,
+            };
+          })()`,
+        );
+        log(`Retrying English locale restore through native Android input: ${JSON.stringify({
+          error: error.message,
+          state: nativeRetryState,
+        })}`);
+        // The first WebView tap can leave the menu open when Android drops the
+        // option's click event. Do not blindly toggle the trigger: that would
+        // close an already-open menu and prevent the native retry from running.
+        if (!nativeRetryState?.menuVisible) {
+          await clickTestId('language-switcher-trigger');
+        }
         await waitForVisibleTestId('language-switcher-menu', 'language menu for English retry', 8000);
+        await waitForVisibleTestId('language-option-en', 'English option for native retry', 8000);
         await clickNativeTestId('language-option-en');
         try {
           await waitFor(languageReady, 'document language and direction for English native retry', 10000, 250);
