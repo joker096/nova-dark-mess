@@ -825,6 +825,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                     setGifCategory(cat.id);
                     setGifSearch('');
                   }}
+                  aria-pressed={gifCategory === cat.id}
                   className={`inline-flex min-h-11 items-center justify-center gap-1 text-[11px] px-3 py-2 rounded-[8px] transition-colors motion-reduce:transition-none cursor-pointer font-medium whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2 ${
                     gifCategory === cat.id
                       ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--fixed-white-100)]'
