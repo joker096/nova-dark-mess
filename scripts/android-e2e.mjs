@@ -4708,9 +4708,27 @@ async function main() {
         if (!scroller) return { found: false };
         const scrollerRect = scroller.getBoundingClientRect();
         const bubbleRect = welcomeBubble?.getBoundingClientRect();
+        const welcomeRow = welcomeBubble?.closest('[role="listitem"]');
+        const renderedItems = Array.from(scroller.querySelectorAll('[role="listitem"]')).map((item) => {
+          const rect = item.getBoundingClientRect();
+          const itemBubble = item.querySelector('[data-testid^="bubble-"]');
+          return {
+            position: item.getAttribute('aria-posinset'),
+            setSize: item.getAttribute('aria-setsize'),
+            bubbleTestId: itemBubble?.getAttribute('data-testid') ?? null,
+            text: (item.innerText || '').replace(/\s+/g, ' ').slice(0, 140),
+            top: Math.round(rect.top),
+            bottom: Math.round(rect.bottom),
+            height: Math.round(rect.height),
+          };
+        });
         const distanceFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
         return {
           found: true,
+          welcomeItemPosition: welcomeRow?.getAttribute('aria-posinset') ?? null,
+          welcomeItemSetSize: welcomeRow?.getAttribute('aria-setsize') ?? null,
+          lastRenderedItem: renderedItems[renderedItems.length - 1] ?? null,
+          renderedItems: renderedItems.slice(-8),
           expectedBubbleTestId: ${JSON.stringify(movieWelcomeBubbleTestId)},
           latestBubbleTestId: latestBubble?.getAttribute('data-testid') ?? null,
           isLatestBubble: latestBubble === welcomeBubble,
