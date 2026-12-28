@@ -1147,6 +1147,7 @@
   },
   "stickers": {
     "title": "Klistermärken",
+    "tabs": "Avsnitt i klistermärkesväljaren",
     "gifs": "GIF-filer",
     "tapToInsert": "Tryck på emoji för att infoga:",
     "searchGifs": "Sök GIF-filer...",
