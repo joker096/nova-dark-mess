@@ -36,6 +36,7 @@ describe('FileSelectionModal compact mobile sheet', () => {
   const photo=screen.getByTestId('file-image-option-img1');
   expect(photo.tagName).toBe('BUTTON');
   expect(photo).toHaveAttribute('aria-pressed', 'true');
+  expect(photo).toHaveAccessibleName("Harry's Bar Patio");
   expect(photo).toHaveClass('focus-visible:ring-2');
   expect(photo.querySelector('div, p')).toBeNull();
   expect(photo.className).toContain('rounded-[14px]');
@@ -49,6 +50,7 @@ describe('FileSelectionModal compact mobile sheet', () => {
   const documentRow=screen.getByTestId('file-document-option-doc1');
   expect(documentRow.tagName).toBe('BUTTON');
   expect(documentRow).toHaveAttribute('aria-pressed', 'false');
+  expect(documentRow).toHaveAccessibleName('Harrys_Bar_Reservation_Sunday.pdf');
   expect(documentRow).toHaveClass('focus-visible:ring-2');
   expect(documentRow.querySelector('div, p')).toBeNull();
   expect(documentRow.className).toContain('rounded-[10px]');
