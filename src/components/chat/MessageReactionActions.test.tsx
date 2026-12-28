@@ -140,7 +140,7 @@ describe('MessageReactionActions', () => {
 
     const primaryActions = [
       screen.getByRole('button', { name: 'Reply' }),
-      screen.getByRole('button', { name: 'Pin message' }),
+      screen.getByRole('button', { name: 'chat.messageActions.pin' }),
       screen.getByRole('button', { name: 'Copy' }),
       screen.getByRole('button', { name: 'Translate' }),
       screen.getByRole('button', { name: 'Forward message' }),
