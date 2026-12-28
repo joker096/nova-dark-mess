@@ -74,7 +74,7 @@ describe('ChatAttachmentMenu', () => {
       expect(button).toHaveFocus();
     }
 
-    const recent = screen.getByRole('button', { name: /chat\.attachMenu\.recent/ });
+    const recent = screen.getByRole('button', { name: /Recent/ });
     expect(recent).toHaveClass('h-14', 'w-14', 'min-h-14', 'min-w-14', 'focus-visible:ring-2');
     recent.focus();
     expect(recent).toHaveFocus();
