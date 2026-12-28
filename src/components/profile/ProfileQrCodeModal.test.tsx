@@ -38,6 +38,7 @@ describe('ProfileQrCodeModal', () => {
         qrDataUrl={null}
         onClose={vi.fn()}
       />,
+      { wrapper: LanguageProvider },
     );
     expect(container).toBeEmptyDOMElement();
   });
