@@ -46,6 +46,12 @@ describe('ChatForwardRecipientModal', () => {
 
     const dialog = screen.getByRole('dialog', { name: 'Forward' });
     expect(dialog).toHaveAttribute('data-testid', 'chat-forward-dialog');
+    const header = dialog.querySelector('.nova-forward-header') as HTMLElement;
+    const title = screen.getByRole('heading', { name: 'Forward' });
+    expect(header.className).toContain('min-w-0');
+    expect(header.className).toContain('gap-2');
+    expect(title.className).toContain('break-words');
+    expect(title.className).toContain('flex-1');
     expect(dialog.className).toContain('nova-forward-dialog');
     expect(dialog.className).toContain('rounded-t-[14px]');
     expect(dialog.className).toContain('sm:rounded-[14px]');
