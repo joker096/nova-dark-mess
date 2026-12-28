@@ -121,9 +121,18 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
               }`}
               onClick={() => onScrollToMessage(msg.id)}
               onKeyDown={(event) => {
-                if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') return;
-                event.preventDefault();
-                if (!event.repeat) onScrollToMessage(msg.id);
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  if (!event.repeat) onScrollToMessage(msg.id);
+                  return;
+                }
+                if (event.key === ' ' || event.key === 'Spacebar') event.preventDefault();
+              }}
+              onKeyUp={(event) => {
+                if (event.key === ' ' || event.key === 'Spacebar') {
+                  event.preventDefault();
+                  onScrollToMessage(msg.id);
+                }
               }}
               role="button"
               tabIndex={0}
