@@ -58,6 +58,8 @@ class OfflineMeshPlugin(private val activity: Activity) : Plugin(activity) {
     @Volatile
     private var sessionActive = false
 
+    private val sessionEpoch = NearbySessionEpoch()
+
     @Volatile
     private var sessionSalt: ByteArray? = null
 
@@ -245,9 +247,12 @@ class OfflineMeshPlugin(private val activity: Activity) : Plugin(activity) {
         sessionSalt = freshSalt
         sessionId = UUID.randomUUID().toString()
         lastSeenAt.clear()
+        val activeEpoch = sessionEpoch.begin()
 
         val newScanCallback = object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult) {
+                if (!sessionEpoch.isActive(activeEpoch)) return
+
                 val address = try {
                     result.device.address
                 } catch (_: SecurityException) {
@@ -257,10 +262,11 @@ class OfflineMeshPlugin(private val activity: Activity) : Plugin(activity) {
                 val salt = sessionSalt?.copyOf() ?: return
                 val peerId = createEphemeralPeerId(salt, address)
                 salt.fill(0)
+                if (!sessionEpoch.isActive(activeEpoch)) return
 
                 val now = System.currentTimeMillis()
                 val shouldEmit = synchronized(lastSeenAt) {
-                    if (!sessionActive) return@synchronized false
+                    if (!sessionActive || !sessionEpoch.isActive(activeEpoch)) return@synchronized false
 
                     // Keep discovery memory bounded even in a dense or hostile radio environment.
                     val expired = lastSeenAt.entries
@@ -280,32 +286,22 @@ class OfflineMeshPlugin(private val activity: Activity) : Plugin(activity) {
                 }
 
                 if (shouldEmit) {
-                    // The WebView receives only a session-scoped opaque handle, never the MAC,
-                    // device name, RSSI, account ID, or long-term public-key fingerprint.
-                    trigger(
-                        "peer-discovered",
-                        JSObject().apply {
-                            put("peerId", peerId)
-                            put("seenAtMs", now)
-                        },
-                    )
+                    emitDiscoveredPeer(activeEpoch, peerId, now)
                 }
             }
 
             override fun onScanFailed(errorCode: Int) {
-                emitSessionError("ble_scan_failed", errorCode)
-                stopNearbyInternal()
+                handleScanFailure(activeEpoch, errorCode)
             }
         }
 
         val newAdvertiseCallback = object : AdvertiseCallback() {
             override fun onStartSuccess(settingsInEffect: AdvertiseSettings?) {
-                emitSessionState("advertising")
+                handleAdvertisingStarted(activeEpoch)
             }
 
             override fun onStartFailure(errorCode: Int) {
-                emitSessionError("ble_advertising_failed", errorCode)
-                stopNearbyInternal()
+                handleAdvertisingFailure(activeEpoch, errorCode)
             }
         }
 
@@ -366,6 +362,46 @@ class OfflineMeshPlugin(private val activity: Activity) : Plugin(activity) {
         stopNearbyInternal()
     }
 
+    /**
+     * BLE callbacks are asynchronous and may arrive after stop/restart. Keep
+     * generation checks and state transitions under the plugin monitor so an
+     * old callback cannot emit stale UI state or stop a newer session.
+     */
+    @Synchronized
+    private fun emitDiscoveredPeer(epoch: Long, peerId: String, seenAtMs: Long) {
+        if (!sessionActive || !sessionEpoch.isActive(epoch)) return
+
+        // The WebView receives only a session-scoped opaque handle, never the MAC,
+        // device name, RSSI, account ID, or long-term public-key fingerprint.
+        trigger(
+            "peer-discovered",
+            JSObject().apply {
+                put("peerId", peerId)
+                put("seenAtMs", seenAtMs)
+            },
+        )
+    }
+
+    @Synchronized
+    private fun handleScanFailure(epoch: Long, errorCode: Int) {
+        if (!sessionActive || !sessionEpoch.isActive(epoch)) return
+        emitSessionError("ble_scan_failed", errorCode)
+        stopNearbyInternal()
+    }
+
+    @Synchronized
+    private fun handleAdvertisingStarted(epoch: Long) {
+        if (!sessionActive || !sessionEpoch.isActive(epoch)) return
+        emitSessionState("advertising")
+    }
+
+    @Synchronized
+    private fun handleAdvertisingFailure(epoch: Long, errorCode: Int) {
+        if (!sessionActive || !sessionEpoch.isActive(epoch)) return
+        emitSessionError("ble_advertising_failed", errorCode)
+        stopNearbyInternal()
+    }
+
     private fun bluetoothAdapter(): BluetoothAdapter? {
         return try {
             val manager = activity.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
@@ -391,6 +427,9 @@ class OfflineMeshPlugin(private val activity: Activity) : Plugin(activity) {
     @Synchronized
     private fun stopNearbyInternal() {
         val wasActive = sessionActive
+        // Invalidate queued callbacks before touching the platform resources.
+        sessionEpoch.end()
+        sessionActive = false
 
         val scanner = activeScanner
         val scan = scanCallback
@@ -420,7 +459,6 @@ class OfflineMeshPlugin(private val activity: Activity) : Plugin(activity) {
         activeAdvertiser = null
         scanCallback = null
         advertiseCallback = null
-        sessionActive = false
         sessionSalt?.fill(0)
         sessionSalt = null
         sessionId = null
