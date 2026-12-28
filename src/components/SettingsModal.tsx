@@ -2550,7 +2550,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               setCloudUrl(loadSavedCloudUrl());
               setBackupModal({ open: true, mode: 'export' });
             }}
-            className="w-full min-h-11 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-[0.98]"
+            className="w-full min-h-11 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 transition motion-reduce:transition-none cursor-pointer active:scale-[0.98] motion-reduce:active:scale-100"
           >
             <Download className="w-4 h-4" />
             <span>{t('settings.exportBackup')}</span>
@@ -2560,7 +2560,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               setCloudUrl(loadSavedCloudUrl());
               setBackupModal({ open: true, mode: 'import' });
             }}
-            className="w-full min-h-11 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-[0.98]"
+            className="w-full min-h-11 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 transition motion-reduce:transition-none cursor-pointer active:scale-[0.98] motion-reduce:active:scale-100"
           >
             <Upload className="w-4 h-4" />
             <span>{t('settings.importBackup')}</span>
