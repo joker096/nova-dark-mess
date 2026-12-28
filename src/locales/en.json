@@ -632,6 +632,8 @@
     "sendNow": "Send now",
     "scheduledMessageSentNow": "Sent scheduled message now",
     "scheduledMessagesCancelled": "Scheduled messages cancelled",
+    "offlineDeliveryNotice": "You appear to be offline — messages will send when reconnected",
+    "scrollToLatest": "Scroll to latest messages",
     "searchSuggested": "Suggested:",
     "searchNoWordsFound": "No words found in this chat",
     "searchNoMessagesMatch": "No messages match \"{{query}}\".",
