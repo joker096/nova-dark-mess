@@ -488,7 +488,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                     />
                     <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-2.5 flex flex-col justify-between">
                       <span className="flex items-center justify-end">
-                        <div
+                        <span
                           className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none ${
                             isSelected
                               ? 'bg-[var(--nova-accent-color)] border-[var(--nova-accent-color)] text-[var(--fixed-white-100)] scale-110 shadow-sm'
@@ -496,7 +496,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                           }`}
                         >
                           <Check className="w-3 h-3 stroke-[3]" />
-                        </div>
+                        </span>
                       </span>
 
                       <span className="flex flex-col">
