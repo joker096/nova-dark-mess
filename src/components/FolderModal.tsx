@@ -484,6 +484,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           </div>
 
           <button
+            data-testid="folder-close"
             onClick={onClose}
             className="min-h-11 min-w-11 w-8 h-8 rounded-full bg-[var(--nova-surface-hover)] hover:bg-[var(--nova-surface-active)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer motion-reduce:transition-none"
             aria-label={t('common.close')}
