@@ -38,7 +38,7 @@ export const ProfileAudioCallOverlay: React.FC<ProfileAudioCallOverlayProps> = (
       aria-modal="true"
       aria-labelledby="profile-audio-call-title"
       tabIndex={-1}
-      className="nova-call-overlay fixed inset-0 z-50 flex flex-col items-center justify-between overflow-hidden px-6 py-14 animate-in fade-in"
+      className="nova-call-overlay fixed inset-0 z-50 flex min-h-[100dvh] flex-col items-center justify-between overflow-y-auto overscroll-contain px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))] sm:px-6 animate-in fade-in motion-reduce:animate-none"
     >
       {/* Blurred contact photo as the backdrop, as in the kit. */}
       {avatar && (
@@ -46,13 +46,13 @@ export const ProfileAudioCallOverlay: React.FC<ProfileAudioCallOverlayProps> = (
           src={avatar}
           alt=""
           aria-hidden="true"
-          className="nova-call-backdrop pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-2xl"
+          className="nova-call-backdrop pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover blur-lg"
         />
       )}
       <div className="nova-call-scrim pointer-events-none absolute inset-0" />
 
-      <div className="relative z-10 mt-6 flex flex-col items-center gap-3">
-        <div className="h-36 w-36 overflow-hidden rounded-full border-2 border-[#f4a135] shadow-2xl">
+      <div className="relative z-10 my-auto flex w-full flex-col items-center gap-3 py-8">
+        <div className="h-28 w-28 shrink-0 overflow-hidden rounded-full border-2 border-[var(--nova-accent-color)] shadow-2xl sm:h-36 sm:w-36">
           {avatar ? (
             <LazyMedia src={avatar} alt="" className="h-full w-full rounded-full object-cover" eager />
           ) : (
@@ -61,7 +61,7 @@ export const ProfileAudioCallOverlay: React.FC<ProfileAudioCallOverlayProps> = (
             </div>
           )}
         </div>
-        <h2 id="profile-audio-call-title" className="nova-call-name text-2xl font-bold tracking-tight">
+        <h2 id="profile-audio-call-title" className="nova-call-name max-w-full break-words px-2 text-center text-xl font-bold tracking-tight sm:text-2xl">
           {contactName}
         </h2>
         <p className="nova-call-status text-sm font-medium">
@@ -69,14 +69,14 @@ export const ProfileAudioCallOverlay: React.FC<ProfileAudioCallOverlayProps> = (
         </p>
       </div>
 
-      <div className="relative z-10 mb-6 flex items-center justify-center gap-7">
+      <div className="relative z-10 mt-6 flex w-full shrink-0 items-center justify-center gap-5 pb-2 sm:gap-7">
         <button
           type="button"
           onClick={() => setSpeakerOn((prev) => !prev)}
           aria-pressed={speakerOn}
           aria-label={t('calls.speaker', { defaultValue: 'Speaker' })}
           title={t('calls.speaker', { defaultValue: 'Speaker' })}
-          className={`nova-call-control flex h-14 w-14 items-center justify-center rounded-full transition active:scale-95 cursor-pointer ${
+          className={`nova-call-control flex h-14 w-14 shrink-0 items-center justify-center rounded-full transition active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--nova-accent-color)] motion-reduce:transition-none cursor-pointer ${
             speakerOn ? 'is-on' : ''
           }`}
         >
@@ -86,7 +86,7 @@ export const ProfileAudioCallOverlay: React.FC<ProfileAudioCallOverlayProps> = (
         <button
           type="button"
           onClick={onEndCall}
-          className="nova-call-end flex h-16 w-16 items-center justify-center rounded-full text-white shadow-xl transition active:scale-95 cursor-pointer"
+          className="nova-call-end flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-white shadow-xl transition active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--nova-accent-color)] motion-reduce:transition-none cursor-pointer"
           title={closeLabel}
           aria-label={closeLabel}
         >
