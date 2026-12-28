@@ -44,6 +44,41 @@ describe('GroupMembersPanel', () => {
     expect(screen.getByLabelText('chat.memberFingerprint')).toBeInTheDocument();
   });
 
+  it('keeps close, join-request and roster actions at the 44px touch-target minimum', () => {
+    const requests: GroupJoinRequest[] = [
+      { fingerprint: 'pending-1', status: 'pending', createdAt: 1 },
+    ];
+    renderPanel({
+      groupMembers: ['admin-1', 'member-1'],
+      pendingJoinRequests: requests,
+      groupInvite: { token: 'invite-token', link: 'nova://group/invite?token=invite-token' },
+      newMemberFingerprint: 'new-member',
+    });
+
+    expect(screen.getByTestId('group-members-close'))
+      .toHaveClass('min-h-11', 'min-w-11', 'focus-visible:ring-2');
+
+    for (const id of [
+      'group-join-approve-pending-1',
+      'group-join-reject-pending-1',
+      'group-role-toggle-member-1',
+      'group-member-remove-member-1',
+      'group-invite-regenerate',
+      'group-invite-copy',
+      'group-member-add',
+    ]) {
+      expect(screen.getByTestId(id)).toHaveClass('min-h-11', 'min-w-11');
+      expect(screen.getByTestId(id).className).toContain('focus-visible:ring-2');
+    }
+
+    expect(screen.getByTestId('group-member-fingerprint-input'))
+      .toHaveClass('min-h-11', 'focus-visible:ring-2');
+    expect(screen.getByTestId('group-invite-link'))
+      .toHaveClass('min-h-11', 'focus-visible:ring-2');
+    expect(screen.getByTestId('group-role-toggle-member-1')).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByTestId('group-member-remove-member-1')).not.toBeDisabled();
+  });
+
   it('keeps roster mutations unavailable to non-admins', () => {
     renderPanel({ currentUserIsGroupAdmin: false, groupMembers: ['member-1'] });
     expect(screen.getByText('chat.adminOnly')).toBeInTheDocument();
