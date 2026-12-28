@@ -15,8 +15,6 @@ interface ProfileQrCodeModalProps {
 export const ProfileQrCodeModal: React.FC<ProfileQrCodeModalProps> = ({
   isOpen,
   dialogRef,
-  profileName,
-  nickname,
   qrDataUrl,
   onClose,
 }) => {
