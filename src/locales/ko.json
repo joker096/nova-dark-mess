@@ -1598,7 +1598,8 @@
     "filter": "Filter",
     "noResults": "Nothing found",
     "results": "results",
-    "saved": "Saved"
+    "saved": "Saved",
+    "unknown": "알 수 없음"
   },
   "meshMap": {
     "title": "메쉬 맵",

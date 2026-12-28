@@ -1598,7 +1598,8 @@
     "filter": "Filter",
     "noResults": "Nothing found",
     "results": "results",
-    "saved": "Saved"
+    "saved": "Saved",
+    "unknown": "未知"
   },
   "meshMap": {
     "title": "网格图",
