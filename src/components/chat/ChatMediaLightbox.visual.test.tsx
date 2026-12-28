@@ -112,10 +112,11 @@ describe('ChatMediaLightbox visual and accessibility', () => {
     const reset = screen.getByRole('button', { name: 'chat.resetZoom' });
     const zoomIn = screen.getByRole('button', { name: 'chat.zoomIn' });
     [zoomOut, reset, zoomIn].forEach((button) => {
-      expect(button.className).toContain('min-h-11');
       expect(button.className).toContain('focus-visible:ring-2');
     });
-    expect(zoomOut.className).toContain('min-w-11');
-    expect(zoomIn.className).toContain('min-w-11');
+    [zoomOut, zoomIn].forEach((button) => {
+      expect(button.className).toContain('h-11 w-11');
+    });
+    expect(reset.className).toContain('min-h-11');
   });
 });
