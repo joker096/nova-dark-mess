@@ -21,6 +21,23 @@ function lastResetPayloadFrom(sent: unknown[]) {
     | undefined;
 }
 
+
+async function waitForRekeyAfterDeliveryAck(
+  manager: P2PManager,
+  fingerprint: string,
+  timeoutMs = 5000,
+): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    // The recipient callback runs before its encrypted delivery ACK has
+    // necessarily made the round trip. rekeySession correctly refuses to
+    // replace a session while the initial X3DH header or outbox is pending.
+    if (await manager.rekeySession(fingerprint)) return;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  throw new Error('Timed out waiting for the delivery ACK before re-keying');
+}
+
 describe('P2PManager prekey bundle freshness', () => {
   const managers: P2PManager[] = [];
 
@@ -66,7 +83,7 @@ describe('P2PManager prekey bundle freshness', () => {
     const rotated = await bobManager.rotateSignedPreKey();
     expect(rotated.signedPreKey.keyId).not.toBe(initialBundle.signedPreKey.keyId);
 
-    expect(await aliceManager.rekeySession(bob.fingerprint)).toBe(true);
+    await waitForRekeyAfterDeliveryAck(aliceManager, bob.fingerprint);
     expect(bus.sent.some((message) => message.type === 'prekey_request')).toBe(true);
 
     await aliceManager.sendMessage(bob.fingerprint, 'after rotation');
@@ -113,7 +130,10 @@ describe('P2PManager prekey bundle freshness', () => {
 
     await bobManager.rotateSignedPreKey();
 
-    expect(await aliceManager.rekeySession(bob.fingerprint)).toBe(true);
+    // The message handler can observe the plaintext just before Alice receives
+    // the authenticated ACK. Wait for that in-flight handshake to settle before
+    // asserting the stale-cache fallback path.
+    await waitForRekeyAfterDeliveryAck(aliceManager, bob.fingerprint);
 
     await aliceManager.sendMessage(bob.fingerprint, 'stale bundle reset');
     await waitFor(() => bobInbox.length === 2);
