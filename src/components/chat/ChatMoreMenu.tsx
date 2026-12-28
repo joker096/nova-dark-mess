@@ -188,7 +188,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                   toggleChatNotifications();
                   closeMenu();
                 }}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs transition cursor-pointer ${
+                className={`min-h-11 w-full flex items-center gap-2.5 px-3 py-2.5 text-xs transition motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2 ${
                   chatNotificationsEnabled
                     ? 'text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
                     : 'text-[var(--nova-text-muted)] hover:bg-[var(--nova-overlay-weak)]'
