@@ -94,6 +94,19 @@ describe('GroupModal', () => {
     expect(createTabs.length).toBeGreaterThanOrEqual(1);
     expect(createTabs[0]).toBeVisible();
     const dialog = screen.getByRole('dialog');
+    const header = dialog.querySelector('.nova-group-header') as HTMLElement;
+    const title = screen.getByRole('heading', { name: 'group.create' });
+    const tabs = dialog.querySelector('.nova-group-tabs') as HTMLElement;
+    expect(header.className).toContain('min-w-0');
+    expect(header.className).toContain('gap-2');
+    expect(title.className).toContain('break-words');
+    expect(title.className).toContain('flex-1');
+    expect(tabs.className).toContain('flex-wrap');
+    expect(dialog.querySelectorAll('.nova-group-tab')).toHaveLength(3);
+    dialog.querySelectorAll('.nova-group-tab').forEach((tab) => {
+      expect((tab as HTMLElement).className).toContain('min-w-0');
+      expect((tab as HTMLElement).className).toContain('min-h-11');
+    });
     expect(dialog.className).toContain('nova-group-dialog');
     expect(dialog.className).toContain('rounded-t-[14px]');
     expect(dialog.className).toContain('max-h-[90dvh]');
