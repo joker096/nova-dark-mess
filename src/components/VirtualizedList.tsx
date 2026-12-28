@@ -165,6 +165,16 @@ export function VirtualizedList<T>({
     if (followBottomFrameRef.current !== null) cancelAnimationFrame(followBottomFrameRef.current);
   }, []);
 
+  // The WebView can adjust scrollTop while rows or the viewport are being
+  // remeasured without delivering a scroll event to the React handler. Keep the
+  // virtual window aligned with the real scroll container after geometry changes.
+  useLayoutEffect(() => {
+    const node = innerContainerRef.current;
+    if (!node) return;
+    const currentScrollTop = node.scrollTop;
+    setScrollTop((previous) => (previous === currentScrollTop ? previous : currentScrollTop));
+  }, [items, recompute, viewport]);
+
   // Establish the initial bottom position as soon as the scroll viewport mounts.
   // Observers keep it pinned afterwards, but a stable first layout may not emit
   // a resize event (notably for preloaded bot conversations in Android WebView).
@@ -341,6 +351,10 @@ export function VirtualizedList<T>({
       role="list"
       aria-label={ariaLabel}
       tabIndex={0}
+      data-virtualized-scroll-top={scrollTop}
+      data-virtualized-start-index={startIndex}
+      data-virtualized-offset-y={offsetY}
+      data-virtualized-total-height={totalHeight}
       style={{ overflow: 'auto' }}
       onScroll={handleScroll}
       onWheelCapture={markUserScrollIntent}
