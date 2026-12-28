@@ -892,8 +892,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             </button>
           </div>
         ) : (
-          <div className="flex items-center justify-center gap-1.5">
-            <h1 className="text-xl font-bold text-[var(--nova-text-primary)] tracking-tight">{profile.name}</h1>
+          <div className="flex max-w-full min-w-0 flex-wrap items-center justify-center gap-1.5">
+            <h1 className="max-w-full break-words text-center text-xl font-bold text-[var(--nova-text-primary)] tracking-tight">{profile.name}</h1>
             {isOwnProfile && premium && (
               <span
                 data-testid="premium-crown"
@@ -911,17 +911,17 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </p>
 
         {/* Quick Action Buttons */}
-        <div data-testid="profile-quick-actions" className={`grid ${isOwnProfile ? 'grid-cols-1' : 'grid-cols-4'} gap-2.5 mt-5 w-full max-w-[360px]`}>
+        <div data-testid="profile-quick-actions" className={`grid ${isOwnProfile ? 'grid-cols-1' : 'grid-cols-2 min-[420px]:grid-cols-4'} gap-2.5 mt-5 w-full max-w-[360px]`}>
           {!isOwnProfile && (
           <button
             onClick={onOpenChat}
-            className="flex flex-col items-center gap-1.5 group cursor-pointer min-h-[76px]"
+            className="flex min-w-0 w-full flex-col items-center justify-center gap-1.5 group cursor-pointer min-h-[76px]"
             aria-label={t('profile.message')}
           >
             <div className="w-12 h-12 rounded-[18px] bg-[var(--nova-surface-raised)] group-hover:bg-[var(--nova-accent-color)] group-hover:shadow-lg group-hover:shadow-[var(--nova-accent-color)]/25 border border-[var(--nova-border-subtle)] flex items-center justify-center transition duration-200 active:scale-90">
               <MessageSquare className="w-5 h-5 text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)]" />
             </div>
-            <span className="text-xs font-medium text-[var(--nova-text-muted)] group-hover:text-[var(--nova-text-primary)] transition">
+            <span className="max-w-full break-words text-center text-xs leading-tight font-medium text-[var(--nova-text-muted)] group-hover:text-[var(--nova-text-primary)] transition">
               {t('profile.message')}
             </span>
           </button>
