@@ -66,12 +66,21 @@ export function MessageReplyPreview({ reply, variant, onJump, title }: MessageRe
 
   return (
     <div
+      role="button"
+      tabIndex={0}
       onPointerDown={(event) => event.stopPropagation()}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          event.stopPropagation();
+          onJump(reply.id);
+        }
+      }}
       onClick={(event) => {
         event.stopPropagation();
         onJump(reply.id);
       }}
-      className={style.container}
+      className={`${style.container} min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 motion-reduce:transition-none`}
       title={title}
       data-testid="message-reply-preview"
     >
