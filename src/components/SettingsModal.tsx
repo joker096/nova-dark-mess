@@ -1328,7 +1328,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   type="button"
                   onClick={() => setSettingsQuery('')}
                   aria-label={t('common.clear', { defaultValue: 'Очистить' })}
-                  className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--nova-text-muted)] hover:bg-[var(--nova-overlay-medium)]"
+                  className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-[10px] text-[var(--nova-text-muted)] transition-colors motion-reduce:transition-none hover:bg-[var(--nova-overlay-medium)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -1343,7 +1343,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       type="button"
                       data-testid={`settings-search-result-${entry.id}`}
                       onClick={() => jumpToSetting(entry.id)}
-                      className="flex min-h-10 w-full items-center justify-between gap-2 rounded-[8px] px-3 py-2 text-left text-[12px] font-medium text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--nova-overlay-weak)]"
+                      className="flex min-h-11 w-full items-center justify-between gap-2 rounded-[8px] px-3 py-2 text-left text-[12px] font-medium text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--nova-overlay-weak)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--nova-accent-color)]"
                     >
                       <span className="min-w-0 truncate">{t(entry.labelKey)}</span>
                       <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--nova-text-muted)]" />
