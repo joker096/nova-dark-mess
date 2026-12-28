@@ -439,7 +439,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                 setIsEmojiPickerOpen((prev) => !prev);
                 setIsAttachmentMenuOpen(false);
               }}
-              className={`min-w-9 min-h-9 p-1.5 rounded-[8px] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shrink-0 active:scale-[0.97] ${
+              className={`min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded-[8px] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shrink-0 active:scale-[0.97] ${
                 isEmojiPickerOpen
                   ? 'text-[var(--nova-accent-color,#881337)] bg-[var(--nova-overlay-medium)]'
                   : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-overlay-medium)]'
