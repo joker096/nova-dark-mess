@@ -123,3 +123,28 @@ Before adding or changing a reusable UI pattern:
 - Keep relay amber semantics separate from the selected messenger accent.
 
 Update this document in the same change that intentionally changes the canonical tokens. If a value is uncertain or only present in a legacy stylesheet, label it as legacy or leave it out.
+
+## Figma Community skill workflow
+
+Figma Community skills are review and authoring aids; they do not replace the code-owned source of truth above. The current canonical implementation remains `src/theme/velvet-monolith.css`, with this document and its tests describing the shipped contract. Do not bulk-import Figma values over the canonical tokens.
+
+Use the following skills when a matching Figma file/library is connected:
+
+- `design-system-inventory-figma`: make a read-only inventory of variables, modes, components and styles before proposing changes.
+- `generate-component-doc-figma` and `component-properties-figma`: document component anatomy, variant/property APIs, interactive states, token bindings and accessibility notes.
+- `check-design-parity-figma`: compare each paired Figma component with its code implementation. Classify differences as intentional, code-owned, design-owned or requiring a decision; never silently choose a side.
+- `audit-accessibility-figma` and `lint-design-figma`: audit focus/disabled/error states, labels, contrast, target size, non-colour status cues, reading order and responsive reflow. Apply the Android product target of at least 44×44px even where a lower WCAG minimum may technically pass.
+- `apca-compliance-figma`: use APCA as an additional perceptual contrast signal, not as a replacement for the project's WCAG contrast checks.
+- `export-tokens-figma`: inspect token exports as a diff/dry run first. Preserve semantic aliases, both themes, all four accent presets and the independent relay-amber semantic.
+- `localeflow`: preserve stable localization keys, interpolation placeholders and locale coverage; never introduce English-only UI strings.
+
+### Review sequence
+
+1. Inventory the connected Figma library and confirm its file/library identity and modes. Re-discover node IDs every session rather than reusing stale IDs.
+2. Document the component and its variants/states, then pair it with the existing React implementation.
+3. Run design-system, accessibility and design-to-code parity reviews. Record manual checks separately from automated findings.
+4. Apply only evidence-backed code-side changes that respect the canonical tokens and existing component API. Route ambiguous visual/API differences for a decision.
+5. Verify the result in Android WebView at 320/360/390/412dp, large text, both themes, all accent presets, reduced motion and real touch/keyboard flows.
+
+A Figma frame or screenshot is not proof of native Android behaviour. Emulator E2E, TalkBack/keyboard review and runtime checks remain independent release gates. Until a Figma file is connected and its ownership confirmed, use these skills as a checklist against the codebase; do not claim that a live Figma canvas was audited.
+
