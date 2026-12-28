@@ -125,7 +125,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                   onOpenProfile();
                   closeMenu();
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                className="min-h-11 w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
               >
                 <Users className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
                 <span>{t('chat.contactInfo')}</span>
@@ -138,7 +138,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                     setIsGroupMembersOpen(true);
                     closeMenu();
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                  className="min-h-11 w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
                 >
                   <Users className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
                   <span>{t('chat.groupMembers')}</span>
@@ -151,7 +151,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                   setActiveHeaderTab('gallery');
                   closeMenu();
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                className="min-h-11 w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
               >
                 <ImageIcon className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
                 <span>{t('chat.mediaLinks')}</span>
@@ -164,7 +164,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                   setIsWallpaperModalOpen(true);
                   closeMenu();
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                className="min-h-11 w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
               >
                 <Palette className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
                 <span>{t('chat.appearance')}</span>
@@ -176,7 +176,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                   handleCycleChatTheme();
                   closeMenu();
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                className="min-h-11 w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
               >
                 <Palette className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
                 <span>{t('chat.chatTheme')}</span>
@@ -209,7 +209,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                     closeMenu();
                     window.setTimeout(() => setIsScheduleModalOpen(true), 0);
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                  className="min-h-11 w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
                 >
                   <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
                   <span>{t('chat.scheduledCount', { count: scheduledMessages.length })}</span>
@@ -226,7 +226,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                       closeMenu();
                       window.setTimeout(() => setIsReportBotOpen(true), 0);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-red-400 hover:bg-red-400/10 transition cursor-pointer"
+                    className="min-h-11 w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-red-400 hover:bg-red-400/10 transition cursor-pointer"
                   >
                     <ShieldAlert className="w-3.5 h-3.5" />
                     <span>{t('chat.reportBot', { defaultValue: 'Report bot' })}</span>
@@ -252,7 +252,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                       }
                       setIsBlockBotConfirm(true);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-red-400 hover:bg-red-400/10 transition cursor-pointer"
+                    className="min-h-11 w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-red-400 hover:bg-red-400/10 transition cursor-pointer"
                   >
                     <Flag className="w-3.5 h-3.5" />
                     <span>
@@ -269,7 +269,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                 role="menuitem"
                 data-testid="chat-menu-close"
                 onClick={() => closeMenu()}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                className="min-h-11 w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>{t('common.close')}</span>
