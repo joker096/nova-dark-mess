@@ -3075,6 +3075,41 @@ async function main() {
       );
     }
 
+    const residualGettingStartedGuide = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const dialog = document.querySelector('[data-testid="getting-started-dialog"]');
+        if (!(dialog instanceof HTMLElement)) return false;
+        const rect = dialog.getBoundingClientRect();
+        const style = getComputedStyle(dialog);
+        return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden';
+      })()`,
+    );
+    if (residualGettingStartedGuide) {
+      log('Getting Started guide reappeared before New Conversation; closing the visible guide before continuing the chat-entry audit');
+      const closed = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const dialog = document.querySelector('[data-testid="getting-started-dialog"]');
+          if (!(dialog instanceof HTMLElement)) return false;
+          const close = dialog.querySelector('button[aria-label]');
+          if (!(close instanceof HTMLButtonElement)) return false;
+          close.click();
+          return true;
+        })()`,
+      );
+      if (!closed) fail('Visible Getting Started guide could not be closed before the New Conversation test');
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `!document.querySelector('[data-testid="getting-started-dialog"]')`,
+        ),
+        'residual Getting Started guide dismissal before New Conversation',
+        8000,
+        150,
+      );
+    }
+
     // A brand-new account must be guided to start a conversation, not manage an empty folder.
     // The CDP touch path can occasionally drop a click immediately after a
     // focus-trapped dialog closes. Verify the UI transition, then retry once
