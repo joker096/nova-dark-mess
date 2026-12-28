@@ -3102,8 +3102,10 @@ async function main() {
         const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(visible);
         if (!screen) return null;
         const rectFor = (selector) => {
-          const element = screen.querySelector(selector);
-          if (!(element instanceof HTMLElement) || !visible(element)) return null;
+          // Composer controls can be rendered in a sibling of the chat-screen
+          // container. Search the visible document, not only the screen subtree.
+          const element = Array.from(document.querySelectorAll(selector)).find(visible);
+          if (!(element instanceof HTMLElement)) return null;
           const rect = element.getBoundingClientRect();
           return { width: rect.width, height: rect.height };
         };
