@@ -4123,7 +4123,9 @@ const longPressTimerRef = useRef<number | null>(null);
         )}
       </div>
 
+      {/* A new conversation gets a fresh virtualized viewport: scroll-follow intent and measured row heights belong to one chat only. */}
       <ChatMessageList
+        key={chatId}
         account={account}
         profile={profile}
         messages={messages}
