@@ -203,7 +203,10 @@ jobs:
           emulator-options: >-
             -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim
             -camera-back emulated -camera-front emulated
-          script: node scripts/android-e2e.mjs
+          # The headless Pixel 6 AVD exposes a hardware keyboard; force the
+          # software keyboard to remain visible so the IME resize test measures
+          # a real on-screen keyboard rather than mInputShown alone.
+          script: adb shell settings put secure show_ime_with_hard_keyboard 1 && node scripts/android-e2e.mjs
       - name: Build unified Android screenshot contact sheet
         if: always()
         run: node scripts/build-android-screenshot-gallery.mjs
