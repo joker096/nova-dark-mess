@@ -45,6 +45,7 @@ import {
   recordPinFailure,
   requestPinReset as createPinResetRequest,
   isPinResetAllowed as checkPinResetAllowed,
+  getPinResetAllowedAt as readPinResetAllowedAt,
   clearPinResetRequest,
 } from '../lib/security/pinAttemptLimiter';
 import { createKeychain } from '../lib/storage/keychain';
@@ -148,6 +149,8 @@ export interface SecurityContextType {
   resetLocalAccount: () => Promise<void>;
   /** Requests a PIN reset (starts 7-day wait). Returns when reset will be allowed. */
   requestPinReset: () => number;
+  /** Reads the persisted PIN reset deadline so the wait survives app restarts. */
+  getPinResetAllowedAt: () => number | null;
   /** Checks if PIN reset is allowed (7 days elapsed). */
   isPinResetAllowed: () => boolean;
   /** Performs PIN reset after wait period: wipes local data, removes PIN, keeps identity. */
@@ -957,6 +960,10 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return createPinResetRequest();
   }, []);
 
+  const getPinResetAllowedAt = useCallback((): number | null => {
+    return readPinResetAllowedAt();
+  }, []);
+
   const isPinResetAllowed = useCallback((): boolean => {
     return checkPinResetAllowed();
   }, []);
@@ -1244,6 +1251,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         recoverAccessWithBackup,
         resetLocalAccount,
         requestPinReset,
+        getPinResetAllowedAt,
         isPinResetAllowed,
         performPinReset,
       }}
