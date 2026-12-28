@@ -4729,6 +4729,40 @@ async function main() {
       fail(`Movie Catalog welcome bubble does not contain the complete handoff copy: ${JSON.stringify(welcomeLayoutAudit)}`);
     }
 
+    const chatHeaderActionAudit = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const ids = [
+          'chat-header-back-button',
+          'chat-search-open',
+          'chat-header-more-menu',
+          'chat-header-bot-start',
+        ];
+        const controls = ids.map((id) => {
+          const button = document.querySelector('[data-testid="' + id + '"]');
+          if (!(button instanceof HTMLElement)) return { id, found: false };
+          const rect = button.getBoundingClientRect();
+          return {
+            id,
+            found: rect.width > 0 && rect.height > 0 && getComputedStyle(button).display !== 'none',
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            focusRing: button.className.includes('focus-visible:ring-2'),
+          };
+        });
+        return {
+          controls,
+          missing: controls.filter((control) => !control.found),
+          undersized: controls.filter((control) => control.width < 44 || control.height < 44),
+          missingFocus: controls.filter((control) => !control.focusRing),
+        };
+      })()`,
+    );
+    if (chatHeaderActionAudit.missing.length || chatHeaderActionAudit.undersized.length || chatHeaderActionAudit.missingFocus.length) {
+      fail(`Open chat header actions failed the 44px touch/focus audit: ${JSON.stringify(chatHeaderActionAudit)}`);
+    }
+    log(`Open chat header actions pass the 44px touch/focus audit: ${JSON.stringify(chatHeaderActionAudit)}`);
+
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-chat.png', 'Movie Catalog /start response in chat');
 
     await clickTestId('chat-header-more-menu');
