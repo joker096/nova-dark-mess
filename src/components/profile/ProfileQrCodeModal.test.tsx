@@ -5,7 +5,17 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import React, { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { ProfileQrCodeModal } from './ProfileQrCodeModal';
-import { LanguageProvider } from '../../context/LanguageContext';
+
+vi.mock('../../context/LanguageContext', () => ({
+  useLanguage: () => ({
+    t: (key: string) => ({
+      'profile.myQR': 'My QR code',
+      'profile.shareQRCode': 'Show this QR code to your contact.',
+      'privacy.unavailable': 'Unavailable',
+      'common.close': 'Close',
+    }[key] ?? key),
+  }),
+}));
 
 describe('ProfileQrCodeModal', () => {
   it('renders the QR contact details and closes on request', () => {
@@ -19,7 +29,6 @@ describe('ProfileQrCodeModal', () => {
         qrDataUrl={null}
         onClose={onClose}
       />,
-      { wrapper: LanguageProvider },
     );
     expect(screen.getByRole('dialog', { name: 'My QR code' })).toBeInTheDocument();
     expect(screen.getByText('My QR code')).toBeInTheDocument();
