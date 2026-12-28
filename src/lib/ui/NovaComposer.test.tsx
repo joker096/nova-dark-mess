@@ -71,10 +71,13 @@ describe('NovaComposer', () => {
     expect(screen.getByRole('button', { name: 'Emojis' })).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('uses a localized default placeholder while preserving an explicit override', () => {
-    const { rerender } = renderWithLanguage(<NovaComposer value="" onChange={vi.fn()} onSend={vi.fn()} />);
+  it('uses the localized default placeholder', () => {
+    renderWithLanguage(<NovaComposer value="" onChange={vi.fn()} onSend={vi.fn()} />);
     expect(screen.getByRole('textbox', { name: 'Type a message...' })).toBeInTheDocument();
-    rerender(<NovaComposer value="" onChange={vi.fn()} onSend={vi.fn()} placeholder="Write to Alex" />);
+  });
+
+  it('preserves an explicit placeholder override', () => {
+    renderWithLanguage(<NovaComposer value="" onChange={vi.fn()} onSend={vi.fn()} placeholder="Write to Alex" />);
     expect(screen.getByRole('textbox', { name: 'Write to Alex' })).toBeInTheDocument();
   });
 
