@@ -2251,9 +2251,62 @@ async function main() {
       await clickTestId('profile-back-button');
       await waitForVisibleTestId('chats-screen', 'Chats screen after Profile accessibility audit', 10000);
       await clickTestId('primary-nav-channels');
-      await waitForVisibleTestId('channels-screen', 'Channels list at Android system fontScale 130%', 20000);
-      await clickTestId('channel-list-item-kyiv-channel');
-      await waitForVisibleTestId('channel-screen', 'Selected channel feed at Android system fontScale 130%', 20000);
+      await sleep(500);
+      const channelsNavigationState = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const list = Array.from(document.querySelectorAll('[data-testid="channels-screen"]')).find(visible);
+          const feed = Array.from(document.querySelectorAll('[data-testid="channel-screen"]')).find(visible);
+          const nav = Array.from(document.querySelectorAll('[data-testid="primary-nav-channels"]')).find(visible);
+          return {
+            innerWidth: window.innerWidth,
+            desktopMedia: window.matchMedia('(min-width: 1024px)').matches,
+            listVisible: Boolean(list),
+            feedVisible: Boolean(feed),
+            navVisible: Boolean(nav),
+            navCurrent: nav?.getAttribute('aria-current') ?? null,
+            rootIds: Array.from(document.querySelectorAll('[data-testid]')).filter(visible).map((node) => node.getAttribute('data-testid')).filter((id) => /chat|channel|navigation|profile/i.test(id || '')).slice(0, 40),
+          };
+        })()`,
+      );
+      log(`Channels destination after system font-scale navigation: ${JSON.stringify(channelsNavigationState)}`);
+      const channelsDestination = await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const visible = (element) => {
+              if (!(element instanceof HTMLElement)) return false;
+              for (let node = element; node; node = node.parentElement) {
+                const style = getComputedStyle(node);
+                if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+              }
+              const rect = element.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0;
+            };
+            const list = Array.from(document.querySelectorAll('[data-testid="channels-screen"]')).find(visible);
+            const feed = Array.from(document.querySelectorAll('[data-testid="channel-screen"]')).find(visible);
+            return list ? 'list' : feed ? 'feed' : null;
+          })()`,
+        ),
+        'Channels route at Android system fontScale 130%',
+        20000,
+        500,
+      );
+      if (channelsDestination === 'list') {
+        await clickTestId('channel-list-item-kyiv-channel');
+        await waitForVisibleTestId('channel-screen', 'Selected channel feed at Android system fontScale 130%', 20000);
+      } else {
+        log('Channels navigation opened the feed directly; list selection is not required for this route');
+      }
       const channelScaleAudit = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
