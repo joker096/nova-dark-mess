@@ -328,10 +328,10 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
 
   const highlightedPacks = filter === 'all' && !stickerSearch.trim();
   const filterChipClass = (active: boolean) =>
-    `flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-medium shrink-0 border transition cursor-pointer ${
+    `inline-flex min-h-11 items-center justify-center gap-1 px-3 py-2 rounded-[8px] text-[11px] font-medium shrink-0 border transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2 ${
       active
-        ? 'border-[var(--nova-accent-color,#ff4e18)]/70 bg-[var(--nova-accent-color,#ff4e18)]/20 text-[var(--fixed-white-100)]'
-        : 'border-[var(--fixed-white-5)] bg-[var(--fixed-white-5)] text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-10)]'
+        ? 'border-[var(--nova-accent-color,#881337)]/70 bg-[var(--nova-accent-color,#881337)]/20 text-[var(--fixed-white-100)]'
+        : 'border-[var(--nova-border-subtle)] bg-[var(--fixed-white-5)] text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-10)]'
     }`;
 
   const emptyMessage = stickerSearch.trim()
@@ -343,12 +343,12 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
         : t('stickers.emptyPack', 'No stickers in this pack');
 
   const segButtonClass = (active: boolean) =>
-    `px-2 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer ${active ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--fixed-white-100)]' : 'text-[var(--fixed-white-55)] hover:text-[var(--fixed-white-100)]'}`;
+    `inline-flex min-h-11 min-w-11 items-center justify-center px-2 py-2 rounded-[8px] text-[10px] font-bold transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2 ${active ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)]' : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'}`;
 
   const renderViewSettings = () => (
     <div className="flex items-center justify-between gap-1.5 flex-wrap" data-testid="sticker-view-settings">
       <div className="flex items-center gap-1.5">
-        <div className="flex items-center gap-0.5 bg-[#10111a] p-0.5 rounded-xl border border-[var(--fixed-white-5)]" role="group" aria-label={t('stickers.size', 'Sticker size')}>
+        <div className="flex items-center gap-0.5 bg-[var(--nova-surface)] p-0.5 rounded-[10px] border border-[var(--nova-border-subtle)]" role="group" aria-label={t('stickers.size', 'Sticker size')}>
           {STICKER_SIZE_OPTIONS.map((option) => (
             <button
               key={option.value}
@@ -362,7 +362,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-0.5 bg-[#10111a] p-0.5 rounded-xl border border-[var(--fixed-white-5)]" role="group" aria-label={t('stickers.pickerDensity', 'Picker density')}>
+        <div className="flex items-center gap-0.5 bg-[var(--nova-surface)] p-0.5 rounded-[10px] border border-[var(--nova-border-subtle)]" role="group" aria-label={t('stickers.pickerDensity', 'Picker density')}>
           <button
             type="button"
             onClick={() => setDensity('comfortable')}
@@ -387,10 +387,10 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
       <button
         type="button"
         onClick={() => updatePrefs({ stickerInsertInsteadOfSend: !insertMode })}
-        className={`flex items-center gap-1 px-2 py-1 rounded-xl text-[10px] font-semibold border transition cursor-pointer ${
+        className={`inline-flex min-h-11 items-center justify-center gap-1 px-3 py-2 rounded-[8px] text-[10px] font-semibold border transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2 ${
           insertMode
-            ? 'border-[var(--nova-accent-color,#ff4e18)]/70 bg-[var(--nova-accent-color,#ff4e18)]/20 text-[var(--fixed-white-100)]'
-            : 'border-[var(--fixed-white-5)] bg-[var(--fixed-white-5)] text-[var(--fixed-white-55)] hover:text-[var(--fixed-white-100)]'
+            ? 'border-[var(--nova-accent-color,#881337)]/70 bg-[var(--nova-accent-color,#881337)]/20 text-[var(--fixed-white-100)]'
+            : 'border-[var(--nova-border-subtle)] bg-[var(--fixed-white-5)] text-[var(--fixed-white-55)] hover:text-[var(--fixed-white-100)]'
         }`}
         aria-pressed={insertMode}
         title={t('stickers.insertModeHint', 'Tap a sticker to put it in the text field instead of sending it')}
@@ -404,17 +404,17 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
   return (
     <div
       data-testid="sticker-drawer"
-      className="p-2.5 bg-[#141520]/98 backdrop-blur-2xl border border-[var(--fixed-white-10)] rounded-3xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 select-none overflow-hidden max-w-full no-scrollbar"
+      className="p-2.5 bg-[var(--nova-surface-raised)]/98 backdrop-blur-[2px] border border-[var(--nova-border-subtle)] rounded-[14px] shadow-2xl shadow-black/20 animate-in slide-in-from-bottom-2 duration-150 motion-reduce:animate-none select-none overflow-hidden max-w-full no-scrollbar"
     >
       {/* Top Header & Tab Switcher */}
-      <div className="flex items-center justify-between pb-2 mb-2 border-b border-[var(--fixed-white-10)] gap-2">
-        <div className="flex items-center gap-1 bg-[#10111a] p-1 rounded-2xl border border-[var(--fixed-white-5)]">
+      <div className="flex items-center justify-between pb-2 mb-2 border-b border-[var(--nova-border-subtle)] gap-2">
+        <div className="flex min-w-0 items-center gap-1 bg-[var(--nova-surface)] p-1 rounded-[10px] border border-[var(--nova-border-subtle)]">
           <button
             type="button"
             onClick={() => setActiveTab('stickers')}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold transition cursor-pointer ${
+            className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 px-3 py-2 rounded-[8px] text-xs font-semibold whitespace-nowrap transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2 ${
               activeTab === 'stickers'
-                ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--fixed-white-100)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30'
+                ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--fixed-white-100)] shadow-md shadow-[var(--nova-accent-color,#881337)]/30'
                 : 'text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)]'
             }`}
           >
@@ -425,9 +425,9 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('emoji')}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold transition cursor-pointer ${
+            className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 px-3 py-2 rounded-[8px] text-xs font-semibold whitespace-nowrap transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2 ${
               activeTab === 'emoji'
-                ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--fixed-white-100)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30'
+                ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--fixed-white-100)] shadow-md shadow-[var(--nova-accent-color,#881337)]/30'
                 : 'text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)]'
             }`}
           >
@@ -438,9 +438,9 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('gifs')}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold transition cursor-pointer ${
+            className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 px-3 py-2 rounded-[8px] text-xs font-semibold whitespace-nowrap transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2 ${
               activeTab === 'gifs'
-                ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--fixed-white-100)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30'
+                ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--fixed-white-100)] shadow-md shadow-[var(--nova-accent-color,#881337)]/30'
                 : 'text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)]'
             }`}
           >
@@ -454,7 +454,8 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
             type="button"
             onClick={handleImportClick}
             disabled={isImporting}
-            className="p-1.5 rounded-xl text-[var(--fixed-white-40)] hover:text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer disabled:opacity-40 disabled:cursor-wait"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[8px] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2 cursor-pointer disabled:opacity-40 disabled:cursor-wait"
+            aria-label={t('stickers.importPack', 'Import local sticker pack')}
             title={t('stickers.importPack', 'Import local sticker pack')}
           >
             <Upload className="w-4 h-4" />
@@ -462,7 +463,8 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-[var(--fixed-white-40)] hover:text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[8px] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2 cursor-pointer"
+            aria-label={t('common.close', 'Close')}
             title={t('common.close', 'Close')}
           >
             <X className="w-4 h-4" />
@@ -488,7 +490,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => setImportError(null)}
-                className="text-red-300/70 hover:text-red-100 cursor-pointer"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[8px] text-red-300/70 hover:text-red-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2"
                 title={t('common.close', 'Close')}
               >
                 <X className="w-3 h-3" />
@@ -496,7 +498,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
             </div>
           )}
           {/* Sticker search */}
-          <div className="flex items-center gap-2 bg-[#10111a] px-2.5 py-1.5 rounded-xl border border-[var(--fixed-white-5)]">
+          <div className="flex items-center gap-2 bg-[var(--nova-surface)] px-2.5 py-1.5 rounded-[10px] border border-[var(--nova-border-subtle)]">
             <Search className="w-3.5 h-3.5 text-[var(--fixed-white-40)] shrink-0" />
             <input
               type="text"
@@ -509,7 +511,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => setStickerSearch('')}
-                className="text-[var(--fixed-white-40)] hover:text-[var(--fixed-white-100)] text-xs cursor-pointer"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[8px] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] text-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2"
                 aria-label={`${t('common.clear')} ${t('stickers.searchStickers')}`}
               >
                 ✕
@@ -597,8 +599,8 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                     aria-pressed={isActivePack}
                     className={`relative flex flex-col items-center justify-center w-11 h-11 rounded-2xl shrink-0 border transition cursor-pointer active:scale-95 ${
                       isActivePack
-                        ? 'border-[var(--nova-accent-color,#ff4e18)]/80 bg-[var(--nova-accent-color,#ff4e18)]/20 text-[var(--fixed-white-100)]'
-                        : 'border-[var(--fixed-white-5)] bg-[var(--fixed-white-5)] text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-10)]'
+                        ? 'border-[var(--nova-accent-color,#881337)]/80 bg-[var(--nova-accent-color,#881337)]/20 text-[var(--fixed-white-100)]'
+                        : 'border-[var(--nova-border-subtle)] bg-[var(--fixed-white-5)] text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-10)]'
                     }`}
                   >
                     <span className="text-base leading-none">{pack.icon}</span>
@@ -669,7 +671,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                       } ${
                         locked
                           ? 'border-amber-400/20 hover:border-amber-400/50'
-                          : 'border-[var(--fixed-white-5)] hover:border-[var(--nova-accent-color,#ff4e18)]/50 hover:bg-[#232438]'
+                          : 'border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#881337)]/50 hover:bg-[#232438]'
                       }`}
                       title={
                         locked
@@ -771,7 +773,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                 key={emoji}
                 type="button"
                 onClick={() => onSelectEmoji(emoji)}
-                className="text-2xl p-2 rounded-2xl hover:bg-[var(--fixed-white-10)] hover:scale-125 transition active:scale-90 cursor-pointer shrink-0"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center text-2xl p-2 rounded-[8px] hover:bg-[var(--nova-overlay-medium)] hover:scale-110 transition-colors motion-reduce:transition-none active:scale-90 motion-reduce:active:scale-100 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2"
                 title={`Insert ${emoji}`}
               >
                 {emoji}
@@ -785,7 +787,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
       {activeTab === 'gifs' && (
         <div className="space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex-1 min-w-[150px] flex items-center gap-2 bg-[#10111a] px-2.5 py-1.5 rounded-xl border border-[var(--fixed-white-5)]">
+            <div className="flex-1 min-w-[150px] flex items-center gap-2 bg-[var(--nova-surface)] px-2.5 py-1.5 rounded-[10px] border border-[var(--nova-border-subtle)]">
               <Search className="w-3.5 h-3.5 text-[var(--fixed-white-40)] shrink-0" />
               <input
                 type="text"
@@ -798,7 +800,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                 <button
                   type="button"
                   onClick={() => setGifSearch('')}
-                  className="text-[var(--fixed-white-40)] hover:text-[var(--fixed-white-100)] text-xs"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[8px] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2"
                   aria-label={`${t('common.clear')} ${t('stickers.searchGifs')}`}
                 >
                   ✕
@@ -818,7 +820,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                   }}
                   className={`text-[11px] px-2.5 py-1 rounded-xl transition cursor-pointer font-medium flex items-center gap-1 ${
                     gifCategory === cat.id
-                      ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--fixed-white-100)]'
+                      ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--fixed-white-100)]'
                       : 'bg-[var(--fixed-white-5)] text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)]'
                   }`}
                 >
@@ -836,13 +838,13 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
             aria-label={t('stickers.gifResults', 'GIF search results')}
           >
             {gifResults.map((gif) => (
-              <button
-                key={gif.id}
-                type="button"
-                onClick={() => onSendGif(gif.url, gif.title)}
-                className="group relative rounded-2xl overflow-hidden h-24 bg-black/40 border border-[var(--fixed-white-10)] hover:border-[var(--nova-accent-color,#ff4e18)] transition cursor-pointer active:scale-95"
-                role="listitem"
-              >
+              <div key={gif.id} role="listitem">
+                <button
+                  type="button"
+                  onClick={() => onSendGif(gif.url, gif.title)}
+                  aria-label={gif.title}
+                  className="group relative w-full min-h-11 rounded-[10px] overflow-hidden h-24 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#881337)] transition-colors motion-reduce:transition-none cursor-pointer active:scale-95 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2"
+                >
                 <LazyMedia
                   src={gif.previewUrl || gif.url}
                   alt={gif.title}
@@ -853,7 +855,8 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                     {gif.title}
                   </span>
                 </div>
-              </button>
+                </button>
+              </div>
             ))}
 
             {/* Loading sentinel for infinite scroll */}
