@@ -1159,6 +1159,25 @@ async function main() {
         };
       })()`,
     );
+    // Android occasionally drops the first gesture after a long modal sequence.
+    // Retry only when the wizard is still on the final step, the button remains
+    // enabled, and there is no visible validation/storage error or busy state.
+    const finishActivation = await waitFor(async () => {
+      const state = await inspectOnboardingFinish();
+      if (state.chatsVisible && !state.wizardVisible && !state.doneVisible) {
+        return { kind: 'completed' };
+      }
+      if (state.finishButtonDisabled || state.finishError) {
+        return { kind: 'started', state };
+      }
+      return null;
+    }, 'first native onboarding finish gesture to activate', 3500, 250).catch(() => null);
+    if (!finishActivation) {
+      const retried = await tryClickTestId('onboarding-start-messaging');
+      log(`Onboarding finish handler did not start after first touch; native retry dispatched: ${retried}`);
+    } else {
+      log(`Onboarding finish handler activation state: ${JSON.stringify(finishActivation)}`);
+    }
     let finishResult;
     try {
       finishResult = await waitFor(async () => {
