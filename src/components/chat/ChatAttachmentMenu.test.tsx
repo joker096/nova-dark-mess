@@ -74,6 +74,27 @@ describe('ChatAttachmentMenu', () => {
     expect(menu).toHaveAttribute('role', 'group');
     expect(menu).toHaveAttribute('data-state', 'open');
   });
+  it('includes recent video previews and exposes their media type accessibly', () => {
+    const onAttach = vi.fn();
+    render(
+      <ChatAttachmentMenu
+        isOpen
+        menuRef={createRef<HTMLDivElement>()}
+        onAttach={onAttach}
+        onClose={vi.fn()}
+        recentMedia={[{ id: 'recent-video', url: '/recent.mp4', type: 'video', date: 987654 }]}
+        t={translate}
+      />,
+    );
+
+    const list = screen.getByRole('list', { name: 'Recent media' });
+    const item = within(list).getByRole('listitem');
+    const preview = within(item).getByRole('button', { name: /video/i });
+    expect(within(item).getByRole('img', { hidden: true })).toBeInTheDocument();
+    fireEvent.click(preview);
+    expect(onAttach).toHaveBeenCalledWith('photo');
+  });
+
   it('keeps recent media previews as buttons inside semantic list items', () => {
     const onAttach = vi.fn();
     const onOpenGallery = vi.fn();
