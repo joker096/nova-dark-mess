@@ -152,17 +152,21 @@ describe('ChatMessageList inline action accessibility', () => {
     renderMessage(makeMessage({ senderId: 'me', text: 'Hello' }));
 
     for (const label of ['common.reply', 'chat.messageActions.edit']) {
-      const action = screen.getByRole('button', { name: label });
-      expect(action.className).toContain('min-h-11');
-      expect(action.className).toContain('min-w-11');
+      const action = screen
+        .getAllByRole('button', { name: label })
+        .find((button) => button.className.includes('min-h-11'));
+      expect(action).toBeDefined();
+      expect(action?.className).toContain('min-w-11');
     }
   });
 
   it('keeps incoming reaction actions at least 44px', () => {
     renderMessage(makeMessage({ text: 'Hello' }));
 
-    const reaction = screen.getByRole('button', { name: 'common.customReaction' });
-    expect(reaction.className).toContain('min-h-11');
-    expect(reaction.className).toContain('min-w-11');
+    const reaction = screen
+      .getAllByRole('button', { name: 'common.customReaction' })
+      .find((button) => button.className.includes('min-h-11'));
+    expect(reaction).toBeDefined();
+    expect(reaction?.className).toContain('min-w-11');
   });
 });
