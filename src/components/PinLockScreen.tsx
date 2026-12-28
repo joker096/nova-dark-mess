@@ -36,6 +36,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
     recoverAccessWithBackup,
     resetLocalAccount,
     requestPinReset,
+    getPinResetAllowedAt,
     isPinResetAllowed,
     performPinReset,
   } = useSecurity();
@@ -53,8 +54,9 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
   const [recoveryError, setRecoveryError] = useState<string | null>(null);
   const [recoveryBusy, setRecoveryBusy] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
-  const [pinResetRequested, setPinResetRequested] = useState(false);
-  const [pinResetAllowedAt, setPinResetAllowedAt] = useState<number | null>(null);
+  // Restore an in-progress seven-day reset request after cold starts/remounts.
+  const [pinResetAllowedAt, setPinResetAllowedAt] = useState<number | null>(() => getPinResetAllowedAt());
+  const pinResetRequested = pinResetAllowedAt !== null;
   const isLockedOut = pinLockoutUntil !== null && pinLockoutUntil > now;
   const remainingSeconds = isLockedOut ? Math.ceil((pinLockoutUntil - now) / 1000) : 0;
   // Turn the hint into "Touch the sensor" once at least one attempt failed,
@@ -389,14 +391,21 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
   };
 
   useEffect(() => {
-    if (pinLockoutUntil === null) return;
+    const current = Date.now();
+    setNow(current);
+    const lockoutPending = pinLockoutUntil !== null && pinLockoutUntil > current;
+    const resetPending = pinResetAllowedAt !== null && pinResetAllowedAt > current;
+    if (!lockoutPending && !resetPending) return;
+
     const timer = window.setInterval(() => {
-      const current = Date.now();
-      setNow(current);
-      if (current >= pinLockoutUntil) window.clearInterval(timer);
+      const timestamp = Date.now();
+      setNow(timestamp);
+      const lockoutStillPending = pinLockoutUntil !== null && pinLockoutUntil > timestamp;
+      const resetStillPending = pinResetAllowedAt !== null && pinResetAllowedAt > timestamp;
+      if (!lockoutStillPending && !resetStillPending) window.clearInterval(timer);
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [pinLockoutUntil]);
+  }, [pinLockoutUntil, pinResetAllowedAt]);
 
   const submitPin = async (value: string) => {
     if (value.length < dots || isLockedOut || isVerifying) return;
@@ -462,7 +471,6 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
 
   const handleRequestPinReset = () => {
     const allowedAt = requestPinReset();
-    setPinResetRequested(true);
     setPinResetAllowedAt(allowedAt);
     setShowRecovery(true);
     setRecoveryKind('phrase');
