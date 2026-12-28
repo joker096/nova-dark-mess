@@ -51,8 +51,8 @@ export class TransportManager {
   private consecutiveFailures: number = 0;
   private probeTimer: NodeJS.Timeout | null = null;
   private options: Required<TransportManagerOptions>;
-  private messageHandlers: Array<(data: Uint8Array) => void> = [];
-  private statusChangeHandlers: Array<(status: TransportStatus) => void> = [];
+  private messageHandlers = new Set<{ handler: (data: Uint8Array) => void }>();
+  private statusChangeHandlers = new Set<{ handler: (status: TransportStatus) => void }>();
   private cachedStatus: TransportStatus | null = null;
   private statusDirty = true;
 
@@ -242,17 +242,29 @@ export class TransportManager {
   }
 
   /**
-   * Register a message handler.
+   * Register a message handler for incoming transport payloads.
+   *
+   * The returned function removes only this registration and is safe to call
+   * more than once. Keeping registrations distinct allows the same callback
+   * to be subscribed independently by multiple lifecycle owners.
    */
-  onMessage(handler: (data: Uint8Array) => void): void {
-    this.messageHandlers.push(handler);
+  onMessage(handler: (data: Uint8Array) => void): () => void {
+    const subscription = { handler };
+    this.messageHandlers.add(subscription);
+    return () => {
+      this.messageHandlers.delete(subscription);
+    };
   }
 
   /**
-   * Register a status change handler.
+   * Register a transport-status handler and return its lifecycle cleanup.
    */
-  onStatusChange(handler: (status: TransportStatus) => void): void {
-    this.statusChangeHandlers.push(handler);
+  onStatusChange(handler: (status: TransportStatus) => void): () => void {
+    const subscription = { handler };
+    this.statusChangeHandlers.add(subscription);
+    return () => {
+      this.statusChangeHandlers.delete(subscription);
+    };
   }
 
   /**
@@ -356,14 +368,14 @@ export class TransportManager {
   }
 
   private handleIncomingMessage(data: Uint8Array): void {
-    for (const handler of this.messageHandlers) {
+    for (const { handler } of this.messageHandlers) {
       handler(data);
     }
   }
 
   private notifyStatusChange(): void {
     const status = this.getStatus();
-    for (const handler of this.statusChangeHandlers) {
+    for (const { handler } of this.statusChangeHandlers) {
       handler(status);
     }
   }
