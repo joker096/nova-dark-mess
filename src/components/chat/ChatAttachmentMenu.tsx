@@ -87,30 +87,31 @@ export function ChatAttachmentMenu({
       {recentImages.length > 0 && (
         <div className="flex gap-2 overflow-x-auto overscroll-x-contain no-scrollbar pb-1 px-1" role="list" aria-label={t('chat.attachMenu.recentMedia', 'Recent media')}>
           {recentImages.map((media) => (
-            <button
-              key={media.id}
-              type="button"
-              onClick={() => {
-                onAttach('photo');
-              }}
-              className={mediaThumbClassName}
-              aria-label={`${t('chat.attachMenu.recent')} ${media.date}`}
-              role="listitem"
-            >
-              <LazyMedia
-                src={media.thumbnail || media.url}
-                alt=""
-                className="w-full h-full object-cover"
-              />
-              {media.type === 'video' && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                  <svg className="w-6 h-6 text-[var(--fixed-white-100)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <polygon points="23 7 16 12 23 17 23 7" />
-                    <rect x="1" y="5" width="15" height="14" rx="2" />
-                  </svg>
-                </div>
-              )}
-            </button>
+            <div key={media.id} role="listitem" className="shrink-0">
+              <button
+                type="button"
+                data-testid={`attachment-recent-media-${media.id}`}
+                onClick={() => {
+                  onAttach('photo');
+                }}
+                className={mediaThumbClassName}
+                aria-label={`${t('chat.attachMenu.recent')} ${media.date}`}
+              >
+                <LazyMedia
+                  src={media.thumbnail || media.url}
+                  alt=""
+                  className="w-full h-full object-cover"
+                />
+                {media.type === 'video' && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                    <svg className="w-6 h-6 text-[var(--fixed-white-100)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <polygon points="23 7 16 12 23 17 23 7" />
+                      <rect x="1" y="5" width="15" height="14" rx="2" />
+                    </svg>
+                  </div>
+                )}
+              </button>
+            </div>
           ))}
         </div>
       )}
