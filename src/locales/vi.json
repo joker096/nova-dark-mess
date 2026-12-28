@@ -1028,6 +1028,8 @@
     "sendNow": "Gửi ngay",
     "scheduledMessageSentNow": "Đã gửi tin nhắn đã lên lịch",
     "scheduledMessagesCancelled": "Đã hủy các tin nhắn đã lên lịch",
+    "offlineDeliveryNotice": "Bạn đang ngoại tuyến — tin nhắn sẽ được gửi khi kết nối được khôi phục",
+    "scrollToLatest": "Cuộn đến tin nhắn mới nhất",
     "searchSuggested": "Gợi ý:",
     "searchNoWordsFound": "Không tìm thấy từ nào trong cuộc trò chuyện này",
     "searchNoMessagesMatch": "Không có tin nhắn nào khớp với “{{query}}”.",
