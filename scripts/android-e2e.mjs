@@ -1676,7 +1676,9 @@ async function main() {
       return {
         tabs: measure('[data-testid^="folder-tab-"]'),
         icons: measure('[data-testid^="folder-icon-option-"]'),
+        input: measure('[data-testid="folder-name-input"]'),
         actions: measure('[data-testid="folder-save"], [data-testid="folder-cancel"]'),
+        close: measure('button[aria-label]'),
       };
     })()`);
     const folderCreateTargets = [
@@ -1688,8 +1690,11 @@ async function main() {
       !folderCreateLayout ||
       folderCreateLayout.tabs.length !== 3 ||
       folderCreateLayout.icons.length !== 12 ||
+      folderCreateLayout.input.length !== 1 ||
       folderCreateLayout.actions.length !== 2 ||
-      folderCreateTargets.some((target) => target.width < 44 || target.height < 44)
+      folderCreateLayout.close.length !== 1 ||
+      folderCreateTargets.some((target) => target.width < 44 || target.height < 44) ||
+      [...folderCreateLayout.input, ...folderCreateLayout.close].some((target) => target.width < 44 || target.height < 44)
     ) {
       fail('Folder creation controls are below the 44px touch-target minimum: ' + JSON.stringify(folderCreateLayout));
     }
