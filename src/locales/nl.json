@@ -944,6 +944,8 @@
     "sendNow": "Nu verzenden",
     "scheduledMessageSentNow": "Gepland bericht nu verzonden",
     "scheduledMessagesCancelled": "Geplande berichten geannuleerd",
+    "offlineDeliveryNotice": "Je bent offline — berichten worden verzonden zodra de verbinding is hersteld",
+    "scrollToLatest": "Naar de nieuwste berichten gaan",
     "searchSuggested": "Suggesties:",
     "searchNoWordsFound": "Geen woorden gevonden in deze chat",
     "searchNoMessagesMatch": "Geen berichten komen overeen met ‘{{query}}’.",
