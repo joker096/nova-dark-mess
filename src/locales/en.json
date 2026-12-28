@@ -138,9 +138,6 @@
     "pinResetRequest": "Request PIN reset",
     "pinResetRequested": "PIN reset requested. Wait 7 days, then you can remove the PIN.",
     "pinResetNow": "Remove PIN now",
-    "pinResetRemainingDaysHours": "{{days}} days {{hours}} hours",
-    "pinResetRemainingHoursMinutes": "{{hours}} hours {{minutes}} minutes",
-    "pinResetRemainingMinutesSeconds": "{{minutes}} minutes {{seconds}} seconds",
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
@@ -1143,7 +1140,10 @@
     "notificationNone": "None",
     "unblock": "Unblock",
     "unblockedUser": "{{name}} is unblocked",
-    "twoFactorEnabled": "Two-factor authentication activated"
+    "twoFactorEnabled": "Two-factor authentication activated",
+    "pinResetRemainingDaysHours": "{{days}} days {{hours}} hours",
+    "pinResetRemainingHoursMinutes": "{{hours}} hours {{minutes}} minutes",
+    "pinResetRemainingMinutesSeconds": "{{minutes}} minutes {{seconds}} seconds"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",
