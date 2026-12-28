@@ -1147,6 +1147,7 @@
   },
   "stickers": {
     "title": "Autocollants",
+    "tabs": "Sections du sélecteur de stickers",
     "gifs": "GIF",
     "tapToInsert": "Appuyez sur emoji pour insérer :",
     "searchGifs": "Rechercher des GIF...",
