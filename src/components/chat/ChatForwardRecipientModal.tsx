@@ -43,7 +43,7 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
             type="button"
             data-testid="chat-forward-close"
             onClick={onClose}
-            className="nova-forward-close min-h-11 min-w-11 flex items-center justify-center rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+            className="nova-forward-close min-h-11 min-w-11 flex items-center justify-center rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] cursor-pointer"
             aria-label={t('common.close')}
             title={t('common.close')}
           >
@@ -71,8 +71,10 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
             <button
               key={chat.id}
               type="button"
+              data-testid={`forward-recipient-${chat.id}`}
+              aria-label={`${chat.name}, ${t(chat.type === 'group' ? 'chat.groupChat' : 'chat.directChat')}`}
               onClick={() => onForwardToChat(chat.id)}
-              className="nova-forward-recipient-row min-h-11 w-full flex items-center gap-3 px-3 py-2 hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+              className="nova-forward-recipient-row min-h-11 w-full flex items-center gap-3 px-3 py-2 hover:bg-[var(--nova-overlay-weak)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--nova-accent-color,#881337)] cursor-pointer"
             >
               <LazyMedia
                 src={chat.avatar}
