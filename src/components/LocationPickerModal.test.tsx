@@ -122,7 +122,9 @@ describe('LocationPickerModal touch targets and sharing behavior', () => {
       target: { value: 'Bessarabska' },
     });
     expect(screen.getAllByTestId(/^location-place-/)).toHaveLength(1);
-    expect(screen.getByTestId('location-place-3')).toHaveTextContent('Bessarabska Market & Cafe');
+    const [filteredPlace] = screen.getAllByTestId(/^location-place-/);
+    expect(filteredPlace).toHaveTextContent('Bessarabska Market & Cafe');
+    expect(filteredPlace).toHaveAttribute('aria-pressed', 'false');
 
     fireEvent.click(screen.getByTestId('location-cancel'));
     expect(onClose).toHaveBeenCalledOnce();
