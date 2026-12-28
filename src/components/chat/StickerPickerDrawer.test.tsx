@@ -139,6 +139,10 @@ describe('StickerPickerDrawer', () => {
       expect(control.className).toContain('min-h-11');
       expect(control.className).toContain('focus-visible:ring-2');
     }
+    expect(screen.getByRole('button', { name: 'Stickers' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Emojis' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'GIFs' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('shows the view settings and notifies the parent about size changes', () => {
@@ -196,6 +200,8 @@ describe('StickerPickerDrawer', () => {
     render(<StickerPickerDrawer {...defaultProps} onSendGif={onSendGif} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'GIFs' }));
+    expect(screen.getByRole('button', { name: 'GIFs' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Stickers' })).toHaveAttribute('aria-pressed', 'false');
     const list = await screen.findByRole('list', { name: 'GIF search results' });
     const items = await waitFor(() => within(list).getAllByRole('listitem'));
     expect(items.length).toBeGreaterThan(0);
