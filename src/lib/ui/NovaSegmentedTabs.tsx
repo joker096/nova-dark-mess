@@ -51,6 +51,7 @@ export const NovaSegmentedTabs = forwardRef<HTMLDivElement, NovaSegmentedTabsPro
         type="button"
         role="tab"
         aria-selected={rovingIndex === index}
+        aria-label={tab.count !== undefined ? `${tab.label}, ${tab.count}` : tab.label}
         aria-disabled={tab.disabled || undefined}
         tabIndex={rovingIndex === index ? 0 : -1}
         onClick={() => !tab.disabled && onTabChange(tab.key)}

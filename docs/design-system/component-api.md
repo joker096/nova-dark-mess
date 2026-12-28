@@ -82,7 +82,7 @@ This is a code-owned inventory of the shared UI primitives in `src/lib/ui/`. It 
 
 **API:** required `tabs` (`key`, `label`, optional `count`, `disabled`), `activeTab` and `onTabChange(key)`; optional `variant` = `underline | pill` (default `underline`) and `fullWidth`.
 
-**Behavior:** exposes `role="tablist"` and `role="tab"`, one Tab stop via roving `tabIndex`, and a visible focus ring. ArrowLeft/ArrowRight wrap among enabled tabs; Home/End activate the first/last enabled tab. If the requested active tab is missing or disabled, the first enabled tab is selected. The indicator is hidden when no enabled tab exists.
+**Behavior:** exposes `role="tablist"` and `role="tab"`, one Tab stop via roving `tabIndex`, and a visible focus ring. Each tab has an explicit accessible name; when a count is present it is announced with a separator (for example, “Files, 2”). ArrowLeft/ArrowRight wrap among enabled tabs; Home/End activate the first/last enabled tab. If the requested active tab is missing or disabled, the first enabled tab is selected. The indicator is hidden when no enabled tab exists.
 
 ### `NovaComposer`
 
