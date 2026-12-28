@@ -96,7 +96,7 @@ describe('ChatAttachmentMenu', () => {
     fireEvent.click(preview);
     expect(onAttach).toHaveBeenCalledWith('photo');
 
-    const allMedia = screen.getByRole('button', { name: 'All' });
+    const allMedia = screen.getByRole('button', { name: /All/ });
     expect(allMedia.className).toContain('min-h-11');
     expect(allMedia.className).toContain('focus-visible:ring-2');
     fireEvent.click(allMedia);
