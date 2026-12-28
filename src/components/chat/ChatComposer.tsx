@@ -255,14 +255,14 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           <button
             type="button"
             onClick={(event) => openSendOptions(event.currentTarget)}
-            className={`relative w-11 h-11 shrink-0 rounded-[10px] border flex items-center justify-center active:scale-[0.97] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shadow-sm ${
+            className={`relative w-11 h-11 shrink-0 rounded-[10px] border flex items-center justify-center active:scale-[0.97] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-surface)] ${
               disappearAfter > 0 || viewOnceMode
                 ? 'bg-[var(--nova-accent-color,#881337)]/20 border-[var(--nova-accent-color,#881337)]/50 text-[var(--nova-accent-color,#881337)]'
                 : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
             }`}
             title={t('chat.sendOptions.title')}
             aria-label={t('chat.sendOptions.title')}
-            aria-haspopup="menu"
+            aria-controls="chat-send-options-panel"
             aria-expanded={isSendOptionsOpen}
           >
             <Clock className="w-4 h-4" />
@@ -278,7 +278,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               setIsEmojiPickerOpen(false);
               setIsFileModalOpen(false);
             }}
-            className={`w-11 h-11 rounded-[10px] border flex items-center justify-center active:scale-[0.97] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shadow-sm shrink-0 ${
+            className={`w-11 h-11 rounded-[10px] border flex items-center justify-center active:scale-[0.97] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shadow-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-surface)] ${
               isAttachmentMenuOpen || isFileModalOpen || stagedAttachment
                 ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)] shadow-[var(--nova-accent-color,#881337)]/30'
                 : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -298,52 +298,56 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           <button
             type="button"
             onClick={() => wrapSelection('**', '**')}
-            className={`hidden xl:flex w-9 h-9 rounded-[8px] border items-center justify-center active:scale-[0.97] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shadow-sm shrink-0 ${
+            className={`hidden xl:flex w-11 h-11 rounded-[8px] border items-center justify-center active:scale-[0.97] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shadow-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-surface)] ${
               formatState.bold
                 ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
             }`}
             title={t('chat.format.bold', 'Bold')}
             aria-label={t('chat.format.bold', 'Bold')}
+            aria-pressed={formatState.bold}
           >
             <span className="font-bold text-xs">B</span>
           </button>
           <button
             type="button"
             onClick={() => wrapSelection('*', '*')}
-            className={`hidden xl:flex w-9 h-9 rounded-[8px] border items-center justify-center active:scale-[0.97] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shadow-sm shrink-0 ${
+            className={`hidden xl:flex w-11 h-11 rounded-[8px] border items-center justify-center active:scale-[0.97] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shadow-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-surface)] ${
               formatState.italic
                 ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
             }`}
             title={t('chat.format.italic', 'Italic')}
             aria-label={t('chat.format.italic', 'Italic')}
+            aria-pressed={formatState.italic}
           >
             <span className="italic text-xs">I</span>
           </button>
           <button
             type="button"
             onClick={() => wrapSelection('`', '`')}
-            className={`hidden xl:flex w-9 h-9 rounded-[8px] border items-center justify-center active:scale-[0.97] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shadow-sm shrink-0 ${
+            className={`hidden xl:flex w-11 h-11 rounded-[8px] border items-center justify-center active:scale-[0.97] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shadow-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-surface)] ${
               formatState.code
                 ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
             }`}
             title={t('chat.format.code', 'Code')}
             aria-label={t('chat.format.code', 'Code')}
+            aria-pressed={formatState.code}
           >
             <span className="text-xs font-mono">`</span>
           </button>
           <button
             type="button"
             onClick={() => wrapSelection('~~', '~~')}
-            className={`hidden xl:flex w-9 h-9 rounded-[8px] border items-center justify-center active:scale-[0.97] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shadow-sm shrink-0 ${
+            className={`hidden xl:flex w-11 h-11 rounded-[8px] border items-center justify-center active:scale-[0.97] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shadow-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-surface)] ${
               formatState.strike
                 ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
             }`}
             title={t('chat.format.strike', 'Strikethrough')}
             aria-label={t('chat.format.strike', 'Strikethrough')}
+            aria-pressed={formatState.strike}
           >
             <span className="text-xs line-through">S</span>
           </button>
@@ -418,13 +422,14 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                   }
                   mainInputRef.current?.focus();
                 }}
-                className={`min-w-9 min-h-9 p-1.5 rounded-[8px] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shrink-0 active:scale-[0.97] ${
+                className={`min-w-11 min-h-11 p-1.5 rounded-[8px] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shrink-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-surface)] ${
                   commandMenuOpen
                     ? 'text-[var(--nova-accent-color,#881337)] bg-[var(--nova-overlay-medium)]'
                     : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-overlay-medium)]'
                 }`}
                 title={t('bot.commands', { defaultValue: 'Bot commands' })}
                 aria-label={t('bot.commands', { defaultValue: 'Bot commands' })}
+                aria-pressed={commandMenuOpen}
               >
                 <Bot className="w-4 h-4" />
               </button>
@@ -437,12 +442,14 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                 setIsEmojiPickerOpen((prev) => !prev);
                 setIsAttachmentMenuOpen(false);
               }}
-              className={`min-w-9 min-h-9 p-1.5 rounded-[8px] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shrink-0 active:scale-[0.97] ${
+              className={`min-w-11 min-h-11 p-1.5 rounded-[8px] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shrink-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-surface)] ${
                 isEmojiPickerOpen
                   ? 'text-[var(--nova-accent-color,#881337)] bg-[var(--nova-overlay-medium)]'
                   : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-overlay-medium)]'
               }`}
               title={t('common.react')}
+              aria-label={t('common.react')}
+              aria-pressed={isEmojiPickerOpen}
             >
               <Smile className="w-4 h-4" />
             </button>
@@ -470,9 +477,10 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                   if (e.detail === 0) handleSendMessage();
                 }}
                 style={{ touchAction: 'manipulation' }}
-                className="nova-action-cta w-11 h-11 rounded-[10px] active:scale-90 flex items-center justify-center shadow-lg transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
+                className="nova-action-cta w-11 h-11 rounded-[10px] active:scale-90 flex items-center justify-center shadow-lg transition motion-reduce:transition-none motion-reduce:animate-none cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-surface)]"
                 title={t('common.send')}
-                aria-haspopup="menu"
+                aria-label={t('common.send')}
+                aria-controls="chat-send-options-panel"
                 aria-expanded={isSendOptionsOpen}
               >
                 <Send className="w-4 h-4 ml-0.5" />
@@ -504,14 +512,15 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             <div className="fixed inset-0 z-[70]" onClick={() => setIsSendOptionsOpen(false)} />
             <div
               ref={sendOptionsPanelRef}
-              role="menu"
+              id="chat-send-options-panel"
+              role="group"
               aria-label={t('chat.sendOptions.title')}
               style={{
                 top: sendOptionsPosition?.top,
                 bottom: sendOptionsPosition?.bottom,
                 left: sendOptionsPosition?.left ?? 8,
               }}
-              className="fixed z-[75] w-64 overflow-hidden rounded-[10px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-xl shadow-black/50 backdrop-blur-[2px] animate-in fade-in slide-in-from-bottom-1 duration-150"
+              className="fixed z-[75] w-64 overflow-hidden rounded-[10px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-xl shadow-black/50 backdrop-blur-[2px] animate-in fade-in slide-in-from-bottom-1 duration-150 motion-reduce:animate-none"
             >
               <div className="border-b border-[var(--nova-border-subtle)] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">
                 {t('chat.sendOptions.title')}
@@ -523,7 +532,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                   triggerPinnedToast(sendSilently ? t('chat.sendOptions.silentOff') : t('chat.sendOptions.silentOn'));
                   setIsSendOptionsOpen(false);
                 }}
-                className="flex w-full min-h-11 items-center justify-between gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] rounded-[8px] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--nova-overlay-weak)] cursor-pointer"
+                className="flex w-full min-h-11 items-center justify-between gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] rounded-[8px] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--nova-overlay-weak)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-inset"
               >
                 <span className="flex items-center gap-2.5">
                   <VolumeX className="h-3.5 w-3.5 text-[var(--nova-accent-color)]" />
@@ -537,7 +546,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                   setIsSendOptionsOpen(false);
                   setIsScheduleModalOpen(true);
                 }}
-                className="flex w-full min-h-11 items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] rounded-[8px] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--nova-overlay-weak)] cursor-pointer"
+                className="flex w-full min-h-11 items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] rounded-[8px] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--nova-overlay-weak)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-inset"
               >
                 <Clock className="h-3.5 w-3.5 text-[var(--nova-accent-color)]" />
                 <span>{t('chat.sendOptions.schedule')}</span>
@@ -548,7 +557,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                   setViewOnceMode((prev) => !prev);
                   setIsSendOptionsOpen(false);
                 }}
-                className="flex w-full min-h-11 items-center justify-between gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] rounded-[8px] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--nova-overlay-weak)] cursor-pointer"
+                className="flex w-full min-h-11 items-center justify-between gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] rounded-[8px] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--nova-overlay-weak)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-inset"
               >
                 <span className="flex items-center gap-2.5">
                   <Eye className="h-3.5 w-3.5 text-[var(--nova-accent-color)]" />
@@ -576,7 +585,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                       setIsSendOptionsOpen(false);
                     }}
                     aria-pressed={disappearAfter === option.value}
-                    className={`min-h-9 rounded-[8px] px-2.5 py-1 text-[12px] font-semibold transition-colors duration-150 cursor-pointer ${
+                    className={`min-h-11 rounded-[8px] px-2.5 py-1 text-[12px] font-semibold transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-inset ${
                       disappearAfter === option.value
                         ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
                         : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
