@@ -1,6 +1,7 @@
 import { forwardRef, type HTMLAttributes, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Minus } from 'lucide-react';
+import { X } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 import { useFocusTrap } from './useFocusTrap';
 
 interface NovaBottomSheetProps extends HTMLAttributes<HTMLDivElement> {
@@ -26,7 +27,7 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
       subtitle,
       showHandle = true,
       showCloseButton = false,
-      closeLabel = 'Close',
+      closeLabel,
       children,
       maxHeight = '85vh',
       className,
@@ -35,6 +36,7 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
     },
     ref
   ) => {
+    const { t } = useLanguage();
     const sheetRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
     const focusTrapRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
@@ -124,9 +126,10 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
             contentRef.current = el;
             focusTrapRef.current = el;
           }}
-          className={`relative w-full bg-[var(--bg-screen)] border-t border-[var(--border-divider)] rounded-t-[var(--radius-sheet)] shadow-xl max-h-[${maxHeight}] overflow-hidden flex flex-col ${className ?? ''}`}
+          className={`relative w-full bg-[var(--bg-screen)] border-t border-[var(--border-divider)] rounded-t-[var(--radius-sheet)] shadow-xl overflow-hidden flex flex-col ${className ?? ''}`}
           style={{
             ...(style as React.CSSProperties),
+            maxHeight,
             transform: `translateY(${dragPosition}px)`,
             transition: isDragging ? 'none' : 'transform 0.2s cubic-bezier(0.22, 0.8, 0.24, 1)',
           } as React.CSSProperties}
@@ -170,8 +173,8 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-field)] transition-colors"
-                  aria-label={closeLabel}
+                  className="w-11 h-11 min-w-11 min-h-11 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-field)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+                  aria-label={closeLabel ?? t('accessibility.closeButton')}
                 >
                   <X className="w-5 h-5" />
                 </button>
