@@ -1032,6 +1032,8 @@
     "sendNow": "إرسال الآن",
     "scheduledMessageSentNow": "تم إرسال الرسالة المجدولة الآن",
     "scheduledMessagesCancelled": "تم إلغاء الرسائل المجدولة",
+    "offlineDeliveryNotice": "أنت غير متصل بالإنترنت — ستُرسل الرسائل عند استعادة الاتصال",
+    "scrollToLatest": "الانتقال إلى أحدث الرسائل",
     "searchSuggested": "اقتراحات:",
     "searchNoWordsFound": "لم يتم العثور على كلمات في هذه المحادثة",
     "searchNoMessagesMatch": "لا توجد رسائل تطابق \"{{query}}\".",
