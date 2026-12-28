@@ -944,6 +944,8 @@
     "sendNow": "Skicka nu",
     "scheduledMessageSentNow": "Schemalagt meddelande skickades nu",
     "scheduledMessagesCancelled": "Schemalagda meddelanden avbröts",
+    "offlineDeliveryNotice": "Du är offline — meddelanden skickas när anslutningen återställs",
+    "scrollToLatest": "Gå till de senaste meddelandena",
     "searchSuggested": "Förslag:",
     "searchNoWordsFound": "Inga ord hittades i den här chatten",
     "searchNoMessagesMatch": "Inga meddelanden matchar ”{{query}}”.",
