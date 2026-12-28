@@ -140,7 +140,7 @@ export function MessageReactionActions({
                   onSelectReaction(message.id, emoji);
                 }}
                 aria-pressed={selected}
-                className={`relative flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-xl transition-transform motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] ${
+                className={`relative flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-xl transition-transform motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100 cursor-pointer ${
                   selected
                     ? 'bg-[var(--nova-overlay-strong)] scale-105'
                     : 'bg-transparent hover:bg-[var(--nova-overlay-medium)] hover:scale-105 active:scale-95'
@@ -213,7 +213,7 @@ export function MessageReactionActions({
                             delay: Math.min(index, 15) * 0.008,
                           }
                     }
-                    className={`relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-xl transition-transform motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] ${
+                    className={`relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-xl transition-transform motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100 cursor-pointer ${
                       selected
                         ? 'bg-[var(--nova-overlay-strong)] scale-105'
                         : 'bg-transparent hover:bg-[var(--nova-overlay-medium)] hover:scale-105 active:scale-95'
@@ -240,7 +240,7 @@ export function MessageReactionActions({
               event.stopPropagation();
               onReply(message);
             }}
-            className="flex min-h-11 min-w-11 flex-1 items-center justify-center gap-1 rounded-md bg-[var(--nova-accent-color,#881337)] px-2 text-[11px] font-semibold text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color,#881337)]/30 transition hover:bg-[var(--nova-accent-color,#9f1239)] active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
+            className="flex min-h-11 min-w-11 flex-1 items-center justify-center gap-1 rounded-md bg-[var(--nova-accent-color,#881337)] px-2 text-[11px] font-semibold text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color,#881337)]/30 transition hover:bg-[var(--nova-accent-color,#9f1239)] active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer"
             title={translate('common.reply')}
             aria-label={translate('common.reply')}
           >
@@ -254,7 +254,7 @@ export function MessageReactionActions({
               event.stopPropagation();
               onTogglePin(message.id);
             }}
-            className={`flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full transition motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] ${
+            className={`flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full transition motion-reduce:transition-none cursor-pointer ${
               message.isPinned
                 ? 'bg-[var(--nova-accent-color,#881337)]/20 text-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-accent-color,#881337)]/30'
                 : 'text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
@@ -271,7 +271,7 @@ export function MessageReactionActions({
               event.stopPropagation();
               onCopy(message);
             }}
-            className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
+            className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] motion-reduce:transition-none cursor-pointer"
             title={translate('common.copy')}
             aria-label={translate('common.copy')}
           >
@@ -289,7 +289,7 @@ export function MessageReactionActions({
               onTranslate(message);
             }}
             disabled={translating || !message.text}
-            className={`flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full transition motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] ${
+            className={`flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full transition motion-reduce:transition-none cursor-pointer ${
               translating || !message.text
                 ? 'cursor-not-allowed text-[var(--nova-text-muted)] opacity-50'
                 : 'text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
@@ -311,7 +311,7 @@ export function MessageReactionActions({
               event.stopPropagation();
               onForward(message.id);
             }}
-            className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
+            className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] motion-reduce:transition-none cursor-pointer"
             title={translate('chat.messageActions.forward')}
             aria-label={translate('chat.messageActions.forward')}
           >
