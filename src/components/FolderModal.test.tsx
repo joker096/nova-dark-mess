@@ -107,6 +107,7 @@ describe('FolderModal - open/close', () => {
       expect(option).toHaveAttribute('aria-pressed');
     });
 
+    expect(screen.getByTestId('folder-name-input')).toHaveClass('min-h-11');
     expect(screen.getByTestId('folder-save')).toHaveClass('min-h-11', 'min-w-11');
     expect(screen.getByTestId('folder-cancel')).toHaveClass('min-h-11', 'min-w-11');
   });
