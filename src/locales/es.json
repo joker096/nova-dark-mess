@@ -1029,6 +1029,8 @@
     "sendNow": "Enviar ahora",
     "scheduledMessageSentNow": "Mensaje programado enviado ahora",
     "scheduledMessagesCancelled": "Mensajes programados cancelados",
+    "offlineDeliveryNotice": "No tienes conexión — los mensajes se enviarán cuando vuelvas a conectarte",
+    "scrollToLatest": "Ir a los mensajes más recientes",
     "searchSuggested": "Sugerencias:",
     "searchNoWordsFound": "No se encontraron palabras en este chat",
     "searchNoMessagesMatch": "Ningún mensaje coincide con «{{query}}».",
