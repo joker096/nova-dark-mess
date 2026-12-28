@@ -2055,7 +2055,19 @@ async function main() {
           );
           log(`English retry menu reopened through the current WebView trigger: ${opened}`);
         }
-        await waitForVisibleTestId('language-switcher-menu', 'language menu for English retry', 8000);
+        try {
+          await waitForVisibleTestId('language-switcher-menu', 'language menu for English retry', 2500);
+        } catch (domOpenError) {
+          const menuAfterDomOpen = await cdpEvaluate(
+            targets.webSocketDebuggerUrl,
+            visibleTestIdExpression('language-switcher-menu'),
+          );
+          if (!menuAfterDomOpen) {
+            log('English retry menu did not open from the WebView trigger; retrying with native Android touch: ' + domOpenError.message);
+            await clickNativeTestId('language-switcher-trigger');
+          }
+          await waitForVisibleTestId('language-switcher-menu', 'language menu after native English retry', 8000);
+        }
         const englishOptionState = await cdpEvaluate(
           targets.webSocketDebuggerUrl,
           `(() => {
