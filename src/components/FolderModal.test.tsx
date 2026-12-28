@@ -93,12 +93,44 @@ describe('FolderModal - open/close', () => {
     expect(screen.getByText('1 chats included')).toBeInTheDocument();
   });
 
-  it('renders the icon picker as a horizontally scrollable list', () => {
+  it('keeps folder tabs, icon choices, and create actions at the 44px touch-target minimum', () => {
     renderModal();
-    const list = screen.getByTestId('folder-icon-list');
-    expect(list.className).toContain('overflow-x-auto');
-    expect(list.className).toContain('touch-pan-x');
-    expect(list.className).toContain('no-scrollbar');
+
+    const tabs = screen.getAllByTestId(/^folder-tab-/);
+    expect(tabs).toHaveLength(3);
+    tabs.forEach((tab) => expect(tab).toHaveClass('min-h-11'));
+
+    const iconOptions = screen.getAllByTestId(/^folder-icon-option-/);
+    expect(iconOptions).toHaveLength(12);
+    iconOptions.forEach((option) => {
+      expect(option).toHaveClass('min-h-11', 'min-w-11');
+      expect(option).toHaveAttribute('aria-pressed');
+    });
+
+    expect(screen.getByTestId('folder-save')).toHaveClass('min-h-11', 'min-w-11');
+    expect(screen.getByTestId('folder-cancel')).toHaveClass('min-h-11', 'min-w-11');
+  });
+
+  it('keeps folder management actions at the 44px touch-target minimum', () => {
+    renderModal();
+    fireEvent.click(screen.getByTestId('folder-tab-manage'));
+
+    expect(screen.getByTestId('folder-add-another')).toHaveClass('min-h-11');
+    expect(screen.getByTestId('folder-delete-custom')).toHaveClass('min-h-11', 'min-w-11');
+  });
+
+  it('keeps notification level and mute actions at the 44px touch-target minimum', () => {
+    renderModal();
+    fireEvent.click(screen.getByTestId('folder-tab-notifications'));
+
+    ['all', 'mentions', 'none'].forEach((level) => {
+      expect(screen.getByTestId(`folder-notification-level-${level}`))
+        .toHaveClass('min-h-11', 'min-w-11');
+    });
+    ['1h', '8h', '24h'].forEach((duration) => {
+      expect(screen.getByTestId(`folder-mute-${duration}`))
+        .toHaveClass('min-h-11', 'min-w-11');
+    });
   });
 });
 
