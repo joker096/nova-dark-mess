@@ -172,7 +172,7 @@ describe('chat panels accessibility', () => {
         onTranslate={vi.fn()}
       />,
     );
-    expect(screen.getByRole('dialog', { name: 'chat.chatActions' })).toHaveAttribute('aria-modal', 'true');
+    expect(screen.getByRole('group', { name: 'chat.chatActions' })).toHaveAttribute('aria-modal', 'true');
     expect(screen.getByRole('button', { name: 'common.copy' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'chat.translate' })).toBeTruthy();
     await expectNoViolations();
@@ -482,7 +482,7 @@ describe('chat panels accessibility', () => {
         onForward={vi.fn()}
       />,
     );
-    expect(screen.getByRole('group', { name: 'chat.chatActions' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'chat.chatActions' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'chat.messageActions.react: 😊' }));
     expect(onSelectReaction).toHaveBeenCalledWith('m1', '😊');
     fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
