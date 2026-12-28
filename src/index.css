@@ -3193,11 +3193,11 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
   color: inherit !important;
 }
 
-/* Composer on phones: pill input + round send + round amber attach button. */
+/* Composer on phones: keep send-options, input, and attachment controls available. */
 @media (max-width: 1023px) {
   .nova-chat-composer { padding: 8px 12px 10px !important; }
   [data-testid="chat-composer-row"] { gap: 8px; align-items: center; }
-  [data-testid="chat-composer-row"] > button:nth-of-type(1) { display: none !important; }
+  [data-testid="chat-composer-row"] > button:nth-of-type(1) { display: inline-flex !important; flex: 0 0 44px !important; }
   [data-testid="chat-composer-row"] > .nova-chat-input { order: 1; min-height: 44px; padding-left: 16px; padding-right: 6px; }
   [data-testid="chat-composer-row"] > div.relative { order: 2; }
   [data-testid="chat-composer-row"] > button:nth-of-type(2) {
@@ -6926,7 +6926,7 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
 @media (max-width: 1023px) {
   .nova-chat-composer { padding: 8px 12px 10px !important; }
   [data-testid="chat-composer-row"] { gap: 8px; align-items: center; }
-  [data-testid="chat-composer-row"] > button:nth-of-type(1) { display: none !important; }
+  [data-testid="chat-composer-row"] > button:nth-of-type(1) { display: inline-flex !important; flex: 0 0 44px !important; }
   [data-testid="chat-composer-row"] > .nova-chat-input { order: 1; min-height: 44px; padding-left: 16px; padding-right: 6px; }
   [data-testid="chat-composer-row"] > div.relative { order: 2; }
   [data-testid="chat-composer-row"] > button:nth-of-type(2) {
@@ -7519,4 +7519,23 @@ html[data-theme='light'] .nova-chat-header [data-search-mode='active'] input[dat
 @media (prefers-reduced-motion: reduce) {
   .nova-chat-list-screen .nova-primary-nav,
   .nova-chat-list-screen .nova-primary-nav button { transition: none !important; }
+}
+
+
+
+
+/* Narrow phones: keep the composer placeholder readable without shrinking any 44px action. */
+@media (max-width: 360px) {
+  .nova-chat-composer {
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+  [data-testid="chat-composer-row"] {
+    gap: 4px !important;
+  }
+  [data-testid="chat-composer-row"] > .nova-chat-input {
+    min-width: 0;
+    padding-left: 10px !important;
+    padding-right: 4px !important;
+  }
 }

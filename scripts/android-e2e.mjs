@@ -3191,6 +3191,86 @@ async function main() {
       fail(`Message composer surface must use the compact 10px radius: ${JSON.stringify(composerLayout)}`);
     }
     log(`visible P2P composer geometry and 10px radius: ${JSON.stringify(composerLayout)}`);
+    const composerControls = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const visible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+        };
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(visible);
+        if (!screen) return null;
+        const rectFor = (selector) => {
+          // Composer controls can be rendered in a sibling of the chat-screen
+          // container. Search the visible document, not only the screen subtree.
+          const element = Array.from(document.querySelectorAll(selector)).find(visible);
+          if (!(element instanceof HTMLElement)) return null;
+          const rect = element.getBoundingClientRect();
+          return { width: rect.width, height: rect.height };
+        };
+        const composerRow = Array.from(document.querySelectorAll('[data-testid="chat-composer-row"]')).find(visible);
+        const sendOptions = rectFor('[data-testid="chat-send-options-trigger"]') ??
+          rectFor('[data-testid="chat-composer-row"] button[aria-haspopup="menu"]');
+        const rowButtons = composerRow
+          ? Array.from(composerRow.querySelectorAll('button')).map((button) => {
+              const rect = button.getBoundingClientRect();
+              const style = getComputedStyle(button);
+              return {
+                testId: button.getAttribute('data-testid'),
+                label: button.getAttribute('aria-label'),
+                title: button.getAttribute('title'),
+                popup: button.getAttribute('aria-haspopup'),
+                width: Math.round(rect.width),
+                height: Math.round(rect.height),
+                display: style.display,
+                visibility: style.visibility,
+              };
+            })
+          : null;
+        return {
+          emoji: rectFor('[data-testid="chat-emoji-picker-toggle"]'),
+          sendOptions,
+          composerRow: Boolean(composerRow),
+          rowButtons,
+        };
+      })()`
+    );
+    if (!composerControls || !composerControls.emoji || !composerControls.sendOptions ||
+        composerControls.emoji.width < 44 || composerControls.emoji.height < 44 ||
+        composerControls.sendOptions.width < 44 || composerControls.sendOptions.height < 44) {
+      fail('composer emoji/send-options controls are below the 44px touch-target minimum: ' + JSON.stringify(composerControls));
+    }
+    log('composer primary action touch targets passed: ' + JSON.stringify(composerControls));
+
+    await clickTestId('chat-send-options-trigger');
+    await waitForVisibleTestId('chat-send-options-menu', 'chat send-options menu for touch-target audit', 8000);
+    const timerOptionTargets = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const menu = Array.from(document.querySelectorAll('[data-testid="chat-send-options-menu"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+        });
+        if (!menu) return null;
+        return Array.from(menu.querySelectorAll('button[data-testid^="chat-disappearing-option-"]')).map((button) => {
+          const rect = button.getBoundingClientRect();
+          return { label: button.textContent?.trim(), width: rect.width, height: rect.height };
+        });
+      })()`
+    );
+    if (!timerOptionTargets || timerOptionTargets.length !== 5 ||
+        timerOptionTargets.some((target) => target.width < 44 || target.height < 44)) {
+      fail('disappearing-message timer options are below the 44px touch-target minimum: ' + JSON.stringify(timerOptionTargets));
+    }
+    log('disappearing-message timer touch targets passed: ' + JSON.stringify(timerOptionTargets));
+    await cdpEvaluate(targets.webSocketDebuggerUrl, `document.querySelector('[data-testid="chat-send-options-backdrop"]')?.click()`);
+    await waitFor(
+      () => cdpEvaluate(targets.webSocketDebuggerUrl, `!Array.from(document.querySelectorAll('[data-testid="chat-send-options-menu"]')).some((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none'; })`),
+      'chat send-options menu to close after its touch-target audit',
+      5000,
+      200,
+    );
 
     const chatPalette = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
