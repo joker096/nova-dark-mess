@@ -2038,15 +2038,110 @@ async function main() {
       } catch (error) {
         if (localeCase.code !== 'en') throw error;
         log(`Retrying English locale restore through native Android input after WebView tap: ${error.message}`);
-        const retryMenuAlreadyVisible = await cdpEvaluate(
+        let retryMenuVisible = await cdpEvaluate(
           targets.webSocketDebuggerUrl,
           visibleTestIdExpression('language-switcher-menu'),
         );
-        log(`English retry language menu is ${retryMenuAlreadyVisible ? 'already open' : 'closed; reopening it'}`);
-        if (!retryMenuAlreadyVisible) await clickTestId('language-switcher-trigger');
-        await waitForVisibleTestId('language-switcher-menu', 'language menu for English retry', 8000);
-        await clickNativeTestId('language-option-en');
-        await waitFor(languageReady, 'document language and direction for English native retry', 15000, 250);
+        log(`English retry language menu is ${retryMenuVisible ? 'already open' : 'closed; reopening it'}`);
+        if (!retryMenuVisible) {
+          const opened = await cdpEvaluate(
+            targets.webSocketDebuggerUrl,
+            `(() => {
+              const trigger = document.querySelector('[data-testid="language-switcher-trigger"]');
+              if (!(trigger instanceof HTMLElement)) return false;
+              trigger.click();
+              return true;
+            })()`,
+          );
+          log(`English retry menu reopened through the current WebView trigger: ${opened}`);
+        }
+        try {
+          await waitForVisibleTestId('language-switcher-menu', 'language menu for English retry', 2500);
+        } catch (domOpenError) {
+          const menuAfterDomOpen = await cdpEvaluate(
+            targets.webSocketDebuggerUrl,
+            visibleTestIdExpression('language-switcher-menu'),
+          );
+          if (!menuAfterDomOpen) {
+            log('English retry menu did not open from the WebView trigger; retrying with native Android touch: ' + domOpenError.message);
+            await clickNativeTestId('language-switcher-trigger');
+          }
+          await waitForVisibleTestId('language-switcher-menu', 'language menu after native English retry', 8000);
+        }
+        const englishOptionState = await cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const option = document.querySelector('[data-testid="language-option-en"]');
+            if (!(option instanceof HTMLElement)) return { found: false };
+            const rect = option.getBoundingClientRect();
+            const menu = option.closest('[data-testid="language-switcher-menu"]');
+            return {
+              found: true,
+              visible: rect.width > 0 && rect.height > 0 && getComputedStyle(option).display !== 'none',
+              width: Math.round(rect.width),
+              height: Math.round(rect.height),
+              menuVisible: Boolean(menu && menu.getBoundingClientRect().width > 0),
+              pressed: option.getAttribute('aria-pressed'),
+              storedLanguage: localStorage.getItem('appLanguage'),
+            };
+          })()`,
+        );
+        if (!englishOptionState?.found || !englishOptionState.visible) {
+          fail('English retry option is not visible in the open menu: ' + JSON.stringify(englishOptionState));
+        }
+        log('English retry option before native selection: ' + JSON.stringify(englishOptionState));
+        let englishRestored = false;
+        try {
+          await clickNativeTestId('language-option-en');
+          await waitFor(languageReady, 'document language and direction for English native retry', 7000, 250);
+          englishRestored = true;
+        } catch (nativeSelectionError) {
+          const beforeDomFallback = await cdpEvaluate(
+            targets.webSocketDebuggerUrl,
+            `({
+              language: document.documentElement.lang,
+              direction: document.documentElement.dir,
+              storedLanguage: localStorage.getItem('appLanguage'),
+              menuVisible: Boolean(document.querySelector('[data-testid="language-switcher-menu"]')),
+              optionVisible: (() => {
+                const option = document.querySelector('[data-testid="language-option-en"]');
+                if (!(option instanceof HTMLElement)) return false;
+                const rect = option.getBoundingClientRect();
+                return rect.width > 0 && rect.height > 0 && getComputedStyle(option).display !== 'none';
+              })(),
+            })`,
+          );
+          log('English native selection did not settle; checking current DOM before fallback: ' + JSON.stringify({
+            error: nativeSelectionError.message,
+            state: beforeDomFallback,
+          }));
+          if (beforeDomFallback?.language !== 'en' || beforeDomFallback?.direction !== 'ltr') {
+            const domSelection = await cdpEvaluate(
+              targets.webSocketDebuggerUrl,
+              `(() => {
+                const option = document.querySelector('[data-testid="language-option-en"]');
+                if (!(option instanceof HTMLElement)) return { clicked: false, reason: 'option-missing' };
+                const rect = option.getBoundingClientRect();
+                if (rect.width <= 0 || rect.height <= 0 || getComputedStyle(option).display === 'none') {
+                  return { clicked: false, reason: 'option-not-visible' };
+                }
+                option.click();
+                return { clicked: true, width: Math.round(rect.width), height: Math.round(rect.height) };
+              })()`,
+            );
+            log('English DOM click fallback result: ' + JSON.stringify(domSelection));
+            if (!domSelection?.clicked) {
+              fail('English language selection could not be activated after native retry: ' + JSON.stringify({
+                nativeError: nativeSelectionError.message,
+                state: beforeDomFallback,
+                domSelection,
+              }));
+            }
+          }
+          await waitFor(languageReady, 'document language and direction after English DOM fallback', 15000, 250);
+          englishRestored = true;
+        }
+        if (!englishRestored) fail('English locale did not restore after native and DOM selection attempts');
       }
       const localeLayout = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -4637,6 +4732,178 @@ async function main() {
     ) {
       fail(`Movie Catalog welcome bubble does not contain the complete handoff copy: ${JSON.stringify(welcomeLayoutAudit)}`);
     }
+
+    const chatHeaderActionIds = [
+      'chat-header-back-button',
+      'chat-search-open',
+      'chat-header-more-menu',
+    ];
+    const chatHeaderActionPreflight = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screens = Array.from(document.querySelectorAll('[data-testid="chat-screen"]'))
+          .map((screen) => {
+            const rect = screen.getBoundingClientRect();
+            const style = getComputedStyle(screen);
+            return {
+              screen,
+              width: Math.round(rect.width),
+              height: Math.round(rect.height),
+              area: rect.width * rect.height,
+              display: style.display,
+              visibility: style.visibility,
+              opacity: style.opacity,
+            };
+          })
+          .filter((entry) => entry.width > 0 && entry.height > 0 &&
+            entry.display !== 'none' && entry.visibility !== 'hidden' && Number(entry.opacity) > 0)
+          .sort((a, b) => b.area - a.area);
+        const screen = screens[0]?.screen ?? null;
+        const ancestorState = (element) => {
+          const chain = [];
+          for (let node = element; node && chain.length < 8; node = node.parentElement) {
+            const rect = node.getBoundingClientRect();
+            const style = getComputedStyle(node);
+            chain.push({
+              tag: node.tagName,
+              testId: node.getAttribute('data-testid'),
+              className: typeof node.className === 'string' ? node.className.slice(0, 100) : '',
+              width: Math.round(rect.width),
+              height: Math.round(rect.height),
+              display: style.display,
+              visibility: style.visibility,
+              opacity: style.opacity,
+              transform: style.transform,
+            });
+          }
+          return chain;
+        };
+        const controls = ["chat-header-back-button","chat-search-open","chat-header-more-menu"].map((id) => {
+          const candidates = Array.from(screen?.querySelectorAll('[data-testid="' + id + '"]') || []);
+          const measured = candidates.map((button) => {
+            const rect = button.getBoundingClientRect();
+            const style = getComputedStyle(button);
+            return {
+              button,
+              width: Math.round(rect.width),
+              height: Math.round(rect.height),
+              display: style.display,
+              visibility: style.visibility,
+              opacity: style.opacity,
+            };
+          });
+          const visible = measured.filter((entry) => entry.width > 0 && entry.height > 0 &&
+            entry.display !== 'none' && entry.visibility !== 'hidden' && Number(entry.opacity) > 0);
+          const selected = visible.sort((a, b) => b.width * b.height - a.width * a.height)[0] ?? measured[0];
+          if (!selected) return { id, found: false, candidateCount: 0 };
+          selected.button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          return {
+            id,
+            found: selected.width > 0 && selected.height > 0,
+            candidateCount: candidates.length,
+            width: selected.width,
+            height: selected.height,
+            display: selected.display,
+            visibility: selected.visibility,
+            opacity: selected.opacity,
+            ancestors: ancestorState(selected.button),
+          };
+        });
+        return {
+          screenCount: screens.length,
+          screen: screens[0] ? {
+            width: screens[0].width,
+            height: screens[0].height,
+            display: screens[0].display,
+            visibility: screens[0].visibility,
+            opacity: screens[0].opacity,
+          } : null,
+          controls,
+        };
+      })()`,
+    );
+    log(`Open chat header action preflight: ${JSON.stringify(chatHeaderActionPreflight)}`);
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const screens = Array.from(document.querySelectorAll('[data-testid="chat-screen"]'))
+            .filter((screen) => {
+              const rect = screen.getBoundingClientRect();
+              const style = getComputedStyle(screen);
+              return rect.width > 0 && rect.height > 0 && style.display !== 'none' &&
+                style.visibility !== 'hidden' && Number(style.opacity) > 0;
+            })
+            .sort((a, b) => {
+              const ar = a.getBoundingClientRect();
+              const br = b.getBoundingClientRect();
+              return (br.width * br.height) - (ar.width * ar.height);
+            });
+          const screen = screens[0];
+          return Boolean(screen) && ["chat-header-back-button","chat-search-open","chat-header-more-menu"].every((id) => {
+            const candidates = Array.from(screen.querySelectorAll('[data-testid="' + id + '"]'));
+            return candidates.some((button) => {
+              if (!(button instanceof HTMLElement)) return false;
+              const rect = button.getBoundingClientRect();
+              const style = getComputedStyle(button);
+              return rect.width >= 44 && rect.height >= 44 &&
+                style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > 0;
+            });
+          });
+        })()`,
+      ),
+      'visible open-chat header actions at 44px',
+      5000,
+      150,
+    );
+    const chatHeaderActionAudit = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screens = Array.from(document.querySelectorAll('[data-testid="chat-screen"]'))
+          .filter((screen) => {
+            const rect = screen.getBoundingClientRect();
+            const style = getComputedStyle(screen);
+            return rect.width > 0 && rect.height > 0 && style.display !== 'none' &&
+              style.visibility !== 'hidden' && Number(style.opacity) > 0;
+          })
+          .sort((a, b) => {
+            const ar = a.getBoundingClientRect();
+            const br = b.getBoundingClientRect();
+            return (br.width * br.height) - (ar.width * ar.height);
+          });
+        const screen = screens[0];
+        const controls = ["chat-header-back-button","chat-search-open","chat-header-more-menu"].map((id) => {
+          const candidates = Array.from(screen?.querySelectorAll('[data-testid="' + id + '"]') || []);
+          const button = candidates.find((candidate) => {
+            const rect = candidate.getBoundingClientRect();
+            const style = getComputedStyle(candidate);
+            return rect.width > 0 && rect.height > 0 && style.display !== 'none' &&
+              style.visibility !== 'hidden' && Number(style.opacity) > 0;
+          });
+          if (!(button instanceof HTMLElement)) return { id, found: false, candidateCount: candidates.length };
+          const rect = button.getBoundingClientRect();
+          return {
+            id,
+            found: true,
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            focusRing: button.className.includes('focus-visible:ring-2'),
+            accessibleName: button.getAttribute('aria-label'),
+          };
+        });
+        return {
+          screenCount: screens.length,
+          controls,
+          missing: controls.filter((control) => !control.found),
+          undersized: controls.filter((control) => !control.found || control.width < 44 || control.height < 44),
+          missingFocus: controls.filter((control) => !control.focusRing),
+        };
+      })()`,
+    );
+    if (chatHeaderActionAudit.missing.length || chatHeaderActionAudit.undersized.length || chatHeaderActionAudit.missingFocus.length) {
+      fail(`Open chat header actions failed the 44px touch/focus audit: ${JSON.stringify(chatHeaderActionAudit)}`);
+    }
+    log(`Open chat header actions pass the 44px touch/focus audit: ${JSON.stringify(chatHeaderActionAudit)}`);
 
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-chat.png', 'Movie Catalog /start response in chat');
 
