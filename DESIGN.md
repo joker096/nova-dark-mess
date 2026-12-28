@@ -109,6 +109,7 @@ These are implementation examples, not a mandate to duplicate their markup:
 - `src/components/ChatsMobileNavigation.tsx`: four primary destinations; the outer dock wrapper is pointer-transparent while the nav itself explicitly restores pointer events.
 - `src/components/chat/ChatComposer.tsx`: the message input exposes an accessible name and a 44px minimum height.
 - `src/theme/velvet-monolith.css`: chat rows use a 72px minimum height, 10px gap, 10px 12px padding and the canonical medium radius.
+- `docs/design-system/component-api.md`: code-verified API, variants, states, accessibility contract and known gaps for shared Nova UI components.
 
 ## Change and review checklist
 
