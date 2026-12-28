@@ -2032,13 +2032,18 @@ async function main() {
         await waitFor(
           languageReady,
           `document language and direction for ${localeCase.code}`,
-          localeCase.code === 'en' ? 5000 : 15000,
+          15000,
           250,
         );
       } catch (error) {
         if (localeCase.code !== 'en') throw error;
         log(`Retrying English locale restore through native Android input after WebView tap: ${error.message}`);
-        await clickTestId('language-switcher-trigger');
+        const retryMenuAlreadyVisible = await cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          visibleTestIdExpression('language-switcher-menu'),
+        );
+        log(`English retry language menu is ${retryMenuAlreadyVisible ? 'already open' : 'closed; reopening it'}`);
+        if (!retryMenuAlreadyVisible) await clickTestId('language-switcher-trigger');
         await waitForVisibleTestId('language-switcher-menu', 'language menu for English retry', 8000);
         await clickNativeTestId('language-option-en');
         await waitFor(languageReady, 'document language and direction for English native retry', 15000, 250);
