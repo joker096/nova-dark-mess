@@ -80,7 +80,9 @@ describe('ThreadSidebar keyboard accessibility', () => {
 
     const message = screen.getByRole('button', { name: /Thanks, I will review it/ });
     fireEvent.keyDown(message, { key: ' ' });
+    expect(onScrollToMessage).not.toHaveBeenCalled();
 
+    fireEvent.keyUp(message, { key: ' ' });
     expect(onScrollToMessage).toHaveBeenCalledOnce();
     expect(onScrollToMessage).toHaveBeenCalledWith('reply-1');
   });
