@@ -56,13 +56,13 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
             aria-label={t('chat.mediaViewer')}
             data-theme-preserve="dark"
             tabIndex={-1}
-            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/95 p-4 text-[var(--nova-text-primary)] backdrop-blur-md"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/95 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-[var(--nova-text-primary)] backdrop-blur-[2px] motion-reduce:backdrop-blur-none"
           >
             <button
               type="button"
               aria-label={t('chat.closeMediaViewer')}
               onClick={() => { setMediaLightbox(null); setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
-              className="absolute right-4 top-4 z-20 rounded-full bg-[var(--nova-overlay-medium)] p-2 text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-strong)] cursor-pointer"
+              className="absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-[10px] border border-white/10 bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] transition-colors motion-reduce:transition-none hover:bg-[var(--nova-overlay-strong)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               <X className="h-5 w-5" />
             </button>
@@ -81,7 +81,7 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
                     setMediaScale(1);
                     setMediaPosition({ x: 0, y: 0 });
                   }}
-                  className="absolute left-2 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/50 p-2 hover:bg-black/75 cursor-pointer sm:static sm:translate-y-0"
+                  className="absolute left-2 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[10px] border border-white/10 bg-black/60 text-white transition-colors motion-reduce:transition-none hover:bg-black/80 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:static sm:translate-y-0"
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
@@ -92,7 +92,7 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
                   controls
                   playsInline
                   aria-label={t('chat.mediaNumber', { count: mediaLightbox.index + 1 })}
-                  className="max-h-[85vh] max-w-[85vw] rounded-xl bg-black"
+                  className="max-h-[85vh] max-w-[85vw] rounded-[10px] bg-black"
                 />
               ) : (
                 <div
@@ -138,11 +138,11 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
                     src={mediaLightbox.urls[mediaLightbox.index]}
                     alt={t('chat.mediaNumber', { count: mediaLightbox.index + 1 })}
                     eager
-                    className="max-h-[85vh] max-w-[85vw] rounded-xl object-contain shadow-2xl"
+                    className="max-h-[85vh] max-w-[85vw] rounded-[10px] object-contain shadow-2xl transition-transform duration-200 motion-reduce:transition-none"
                     style={{
                       transform: `translate(${mediaPosition.x}px, ${mediaPosition.y}px) scale(${mediaScale})`,
                       transformOrigin: 'center center',
-                      transition: mediaScale > 1 ? 'none' : 'transform 0.2s ease-out',
+                      transition: mediaScale > 1 ? 'none' : undefined,
                     }}
                   />
                 </div>
@@ -160,7 +160,7 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
                     setMediaScale(1);
                     setMediaPosition({ x: 0, y: 0 });
                   }}
-                  className="absolute right-2 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/50 p-2 hover:bg-black/75 cursor-pointer sm:static sm:translate-y-0"
+                  className="absolute right-2 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[10px] border border-white/10 bg-black/60 text-white transition-colors motion-reduce:transition-none hover:bg-black/80 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:static sm:translate-y-0"
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>
@@ -174,12 +174,12 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
 
             {/* Zoom controls & actions */}
             {!isVideoMediaUrl(mediaLightbox.urls[mediaLightbox.index]) && mediaScale > 1 && (
-              <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/70 backdrop-blur-sm rounded-full px-3 py-1.5">
+              <div className="absolute bottom-16 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-[10px] border border-white/10 bg-black/80 px-2 py-1 backdrop-blur-[2px] motion-reduce:backdrop-blur-none">
                 <button
                   type="button"
                   aria-label={t('chat.zoomOut')}
                   onClick={() => setMediaScale((s) => Math.max(1, s - 0.5))}
-                  className="p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
+                  className="flex h-11 w-11 items-center justify-center rounded-[8px] text-[var(--nova-text-primary)] transition-colors motion-reduce:transition-none hover:bg-white/10 hover:text-[var(--nova-accent-color)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-inset"
                 >
                   <ZoomOut className="h-5 w-5" />
                 </button>
@@ -187,7 +187,7 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
                   type="button"
                   aria-label={t('chat.resetZoom')}
                   onClick={() => { setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
-                  className="px-2 py-1.5 text-xs font-medium text-[var(--nova-text-secondary)] bg-[var(--nova-overlay-medium)] rounded-full hover:bg-[var(--nova-overlay-strong)] cursor-pointer"
+                  className="min-h-11 rounded-[8px] px-3 text-xs font-medium text-[var(--nova-text-secondary)] bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-inset"
                 >
                   100%
                 </button>
@@ -195,7 +195,7 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
                   type="button"
                   aria-label={t('chat.zoomIn')}
                   onClick={() => setMediaScale((s) => Math.min(4, s + 0.5))}
-                  className="p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
+                  className="flex h-11 w-11 items-center justify-center rounded-[8px] text-[var(--nova-text-primary)] transition-colors motion-reduce:transition-none hover:bg-white/10 hover:text-[var(--nova-accent-color)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-inset"
                 >
                   <ZoomIn className="h-5 w-5" />
                 </button>
@@ -216,7 +216,7 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
                     triggerPinnedToast(t('common.copied'));
                   }
                 }}
-                className="p-2 bg-black/70 backdrop-blur-sm rounded-full text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
+                className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-white/10 bg-black/80 text-[var(--nova-text-primary)] backdrop-blur-[2px] motion-reduce:backdrop-blur-none transition-colors motion-reduce:transition-none hover:bg-black hover:text-[var(--nova-accent-color)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               >
                 <Share2 className="h-5 w-5" />
               </button>
@@ -234,7 +234,7 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
                   a.remove();
                   triggerPinnedToast(t('chat.downloadStarted'));
                 }}
-                className="p-2 bg-black/70 backdrop-blur-sm rounded-full text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
+                className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-white/10 bg-black/80 text-[var(--nova-text-primary)] backdrop-blur-[2px] motion-reduce:backdrop-blur-none transition-colors motion-reduce:transition-none hover:bg-black hover:text-[var(--nova-accent-color)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               >
                 <Download className="h-5 w-5" />
               </button>
