@@ -1522,7 +1522,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     matchingMessages,
     matchingMessageIds,
     closeSearch: handleCloseSearch,
-  } = useChatSearch(messages);
+  } = useChatSearch(messages, chatId);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Wallpaper theme state persisting to localStorage
