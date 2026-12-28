@@ -1028,6 +1028,8 @@
     "sendNow": "Şimdi gönder",
     "scheduledMessageSentNow": "Planlanan mesaj şimdi gönderildi",
     "scheduledMessagesCancelled": "Planlanan mesajlar iptal edildi",
+    "offlineDeliveryNotice": "Çevrimdışısınız — bağlantı yeniden kurulduğunda mesajlar gönderilecek",
+    "scrollToLatest": "En yeni mesajlara git",
     "searchSuggested": "Öneriler:",
     "searchNoWordsFound": "Bu sohbette eşleşen kelime bulunamadı",
     "searchNoMessagesMatch": "“{{query}}” ile eşleşen mesaj yok.",
