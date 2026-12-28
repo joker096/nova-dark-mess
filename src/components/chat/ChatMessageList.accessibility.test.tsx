@@ -112,7 +112,7 @@ function renderMessage(message: ChatMessage, overrides: Record<string, unknown> 
     setTextSelection: vi.fn(),
     triggerPinnedToast: vi.fn(),
     ...overrides,
-  } as React.ComponentProps<typeof ChatMessageList>;
+  } as unknown as React.ComponentProps<typeof ChatMessageList>;
 
   return render(<ChatMessageList {...props} />);
 }
