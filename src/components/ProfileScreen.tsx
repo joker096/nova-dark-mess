@@ -931,13 +931,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           {!isOwnProfile && (
             <button
               onClick={() => setShowCallModal('audio')}
-              className="flex flex-col items-center gap-1.5 group cursor-pointer min-h-[76px]"
+              className="flex min-w-0 w-full flex-col items-center justify-center gap-1.5 group cursor-pointer min-h-[76px]"
               aria-label={t('common.audio')}
             >
               <div className="w-14 h-14 rounded-full bg-[var(--nova-surface-raised)] group-hover:bg-[var(--nova-accent-color)] group-hover:shadow-lg group-hover:shadow-[var(--nova-accent-color)]/25 border border-[var(--nova-border-subtle)] flex items-center justify-center transition duration-200 active:scale-90">
                 <Phone className="w-5 h-5 text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)]" />
               </div>
-              <span className="text-xs font-medium text-[var(--nova-text-muted)] group-hover:text-[var(--nova-text-primary)] transition">
+              <span className="max-w-full break-words text-center text-xs leading-tight font-medium text-[var(--nova-text-muted)] group-hover:text-[var(--nova-text-primary)] transition">
                 {t('common.audio')}
               </span>
             </button>
@@ -947,13 +947,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           {!isOwnProfile && (
             <button
               onClick={() => setShowVideoCall(true)}
-              className="flex flex-col items-center gap-1.5 group cursor-pointer min-h-[76px]"
+              className="flex min-w-0 w-full flex-col items-center justify-center gap-1.5 group cursor-pointer min-h-[76px]"
               aria-label={t('common.video')}
             >
               <div className="w-14 h-14 rounded-full bg-[var(--nova-surface-raised)] group-hover:bg-[var(--nova-accent-color)] group-hover:shadow-lg group-hover:shadow-[var(--nova-accent-color)]/25 border border-[var(--nova-border-subtle)] flex items-center justify-center transition duration-200 active:scale-90">
                 <Video className="w-5 h-5 text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)]" />
               </div>
-              <span className="text-xs font-medium text-[var(--nova-text-muted)] group-hover:text-[var(--nova-text-primary)] transition">
+              <span className="max-w-full break-words text-center text-xs leading-tight font-medium text-[var(--nova-text-muted)] group-hover:text-[var(--nova-text-primary)] transition">
                 {t('common.video')}
               </span>
             </button>
@@ -1001,13 +1001,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   }
                   triggerToast(t('common.more'));
                 }}
-                className="flex flex-col items-center gap-1.5 group cursor-pointer min-h-[76px]"
+                className="flex min-w-0 w-full flex-col items-center justify-center gap-1.5 group cursor-pointer min-h-[76px]"
                 aria-label={isOwnProfile ? t('settings.title') : t('common.more')}
               >
                 <div className="w-14 h-14 rounded-full bg-[var(--nova-surface-raised)] group-hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center transition duration-200 active:scale-90">
                   <MoreHorizontal className="w-5 h-5 text-[var(--nova-text-primary)]" />
                 </div>
-                <span className="text-xs font-medium text-[var(--nova-text-muted)] group-hover:text-[var(--nova-text-primary)] transition">
+                <span className="max-w-full break-words text-center text-xs leading-tight font-medium text-[var(--nova-text-muted)] group-hover:text-[var(--nova-text-primary)] transition">
                   {isOwnProfile ? t('settings.title') : t('common.more')}
                 </span>
               </button>
