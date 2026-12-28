@@ -43,8 +43,8 @@ import {
   clearPinFailures,
   getPinLockoutUntil,
   recordPinFailure,
-  requestPinReset,
-  isPinResetAllowed,
+  requestPinReset as createPinResetRequest,
+  isPinResetAllowed as checkPinResetAllowed,
   clearPinResetRequest,
 } from '../lib/security/pinAttemptLimiter';
 import { createKeychain } from '../lib/storage/keychain';
@@ -954,11 +954,11 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const requestPinReset = useCallback((): number => {
-    return requestPinReset();
+    return createPinResetRequest();
   }, []);
 
   const isPinResetAllowed = useCallback((): boolean => {
-    return isPinResetAllowed();
+    return checkPinResetAllowed();
   }, []);
 
   const performPinReset = useCallback(async (): Promise<void> => {
