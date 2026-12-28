@@ -1,4 +1,4 @@
-import { forwardRef, type HTMLAttributes, useMemo } from 'react';
+import { forwardRef, type HTMLAttributes, type KeyboardEvent, useMemo } from 'react';
 
 interface TabItem {
   key: string;
@@ -24,15 +24,35 @@ export const NovaSegmentedTabs = forwardRef<HTMLDivElement, NovaSegmentedTabsPro
     fullWidth = false,
     className,
     style,
+    onKeyDown,
     ...props
   }, ref) => {
-    const tabElements = useMemo(() => tabs.map((tab) => (
+    const selectedIndex = tabs.findIndex((tab) => tab.key === activeTab && !tab.disabled);
+    const rovingIndex = selectedIndex >= 0 ? selectedIndex : tabs.findIndex((tab) => !tab.disabled);
+
+    const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+      onKeyDown?.(event);
+      if (event.defaultPrevented || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      const enabledTabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)'));
+      if (!enabledTabs.length) return;
+      event.preventDefault();
+      const focusedIndex = enabledTabs.indexOf(document.activeElement as HTMLButtonElement);
+      const selectedTabIndex = enabledTabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
+      const currentIndex = focusedIndex >= 0 ? focusedIndex : Math.max(selectedTabIndex, 0);
+      const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? enabledTabs.length - 1 :
+        (currentIndex + (event.key === 'ArrowRight' ? 1 : -1) + enabledTabs.length) % enabledTabs.length;
+      enabledTabs[nextIndex].focus();
+      enabledTabs[nextIndex].click();
+    };
+
+    const tabElements = useMemo(() => tabs.map((tab, index) => (
       <button
         key={tab.key}
         type="button"
         role="tab"
-        aria-selected={activeTab === tab.key}
-        aria-disabled={tab.disabled}
+        aria-selected={rovingIndex === index}
+        aria-disabled={tab.disabled || undefined}
+        tabIndex={rovingIndex === index ? 0 : -1}
         onClick={() => !tab.disabled && onTabChange(tab.key)}
         disabled={tab.disabled}
         className={`flex items-center justify-center gap-1.5 px-3 py-2.5 text-[15px] font-medium transition-all duration-200 ${
@@ -45,7 +65,7 @@ export const NovaSegmentedTabs = forwardRef<HTMLDivElement, NovaSegmentedTabsPro
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-field)]'
         } ${tab.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} ${
           fullWidth ? 'flex-1' : ''
-        }`}
+        } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-card)]`}
       >
         {tab.label}
         {tab.count !== undefined && (
@@ -62,13 +82,14 @@ export const NovaSegmentedTabs = forwardRef<HTMLDivElement, NovaSegmentedTabsPro
           </span>
         )}
       </button>
-    )), [tabs, activeTab, variant, fullWidth]);
+    )), [tabs, rovingIndex, onTabChange, variant, fullWidth]);
 
     return (
       <div
         ref={ref}
         role="tablist"
         aria-orientation="horizontal"
+        onKeyDown={handleTabKeyDown}
         className={`flex items-center gap-1 ${variant === 'pill' ? 'bg-[var(--bg-field)] rounded-[var(--radius-field)] p-1' : 'border-b border-[var(--border-divider)]'} ${fullWidth ? 'w-full' : ''} ${className ?? ''}`}
         style={style}
         {...props}
@@ -78,8 +99,8 @@ export const NovaSegmentedTabs = forwardRef<HTMLDivElement, NovaSegmentedTabsPro
             <div
               className="absolute bottom-0 h-[3px] bg-[var(--c-primary)] rounded-full transition-transform duration-200"
               style={{
-                transform: `translateX(${tabs.findIndex(t => t.key === activeTab) * (100 / tabs.filter(t => !t.disabled).length)}%)`,
-                width: `${100 / tabs.filter(t => !t.disabled).length}%`,
+                transform: `translateX(${Math.max(rovingIndex, 0) * (100 / tabs.length)}%)`,
+                width: `${tabs.length ? 100 / tabs.length : 0}%`,
               } as React.CSSProperties}
               aria-hidden="true"
             />
