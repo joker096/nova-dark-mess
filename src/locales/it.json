@@ -1147,6 +1147,7 @@
   },
   "stickers": {
     "title": "Adesivi",
+    "tabs": "Sezioni del selettore di adesivi",
     "gifs": "GIF",
     "tapToInsert": "Tocca emoji per inserire:",
     "searchGifs": "Cerca GIF...",
