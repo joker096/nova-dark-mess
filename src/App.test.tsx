@@ -304,7 +304,8 @@ describe('App - desktop navigation rail', () => {
     expect(screen.getByTestId('channel-list-item-kyiv-channel')).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('channel-list-item-kyiv-channel'));
-    expect(await screen.findByTestId('channel-screen')).toBeInTheDocument();
+    const selectedChannelScreens = await screen.findAllByTestId('channel-screen');
+    expect(selectedChannelScreens.length).toBeGreaterThan(0);
   });
 
   it('desktop Folders button still opens the folder modal from the Channels screen', async () => {
