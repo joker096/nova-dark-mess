@@ -2380,7 +2380,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className="space-y-2 px-1 py-1">
                   <div className="flex items-center justify-between">
                     <span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.pinLength')}</span>
-                  <div className="flex items-center gap-1">
+                  <div data-testid={`bot-row-actions-${bot.manifest.id}`} className="flex min-w-0 flex-wrap items-center justify-end gap-1">
                     {[4, 6].map((length) => (
                       <button
                         key={length}
@@ -2975,7 +2975,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     {blocked.map((contact) => (
                       <div
                         key={contact.id}
-                        className="flex items-center justify-between px-2 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--fixed-white-2)]"
+                        className="flex flex-col items-stretch gap-2 px-2 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--fixed-white-2)] sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div className="w-9 h-9 rounded-full overflow-hidden bg-[var(--nova-overlay-weak)] flex items-center justify-center shrink-0">
@@ -3087,7 +3087,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 type="button"
                                 data-testid={`bot-permissions-required-${bot.manifest.id}`}
                                 onClick={() => requestInstall(bot.manifest)}
-                                className="nova-bot-row-action min-h-11 shrink-0 whitespace-nowrap px-2 py-2 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[10px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95"
+                                className="nova-bot-row-action min-h-11 min-w-0 max-w-full whitespace-normal break-words px-2 py-2 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[10px] text-center font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95"
                               >
                                 {t('bot.reviewPermissions')}
                               </button>
@@ -3100,7 +3100,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     onClose();
                                     onOpenBotChat(bot.manifest.id);
                                   }}
-                                  className="nova-bot-row-action inline-flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center px-3 py-2 rounded-lg border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 text-[10px] font-medium sm:min-h-0 sm:px-2 sm:py-1 text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
+                                  className="nova-bot-row-action inline-flex min-h-11 min-w-0 max-w-full whitespace-normal break-words items-center justify-center px-3 py-2 rounded-lg border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 text-[10px] text-center font-medium sm:min-h-0 sm:px-2 sm:py-1 text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
                                   title={t('bot.openChat', { defaultValue: 'Open chat' })}
                                 >
                                   {t('bot.openChat', { defaultValue: 'Open chat' })}
