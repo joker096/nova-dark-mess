@@ -2,6 +2,7 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { createElement } from 'react';
+import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { extractLinkPreviewUrls, LinkPreview } from './LinkPreview';
