@@ -71,6 +71,30 @@ describe('TextSelectionMenu', () => {
     expect(dialog).not.toBeInTheDocument();
   });
 
+  it('clamps the action dialog within a narrow viewport', () => {
+    const originalWidth = window.innerWidth;
+    const originalHeight = window.innerHeight;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 320 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 640 });
+
+    const view = render(
+      <TextSelectionMenu
+        position={{ x: 4, y: 5 }}
+        onClose={vi.fn()}
+        onCopy={vi.fn()}
+        onTranslate={vi.fn()}
+      />,
+    );
+    const dialog = screen.getByRole('dialog', { name: 'chat.chatActions' });
+    expect(dialog.style.left).toBe('100px');
+    expect(dialog.style.top).toBe('12px');
+    expect(dialog.style.maxHeight).toBe('calc(100dvh - 24px)');
+
+    view.unmount();
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: originalHeight });
+  });
+
   it('closes when the user clicks outside the menu', () => {
     const onClose = vi.fn();
     render(
