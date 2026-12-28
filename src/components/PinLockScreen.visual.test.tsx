@@ -90,6 +90,14 @@ describe('PinLockScreen visual snapshot', () => {
     expect(chip.querySelector('svg')).toBeTruthy();
   });
 
+  it('uses compact canonical card geometry and restrained WebView blur', () => {
+    render(<PinLockScreen onUnlock={vi.fn()} />);
+    const card = findByClass(document, 'max-w-sm flex-col')!;
+    expect(card.className).toContain('rounded-[var(--nova-radius-xl)]');
+    expect(card.className).toContain('backdrop-blur-[3px]');
+    expect(card.className).toContain('shadow-[var(--nova-elev-2)]');
+  });
+
   it('renders heading with passcode lock state', () => {
     render(<PinLockScreen onUnlock={vi.fn()} />);
     expect(screen.getByText('settings.passcodeLock')).toBeTruthy();

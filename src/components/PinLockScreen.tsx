@@ -176,7 +176,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
           type="button"
           onClick={() => void handleUnlock()}
           disabled={pin.length < dots || isLockedOut || isVerifying}
-          className="w-full rounded-2xl bg-[var(--nova-accent-color)] py-3 text-sm font-semibold text-[var(--fixed-white-100)] transition hover:brightness-110 active:scale-[0.99] disabled:opacity-35 disabled:pointer-events-none"
+          className="w-full rounded-[var(--nova-radius-md)] bg-[var(--nova-accent-color)] py-3 text-sm font-semibold text-[var(--fixed-white-100)] transition hover:brightness-110 active:scale-[0.99] disabled:opacity-35 disabled:pointer-events-none"
         >
           {t('common.unlock')}
         </button>
@@ -185,7 +185,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
       {isSetting && onSetPin && (
         <button
           onClick={onSetPin}
-          className="w-full rounded-xl border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 py-2 text-xs font-medium text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
+          className="w-full rounded-[var(--nova-radius-sm)] border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 py-2 text-xs font-medium text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
         >
           {t('common.cancel')}
         </button>
@@ -227,7 +227,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
 
         <p className="text-[12px] leading-relaxed text-[#8c919d]">{t('common.recoverBody')}</p>
 
-        <div className="grid w-full grid-cols-3 gap-1.5 rounded-2xl bg-[var(--fixed-white-4)] p-1">
+        <div className="grid w-full grid-cols-3 gap-1.5 rounded-[var(--nova-radius-md)] bg-[var(--fixed-white-4)] p-1">
           <button
             type="button"
             onClick={() => {
@@ -235,7 +235,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
               setRecoveryError(null);
               setConfirmReset(false);
             }}
-            className={`rounded-xl py-2 text-[11.5px] font-semibold transition ${
+            className={`rounded-[var(--nova-radius-sm)] py-2 text-[11.5px] font-semibold transition ${
               recoveryKind === 'phrase' ? 'bg-[var(--fixed-white-10)] text-[var(--fixed-white-100)]' : 'text-[var(--fixed-white-55)] hover:text-[var(--fixed-white-80)]'
             }`}
           >
@@ -248,7 +248,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
               setRecoveryError(null);
               setConfirmReset(false);
             }}
-            className={`rounded-xl py-2 text-[11.5px] font-semibold transition ${
+            className={`rounded-[var(--nova-radius-sm)] py-2 text-[11.5px] font-semibold transition ${
               recoveryKind === 'backup' ? 'bg-[var(--fixed-white-10)] text-[var(--fixed-white-100)]' : 'text-[var(--fixed-white-55)] hover:text-[var(--fixed-white-80)]'
             }`}
           >
@@ -261,7 +261,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
               setRecoveryError(null);
               setConfirmReset(false);
             }}
-            className={`rounded-xl py-2 text-[11.5px] font-semibold transition ${
+            className={`rounded-[var(--nova-radius-sm)] py-2 text-[11.5px] font-semibold transition ${
               recoveryKind === 'pinReset' ? 'bg-[var(--fixed-white-10)] text-[var(--fixed-white-100)]' : 'text-[var(--fixed-white-55)] hover:text-[var(--fixed-white-80)]'
             }`}
           >
@@ -289,7 +289,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
               type="button"
               onClick={() => void recoverWithPhrase()}
               disabled={recoveryBusy || !recoveryPhrase.trim()}
-              className="w-full rounded-2xl bg-[var(--nova-accent-color)] py-2.5 text-[12.5px] font-semibold text-[var(--fixed-white-100)] transition hover:brightness-110 disabled:opacity-35 disabled:pointer-events-none"
+              className="w-full rounded-[var(--nova-radius-md)] bg-[var(--nova-accent-color)] py-2.5 text-[12.5px] font-semibold text-[var(--fixed-white-100)] transition hover:brightness-110 disabled:opacity-35 disabled:pointer-events-none"
             >
               {t('onboarding.restoreAction')}
             </button>
@@ -304,7 +304,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
                 setRecoveryFile(event.target.files?.[0] ?? null);
                 setRecoveryError(null);
               }}
-              className="w-full text-xs text-[var(--fixed-white-70)] file:mr-3 file:rounded-xl file:border file:border-[var(--fixed-white-10)] file:bg-[var(--fixed-white-5)] file:px-3 file:py-2 file:text-xs file:text-[var(--fixed-white-80)]"
+              className="w-full text-xs text-[var(--fixed-white-70)] file:mr-3 file:rounded-[var(--nova-radius-sm)] file:border file:border-[var(--fixed-white-10)] file:bg-[var(--fixed-white-5)] file:px-3 file:py-2 file:text-xs file:text-[var(--fixed-white-80)]"
             />
             <input
               type="password"
@@ -322,7 +322,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
               type="button"
               onClick={() => void recoverWithBackup()}
               disabled={recoveryBusy || !recoveryFile || recoveryPassphrase.length < 8}
-              className="w-full rounded-2xl bg-[var(--nova-accent-color)] py-2.5 text-[12.5px] font-semibold text-[var(--fixed-white-100)] transition hover:brightness-110 disabled:opacity-35 disabled:pointer-events-none"
+              className="w-full rounded-[var(--nova-radius-md)] bg-[var(--nova-accent-color)] py-2.5 text-[12.5px] font-semibold text-[var(--fixed-white-100)] transition hover:brightness-110 disabled:opacity-35 disabled:pointer-events-none"
             >
               {t('settings.importBackup')}
             </button>
@@ -343,7 +343,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
                   type="button"
                   onClick={() => void handlePerformPinReset()}
                   disabled={recoveryBusy || !isPinResetAllowed()}
-                  className="w-full rounded-2xl bg-[var(--nova-accent-color)] py-2.5 text-[12.5px] font-semibold text-[var(--fixed-white-100)] transition hover:brightness-110 disabled:opacity-35 disabled:pointer-events-none mt-4"
+                  className="w-full rounded-[var(--nova-radius-md)] bg-[var(--nova-accent-color)] py-2.5 text-[12.5px] font-semibold text-[var(--fixed-white-100)] transition hover:brightness-110 disabled:opacity-35 disabled:pointer-events-none mt-4"
                 >
                   {t('settings.pinResetNow')}
                 </button>
@@ -356,7 +356,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
                 <button
                   type="button"
                   onClick={handleRequestPinReset}
-                  className="w-full rounded-2xl border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 py-2.5 text-[12.5px] font-semibold text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 mt-2"
+                  className="w-full rounded-[var(--nova-radius-md)] border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 py-2.5 text-[12.5px] font-semibold text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 mt-2"
                 >
                   {t('settings.pinResetRequest')}
                 </button>
@@ -378,7 +378,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
               type="button"
               onClick={() => void resetAccount()}
               disabled={recoveryBusy}
-              className="w-full rounded-2xl border border-red-500/40 bg-red-500/10 py-2.5 text-[12px] font-semibold text-red-300 transition hover:bg-red-500/15 disabled:opacity-40"
+              className="w-full rounded-[var(--nova-radius-md)] border border-red-500/40 bg-red-500/10 py-2.5 text-[12px] font-semibold text-red-300 transition hover:bg-red-500/15 disabled:opacity-40"
             >
               {t('common.recoverResetConfirm')}
             </button>
@@ -386,7 +386,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="w-full rounded-2xl border border-[var(--fixed-white-10)] bg-[var(--fixed-white-3)] py-2.5 text-[12px] font-semibold text-[var(--fixed-white-50)] transition hover:text-red-300"
+              className="w-full rounded-[var(--nova-radius-md)] border border-[var(--fixed-white-10)] bg-[var(--fixed-white-3)] py-2.5 text-[12px] font-semibold text-[var(--fixed-white-50)] transition hover:text-red-300"
             >
               {t('settings.clearAllData')}
             </button>
@@ -560,22 +560,22 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
   const digits = '123456789'.split('');
 
   const numpadButton =
-    'w-full h-14 rounded-2xl bg-[var(--fixed-white-4)] border border-[var(--fixed-white-6)] flex items-center justify-center text-xl font-light tracking-wide text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-9)] transition active:scale-95 disabled:opacity-35 disabled:pointer-events-none';
+    'w-full h-14 rounded-[var(--nova-radius-md)] bg-[var(--fixed-white-4)] border border-[var(--fixed-white-6)] flex items-center justify-center text-xl font-light tracking-wide text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-9)] transition active:scale-95 disabled:opacity-35 disabled:pointer-events-none';
   const textInput =
-    'w-full bg-[#171821] border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color)] rounded-2xl px-4 py-2.5 text-sm text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] outline-none transition';
+    'w-full bg-[#171821] border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color)] rounded-[var(--nova-radius-md)] px-4 py-2.5 text-sm text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] outline-none transition';
 
 return (
     <div data-testid="pin-lock-screen" className="fixed inset-0 z-50 bg-[#0b0c10] flex flex-col items-center justify-center overflow-y-auto no-scrollbar p-6 text-[var(--fixed-white-100)] backdrop-blur-sm">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-[var(--nova-accent-color)]/20 blur-3xl"
+        className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-[var(--nova-accent-color)]/20 blur-[8px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 right-0 h-56 w-56 translate-x-1/3 translate-y-1/3 rounded-full bg-[var(--nova-accent-color)]/10 blur-3xl"
+        className="pointer-events-none absolute bottom-0 right-0 h-56 w-56 translate-x-1/3 translate-y-1/3 rounded-full bg-[var(--nova-accent-color)]/10 blur-[8px]"
       />
 
-      <div className="relative flex w-full max-w-sm flex-col items-center gap-5 rounded-3xl border border-[var(--fixed-white-7)] bg-[#111218]/85 p-6 shadow-2xl shadow-black/60 backdrop-blur-xl">
+      <div className="relative flex w-full max-w-sm flex-col items-center gap-5 rounded-[var(--nova-radius-xl)] border border-[var(--fixed-white-7)] bg-[#111218]/85 p-6 shadow-[var(--nova-elev-2)] backdrop-blur-[3px]">
         {showRecovery ? renderRecoveryUI() : renderPinUI()}
       </div>
 
