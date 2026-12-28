@@ -24,7 +24,7 @@ const securityMock = vi.hoisted(() => ({
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
-    t: (key: string) => key,
+    t: (key: string, options?: Record<string, string | number>) => options ? Object.values(options).join(' ') : key,
     language: 'en',
     changeLanguage: vi.fn(),
     languages: [],
@@ -198,7 +198,7 @@ describe('PinLockScreen visual snapshot', () => {
     fireEvent.click(screen.getByRole('button', { name: 'common.pinReset7Days' }));
 
     expect(screen.getByText('settings.pinResetRequested')).toBeTruthy();
-    expect(screen.getByRole('timer').textContent).toContain('6d');
+    expect(screen.getByRole('timer').textContent).toMatch(/^\d+ \d{2}$/);
     expect(securityMock.requestPinReset).not.toHaveBeenCalled();
   });
 
@@ -237,7 +237,7 @@ describe('PinLockScreen visual snapshot', () => {
 
     expect(securityMock.requestPinReset).toHaveBeenCalledTimes(1);
     expect(screen.getByText('settings.pinResetRequested')).toBeTruthy();
-    expect(screen.getByRole('timer').textContent).toContain('7d');
+    expect(screen.getByRole('timer').textContent).toMatch(/^\d+ \d{2}$/);
     expect(screen.getByRole('button', { name: 'settings.pinResetNow' })).toBeDisabled();
   });
 

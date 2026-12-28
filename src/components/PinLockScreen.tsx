@@ -1,17 +1,31 @@
 import React, { useEffect, useState } from 'react';
+import type { TFunction } from 'i18next';
 import { Lock, AlertCircle, Delete, Fingerprint, ChevronRight, KeyRound, ArrowLeft } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 
-function formatTimeRemaining(ms: number): string {
+function formatTimeRemaining(ms: number, t: TFunction<'translation', undefined>): string {
   if (ms <= 0) return '00:00:00';
   const days = Math.floor(ms / (24 * 60 * 60 * 1000));
   const hours = Math.floor((ms % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
   const minutes = Math.floor((ms % (60 * 60 * 1000)) / (60 * 1000));
   const seconds = Math.floor((ms % (60 * 1000)) / 1000);
-  if (days > 0) return `${days}d ${hours.toString().padStart(2, '0')}h`;
-  if (hours > 0) return `${hours}h ${minutes.toString().padStart(2, '0')}m`;
-  return `${minutes}m ${seconds.toString().padStart(2, '0')}s`;
+  if (days > 0) {
+    return t('settings.pinResetRemainingDaysHours', {
+      days,
+      hours: hours.toString().padStart(2, '0'),
+    });
+  }
+  if (hours > 0) {
+    return t('settings.pinResetRemainingHoursMinutes', {
+      hours,
+      minutes: minutes.toString().padStart(2, '0'),
+    });
+  }
+  return t('settings.pinResetRemainingMinutesSeconds', {
+    minutes,
+    seconds: seconds.toString().padStart(2, '0'),
+  });
 }
 
 interface PinLockScreenProps {
@@ -322,7 +336,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
                 </p>
                 <p className="text-lg font-mono tabular-nums text-[var(--nova-accent-color)]" role="timer">
                   {pinResetAllowedAt
-                    ? formatTimeRemaining(pinResetAllowedAt - now)
+                    ? formatTimeRemaining(pinResetAllowedAt - now, t)
                     : t('settings.pinResetCalculating')}
                 </p>
                 <button
