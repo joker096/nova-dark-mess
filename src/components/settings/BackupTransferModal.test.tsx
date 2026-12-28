@@ -43,6 +43,26 @@ describe('BackupTransferModal', () => {
     expect(screen.getByRole('button', { name: 'common.close' }).className).toContain('h-11');
   });
 
+  it('exposes an accessible dialog and keeps actions within safe-area and touch baselines', () => {
+    render(<BackupTransferModal {...baseProps} mode="export" />);
+    const dialog = screen.getByRole('dialog', { name: 'settings.exportBackup' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog).toHaveAttribute('aria-labelledby', 'backup-transfer-title');
+
+    const overlay = screen.getByTestId('backup-transfer-modal');
+    expect(overlay.className).toContain('pt-[var(--nova-safe-top)]');
+    expect(overlay.className).toContain('pb-[var(--nova-safe-bottom)]');
+
+    const passphrase = screen.getByRole('textbox', { name: 'Passphrase' });
+    expect(passphrase.className).toContain('min-h-11');
+
+    for (const name of ['Cancel', 'Export']) {
+      const action = screen.getByRole('button', { name });
+      expect(action.className).toContain('min-h-11');
+      expect(action.className).toContain('focus-visible:outline');
+    }
+  });
+
   it('renders nothing when no transfer mode is selected', () => {
     const { container } = render(<BackupTransferModal {...baseProps} mode={null} />);
     expect(container).toBeEmptyDOMElement();
