@@ -408,10 +408,11 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
     >
       {/* Top Header & Tab Switcher */}
       <div className="flex items-center justify-between pb-2 mb-2 border-b border-[var(--nova-border-subtle)] gap-2">
-        <div className="flex min-w-0 items-center gap-1 bg-[var(--nova-surface)] p-1 rounded-[10px] border border-[var(--nova-border-subtle)]">
+        <div role="group" aria-label={t('stickers.tabs', 'Sticker picker sections')} className="flex min-w-0 items-center gap-1 bg-[var(--nova-surface)] p-1 rounded-[10px] border border-[var(--nova-border-subtle)]">
           <button
             type="button"
             onClick={() => setActiveTab('stickers')}
+            aria-pressed={activeTab === 'stickers'}
             className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 px-3 py-2 rounded-[8px] text-xs font-semibold whitespace-nowrap transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2 ${
               activeTab === 'stickers'
                 ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--fixed-white-100)] shadow-md shadow-[var(--nova-accent-color,#881337)]/30'
@@ -425,6 +426,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('emoji')}
+            aria-pressed={activeTab === 'emoji'}
             className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 px-3 py-2 rounded-[8px] text-xs font-semibold whitespace-nowrap transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2 ${
               activeTab === 'emoji'
                 ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--fixed-white-100)] shadow-md shadow-[var(--nova-accent-color,#881337)]/30'
@@ -438,6 +440,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('gifs')}
+            aria-pressed={activeTab === 'gifs'}
             className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 px-3 py-2 rounded-[8px] text-xs font-semibold whitespace-nowrap transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2 ${
               activeTab === 'gifs'
                 ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--fixed-white-100)] shadow-md shadow-[var(--nova-accent-color,#881337)]/30'
@@ -521,12 +524,13 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
 
           {/* Sorting & category filters */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-            <button type="button" onClick={() => setFilter('all')} className={filterChipClass(filter === 'all')}>
+            <button type="button" onClick={() => setFilter('all')} aria-pressed={filter === 'all'} className={filterChipClass(filter === 'all')}>
               {t('stickers.all', 'All')}
             </button>
             <button
               type="button"
               onClick={() => setFilter('recent')}
+              aria-pressed={filter === 'recent'}
               className={filterChipClass(filter === 'recent')}
             >
               <Clock className="w-3 h-3" />
@@ -535,6 +539,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
             <button
               type="button"
               onClick={() => setFilter('favorites')}
+              aria-pressed={filter === 'favorites'}
               className={filterChipClass(filter === 'favorites')}
             >
               <Star className="w-3 h-3" />
@@ -544,6 +549,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
             <button
               type="button"
               onClick={() => setFilter('premium')}
+              aria-pressed={filter === 'premium'}
               className={filterChipClass(filter === 'premium')}
             >
               <Crown className="w-3 h-3" />
@@ -554,6 +560,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                 key={category}
                 type="button"
                 onClick={() => setFilter(`${CATEGORY_PREFIX}${category}`)}
+                aria-pressed={filter === `${CATEGORY_PREFIX}${category}`}
                 className={filterChipClass(filter === `${CATEGORY_PREFIX}${category}`)}
               >
                 {category.charAt(0).toUpperCase() + category.slice(1)}
