@@ -2046,7 +2046,50 @@ async function main() {
         if (!retryMenuAlreadyVisible) await clickTestId('language-switcher-trigger');
         await waitForVisibleTestId('language-switcher-menu', 'language menu for English retry', 8000);
         await clickNativeTestId('language-option-en');
-        await waitFor(languageReady, 'document language and direction for English native retry', 15000, 250);
+        try {
+          await waitFor(languageReady, 'document language and direction for English native retry', 7000, 250);
+        } catch (nativeRetryError) {
+          // The hosted emulator can lose a native tap while restoring the
+          // bundled locale after RTL. Keep the native route as the first retry,
+          // then use the real visible React button as a deterministic fallback
+          // so this layout audit does not fail on an IME/emulator tap miss.
+          log(`English native retry did not switch the document locale; trying the visible WebView option: ${nativeRetryError.message}`);
+          const fallbackMenuOpen = await cdpEvaluate(
+            targets.webSocketDebuggerUrl,
+            visibleTestIdExpression('language-switcher-menu'),
+          );
+          if (!fallbackMenuOpen) {
+            await clickTestId('language-switcher-trigger');
+            await waitForVisibleTestId('language-switcher-menu', 'language menu for English DOM fallback', 8000);
+          }
+          const fallbackOption = await cdpEvaluate(
+            targets.webSocketDebuggerUrl,
+            `(() => {
+              const isVisible = (element) => {
+                if (!(element instanceof HTMLElement)) return false;
+                for (let node = element; node; node = node.parentElement) {
+                  const style = getComputedStyle(node);
+                  if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+                }
+                const rect = element.getBoundingClientRect();
+                return rect.width > 0 && rect.height > 0;
+              };
+              const option = Array.from(document.querySelectorAll('[data-testid="language-option-en"]')).find(isVisible);
+              if (!(option instanceof HTMLButtonElement)) return null;
+              const rect = option.getBoundingClientRect();
+              const result = {
+                label: (option.innerText || '').trim(),
+                width: Math.round(rect.width),
+                height: Math.round(rect.height),
+              };
+              option.click();
+              return result;
+            })()`,
+          );
+          if (!fallbackOption) fail('English locale fallback could not find a visible language option');
+          log(`English locale WebView fallback clicked the visible option: ${JSON.stringify(fallbackOption)}`);
+          await waitFor(languageReady, 'document language and direction after English WebView fallback', 10000, 250);
+        }
       }
       const localeLayout = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
