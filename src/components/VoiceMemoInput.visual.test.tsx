@@ -80,7 +80,9 @@ describe('VoiceMemoInput visual snapshot', () => {
     render(<VoiceMemoInput onSendVoiceMemo={vi.fn()} />);
     const btn = screen.getByLabelText('voiceMemo.tapToRecord');
     expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'idle');
-    expect(btn.className).toContain('w-11 h-11 rounded-full');
+    expect(btn.className).toContain('w-11 h-11');
+    expect(btn.className).toContain('rounded-full');
+    expect(btn.className).toContain('focus-visible:ring-2');
     expect(btn.className).toContain('bg-[var(--nova-surface-raised)]/95');
     expect(btn.className).toContain('border-[var(--fixed-white-10)]');
     expect(btn.className).toContain('hover:bg-[var(--nova-accent-color)]');
@@ -170,6 +172,48 @@ describe('VoiceMemoInput visual snapshot', () => {
       expect(getUserMedia).toHaveBeenCalledTimes(2);
       expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'recording');
     });
+  });
+
+  it('keeps voice memo actions at 44px and exposes keyboard focus in every state', async () => {
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [{ stop: vi.fn() }] }) },
+    });
+    vi.stubGlobal('MediaRecorder', TestMediaRecorder);
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn(() => 'blob:voice-focus-test'),
+    });
+
+    render(<VoiceMemoInput onSendVoiceMemo={vi.fn()} />);
+    const record = screen.getByTestId('voice-memo-record');
+    expect(record).toHaveClass('min-w-11', 'min-h-11', 'focus-visible:ring-2');
+    record.focus();
+    expect(record).toHaveFocus();
+
+    fireEvent.pointerDown(record, { pointerId: 11, pointerType: 'touch', clientX: 10, clientY: 10 });
+    fireEvent.pointerUp(window, { pointerId: 11, pointerType: 'touch', clientX: 10, clientY: 10 });
+    await waitFor(() => expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'recording'));
+
+    const cancel = screen.getByTestId('voice-memo-cancel');
+    expect(cancel).toHaveClass('min-w-11', 'min-h-11', 'focus-visible:ring-2');
+    cancel.focus();
+    expect(cancel).toHaveFocus();
+
+    const stop = screen.getByTestId('voice-memo-stop-preview');
+    expect(stop).toHaveClass('min-w-11', 'min-h-11', 'focus-visible:ring-2');
+    stop.focus();
+    expect(stop).toHaveFocus();
+    fireEvent.click(stop);
+    await waitFor(() => expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'preview'));
+
+    const discard = screen.getByTestId('voice-memo-discard');
+    const rerecord = screen.getByTestId('voice-memo-rerecord');
+    for (const button of [discard, rerecord]) {
+      expect(button).toHaveClass('min-w-11', 'min-h-11', 'focus-visible:ring-2');
+      button.focus();
+      expect(button).toHaveFocus();
+    }
   });
 
   it('records, previews, and sends captured audio from the primary voice button', async () => {
