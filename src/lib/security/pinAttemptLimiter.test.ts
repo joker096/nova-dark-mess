@@ -1,14 +1,18 @@
 /// <reference types="vitest/globals" />
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   clearPinFailures,
   getPinLockoutUntil,
   recordPinFailure,
+  requestPinReset,
+  getPinResetAllowedAt,
+  isPinResetAllowed,
 } from './pinAttemptLimiter';
 
 afterEach(() => {
   localStorage.clear();
+  vi.restoreAllMocks();
 });
 
 describe('PIN attempt limiter', () => {
@@ -36,5 +40,19 @@ describe('PIN attempt limiter', () => {
     localStorage.setItem('nova_pin_attempts_v1', '{invalid');
     expect(() => getPinLockoutUntil()).toThrow('corrupted');
     expect(localStorage.getItem('nova_pin_attempts_v1')).toBe('{invalid');
+  });
+
+  it('persists a seven-day PIN reset request and only allows it after the wait', () => {
+    const now = 1_000_000;
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
+
+    const allowedAt = requestPinReset();
+
+    expect(allowedAt).toBe(now + 7 * 24 * 60 * 60 * 1000);
+    expect(getPinResetAllowedAt()).toBe(allowedAt);
+    expect(isPinResetAllowed()).toBe(false);
+
+    clock.mockReturnValue(allowedAt);
+    expect(isPinResetAllowed()).toBe(true);
   });
 });
