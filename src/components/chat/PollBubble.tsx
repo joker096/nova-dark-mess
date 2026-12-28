@@ -94,9 +94,11 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
             <button
               key={option.id}
               type="button"
+              data-testid={`poll-option-${option.id}`}
               onClick={() => handleOptionClick(option.id)}
               disabled={poll.closed}
-              className={`w-full relative overflow-hidden rounded-xl border p-2.5 transition text-left cursor-pointer active:scale-[0.99] group ${optionStyle}`}
+              aria-pressed={isSelected}
+              className={`w-full min-h-11 relative overflow-hidden rounded-xl border p-2.5 transition text-left cursor-pointer active:scale-[0.99] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] disabled:cursor-not-allowed ${optionStyle}`}
             >
               {/* Progress Percentage Bar Fill */}
               {hasVoted && (
@@ -172,11 +174,13 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
         {hasVoted && onRetractVote && !poll.closed && !poll.isQuiz && (
           <button
             type="button"
+            data-testid="poll-retract-vote"
+            aria-label={t('poll.retractVote', 'Retract vote')}
             onClick={(e) => {
               e.stopPropagation();
               onRetractVote(poll.id);
             }}
-            className="flex min-h-6 items-center gap-1 text-[var(--nova-accent-color,#9f1239)] hover:underline cursor-pointer active:scale-95"
+            className="flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg px-2 py-2 text-[var(--nova-accent-color,#9f1239)] hover:underline cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
           >
             <RotateCcw className="w-3 h-3" />
             <span>{t('poll.retractVote', 'Retract vote')}</span>
