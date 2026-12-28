@@ -1028,6 +1028,8 @@
     "sendNow": "Kirim sekarang",
     "scheduledMessageSentNow": "Pesan terjadwal dikirim sekarang",
     "scheduledMessagesCancelled": "Pesan terjadwal dibatalkan",
+    "offlineDeliveryNotice": "Anda sedang offline — pesan akan dikirim setelah koneksi pulih",
+    "scrollToLatest": "Gulir ke pesan terbaru",
     "searchSuggested": "Saran:",
     "searchNoWordsFound": "Tidak ada kata yang ditemukan di chat ini",
     "searchNoMessagesMatch": "Tidak ada pesan yang cocok dengan “{{query}}”.",
