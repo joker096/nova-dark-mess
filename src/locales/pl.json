@@ -944,6 +944,8 @@
     "sendNow": "Wyślij teraz",
     "scheduledMessageSentNow": "Zaplanowana wiadomość została wysłana",
     "scheduledMessagesCancelled": "Anulowano zaplanowane wiadomości",
+    "offlineDeliveryNotice": "Jesteś offline — wiadomości zostaną wysłane po przywróceniu połączenia",
+    "scrollToLatest": "Przejdź do najnowszych wiadomości",
     "searchSuggested": "Sugestie:",
     "searchNoWordsFound": "Nie znaleziono słów na tym czacie",
     "searchNoMessagesMatch": "Żadna wiadomość nie pasuje do „{{query}}”.",
