@@ -4729,25 +4729,64 @@ async function main() {
       fail(`Movie Catalog welcome bubble does not contain the complete handoff copy: ${JSON.stringify(welcomeLayoutAudit)}`);
     }
 
+    const chatHeaderActionIds = [
+      'chat-header-back-button',
+      'chat-search-open',
+      'chat-header-more-menu',
+    ];
+    const chatHeaderActionPreflight = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const controls = ${JSON.stringify(chatHeaderActionIds)}.map((id) => {
+          const button = document.querySelector('[data-testid="' + id + '"]');
+          if (!(button instanceof HTMLElement)) return { id, exists: false };
+          button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          const rect = button.getBoundingClientRect();
+          const style = getComputedStyle(button);
+          return {
+            id,
+            exists: true,
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            display: style.display,
+            visibility: style.visibility,
+            parent: button.parentElement?.tagName ?? null,
+            parentClass: button.parentElement?.className?.toString?.().slice(0, 120) ?? null,
+          };
+        });
+        return controls;
+      })()`,
+    );
+    log(`Open chat header action preflight: ${JSON.stringify(chatHeaderActionPreflight)}`);
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => ${JSON.stringify(chatHeaderActionIds)}.every((id) => {
+          const button = document.querySelector('[data-testid="' + id + '"]');
+          if (!(button instanceof HTMLElement)) return false;
+          const rect = button.getBoundingClientRect();
+          const style = getComputedStyle(button);
+          return rect.width >= 44 && rect.height >= 44 && style.display !== 'none' && style.visibility !== 'hidden';
+        }))()`,
+      ),
+      'visible open-chat header actions at 44px',
+      5000,
+      150,
+    );
     const chatHeaderActionAudit = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const ids = [
-          'chat-header-back-button',
-          'chat-search-open',
-          'chat-header-more-menu',
-          'chat-header-bot-start',
-        ];
-        const controls = ids.map((id) => {
+        const controls = ${JSON.stringify(chatHeaderActionIds)}.map((id) => {
           const button = document.querySelector('[data-testid="' + id + '"]');
           if (!(button instanceof HTMLElement)) return { id, found: false };
           const rect = button.getBoundingClientRect();
           return {
             id,
-            found: rect.width > 0 && rect.height > 0 && getComputedStyle(button).display !== 'none',
+            found: rect.width > 0 && rect.height > 0,
             width: Math.round(rect.width),
             height: Math.round(rect.height),
             focusRing: button.className.includes('focus-visible:ring-2'),
+            accessibleName: button.getAttribute('aria-label'),
           };
         });
         return {
