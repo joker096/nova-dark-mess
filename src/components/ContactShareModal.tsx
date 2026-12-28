@@ -38,44 +38,47 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
 
   const copyContactId = async () => {
     try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(contactId);
-      }
+      if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) return;
+      await navigator.clipboard.writeText(contactId);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
     } catch {
-      void 0;
+      // Keep the copy action available without reporting a false success.
     }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
   };
 
-  const copyNovaLink = async () => {
-    if (!inviteUrl) return;
-    const link = inviteUrl;
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(link);
-      }
-    } catch {
-      void 0;
+  const copyNovaLink = async (): Promise<boolean> => {
+    if (!inviteUrl || typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+      return false;
     }
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 1800);
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 1800);
+      return true;
+    } catch {
+      return false;
+    }
   };
 
   const handleShare = async () => {
     if (!inviteUrl) return;
     const link = inviteUrl;
-    try {
-      if (typeof navigator !== 'undefined' && navigator.share) {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
         await navigator.share({
           title: t('contact.shareTitle', 'Share contact'),
           url: link,
         });
-      } else {
-        await copyNovaLink();
+      } catch (error) {
+        // AbortError means the user dismissed the system share sheet. Do not
+        // silently copy the link or mark the contact as shared on cancellation.
+        if (error instanceof Error && error.name === 'AbortError') return;
+        return;
       }
-    } catch {
-      await copyNovaLink();
+    } else {
+      // Clipboard is a fallback only when the native share API is unavailable.
+      if (!(await copyNovaLink())) return;
     }
     onShared?.(contactId);
     onClose();

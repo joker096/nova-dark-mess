@@ -217,9 +217,28 @@ describe('ContactShareModal - privacy & consent', () => {
     });
   });
 
-  it('falls back to clipboard when native share is unavailable', async () => {
+  it('does not copy or report success when the user cancels the native share sheet', async () => {
     Object.defineProperty(navigator, 'share', {
-      value: vi.fn(async () => { throw new Error('Share cancelled'); }),
+      value: vi.fn(async () => { throw new DOMException('Share cancelled', 'AbortError'); }),
+      configurable: true,
+    });
+    const onClose = vi.fn();
+    const onShared = vi.fn();
+    renderModal({ onClose, onShared });
+
+    fireEvent.click(screen.getByLabelText(/I agree to share/));
+    fireEvent.click(screen.getByRole('button', { name: /Share/ }));
+
+    await waitFor(() => expect(navigator.share).toHaveBeenCalled());
+    expect(navigator.clipboard.writeText).not.toHaveBeenCalled();
+    expect(onShared).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /Share/ })).toBeInTheDocument();
+  });
+
+  it('falls back to clipboard only when native share is unavailable', async () => {
+    Object.defineProperty(navigator, 'share', {
+      value: undefined,
       configurable: true,
     });
     const onClose = vi.fn();
@@ -234,6 +253,27 @@ describe('ContactShareModal - privacy & consent', () => {
       expect(onShared).toHaveBeenCalledWith(TEST_ID);
       expect(onClose).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('does not report a successful share when the clipboard fallback fails', async () => {
+    Object.defineProperty(navigator, 'share', {
+      value: undefined,
+      configurable: true,
+    });
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: vi.fn(async () => { throw new Error('Clipboard blocked'); }) },
+      configurable: true,
+    });
+    const onClose = vi.fn();
+    const onShared = vi.fn();
+    renderModal({ onClose, onShared });
+
+    fireEvent.click(screen.getByLabelText(/I agree to share/));
+    fireEvent.click(screen.getByRole('button', { name: /Share/ }));
+
+    await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledWith(TEST_INVITE));
+    expect(onShared).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('resets consent every time the modal is reopened', () => {
