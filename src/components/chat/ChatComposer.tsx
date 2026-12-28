@@ -391,7 +391,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               aria-label={t('chat.typeMessage')}
               data-testid="chat-message-input"
               data-inline-focus
-              className="flex-1 w-0 min-h-11 max-h-36 resize-none overflow-y-hidden bg-transparent text-sm leading-5 text-[color:var(--nova-text-primary)] placeholder-[color:var(--nova-text-muted)] focus:outline-none py-1 min-w-0 max-[360px]:!px-0 max-[360px]:text-[14px]"
+              className="flex-1 w-0 min-h-11 max-h-36 resize-none overflow-y-hidden bg-transparent text-sm leading-5 text-[color:var(--nova-text-primary)] placeholder-[color:var(--nova-text-muted)] focus:outline-none py-1 min-w-0 max-[360px]:!px-0 max-[360px]:text-[13px]"
             />
             {commandMenuOpen && botCommands?.length && (
               <CommandMenu
