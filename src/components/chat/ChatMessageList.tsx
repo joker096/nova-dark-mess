@@ -26,6 +26,7 @@ import type { ChatMessage, DocumentAttachment } from '../../types/messenger';
 import { AudioWaveformPlayer } from '../AudioWaveformPlayer';
 import { LinkPreview, extractLinkPreviewUrls } from '../LinkPreview';
 import { VirtualizedList } from '../VirtualizedList';
+import { shouldFollowChatBottom } from './chatScrollPolicy';
 import { MessageInlineKeyboard } from '../MessageInlineKeyboard';
 import { ChatMessageStateRow } from './ChatMessageStateRow';
 import { ChatTimelineDivider } from './ChatTimelineDivider';
@@ -216,7 +217,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
             items={renderedMessages}
             ariaLabel={t('chat.messageList')}
             itemHeight={72}
-            followBottom={!searchQuery.trim()}
+            followBottom={shouldFollowChatBottom(isSearchOpen, searchQuery)}
           height={messagesViewportHeight}
           containerRef={messagesScrollRef}
           onScroll={(event) => {
