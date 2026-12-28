@@ -68,6 +68,22 @@ This is a code-owned inventory of the shared UI primitives in `src/lib/ui/`. It 
 
 **Behavior:** defaults are localized using `common.search`, `common.cancel` and `common.clear`; explicit caller labels take precedence. The input exposes a searchbox role and an accessible name; clear/cancel controls are native buttons with 48px and at least 44px targets. Clear resets the controlled value and returns focus to the input.
 
+### `NovaTabBar`
+
+**Purpose:** fixed bottom-level app navigation with icon-first tabs.
+
+**API:** required `tabs` (`key`, `label`, `icon`, optional `badge`, `badgeMuted`, `disabled`), `activeTab` and `onTabChange(key)`; optional `fabSide` plus native div attributes.
+
+**Behavior:** renders a labelled horizontal `tablist` with accessible tab names, selected state and roving `tabIndex`. ArrowLeft/ArrowRight wrap; Home/End move to the first/last enabled tab and activate it. Disabled tabs are skipped. Tabs use a 48px height.
+
+### `NovaSegmentedTabs`
+
+**Purpose:** inline content or category tabs, with underline or pill styling.
+
+**API:** required `tabs` (`key`, `label`, optional `count`, `disabled`), `activeTab` and `onTabChange(key)`; optional `variant` = `underline | pill` (default `underline`) and `fullWidth`.
+
+**Behavior:** exposes `role="tablist"` and `role="tab"`, one Tab stop via roving `tabIndex`, and a visible focus ring. ArrowLeft/ArrowRight wrap among enabled tabs; Home/End activate the first/last enabled tab. If the requested active tab is missing or disabled, the first enabled tab is selected. The indicator is hidden when no enabled tab exists.
+
 ### `NovaComposer`
 
 **Purpose:** chat message composer with send, attachment, emoji, voice, reply and edit affordances.
