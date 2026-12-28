@@ -842,12 +842,33 @@ async function main() {
         timeoutMs,
       );
 
+    // Profile generations have different test IDs. Identify the visible
+    // semantic header by its heading and its labelled first (Back) control.
+    const visibleProfileHeaderExpression = `(() => {
+      const isVisible = (element) => {
+        if (!(element instanceof HTMLElement)) return false;
+        for (let node = element; node; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+        }
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      };
+      const settings = Array.from(document.querySelectorAll('[data-testid="profile-open-settings"]')).find(isVisible);
+      const header = Array.from(document.querySelectorAll('header')).find((candidate) =>
+        isVisible(candidate) && candidate.querySelector('h1') && candidate.querySelector(':scope > button[aria-label]'),
+      );
+      return Boolean(settings && header);
+    })()`;
+    const waitForProfileHeader = (label, timeoutMs = 15000) =>
+      waitFor(() => cdpEvaluate(targets.webSocketDebuggerUrl, visibleProfileHeaderExpression), label, timeoutMs);
+
     const clickTestId = async (testId) => {
       const selectorCandidates = ['[data-testid="' + testId + '"]'];
       // Build selector data in Node, before the browser-side CDP expression.
       // The redesigned Profile header on the base branch exposes Back by name.
       if (testId === 'profile-back-button') {
-        selectorCandidates.push('button[aria-label="common.back"]');
+        selectorCandidates.push('header > button[aria-label]:first-of-type');
       }
       const target = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -1464,7 +1485,7 @@ async function main() {
       })()`,
     );
     await clickTestId('primary-nav-profile');
-    await waitForVisibleTestId('profile-header', 'Profile screen before opening Settings', 15000);
+    await waitForProfileHeader('Profile screen before opening Settings', 15000);
     await clickTestId('profile-open-settings');
     let settingsDialog;
     try {
@@ -2101,9 +2122,12 @@ async function main() {
           const rect = element.getBoundingClientRect();
           return rect.width > 0 && rect.height > 0;
         };
-        return Array.from(document.querySelectorAll(
-          '[data-testid="profile-back-button"], button[aria-label="common.back"]'
-        )).some(isVisible);
+        const settings = Array.from(document.querySelectorAll('[data-testid="profile-open-settings"]')).find(isVisible);
+        const header = Array.from(document.querySelectorAll('header')).find((candidate) =>
+          isVisible(candidate) && candidate.querySelector('h1') && candidate.querySelector(':scope > button[aria-label]'),
+        );
+        const back = header?.querySelector(':scope > button[aria-label]');
+        return Boolean(settings && back && isVisible(back));
       })()`,
     );
     if (profileBackAvailable) {
@@ -2139,7 +2163,7 @@ async function main() {
       );
 
       await clickTestId('primary-nav-profile');
-      await waitForVisibleTestId('profile-header', 'Profile screen at Android system fontScale 130%', 15000);
+      await waitForProfileHeader('Profile screen at Android system fontScale 130%', 15000);
       const profileScaleAudit = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
@@ -2154,8 +2178,10 @@ async function main() {
           };
           // Desktop and mobile shells both remain mounted at narrow viewports.
           // Select the active ProfileScreen rather than the hidden desktop copy.
-          const root = Array.from(document.querySelectorAll('[data-testid="profile-screen"]')).find(visible) ?? null;
-          const header = root?.querySelector('[data-testid="profile-header"]');
+          const header = Array.from(document.querySelectorAll('header')).find((candidate) =>
+            visible(candidate) && candidate.querySelector('h1') && candidate.querySelector(':scope > button[aria-label]'),
+          ) ?? null;
+          const root = header?.parentElement ?? null;
           const controls = root?.querySelector('[data-testid="profile-tabs"]');
           const targets = [
             ...Array.from(header?.querySelectorAll('button') ?? []),
