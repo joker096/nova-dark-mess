@@ -473,7 +473,6 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
     const allowedAt = requestPinReset();
     setPinResetAllowedAt(allowedAt);
     setShowRecovery(true);
-    setRecoveryKind('phrase');
   };
 
   const handlePerformPinReset = async () => {
