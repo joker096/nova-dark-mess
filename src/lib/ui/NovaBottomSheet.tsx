@@ -1,4 +1,4 @@
-import { forwardRef, type HTMLAttributes, useEffect, useRef, useState } from 'react';
+import { forwardRef, type HTMLAttributes, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
@@ -37,79 +37,55 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
     ref
   ) => {
     const { t } = useLanguage();
-    const sheetRef = useRef<HTMLDivElement>(null);
-    const contentRef = useRef<HTMLDivElement>(null);
     const focusTrapRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
     const [dragPosition, setDragPosition] = useState(0);
     const [isDragging, setIsDragging] = useState(false);
     const startYRef = useRef(0);
+    const dragOffsetRef = useRef(0);
+    const activePointerIdRef = useRef<number | null>(null);
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-
-    useEffect(() => {
-      if (isOpen) {
-        document.addEventListener('keydown', handleKeyDown);
-        document.body.style.overflow = 'hidden';
-      }
-      return () => {
-        document.removeEventListener('keydown', handleKeyDown);
-        document.body.style.overflow = '';
-      };
-    }, [isOpen]);
-
-    const handleTouchStart = (e: React.TouchEvent) => {
-      startYRef.current = e.touches[0].clientY;
-      setIsDragging(true);
-    };
-
-    const handleTouchMove = (e: React.TouchEvent) => {
-      if (!isDragging) return;
-      const delta = e.touches[0].clientY - startYRef.current;
-      if (delta > 0) {
-        setDragPosition(delta);
-      }
-    };
-
-    const handleTouchEnd = () => {
+    const finishDrag = (dismiss: boolean) => {
+      const offset = dragOffsetRef.current;
+      activePointerIdRef.current = null;
+      dragOffsetRef.current = 0;
       setIsDragging(false);
-      if (dragPosition > 100) {
-        onClose();
-      }
       setDragPosition(0);
+      if (dismiss && offset > 100) onClose();
     };
 
-    const handleMouseDown = (e: React.MouseEvent) => {
+    const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.button !== 0 || activePointerIdRef.current !== null) return;
+      activePointerIdRef.current = e.pointerId;
       startYRef.current = e.clientY;
+      dragOffsetRef.current = 0;
       setIsDragging(true);
-      window.addEventListener('mousemove', handleMouseMove);
-      window.addEventListener('mouseup', handleMouseUp);
+      e.currentTarget.setPointerCapture?.(e.pointerId);
     };
 
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!isDragging) return;
-      const delta = e.clientY - startYRef.current;
-      if (delta > 0) {
-        setDragPosition(delta);
-      }
+    const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+      if (activePointerIdRef.current !== e.pointerId) return;
+      const offset = Math.max(0, e.clientY - startYRef.current);
+      dragOffsetRef.current = offset;
+      setDragPosition(offset);
     };
 
-    const handleMouseUp = () => {
-      setIsDragging(false);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-      if (dragPosition > 100) {
-        onClose();
+    const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+      if (activePointerIdRef.current !== e.pointerId) return;
+      if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
       }
-      setDragPosition(0);
+      finishDrag(true);
+    };
+
+    const handlePointerCancel = (e: React.PointerEvent<HTMLDivElement>) => {
+      if (activePointerIdRef.current !== e.pointerId) return;
+      finishDrag(false);
     };
 
     if (!isOpen) return null;
 
     const sheetContent = (
       <div
-        ref={sheetRef}
         className="fixed inset-0 z-50 flex items-end"
         onClick={onClose}
         role="dialog"
@@ -123,9 +99,11 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
 
         <div
           ref={(el) => {
-            contentRef.current = el;
             focusTrapRef.current = el;
+            if (typeof ref === 'function') ref(el);
+            else if (ref) ref.current = el;
           }}
+          tabIndex={-1}
           className={`relative w-full bg-[var(--bg-screen)] border-t border-[var(--border-divider)] rounded-t-[var(--radius-sheet)] shadow-xl overflow-hidden flex flex-col ${className ?? ''}`}
           style={{
             ...(style as React.CSSProperties),
@@ -134,14 +112,21 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
             transition: isDragging ? 'none' : 'transform 0.2s cubic-bezier(0.22, 0.8, 0.24, 1)',
           } as React.CSSProperties}
           onClick={(e) => e.stopPropagation()}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-          onMouseDown={handleMouseDown}
           {...props}
         >
           {showHandle && (
-            <div className="flex items-center justify-center pt-3 pb-2">
+            <div
+              data-testid="nova-bottom-sheet-drag-handle"
+              aria-hidden="true"
+              className="flex items-center justify-center pt-3 pb-2 [touch-action:none]"
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerCancel}
+              onLostPointerCapture={(e) => {
+                if (activePointerIdRef.current === e.pointerId) finishDrag(false);
+              }}
+            >
               <div
                 className="w-10 h-1.5 rounded-full bg-[var(--text-secondary)] transition-transform"
                 style={{
