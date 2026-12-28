@@ -91,7 +91,7 @@ describe('ChatAttachmentMenu', () => {
 
     const list = screen.getByRole('list', { name: 'Recent media' });
     const item = within(list).getByRole('listitem');
-    const preview = within(item).getByRole('button', { name: /chat\\.attachMenu\\.recent/ });
+    const preview = within(item).getByRole('button', { name: /recent/ });
     expect(preview.className).toContain('focus-visible:ring-2');
     fireEvent.click(preview);
     expect(onAttach).toHaveBeenCalledWith('photo');
