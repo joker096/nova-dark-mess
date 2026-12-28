@@ -1484,6 +1484,37 @@ async function main() {
         return true;
       })()`,
     );
+    // The primary navigation is owned by ChatsScreen. Measure its four targets
+    // here; it is intentionally unmounted after navigating to Profile/Settings.
+    const primaryNavigationTouchAudit = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const visible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return rect.width > 0 && rect.height > 0 &&
+            style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > 0;
+        };
+        const nav = Array.from(document.querySelectorAll('[data-testid="primary-navigation"]')).find(visible);
+        return {
+          found: Boolean(nav),
+          buttons: Array.from(nav?.querySelectorAll('button') ?? []).filter(visible).map((button) => {
+            const rect = button.getBoundingClientRect();
+            return { testId: button.getAttribute('data-testid'), width: rect.width, height: rect.height };
+          }),
+        };
+      })()`,
+    );
+    if (
+      !primaryNavigationTouchAudit.found ||
+      primaryNavigationTouchAudit.buttons.length !== 4 ||
+      primaryNavigationTouchAudit.buttons.some((button) => button.width < 44 || button.height < 44)
+    ) {
+      fail(`Primary navigation touch targets must expose four visible controls of at least 44px: ${JSON.stringify(primaryNavigationTouchAudit)}`);
+    }
+    log(`Primary navigation targets verified on ChatsScreen: ${JSON.stringify(primaryNavigationTouchAudit.buttons)}`);
+
     await clickTestId('primary-nav-profile');
     await waitForProfileHeader('Profile screen before opening Settings', 15000);
     await clickTestId('profile-open-settings');
@@ -1641,13 +1672,14 @@ async function main() {
         entry.settingsContentClientWidth <= 0 ||
         entry.settingsContentScrollWidth > entry.settingsContentClientWidth + 1 ||
         entry.viewportScrollWidth > entry.viewportClientWidth + 1 ||
-        entry.navTargetHeights.length !== 4 ||
-        entry.navTargetHeights.some((height) => height < 44)
+        (entry.navTargetHeights.length > 0 &&
+          (entry.navTargetHeights.length !== 4 ||
+            entry.navTargetHeights.some((height) => height < 44)))
       )
     ) {
       fail(`Android WebView text-scale, touch-target or horizontal-overflow check failed: ${JSON.stringify(textScaleChecks)}`);
     }
-    log(`Android WebView text scaling verified at 85%, 100% and 150% with four primary-navigation targets of at least 44px: ${JSON.stringify(textScaleChecks.values)}`);
+    log(`Android WebView text scaling verified at 85%, 100% and 150%; primary navigation targets were separately measured on ChatsScreen: ${JSON.stringify(textScaleChecks.values)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-tab.png', 'Profile > Settings with validated text scale');
 
 
