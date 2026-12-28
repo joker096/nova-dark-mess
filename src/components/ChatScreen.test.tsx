@@ -678,7 +678,7 @@ describe('ChatScreen - send button interactions', () => {
       fireEvent.pointerDown(sendButton, { button: 0, buttons: 1, pointerId: 1, pointerType: 'touch', isPrimary: true });
       vi.advanceTimersByTime(500);
     });
-    expect(screen.getByRole('menu', { name: 'chat.sendOptions.title' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'chat.sendOptions.title' })).toBeTruthy();
 
     fireEvent.pointerUp(sendButton, { button: 0, buttons: 0, pointerId: 1, pointerType: 'touch' });
     expect(screen.getByDisplayValue('Keep this as a draft')).toBeTruthy();
