@@ -133,6 +133,8 @@ Use the following skills when a matching Figma file/library is connected:
 
 - `design-system-inventory-figma`: make a read-only inventory of variables, modes, components and styles before proposing changes.
 - `generate-component-doc-figma` and `component-properties-figma`: document component anatomy, variant/property APIs, interactive states, token bindings and accessibility notes.
+- `analyze-component-set-figma`: map Figma variant axes to one code-side state machine (`:hover`, `:focus-visible`, `:active`, `:disabled`, `aria-*`) rather than duplicating components per state.
+- `scan-code-accessibility-figma`: run a code-side accessibility scan against rendered HTML and map findings back to the paired design; treat it as a supplement to native Android touch, keyboard and TalkBack verification.
 - `check-design-parity-figma`: compare each paired Figma component with its code implementation. Classify differences as intentional, code-owned, design-owned or requiring a decision; never silently choose a side.
 - `audit-accessibility-figma` and `lint-design-figma`: audit focus/disabled/error states, labels, contrast, target size, non-colour status cues, reading order and responsive reflow. Apply the Android product target of at least 44×44px even where a lower WCAG minimum may technically pass.
 - `apca-compliance-figma`: use APCA as an additional perceptual contrast signal, not as a replacement for the project's WCAG contrast checks.
