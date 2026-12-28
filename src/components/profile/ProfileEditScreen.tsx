@@ -66,7 +66,7 @@ export const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({
 
   return (
     <div className="nova-profile-edit flex h-full w-full flex-col bg-[var(--bg-app)]" data-testid="profile-edit-screen">
-      <header className="nova-profile-edit-header flex items-center justify-between px-4 py-3 shrink-0">
+      <header className="nova-profile-edit-header flex min-w-0 items-center gap-2 px-3 py-3 shrink-0">
         <button
           type="button"
           onClick={onBack}
@@ -76,14 +76,14 @@ export const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight">
+        <h1 className="min-w-0 flex-1 break-words text-center text-lg font-bold text-[var(--text-primary)] tracking-tight">
           {t('profile.title')}
         </h1>
         <button
           type="button"
           data-testid="profile-edit-done"
           onClick={submit}
-          className="min-h-11 rounded-[10px] px-3 text-sm font-semibold text-[var(--nova-accent-color)] transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] motion-reduce:transition-none cursor-pointer"
+          className="min-h-11 shrink-0 rounded-[10px] px-2 sm:px-3 text-sm font-semibold text-[var(--nova-accent-color)] transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] motion-reduce:transition-none cursor-pointer"
         >
           {t('common.done')}
         </button>
