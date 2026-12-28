@@ -2,6 +2,7 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { fireEvent, render, screen } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { ChatMessage } from '../../types/messenger';
 import { PinnedMessagesCarousel } from './PinnedMessagesCarousel';
@@ -22,7 +23,7 @@ const message = (id: string, text: string): ChatMessage => ({
   deleted: false,
 } as ChatMessage);
 
-const renderCarousel = (overrides: Partial<React.ComponentProps<typeof PinnedMessagesCarousel>> = {}) => {
+const renderCarousel = (overrides: Partial<ComponentProps<typeof PinnedMessagesCarousel>> = {}) => {
   const props = {
     isPinnedCarouselOpen: true,
     pinnedMessages: [message('pinned-1', 'A pinned message')],
