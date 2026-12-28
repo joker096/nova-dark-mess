@@ -944,6 +944,8 @@
     "sendNow": "अभी भेजें",
     "scheduledMessageSentNow": "शेड्यूल किया गया संदेश अभी भेजा गया",
     "scheduledMessagesCancelled": "शेड्यूल किए गए संदेश रद्द किए गए",
+    "offlineDeliveryNotice": "आप ऑफ़लाइन हैं — कनेक्शन बहाल होने पर संदेश भेजे जाएँगे",
+    "scrollToLatest": "नवीनतम संदेशों तक जाएँ",
     "searchSuggested": "सुझाव:",
     "searchNoWordsFound": "इस चैट में कोई शब्द नहीं मिला",
     "searchNoMessagesMatch": "“{{query}}” से कोई संदेश मेल नहीं खाता।",
