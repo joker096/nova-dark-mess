@@ -67,8 +67,9 @@ describe('MessageReactionActions', () => {
     expect(emoji.className).toContain('motion-reduce:transition-none');
     expect(emoji.className).toContain('motion-reduce:hover:scale-100');
     expect(emoji.className).toContain('motion-reduce:active:scale-100');
-    for (const button of [reply, pin, copy, translateButton, forward]) {
+    for (const button of [emoji, reply, pin, copy, translateButton, forward]) {
       expect(button.className).toContain('motion-reduce:transition-none');
+      expect(button.className).toContain('focus-visible:ring-2');
     }
     expect(reply.className).toContain('motion-reduce:active:scale-100');
     expect(translateButton.querySelector('svg')?.getAttribute('class')).toContain('motion-reduce:animate-none');
