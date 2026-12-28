@@ -433,6 +433,7 @@
   },
   "stickers": {
     "title": "Stickers",
+    "tabs": "Sticker picker sections",
     "gifs": "GIFs",
     "tapToInsert": "Tap emoji to insert:",
     "searchGifs": "Search GIFs...",
