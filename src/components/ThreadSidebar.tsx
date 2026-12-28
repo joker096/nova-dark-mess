@@ -180,7 +180,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
   };
 
   return (
-    <aside className="fixed md:relative right-0 top-0 h-full w-[360px] md:w-[360px] bg-[var(--nova-canvas)] border-l border-[var(--nova-border-color)] z-40 flex flex-col overflow-hidden animate-in slide-in-from-right-4 duration-200">
+    <aside className="fixed md:relative right-0 top-0 h-full w-full max-w-[360px] md:w-[360px] bg-[var(--nova-canvas)] border-l border-[var(--nova-border-color)] z-40 flex flex-col overflow-hidden animate-in slide-in-from-right-4 duration-200">
       {/* Header */}
       <header className="flex items-center justify-between p-3 border-b border-[var(--nova-border-color)] shrink-0">
         <div className="flex items-center gap-2">
