@@ -2131,8 +2131,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         onClose={() => setShareContactOpen(false)}
         contactName={profile.name}
         contactId={isOwnProfile && identity?.fingerprint ? identity.fingerprint : profileId}
-        onShared={() => {
-          triggerToast(t('profile.contactIdCopied'));
+        onShared={(_contactId, method) => {
+          if (method === 'clipboard') triggerToast(t('profile.sharedToClipboard'));
         }}
       />
 

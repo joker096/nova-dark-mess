@@ -140,7 +140,7 @@ describe('ContactShareModal - privacy & consent', () => {
           url: TEST_INVITE,
         }),
       );
-      expect(onShared).toHaveBeenCalledWith(TEST_ID);
+      expect(onShared).toHaveBeenCalledWith(TEST_ID, 'native');
       expect(onClose).toHaveBeenCalledTimes(1);
     });
     expect(navigator.clipboard.writeText).not.toHaveBeenCalledWith(
@@ -194,7 +194,7 @@ describe('ContactShareModal - privacy & consent', () => {
     fireEvent.click(screen.getByLabelText(/I agree to share/));
     fireEvent.click(screen.getByRole('button', { name: /Share/ }));
     await waitFor(() => {
-      expect(onShared).toHaveBeenCalledWith(TEST_ID);
+      expect(onShared).toHaveBeenCalledWith(TEST_ID, 'native');
     });
   });
 
@@ -212,7 +212,7 @@ describe('ContactShareModal - privacy & consent', () => {
           url: TEST_INVITE,
         }),
       );
-      expect(onShared).toHaveBeenCalledWith(TEST_ID);
+      expect(onShared).toHaveBeenCalledWith(TEST_ID, 'native');
       expect(onClose).toHaveBeenCalledTimes(1);
     });
   });
@@ -250,7 +250,7 @@ describe('ContactShareModal - privacy & consent', () => {
 
     await waitFor(() => {
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(TEST_INVITE);
-      expect(onShared).toHaveBeenCalledWith(TEST_ID);
+      expect(onShared).toHaveBeenCalledWith(TEST_ID, 'clipboard');
       expect(onClose).toHaveBeenCalledTimes(1);
     });
   });

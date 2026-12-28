@@ -9,7 +9,7 @@ interface ContactShareModalProps {
   onClose: () => void;
   contactName: string;
   contactId: string;
-  onShared?: (contactId: string) => void;
+  onShared?: (contactId: string, method: 'native' | 'clipboard') => void;
 }
 
 export const ContactShareModal: React.FC<ContactShareModalProps> = ({
@@ -64,7 +64,11 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
   const handleShare = async () => {
     if (!inviteUrl) return;
     const link = inviteUrl;
-    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    const method: 'native' | 'clipboard' =
+      typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+        ? 'native'
+        : 'clipboard';
+    if (method === 'native') {
       try {
         await navigator.share({
           title: t('contact.shareTitle', 'Share contact'),
@@ -80,7 +84,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
       // Clipboard is a fallback only when the native share API is unavailable.
       if (!(await copyNovaLink())) return;
     }
-    onShared?.(contactId);
+    onShared?.(contactId, method);
     onClose();
   };
 
