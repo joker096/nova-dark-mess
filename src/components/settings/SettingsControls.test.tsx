@@ -41,6 +41,7 @@ describe('SettingsControls', () => {
     const toggle = screen.getByRole('switch', { name: 'Read receipts' });
     expect(toggle).toHaveAttribute('aria-checked', 'true');
     expect(toggle.className).toContain('min-h-11');
+    expect(toggle.className).toContain('focus-visible:outline');
     expect(toggle.className).toContain('rounded-[10px]');
     expect(toggle.className).toContain('motion-reduce:transition-none');
     const switchParts = toggle.querySelectorAll('span');
@@ -57,6 +58,7 @@ describe('SettingsControls', () => {
     const buttons = screen.getAllByRole('button');
     expect(buttons).toHaveLength(3);
     expect(buttons.every((button) => button.className.includes('min-h-11'))).toBe(true);
+    expect(buttons.every((button) => button.className.includes('focus-visible:outline'))).toBe(true);
     expect(buttons.every((button) => button.className.includes('rounded-[8px]'))).toBe(true);
     expect(buttons.every((button) => button.className.includes('motion-reduce:transition-none'))).toBe(true);
     expect(buttons[2].className).toContain('col-span-2');
