@@ -1147,6 +1147,7 @@
   },
   "stickers": {
     "title": "스티커",
+    "tabs": "스티커 선택기 섹션",
     "gifs": "GIF",
     "tapToInsert": "삽입하려면 이모티콘을 탭하세요.",
     "searchGifs": "GIF 검색...",
