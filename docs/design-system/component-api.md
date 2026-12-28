@@ -108,7 +108,7 @@ This is a code-owned inventory of the shared UI primitives in `src/lib/ui/`. It 
 
 **API:** required `isOpen`, `onClose` and `children`; optional `title`, `subtitle`, `showHandle` (default `true`), `showCloseButton` (default `false`), `closeLabel`, `maxHeight` (default `85vh`), `snapPoints` and `defaultSnap`.
 
-**Behavior:** renders a modal dialog in a portal, traps focus while open and supports Escape. `maxHeight` is applied as a runtime inline style (not a dynamically generated Tailwind class). The close action uses a localized fallback label and a 44 px hit area.
+**Behavior:** renders a modal dialog in a portal, forwards its ref to the focus-trapped panel and supports Escape. `maxHeight` is applied as a runtime inline style (not a dynamically generated Tailwind class). The close action uses a localized fallback label and a 44 px hit area. Pointer drag-to-dismiss is limited to the visual handle, uses a 100 px downward threshold and resets safely on pointer cancellation; scrolling sheet content does not start a dismiss gesture.
 
 **Known API gap:** `snapPoints` and `defaultSnap` are present in the public prop type but are not currently consumed by the implementation. Do not rely on snapping behavior until it is implemented and tested.
 
