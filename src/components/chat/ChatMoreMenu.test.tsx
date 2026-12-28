@@ -47,6 +47,7 @@ describe('ChatMoreMenu modal transitions', () => {
     const menuItems = screen.getAllByRole('menuitem');
     expect(menuItems.length).toBeGreaterThan(0);
     expect(menuItems.every((item) => item.className.includes('min-h-11'))).toBe(true);
+    expect(menuItems.every((item) => item.className.includes('focus-visible:ring-2'))).toBe(true);
     expect(menu).toHaveAttribute('aria-label', 'chat.chatActions');
   });
 
