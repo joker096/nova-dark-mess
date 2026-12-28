@@ -323,6 +323,7 @@
   },
   "stickers": {
     "title": "Nhãn dán",
+    "tabs": "Các mục của trình chọn nhãn dán",
     "gifs": "GIF",
     "tapToInsert": "Chạm vào emoji để chèn:",
     "searchGifs": "Tìm GIF...",
