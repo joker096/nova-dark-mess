@@ -34,8 +34,39 @@ describe('CommandMenu', () => {
     const firstItem = screen.getAllByRole('menuitem')[0];
     expect(firstItem.className).toContain('rounded-[8px]');
     expect(firstItem.className).toContain('motion-reduce:transition-none');
+    expect(firstItem.className).toContain('min-h-11');
+    expect(firstItem.className).toContain('focus-visible:ring-2');
+    expect(menu.className).toContain('max-w-[calc(100vw-24px)]');
+    expect(menu.className).toContain('overflow-y-auto');
     expect(screen.getAllByRole('menuitem')[0].textContent).toMatch(/^\/start/);
     expect(screen.getAllByRole('menuitem')[1].textContent).toMatch(/^\/help/);
+  });
+
+  it('supports arrow, Home, End, and Escape keyboard navigation', () => {
+    const onClose = vi.fn();
+    render(
+      <CommandMenu
+        commands={commands}
+        isOpen
+        onSelect={vi.fn()}
+        onClose={onClose}
+      />,
+    );
+
+    const [start, help] = screen.getAllByRole('menuitem');
+    expect(start).toHaveFocus();
+    fireEvent.keyDown(start, { key: 'ArrowDown' });
+    expect(help).toHaveFocus();
+    fireEvent.keyDown(help, { key: 'ArrowDown' });
+    expect(start).toHaveFocus();
+    fireEvent.keyDown(start, { key: 'End' });
+    expect(help).toHaveFocus();
+    fireEvent.keyDown(help, { key: 'Home' });
+    expect(start).toHaveFocus();
+    fireEvent.keyDown(start, { key: 'ArrowUp' });
+    expect(help).toHaveFocus();
+    fireEvent.keyDown(help, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it('calls onSelect with the command without leading slash', () => {
