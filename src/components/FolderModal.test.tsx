@@ -72,6 +72,7 @@ describe('FolderModal - open/close', () => {
     expect(screen.getByText('foldersObj.subtitle')).toBeTruthy();
     expect(screen.getByTestId('folder-modal-dialog')).toBeInTheDocument();
     const closeButton = screen.getByRole('button', { name: 'common.close' });
+    expect(closeButton).toHaveAttribute('data-testid', 'folder-close');
     expect(closeButton.className).toContain('min-w-11');
     expect(closeButton.className).toContain('min-h-11');
   });
