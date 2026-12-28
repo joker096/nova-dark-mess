@@ -3173,7 +3173,8 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
   flex: 0 0 auto !important;
   flex-direction: row !important;
   gap: 4px;
-  min-height: 40px !important;
+  min-height: var(--nova-touch-min, 44px) !important;
+  min-width: var(--nova-touch-min, 44px) !important;
   padding: 8px 10px !important;
   border: 0 !important;
   border-bottom: 2px solid transparent !important;

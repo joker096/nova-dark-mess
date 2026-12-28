@@ -295,12 +295,17 @@ describe('App - desktop navigation rail', () => {
     expect(screen.queryByTestId('mesh-map-screen')).toBeNull();
   });
 
-  it('keeps the chat list mounted under the channel list on the Channels screen', () => {
+  it('keeps Chats mounted under the mobile Channels list and opens a selected channel', async () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'common.channels' }));
 
     expect(screen.getAllByTestId('chats-screen').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Real Kyiv Life').length).toBeGreaterThan(0);
+    expect(screen.getByTestId('channels-screen')).toBeInTheDocument();
+    expect(screen.getByTestId('channel-list-item-kyiv-channel')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('channel-list-item-kyiv-channel'));
+    const selectedChannelScreens = await screen.findAllByTestId('channel-screen');
+    expect(selectedChannelScreens.length).toBeGreaterThan(0);
   });
 
   it('desktop Folders button still opens the folder modal from the Channels screen', async () => {

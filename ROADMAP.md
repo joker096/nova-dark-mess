@@ -1,7 +1,6 @@
 # Nova Dark Messenger — Roadmap
 
-Last updated: 2026-11-18 (repository audit turned into a fix roadmap; no
-product scope change)
+Last updated: 2026-12-27 (offline neighbourhood mesh product and engineering track added)
 
 ## Where the hardening plan stands (quick index)
 
@@ -69,6 +68,8 @@ audio/video calls with signaling fallback, animated message deletion, an online/
 mesh map (OSM tiles when connected, dark map + markers/links offline), and Tauri
 v2 desktop/Android/iOS shells with `nova://` deep links built by GitHub Actions.
 
+**Offline radio status:** native Bluetooth/Wi-Fi discovery and phone-to-phone multi-hop delivery are **not implemented yet**. The existing offline Mesh Map is a local visualization, and BroadcastChannel only reaches tabs/WebViews on the same device/origin. The new Offline Neighbourhood Mesh track below is planned work, not a shipped capability.
+
 ## Comparison: Telegram / WhatsApp vs Nova Dark Messenger
 
 Legend: ✅ shipped · 🟡 partial · ❌ missing · ➖ out of scope (violates constraints)
@@ -103,6 +104,8 @@ Legend: ✅ shipped · 🟡 partial · ❌ missing · ➖ out of scope (violates
 | Premium tier | ✅ | ✅ (Meta Verified) | ✅ local `usePremium` gating | Themes, premium wallpapers, premium sticker packs and channel publish-time picking gated locally; safety features (calls, live location, disappearing messages) stay free on purpose |
 
 ## Roadmap
+
+- 🆕 **Offline Neighbourhood Mesh** — planned native, infrastructure-free device-to-device messaging with opt-in multi-hop forwarding. This is not shipped today; scope, Android/iOS transport research, security requirements, milestones and publication-safe wording are in [docs/offline-mesh-roadmap-and-product-positioning.md](docs/offline-mesh-roadmap-and-product-positioning.md).
 
 ### Phase 0 — Finish in-flight (1–2 sprints) — ✅ Completed
 
@@ -608,3 +611,55 @@ attribution either.
 Guardrails that roll an ad load back: holdout group without ads (D30 retention
 delta > 0.5 pp), hide rate > 1% of impressions, ad complaints > 0.1%, admin
 churn > 5%/month, subscriber unsubscribes at 2× baseline.
+
+
+## Phase 10 — Offline Neighbourhood Mesh (planned; not shipped)
+
+**Product goal:** let nearby Nova devices exchange end-to-end encrypted messages without internet access, hosted signaling, cloud services, HTTP relays, mobile data, or a Wi-Fi access point. When a direct radio link is unavailable, opted-in Nova devices may forward opaque ciphertext across a bounded multi-hop path. This is a new native transport capability, not a claim about the current Mesh Map.
+
+**Current-state honesty:** the existing WebRTC/DataChannel, WebSocket signaling, HTTP store-and-forward relay and BroadcastChannel paths do not constitute an off-grid phone-to-phone radio mesh. BroadcastChannel connects compatible tabs/WebViews on the same device/origin only. The current Mesh Map is a visualization and can render offline; it does not itself establish Bluetooth/Wi-Fi radio links. No user-facing copy may say that Nova already sends messages over offline Bluetooth/Wi-Fi mesh.
+
+### Architecture decisions
+
+1. **Keep the messaging and cryptography layers.** Reuse the existing device identity, verified fingerprints, X3DH/Double Ratchet sessions for 1:1 chats and Sender Keys for groups. Add a native radio transport beneath the existing P2P send/receive boundary. Do not fork the message protocol or create a weaker “offline encryption” mode. A first-ever offline session must obtain and verify the recipient's signed PreKeyBundle over the local transport; one-time prekey consumption must remain atomic and replay-safe.
+2. **Native transport adapters, not browser-only APIs.** Implement a Rust/Tauri transport interface and platform adapters. JavaScript remains responsible for chat UX and message lifecycle; the native layer owns radio discovery, links, connection state, bounded queues and byte transport. The existing P2PManager receives opaque authenticated protocol packets.
+3. **Android-first feasibility, then cross-platform parity.** Prototype Android with BLE for low-energy discovery/handshake and Wi-Fi Direct or Wi-Fi Aware for the data path. Hardware and OS support vary; test both APIs and choose based on device coverage, stability, throughput, permissions and battery. Wi-Fi Direct works without an access point; Wi-Fi Aware provides peer discovery/data links on supported devices. Neither should be assumed present on every handset.
+4. **iOS adapter must use current Apple networking APIs.** Evaluate Network framework peer-to-peer Wi-Fi and Bonjour service discovery. Do not start new work on Multipeer Connectivity: Apple marks it deprecated and directs developers to Network framework. Validate real Android↔iOS interoperability early; do not assume two platform-specific radio stacks interoperate merely because both can discover local peers.
+5. **Transport preference and fallback.** Prefer an established direct high-throughput link for payloads, use BLE for discovery/control and small payload fallback where practical, and retain existing internet transports as optional paths when available. Off-grid mode must not require an online bootstrap, DNS, STUN/TURN, push provider or server. A user can explicitly choose “Nearby only”; the ordinary mode may use available transports according to privacy settings.
+6. **Multi-hop is store-carry-forward, not magic range extension.** Every participating device is a router only after explicit opt-in. A router forwards the original end-to-end ciphertext unchanged, never decrypts or re-encrypts it as the recipient, and cannot read message content. Use bounded hop count, message TTL, packet-size caps, per-peer/per-day quotas, duplicate suppression, loop prevention, queue expiry and authenticated delivery receipts. Preserve the existing ratchet/outbox commit guarantees.
+7. **Privacy-preserving discovery and routing.** Do not continuously advertise a stable public fingerprint or phone-derived identifier. Use rotating, short-lived discovery identifiers; reveal the long-term identity only inside an authenticated handshake and verify it against the contact fingerprint/safety number. Multi-hop routing headers must use an epoch-scoped opaque destination token rather than a stable fingerprint; M0 must specify and review token derivation for both existing sessions and first-contact bootstrap. Do not reuse the existing fingerprint-valued relay destination field without a privacy redesign. Discovery is opt-in and user-visible. The product must explain that nearby radios can still reveal presence, timing and approximate proximity to other radio observers.
+  - Implementation started in PR #168: Android BLE discovery and radio-capability probe. M0 remains in progress until the two-physical-device test succeeds.
+8. **Routing and abuse controls.** Forward only structurally valid, size-limited, protocol-versioned envelopes; reject expired, replayed, malformed or over-quota packets. Keep a bounded seen-packet cache and durable queue with crash-safe deletion. Rate-limit unknown peers, provide block/ignore controls, prevent broadcast amplification, and make relay participation independently switchable. A malicious router can drop or delay traffic; the protocol cannot force honest forwarding.
+9. **User-controlled resource policy.** Provide Off / Nearby messaging / Nearby messaging + help relay modes, battery and data limits, a metered-link policy, and clear active-radio indicators. Stop scanning when the user turns the feature off, after a peer is selected, or when the OS requires it. Never silently keep radios active indefinitely. Do not promise always-on background delivery.
+10. **Range claims must be physical and test-backed.** There is no universal “maximum visibility zone”: usable range depends on the radio, device pair, antennas, walls, interference, crowd density, local law and OS scheduling. Multi-hop coverage extends only through real participating devices with working links. Do not advertise kilometres or “city-wide” range for stock phone Bluetooth/Wi-Fi. Long-range LoRa/Meshtastic or other external radio hardware is a separate optional hardware track, not a capability of an ordinary phone.
+
+### Delivery milestones
+
+- [ ] **M0 — Protocol and platform feasibility.** Document Android API/permission matrix, Wi-Fi Aware and Wi-Fi Direct hardware support, iOS Network framework capabilities, native lifecycle/background limits and Android↔iOS interop. Build a minimal two-device native radio proof of concept with the screen awake. No UI claims yet.
+- [ ] **M1 — Android direct offline 1:1.** BLE discovery + authenticated identity handshake + Wi-Fi Direct/Aware data transport on supported Android devices. Exchange a real encrypted text message with cellular data and internet Wi-Fi disabled. Show link state and precise unsupported-device fallback.
+- [ ] **M2 — Durable local outbox and secure receipts.** Persist encrypted outgoing packets locally; retry when a known peer is reachable; deduplicate safely across process restart; acknowledge only after recipient-side durable commit. Preserve ratchet/session atomicity and lifecycle locks.
+- [ ] **M3 — Opt-in multi-hop forwarding.** Add encrypted store-carry-forward, rotating discovery IDs, TTL/hop limits, replay/loop defence, router quotas, battery policy and explicit relay consent. Prove a three-device path where A and C cannot connect directly and B forwards ciphertext without decrypting it.
+- [ ] **M4 — Interoperability and iOS adapter.** Build and test iOS Network framework adapter and Android↔iOS paths. Add a tested compatibility matrix by OS, device and transport; unsupported combinations must fail clearly instead of pretending to be connected.
+- [ ] **M5 — Files and group traffic.** Add resumable chunked file delivery and group traffic over the same transport after text delivery and queue invariants are stable. Existing file SHA-256 checks and group Sender Key rotation remain mandatory.
+- [ ] **M6 — Calls and production hardening.** Investigate real-time voice as a separate bandwidth/jitter-sensitive feature; it is not part of the initial acceptance gate. Run radio, battery, crowd-density, malicious-node, process-death and long-duration soak tests before any range or reliability claims.
+
+### Acceptance gates (all required before “offline mesh” is marked shipped)
+
+- Two real physical devices exchange an authenticated E2EE text message with internet access disabled and no server/relay endpoints reachable.
+- Three-device multi-hop test succeeds with the endpoints outside direct radio reach; the middle device cannot decrypt the message.
+- An offline recipient receives queued packets after a later encounter; sender receives a delivery receipt only after durable recipient commit.
+- Replayed, expired, tampered, malformed, over-quota and looped packets are rejected; duplicate messages never appear in chat history.
+- App restart, process death, radio loss, switching Wi-Fi/Bluetooth, locked screen and low-battery scenarios are tested on physical devices.
+- Android↔Android, iOS↔iOS and Android↔iOS support is recorded separately. Unsupported device/API combinations are visible to users.
+- A network capture confirms no DNS, internet, signaling, push or relay dependency in “Nearby only” mode.
+- Battery use, discovery frequency, connection success, throughput, queue growth and message-delivery latency are measured on representative devices.
+- External security review covers discovery privacy, routing metadata, malicious forwarders, replay, identity binding, queue retention and denial-of-service.
+
+### Product and safety boundaries
+
+- Offline mesh improves local resilience; it does not guarantee delivery when no reachable participating device exists, when radios are disabled, or when the OS suspends the app.
+- A mesh router can observe radio neighbours, timing, packet size and routing metadata even though it cannot read authenticated end-to-end ciphertext.
+- End-to-end encryption does not protect a compromised or unlocked endpoint, screenshots, recipient exports or a malicious recipient.
+- This is not a guarantee against all government surveillance, radio monitoring, device seizure, app-store removal or operating-system restrictions. Do not market it as “unblockable”, “untraceable” or “impossible to censor”.
+- Existing internet P2P and relay modes remain separate, optional transports. Offline mode must be useful without them; online fallback must never be silently required for a message labelled as nearby/offline.
+

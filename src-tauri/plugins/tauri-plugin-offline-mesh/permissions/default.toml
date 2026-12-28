@@ -1,0 +1,12 @@
+"$schema" = "schemas/schema.json"
+
+[default]
+description = """
+Allows the app to query nearby-radio capabilities, request the platform
+permissions required for a user-started discovery session, and start or stop
+the Android BLE discovery prototype. Commands are scoped to this native plugin.
+"""
+
+permissions = [
+  "allow-native-bridge",
+]

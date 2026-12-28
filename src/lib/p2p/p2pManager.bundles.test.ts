@@ -111,6 +111,14 @@ describe('P2PManager prekey bundle freshness', () => {
     await aliceManager.sendMessage(bob.fingerprint, 'before rotation');
     await waitFor(() => bobInbox.length === 1);
 
+    // Message delivery to the receiver happens before its authenticated ACK
+    // reaches the sender. Do not attempt a session reset until the durable
+    // outbox is empty; rekeySession correctly fails closed while it is not.
+    const alicePeer = (aliceManager as unknown as {
+      peers: Map<string, { pendingPayloads: unknown[] }>;
+    }).peers.get(bob.fingerprint);
+    await waitFor(() => alicePeer?.pendingPayloads.length === 0, 5000);
+
     await bobManager.rotateSignedPreKey();
 
     expect(await aliceManager.rekeySession(bob.fingerprint)).toBe(true);
