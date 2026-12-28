@@ -60,6 +60,14 @@ This is a code-owned inventory of the shared UI primitives in `src/lib/ui/`. It 
 
 **Behavior:** exposes `aria-pressed`, defaults to `type="button"`, and includes a visible focus ring. Selected states can use accent or neutral styling. The control has a 44 px minimum height; in horizontal lists, keep its width and text readable at narrow viewports.
 
+### `NovaSearchField`
+
+**Purpose:** controlled search input with optional clear and cancel actions.
+
+**API:** required controlled `value` and `onChange(value)`; optional `placeholder`, `onFocus`, `onBlur`, `showCancel`, `cancelLabel`, `clearLabel`, `onCancel` and `autoFocus`.
+
+**Behavior:** defaults are localized using `common.search`, `common.cancel` and `common.clear`; explicit caller labels take precedence. The input exposes a searchbox role and an accessible name; clear/cancel controls are native buttons with 48px and at least 44px targets. Clear resets the controlled value and returns focus to the input.
+
 ### `NovaComposer`
 
 **Purpose:** chat message composer with send, attachment, emoji, voice, reply and edit affordances.
