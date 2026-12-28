@@ -121,11 +121,12 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
               <button
                 type="button"
                 role="menuitem"
+                data-testid="chat-menu-contact-info"
                 onClick={() => {
                   onOpenProfile();
                   closeMenu();
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                className="w-full min-h-11 flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--nova-accent-color,#881337)] cursor-pointer"
               >
                 <Users className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
                 <span>{t('chat.contactInfo')}</span>
@@ -134,11 +135,12 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                 <button
                   type="button"
                   role="menuitem"
+                  data-testid="chat-menu-group-members"
                   onClick={() => {
                     setIsGroupMembersOpen(true);
                     closeMenu();
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                  className="w-full min-h-11 flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--nova-accent-color,#881337)] cursor-pointer"
                 >
                   <Users className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
                   <span>{t('chat.groupMembers')}</span>
@@ -147,11 +149,12 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
               <button
                 type="button"
                 role="menuitem"
+                data-testid="chat-menu-media-gallery"
                 onClick={() => {
                   setActiveHeaderTab('gallery');
                   closeMenu();
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                className="w-full min-h-11 flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--nova-accent-color,#881337)] cursor-pointer"
               >
                 <ImageIcon className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
                 <span>{t('chat.mediaLinks')}</span>
@@ -164,7 +167,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                   setIsWallpaperModalOpen(true);
                   closeMenu();
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                className="w-full min-h-11 flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--nova-accent-color,#881337)] cursor-pointer"
               >
                 <Palette className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
                 <span>{t('chat.appearance')}</span>
@@ -172,11 +175,12 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
               <button
                 type="button"
                 role="menuitem"
+                data-testid="chat-menu-cycle-theme"
                 onClick={() => {
                   handleCycleChatTheme();
                   closeMenu();
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                className="w-full min-h-11 flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--nova-accent-color,#881337)] cursor-pointer"
               >
                 <Palette className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
                 <span>{t('chat.chatTheme')}</span>
@@ -184,11 +188,12 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
               <button
                 type="button"
                 role="menuitem"
+                data-testid="chat-menu-notifications"
                 onClick={() => {
                   toggleChatNotifications();
                   closeMenu();
                 }}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs transition cursor-pointer ${
+                className={`w-full min-h-11 flex items-center gap-2.5 px-3 py-2 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--nova-accent-color,#881337)] cursor-pointer ${
                   chatNotificationsEnabled
                     ? 'text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
                     : 'text-[var(--nova-text-muted)] hover:bg-[var(--nova-overlay-weak)]'
@@ -205,11 +210,12 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                 <button
                   type="button"
                   role="menuitem"
+                  data-testid="chat-menu-scheduled-messages"
                   onClick={() => {
                     closeMenu();
                     window.setTimeout(() => setIsScheduleModalOpen(true), 0);
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                  className="w-full min-h-11 flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--nova-accent-color,#881337)] cursor-pointer"
                 >
                   <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
                   <span>{t('chat.scheduledCount', { count: scheduledMessages.length })}</span>
@@ -226,7 +232,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                       closeMenu();
                       window.setTimeout(() => setIsReportBotOpen(true), 0);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-red-400 hover:bg-red-400/10 transition cursor-pointer"
+                    className="w-full min-h-11 flex items-center gap-2.5 px-3 py-2 text-xs text-red-400 hover:bg-red-400/10 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--nova-accent-color,#881337)] cursor-pointer"
                   >
                     <ShieldAlert className="w-3.5 h-3.5" />
                     <span>{t('chat.reportBot', { defaultValue: 'Report bot' })}</span>
@@ -252,7 +258,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                       }
                       setIsBlockBotConfirm(true);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-red-400 hover:bg-red-400/10 transition cursor-pointer"
+                    className="w-full min-h-11 flex items-center gap-2.5 px-3 py-2 text-xs text-red-400 hover:bg-red-400/10 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--nova-accent-color,#881337)] cursor-pointer"
                   >
                     <Flag className="w-3.5 h-3.5" />
                     <span>
@@ -269,7 +275,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                 role="menuitem"
                 data-testid="chat-menu-close"
                 onClick={() => closeMenu()}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                className="w-full min-h-11 flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--nova-accent-color,#881337)] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>{t('common.close')}</span>
