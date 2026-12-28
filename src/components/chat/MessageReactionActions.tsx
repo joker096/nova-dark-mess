@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   CheckCheck,
@@ -61,7 +61,7 @@ export function MessageReactionActions({
     };
   }, [message.id, returnFocusTo]);
 
-  const handlePanelKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+  const handlePanelKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'Tab') return;
     const panel = panelRef.current;
     if (!panel) return;
@@ -99,10 +99,7 @@ export function MessageReactionActions({
       <motion.div
         aria-hidden="true"
         role="presentation"
-        onClick={(event) => {
-          event.stopPropagation();
-          onDismiss();
-        }}
+        onClick={onDismiss}
         initial={prefersReducedMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={prefersReducedMotion ? undefined : { opacity: 0 }}
