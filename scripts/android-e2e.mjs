@@ -887,10 +887,14 @@ async function main() {
             .flatMap((selector) => Array.from(document.querySelectorAll(selector)))
             .find(isVisible);
           if (!control || control.disabled) return null;
-          // Mobile dialogs may place primary actions below the fold. Scroll the
-          // nearest scrollable ancestor before checking the actual touch point.
-          control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
-          const rect = control.getBoundingClientRect();
+          // Only scroll controls that are actually outside the viewport. Running
+          // scrollIntoView on a visible fixed bottom-nav button can pull the app
+          // viewport to the centre of the screen before dispatching the native tap.
+          let rect = control.getBoundingClientRect();
+          if (rect.top < 0 || rect.left < 0 || rect.bottom > window.innerHeight || rect.right > window.innerWidth) {
+            control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+            rect = control.getBoundingClientRect();
+          }
           const x = rect.left + rect.width / 2;
           const y = rect.top + rect.height / 2;
           const hit = document.elementFromPoint(x, y);
