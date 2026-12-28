@@ -218,11 +218,14 @@ describe('ProfileScreen - header and avatar', () => {
     const back = screen.getByTitle('common.back');
     expect(back.className).toContain('w-11');
     expect(back.className).toContain('h-11');
+    for (const action of [back, screen.getByTitle('common.share'), screen.getByTitle('profile.editContact')]) {
+      expect(action.className).toContain('min-w-11');
+      expect(action.className).toContain('min-h-11');
+      expect(action.className).toContain('focus-visible:outline');
+      expect(action.className).toContain('motion-reduce:transition-none');
+    }
     fireEvent.click(back);
     expect(onBack).toHaveBeenCalledTimes(1);
-
-    expect(screen.getByTitle('common.share')).toBeTruthy();
-    expect(screen.getByTitle('profile.editContact')).toBeTruthy();
   });
 
   it('renders the avatar image instead of hiding it behind initials', async () => {
