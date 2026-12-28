@@ -1261,6 +1261,8 @@
     "sendNow": "Надіслати зараз",
     "scheduledMessageSentNow": "Заплановане повідомлення надіслано",
     "scheduledMessagesCancelled": "Заплановані повідомлення скасовано",
+    "offlineDeliveryNotice": "Немає підключення — повідомлення буде надіслано після відновлення зв’язку",
+    "scrollToLatest": "Перейти до останніх повідомлень",
     "searchSuggested": "Підказки:",
     "searchNoWordsFound": "У цьому чаті нічого не знайдено",
     "searchNoMessagesMatch": "Немає повідомлень, що відповідають запиту «{{query}}».",
