@@ -1304,6 +1304,8 @@
     "sendNow": "Отправить сейчас",
     "scheduledMessageSentNow": "Запланированное сообщение отправлено",
     "scheduledMessagesCancelled": "Запланированные сообщения отменены",
+    "offlineDeliveryNotice": "Нет подключения — сообщения отправятся после восстановления соединения",
+    "scrollToLatest": "Перейти к последним сообщениям",
     "searchSuggested": "Подсказки:",
     "searchNoWordsFound": "В этом чате ничего не найдено",
     "searchNoMessagesMatch": "Нет сообщений, соответствующих запросу «{{query}}».",
