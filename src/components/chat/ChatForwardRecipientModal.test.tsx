@@ -52,6 +52,11 @@ describe('ChatForwardRecipientModal', () => {
     expect(dialog.className).toContain('motion-reduce:animate-none');
     expect(screen.getByTestId('forward-recipient-list').className).toContain('nova-forward-list');
     expect(dialog.querySelector('.nova-forward-close')).toBeTruthy();
+    const recipient = screen.getByTestId('forward-recipient-target-chat');
+    expect(recipient).toHaveAttribute('aria-label', 'Target chat, chat.directChat');
+    expect(recipient).toHaveClass('min-h-11', 'focus-visible:ring-2');
+    recipient.focus();
+    expect(recipient).toHaveFocus();
     expect(screen.queryByText('Source chat')).toBeNull();
     expect(screen.queryByText('News channel')).toBeNull();
 
@@ -94,7 +99,10 @@ describe('ChatForwardRecipientModal', () => {
     expect(close).toHaveAttribute('data-testid', 'chat-forward-close');
     expect(close.className).toContain('min-h-11');
     expect(close.className).toContain('min-w-11');
+    expect(close.className).toContain('focus-visible:ring-2');
     expect(close.className).toContain('nova-forward-close');
+    close.focus();
+    expect(close).toHaveFocus();
     fireEvent.click(close);
     expect(onClose).toHaveBeenCalledOnce();
   });

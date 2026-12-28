@@ -27,7 +27,12 @@ describe('ChatThreadDialog compact surface', () => {
     const panel = screen.getByText('chat.thread').parentElement?.parentElement as HTMLElement;
     expect(panel.className).toContain('rounded-[14px]');
     const close = screen.getByRole('button', { name: 'common.close' });
+    expect(close).toHaveAttribute('data-testid', 'chat-thread-close');
     expect(close.className).toContain('h-11 w-11');
+    expect(close.className).toContain('min-h-11 min-w-11');
+    expect(close.className).toContain('focus-visible:ring-2');
+    close.focus();
+    expect(close).toHaveFocus();
     expect(close.className).toContain('rounded-[10px]');
     const reply = screen.getByText('Thread reply');
     expect(reply.className).toContain('rounded-[10px]');
