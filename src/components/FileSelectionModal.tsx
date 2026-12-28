@@ -473,6 +473,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                     type="button"
                     key={img.id}
                     data-testid={`file-image-option-${img.id}`}
+                    aria-label={img.title}
                     onClick={() => toggleImageSelect(img.id)}
                     aria-pressed={isSelected}
                     className={`group relative block w-full rounded-[14px] overflow-hidden aspect-[4/3] border cursor-pointer transition-colors duration-150 motion-reduce:transition-none select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] ${
@@ -521,6 +522,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                     type="button"
                     key={doc.id}
                     data-testid={`file-document-option-${doc.id}`}
+                    aria-label={doc.name}
                     onClick={() => handleSelectDoc(doc.id)}
                     aria-pressed={isSelected}
                     className={`flex w-full items-center justify-between p-3 rounded-[10px] border text-left transition-colors duration-150 motion-reduce:transition-none cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] ${
