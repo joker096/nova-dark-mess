@@ -1539,6 +1539,7 @@ async function main() {
             const headerCollision = headerActions.length !== 2 || (headerActions.length === 2 &&
               Math.max(headerActions[0].left, headerActions[1].left) < Math.min(headerActions[0].right, headerActions[1].right) &&
               Math.max(headerActions[0].top, headerActions[1].top) < Math.min(headerActions[0].bottom, headerActions[1].bottom));
+            const smallHeaderTargets = headerActions.filter((action) => action.width < 44 || action.height < 44);
             const visibleNav = Array.from(document.querySelectorAll('[data-testid="primary-navigation"]')).find(isVisible);
             const smallNavTargets = visibleNav
               ? Array.from(visibleNav.querySelectorAll('button')).filter(isVisible).map((button) => {
@@ -1548,7 +1549,7 @@ async function main() {
               : [];
             const pageOverflow = document.documentElement.scrollWidth > viewportWidth + 2;
             const searchOverflow = Boolean(searchBar && (searchBar.left < 0 || searchBar.right > viewportWidth));
-            return { viewportWidth, header, headerActions, searchBar, searchInput, fab, nav, emptyState, overlap, headerOverflow, headerCollision, searchOverflow, smallNavTargets, pageOverflow };
+            return { viewportWidth, header, headerActions, searchBar, searchInput, fab, nav, emptyState, overlap, headerOverflow, headerCollision, searchOverflow, smallHeaderTargets, smallNavTargets, pageOverflow };
           })()`,
         );
         viewportResults.push(layout);
@@ -1561,7 +1562,7 @@ async function main() {
         if (!layout.header || layout.headerActions.length !== 2 || !layout.searchBar || !layout.searchInput || !layout.nav || !layout.emptyState) fail(`mobile UI geometry targets missing at ${width}dp: ${JSON.stringify(layout)}`);
         if (layout.searchInput.width < 120 || layout.searchInput.height < 44 || layout.searchOverflow) fail(`search field is clipped or below its touch/typing dimensions at ${width}dp: ${JSON.stringify(layout)}`);
         if (layout.emptyState && layout.fab) fail(`empty chats state still shows a duplicate floating action at ${width}dp`);
-        if (layout.headerOverflow || layout.headerCollision || layout.overlap || layout.smallNavTargets.length) fail(`mobile UI collision/overflow at ${width}dp: ${JSON.stringify(layout)}`);
+        if (layout.headerOverflow || layout.headerCollision || layout.overlap || layout.smallHeaderTargets.length || layout.smallNavTargets.length) fail(`mobile UI collision/overflow or touch target below 44px at ${width}dp: ${JSON.stringify(layout)}`);
         if (layout.pageOverflow) fail(`mobile page has horizontal overflow at ${width}dp: ${JSON.stringify(layout)}`);
         await captureViewportScreen(targets.webSocketDebuggerUrl, `android-e2e-viewport-${width}.png`, `responsive chats viewport ${width}dp`, displayViewport.expectedCssWidth, 842);
       }
@@ -4788,6 +4789,25 @@ async function main() {
     );
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-pin-lock.png', 'PIN lock screen', 3000);
     log('persisted PIN correctly re-locked the app after process restart');
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        window.__novaPinLifecycleAudit = [];
+        const record = (event) => window.__novaPinLifecycleAudit.push({
+          type: event.type,
+          visibility: document.visibilityState,
+          focused: document.hasFocus(),
+          activeElement: document.activeElement?.tagName ?? null,
+          activeTestId: document.activeElement?.getAttribute?.('data-testid') ?? null,
+          time: Math.round(performance.now()),
+        });
+        ['visibilitychange', 'focus', 'blur', 'pagehide', 'pageshow'].forEach((type) =>
+          window.addEventListener(type, record, true),
+        );
+        record({ type: 'instrumentation-installed' });
+        return true;
+      })()`
+    );
 
     // One invalid PIN must be rejected; the correct PIN must then unlock.
     for (const digit of '0000') {
@@ -5088,12 +5108,17 @@ async function main() {
           const rect = item.getBoundingClientRect();
           return rect.width > 0 && rect.height > 0 && getComputedStyle(item).display !== 'none';
         });
-        if (!button) return false;
+        if (!button) return null;
+        const rect = button.getBoundingClientRect();
+        const target = { width: rect.width, height: rect.height };
         button.click();
-        return true;
+        return target;
       })()`,
     );
     if (!searchCleared) fail('search clear action is missing after entering a query');
+    if (searchCleared.width < 44 || searchCleared.height < 44) {
+      fail('search clear action is below the 44px touch-target minimum: ' + JSON.stringify(searchCleared));
+    }
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -5146,11 +5171,41 @@ async function main() {
       viewport: keyboardViewport,
     }));
 
-    const lockStillVisible = await cdpEvaluate(
+    const pinUnlockDiagnostic = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      visibleTestIdExpression('pin-lock-screen'),
+      `(() => {
+        const isVisible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        };
+        const lock = Array.from(document.querySelectorAll('[data-testid="pin-lock-screen"]')).find(isVisible);
+        const chats = Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find(isVisible);
+        const rect = lock?.getBoundingClientRect();
+        const style = lock ? getComputedStyle(lock) : null;
+        return {
+          lockVisible: Boolean(lock),
+          chatsVisible: Boolean(chats),
+          visibility: document.visibilityState,
+          focused: document.hasFocus(),
+          activeElement: document.activeElement?.tagName ?? null,
+          activeTestId: document.activeElement?.getAttribute?.('data-testid') ?? null,
+          lockRect: rect ? { x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height) } : null,
+          lockDisplay: style?.display ?? null,
+          lockVisibility: style?.visibility ?? null,
+          lockOpacity: style?.opacity ?? null,
+          lifecycle: window.__novaPinLifecycleAudit ?? [],
+        };
+      })()`
     );
-    if (lockStillVisible) fail('correct PIN did not dismiss the lock screen');
+    log('PIN unlock lifecycle diagnostic: ' + JSON.stringify(pinUnlockDiagnostic));
+    if (pinUnlockDiagnostic.lockVisible) {
+      fail('correct PIN did not dismiss the lock screen: ' + JSON.stringify(pinUnlockDiagnostic));
+    }
     log('incorrect PIN was rejected and the persisted correct PIN unlocked the app');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chats-after-pin.png', 'chats list after successful PIN unlock', 3_000);
     assertNoCrashes('PIN restore and unlock');

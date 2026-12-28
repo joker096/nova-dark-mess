@@ -1027,7 +1027,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             <button
               type="button"
               onClick={() => setGettingStartedOpen(true)}
-              className="h-10 w-10 min-h-10 min-w-10 rounded-xl bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-on-accent)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+              className="h-11 w-11 min-h-11 min-w-11 rounded-xl bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-on-accent)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
               aria-label={t('gettingStarted.openGuide')}
               title={t('gettingStarted.openGuide')}
               data-testid="chats-help-button"
@@ -1039,7 +1039,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             <button
               type="button"
               onClick={() => setNewChatModalOpen(true)}
-              className="h-10 w-10 min-h-10 min-w-10 rounded-xl bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-on-accent)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+              className="h-11 w-11 min-h-11 min-w-11 rounded-xl bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-on-accent)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
               aria-label={t('chats.newChat')}
               data-testid="chats-new-chat-button"
             >
@@ -1092,7 +1092,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="flex h-10 w-10 min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95"
+                className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95"
                 aria-label={t('common.close')}
               >
                 <X className="h-[18px] w-[18px]" />

@@ -611,8 +611,8 @@ describe('ChatsScreen - accessible mobile touch targets', () => {
     renderChats();
     // New chat button in header
     const newChatBtn = screen.getByRole('button', { name: 'chats.newChat' });
-    expect(newChatBtn.className).toContain('min-h-10');
-    expect(newChatBtn.className).toContain('min-w-10');
+    expect(newChatBtn.className).toContain('min-h-11');
+    expect(newChatBtn.className).toContain('min-w-11');
     // Search input in header
     const search = screen.getByTestId('chats-search-bar-container').querySelector('input') as HTMLInputElement;
     expect(search.getAttribute('aria-keyshortcuts')).toBe('Control+K Meta+K');
