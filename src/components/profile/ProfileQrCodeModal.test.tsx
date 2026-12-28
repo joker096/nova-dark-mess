@@ -24,6 +24,8 @@ describe('ProfileQrCodeModal', () => {
     expect(screen.getByRole('dialog', { name: 'My QR code' })).toBeInTheDocument();
     expect(screen.getByText('My QR code')).toBeInTheDocument();
     expect(screen.getByText('Show this QR code to your contact.')).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toHaveAttribute('aria-describedby', 'profile-qr-description');
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveClass('min-h-11');
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledOnce();
   });
