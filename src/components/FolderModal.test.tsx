@@ -72,8 +72,12 @@ describe('FolderModal - open/close', () => {
     expect(screen.getByText('foldersObj.subtitle')).toBeTruthy();
     expect(screen.getByTestId('folder-modal-dialog')).toBeInTheDocument();
     const closeButton = screen.getByRole('button', { name: 'common.close' });
+    expect(closeButton).toHaveAttribute('data-testid', 'folder-close');
     expect(closeButton.className).toContain('min-w-11');
     expect(closeButton.className).toContain('min-h-11');
+    expect(closeButton.className).toContain('focus-visible:ring-2');
+    closeButton.focus();
+    expect(closeButton).toHaveFocus();
   });
 
   it('calls onClose when X close button clicked', () => {
@@ -93,12 +97,78 @@ describe('FolderModal - open/close', () => {
     expect(screen.getByText('1 chats included')).toBeInTheDocument();
   });
 
-  it('renders the icon picker as a horizontally scrollable list', () => {
+  it('keeps folder tabs, icon choices, and create actions at the 44px touch-target minimum', () => {
     renderModal();
-    const list = screen.getByTestId('folder-icon-list');
-    expect(list.className).toContain('overflow-x-auto');
-    expect(list.className).toContain('touch-pan-x');
-    expect(list.className).toContain('no-scrollbar');
+
+    const tabs = screen.getAllByTestId(/^folder-tab-/);
+    expect(tabs).toHaveLength(3);
+    tabs.forEach((tab) => {
+      expect(tab).toHaveClass('min-h-11', 'focus-visible:ring-2');
+      tab.focus();
+      expect(tab).toHaveFocus();
+    });
+
+    const iconOptions = screen.getAllByTestId(/^folder-icon-option-/);
+    expect(iconOptions).toHaveLength(12);
+    iconOptions.forEach((option) => {
+      expect(option).toHaveClass('min-h-11', 'min-w-11');
+      expect(option).toHaveAttribute('aria-pressed');
+      expect(option).toHaveClass('focus-visible:ring-2');
+      option.focus();
+      expect(option).toHaveFocus();
+    });
+
+    const nameInput = screen.getByTestId('folder-name-input');
+    expect(nameInput).toHaveClass('min-h-11', 'focus-visible:ring-2');
+    nameInput.focus();
+    expect(nameInput).toHaveFocus();
+
+    for (const id of ['folder-save', 'folder-cancel']) {
+      const action = screen.getByTestId(id);
+      expect(action).toHaveClass('min-h-11', 'min-w-11', 'focus-visible:ring-2');
+      action.focus();
+      expect(action).toHaveFocus();
+    }
+  });
+
+  it('keeps folder management actions at the 44px touch-target minimum', () => {
+    renderModal();
+    fireEvent.click(screen.getByTestId('folder-tab-manage'));
+
+    const add = screen.getByTestId('folder-add-another');
+    const remove = screen.getByTestId('folder-delete-custom');
+    for (const action of [add, remove]) {
+      expect(action).toHaveClass('min-h-11', 'focus-visible:ring-2');
+      action.focus();
+      expect(action).toHaveFocus();
+    }
+    expect(remove).toHaveClass('min-w-11');
+  });
+
+  it('keeps notification level and mute actions at the 44px touch-target minimum', () => {
+    renderModal();
+    fireEvent.click(screen.getByTestId('folder-tab-notifications'));
+
+    ['all', 'mentions', 'none'].forEach((level) => {
+      const action = screen.getByTestId(`folder-notification-level-${level}`);
+      expect(action).toHaveClass('min-h-11', 'min-w-11', 'focus-visible:ring-2');
+      action.focus();
+      expect(action).toHaveFocus();
+    });
+    ['1h', '8h', '24h'].forEach((duration) => {
+      const action = screen.getByTestId(`folder-mute-${duration}`);
+      expect(action).toHaveClass('min-h-11', 'min-w-11', 'focus-visible:ring-2');
+      action.focus();
+      expect(action).toHaveFocus();
+    });
+    fireEvent.click(screen.getByTestId('folder-mute-1h'));
+    const unmute = screen.getByTestId('folder-unmute');
+    expect(unmute).toHaveClass('min-h-11', 'min-w-11', 'focus-visible:ring-2');
+    unmute.focus();
+    expect(unmute).toHaveFocus();
+    fireEvent.click(unmute);
+    const muteAgain = screen.getByTestId('folder-mute-1h');
+    expect(muteAgain).toHaveClass('min-h-11', 'min-w-11', 'focus-visible:ring-2');
   });
 });
 
