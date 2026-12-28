@@ -4853,6 +4853,46 @@ async function main() {
       fail(`chats search field is too narrow after PIN unlock: ${JSON.stringify(restoredSurface)}`);
     }
     log(`PIN unlock restored the interactive chats surface: ${JSON.stringify(restoredSurface)}`);
+
+    // Exercise the Android native Offline Neighbourhood Mesh capability command
+    // from the real Tauri WebView. This must remain a passive probe: it may read
+    // feature/permission state but must not enable radios or start discovery.
+    const offlineMeshCapabilities = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(async () => {
+        const invoke = window.__TAURI_INTERNALS__?.invoke;
+        if (typeof invoke !== 'function') throw new Error('Tauri invoke bridge is unavailable');
+        return await invoke('offline_mesh_capabilities');
+      })()`,
+      15000,
+    );
+    const radioNames = ['bluetoothLe', 'wifiDirect', 'wifiAware'];
+    if (
+      !offlineMeshCapabilities ||
+      offlineMeshCapabilities.platform !== 'android' ||
+      !Number.isInteger(offlineMeshCapabilities.apiLevel) ||
+      offlineMeshCapabilities.probeOnly !== true ||
+      offlineMeshCapabilities.scanningStarted !== false ||
+      offlineMeshCapabilities.advertisingStarted !== false ||
+      typeof offlineMeshCapabilities.note !== 'string' ||
+      radioNames.some((name) => {
+        const radio = offlineMeshCapabilities[name];
+        return !radio ||
+          typeof radio.hardwareSupported !== 'boolean' ||
+          typeof radio.serviceAvailable !== 'boolean' ||
+          typeof radio.permissionsGranted !== 'boolean' ||
+          !(radio.enabled === null || typeof radio.enabled === 'boolean') ||
+          !Array.isArray(radio.requiredPermissions) ||
+          radio.requiredPermissions.some((permission) =>
+            !permission || typeof permission.name !== 'string' || typeof permission.granted !== 'boolean',
+          );
+      })
+    ) {
+      fail('Android native offline-mesh capability probe returned an invalid or active-radio state: ' +
+        JSON.stringify(offlineMeshCapabilities));
+    }
+    log('Android native offline-mesh capability probe passed without requesting permissions or starting BLE/Wi-Fi discovery: ' +
+      JSON.stringify(offlineMeshCapabilities));
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-p2p-contact-restored-after-pin.png', 'P2P contact restored after PIN unlock');
     const restoredChatRowAppearance = await cdpEvaluate(
       targets.webSocketDebuggerUrl,

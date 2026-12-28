@@ -1,5 +1,6 @@
 mod anon_net;
 mod keychain;
+mod offline_mesh;
 
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -12,6 +13,7 @@ pub fn run() {
         keychain::keychain_get,
         keychain::keychain_set,
         keychain::keychain_remove,
+        offline_mesh::offline_mesh_capabilities,
     ])
     .on_permission_request(|_, kind| match kind {
       tauri::webview::PermissionKind::Camera
@@ -68,6 +70,18 @@ pub fn run() {
                     }
                   }
                   Err(err) => log::warn!("android keystore: JavaVM unavailable: {err}"),
+                }
+
+                // The offline-mesh capability probe shares the app Context but
+                // has separate read-only JNI state and never activates radios.
+                match env.get_java_vm() {
+                  Ok(vm) => match env.new_global_ref(&context) {
+                    Ok(ctx_ref) => crate::offline_mesh::init_android(vm, ctx_ref),
+                    Err(ref_err) => {
+                      log::warn!("offline mesh probe: context ref failed: {ref_err}")
+                    }
+                  },
+                  Err(err) => log::warn!("offline mesh probe: JavaVM unavailable: {err}"),
                 }
               });
             }) {
