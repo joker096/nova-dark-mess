@@ -1598,7 +1598,8 @@
     "filter": "Filter",
     "noResults": "Nothing found",
     "results": "results",
-    "saved": "Saved"
+    "saved": "Saved",
+    "unknown": "अज्ञात"
   },
   "meshMap": {
     "title": "जाल मानचित्र",

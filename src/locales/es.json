@@ -1601,7 +1601,8 @@
     "filter": "Filter",
     "noResults": "Nothing found",
     "results": "results",
-    "saved": "Saved"
+    "saved": "Saved",
+    "unknown": "Desconocido"
   },
   "meshMap": {
     "title": "Mapa mesh",

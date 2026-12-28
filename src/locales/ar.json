@@ -1610,7 +1610,8 @@
     "filter": "Filter",
     "noResults": "Nothing found",
     "results": "results",
-    "saved": "Saved"
+    "saved": "Saved",
+    "unknown": "غير معروف"
   },
   "meshMap": {
     "title": "خريطة مِش",

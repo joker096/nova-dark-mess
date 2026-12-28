@@ -1598,7 +1598,8 @@
     "filter": "Filter",
     "noResults": "Nothing found",
     "results": "results",
-    "saved": "Saved"
+    "saved": "Saved",
+    "unknown": "Bilinmiyor"
   },
   "meshMap": {
     "title": "Mesh Haritası",
