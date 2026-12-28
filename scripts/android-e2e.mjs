@@ -4717,6 +4717,48 @@ async function main() {
       fail(`Movie Catalog welcome bubble does not contain the complete handoff copy: ${JSON.stringify(welcomeLayoutAudit)}`);
     }
 
+    const movieWelcomeMessageId = movieWelcomeBubbleTestId.replace(/^bubble-/, '');
+    const inlineMessageActionAudit = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const messageId = ${JSON.stringify(movieWelcomeMessageId)};
+        const specs = [
+          { id: 'message-reply-incoming-' + messageId, label: 'Reply' },
+          { id: 'message-custom-reaction-' + messageId, label: 'Custom reaction' },
+        ];
+        const controls = specs.map((spec) => {
+          const button = document.querySelector('[data-testid="' + spec.id + '"]');
+          if (!(button instanceof HTMLElement)) return { ...spec, found: false };
+          const rect = button.getBoundingClientRect();
+          return {
+            ...spec,
+            found: true,
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            focusRing: button.className.includes('focus-visible:ring-2'),
+            accessibleName: button.getAttribute('aria-label'),
+          };
+        });
+        return {
+          controls,
+          missing: controls.filter((control) => !control.found),
+          undersized: controls.filter((control) => control.width < 44 || control.height < 44),
+          missingFocus: controls.filter((control) => !control.focusRing),
+          viewportWidth: document.documentElement.clientWidth,
+          viewportScrollWidth: document.documentElement.scrollWidth,
+        };
+      })()`,
+    );
+    if (
+      inlineMessageActionAudit.missing.length ||
+      inlineMessageActionAudit.undersized.length ||
+      inlineMessageActionAudit.missingFocus.length ||
+      inlineMessageActionAudit.viewportScrollWidth > inlineMessageActionAudit.viewportWidth + 1
+    ) {
+      fail(`Incoming message inline actions failed the 44px touch/focus audit: ${JSON.stringify(inlineMessageActionAudit)}`);
+    }
+    log(`Incoming message inline actions pass the 44px touch/focus audit: ${JSON.stringify(inlineMessageActionAudit)}`);
+
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-chat.png', 'Movie Catalog /start response in chat');
 
     await clickTestId('chat-header-more-menu');
