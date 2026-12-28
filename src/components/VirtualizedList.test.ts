@@ -294,6 +294,72 @@ describe('VirtualizedList offset lookup', () => {
 
 
 
+  it('uses the latest DOM offset when scroll events are coalesced into one frame', () => {
+    const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
+    const originalCancelAnimationFrame = globalThis.cancelAnimationFrame;
+    const frames = new Map<number, FrameRequestCallback>();
+    let nextFrameId = 1;
+    globalThis.requestAnimationFrame = ((callback: FrameRequestCallback) => {
+      const id = nextFrameId++;
+      frames.set(id, callback);
+      return id;
+    }) as typeof globalThis.requestAnimationFrame;
+    globalThis.cancelAnimationFrame = ((id: number) => {
+      frames.delete(id);
+    }) as typeof globalThis.cancelAnimationFrame;
+
+    const items = Array.from({ length: 60 }, (_, index) => ({
+      id: `coalesced-${index + 1}`,
+      text: `Message ${index + 1}`,
+    }));
+    const rendered = render(
+      React.createElement(VirtualizedList<{ id: string; text: string }>, {
+        items,
+        itemHeight: 40,
+        height: 120,
+        ariaLabel: 'Coalesced scroll list',
+        getItemKey: (item) => item.id,
+        followBottom: false,
+        renderItem: (item) => React.createElement('p', null, item.text),
+      }),
+    );
+
+    try {
+      const scroller = screen.getByRole('list', { name: 'Coalesced scroll list' });
+      let scrollTop = 0;
+      Object.defineProperty(scroller, 'clientHeight', { configurable: true, get: () => 120 });
+      Object.defineProperty(scroller, 'scrollHeight', { configurable: true, get: () => 2400 });
+      Object.defineProperty(scroller, 'scrollTop', {
+        configurable: true,
+        get: () => scrollTop,
+        set: (value: number) => { scrollTop = value; },
+      });
+
+      act(() => {
+        // The first event schedules the animation-frame update. The second
+        // event is coalesced while that frame is pending, but the DOM has
+        // already advanced to a later position.
+        scrollTop = 40;
+        fireEvent.scroll(scroller);
+        scrollTop = 600;
+        fireEvent.scroll(scroller);
+
+        const pending = [...frames.values()];
+        frames.clear();
+        pending.forEach((callback) => callback(16));
+      });
+
+      const rows = within(scroller).getAllByRole('listitem');
+      expect(scroller.scrollTop).toBe(600);
+      expect(rows[0]).toHaveAttribute('aria-posinset', '16');
+      expect(rows[0]).toHaveTextContent('Message 16');
+    } finally {
+      rendered.unmount();
+      globalThis.requestAnimationFrame = originalRequestAnimationFrame;
+      globalThis.cancelAnimationFrame = originalCancelAnimationFrame;
+    }
+  });
+
   it('starts at the latest item when a follow-bottom list first mounts', () => {
     const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
     const originalCancelAnimationFrame = globalThis.cancelAnimationFrame;
