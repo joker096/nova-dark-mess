@@ -161,7 +161,8 @@ export const FolderModal: React.FC<FolderModalProps> = ({
                 setErrorMsg('');
               }}
               placeholder={t('foldersObj.namePlaceholder')}
-              className="w-full bg-[var(--nova-surface-elevated)] border border-[var(--nova-border)] focus:border-[var(--nova-accent-color)] rounded-xl px-3 py-2 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none transition shadow-inner"
+              data-testid="folder-name-input"
+              className="w-full min-h-11 bg-[var(--nova-surface-elevated)] border border-[var(--nova-border)] focus:border-[var(--nova-accent-color)] rounded-xl px-3 py-2 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none transition shadow-inner"
               autoFocus
             />
             {errorMsg && (
@@ -257,7 +258,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
             <button
               type="submit"
               data-testid="folder-save"
-              className="flex-1 min-h-11 min-w-11 py-2.5 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] font-semibold text-xs transition cursor-pointer shadow-lg shadow-[var(--nova-accent-color)]/25 active:scale-95 text-center"
+              className="flex-1 min-h-11 min-w-11 py-2.5 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] font-semibold text-xs transition cursor-pointer shadow-lg shadow-[var(--nova-accent-color)]/25 text-center"
             >
               {editingFolder ? t('foldersObj.saveButton') : t('foldersObj.createButton')}
             </button>
