@@ -501,8 +501,10 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
               <span className="flex-1">{importError}</span>
               <button
                 type="button"
+                data-testid="sticker-import-error-close"
                 onClick={() => setImportError(null)}
-                className="text-red-300/70 hover:text-red-100 cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 inline-flex items-center justify-center shrink-0 rounded-lg text-red-300/70 hover:text-red-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
+                aria-label={t('common.close', 'Close')}
                 title={t('common.close', 'Close')}
               >
                 <X className="w-3 h-3" />
@@ -510,14 +512,15 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
             </div>
           )}
           {/* Sticker search */}
-          <div className="flex items-center gap-2 bg-[#10111a] px-2.5 py-1.5 rounded-xl border border-[var(--fixed-white-5)]">
+          <div className="flex min-h-11 items-center gap-2 bg-[#10111a] px-2.5 py-1.5 rounded-xl border border-[var(--fixed-white-5)]">
             <Search className="w-3.5 h-3.5 text-[var(--fixed-white-40)] shrink-0" />
             <input
               type="text"
+              data-testid="sticker-search"
               value={stickerSearch}
               onChange={(event) => setStickerSearch(event.target.value)}
               placeholder={t('stickers.searchStickers', 'Search stickers...')}
-              className="w-full bg-transparent text-xs text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] focus:outline-none"
+              className="w-full min-h-11 bg-transparent text-xs text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
             />
             {stickerSearch && (
               <button
@@ -805,14 +808,15 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
       {activeTab === 'gifs' && (
         <div className="space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex-1 min-w-[150px] flex items-center gap-2 bg-[#10111a] px-2.5 py-1.5 rounded-xl border border-[var(--fixed-white-5)]">
+            <div className="flex min-h-11 flex-1 min-w-[150px] items-center gap-2 bg-[#10111a] px-2.5 py-1.5 rounded-xl border border-[var(--fixed-white-5)]">
               <Search className="w-3.5 h-3.5 text-[var(--fixed-white-40)] shrink-0" />
               <input
                 type="text"
+                data-testid="gif-search"
                 value={gifSearch}
                 onChange={(e) => setGifSearch(e.target.value)}
                 placeholder={t('stickers.searchGifs', 'Search GIFs...')}
-                className="w-full bg-transparent text-xs text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] focus:outline-none"
+                className="w-full min-h-11 bg-transparent text-xs text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
               />
               {gifSearch && (
                 <button
