@@ -52,6 +52,46 @@ describe('ChatAttachmentMenu', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps action tiles, recent media, gallery and close keyboard-focusable', () => {
+    const onOpenGallery = vi.fn();
+    render(
+      <ChatAttachmentMenu
+        isOpen
+        menuRef={createRef<HTMLDivElement>()}
+        onAttach={vi.fn()}
+        onClose={vi.fn()}
+        onOpenGallery={onOpenGallery}
+        recentMedia={[{ id: 'recent-1', url: '/recent.jpg', type: 'image', date: 1700000000 }]}
+        t={translate}
+      />,
+    );
+
+    const actions = ['Photo', 'Location', 'Document', 'Poll', 'Stickers', 'Voice Memo']
+      .map((name) => screen.getByRole('button', { name }));
+    for (const button of actions) {
+      expect(button).toHaveClass('min-h-[76px]', 'min-w-[56px]', 'focus-visible:ring-2');
+      button.focus();
+      expect(button).toHaveFocus();
+    }
+
+    const recent = screen.getByRole('button', { name: /chat\.attachMenu\.recent/ });
+    expect(recent).toHaveClass('h-14', 'w-14', 'min-h-14', 'min-w-14', 'focus-visible:ring-2');
+    recent.focus();
+    expect(recent).toHaveFocus();
+
+    const all = screen.getByRole('button', { name: 'All →' });
+    expect(all).toHaveClass('min-h-11', 'min-w-11', 'focus-visible:ring-2');
+    all.focus();
+    expect(all).toHaveFocus();
+
+    const close = screen.getByRole('button', { name: 'Close' });
+    expect(close).toHaveClass('min-h-11', 'min-w-11', 'focus-visible:ring-2');
+    close.focus();
+    expect(close).toHaveFocus();
+    fireEvent.click(all);
+    expect(onOpenGallery).toHaveBeenCalledOnce();
+  });
+
   it('exposes a stable labelled attachment group while open', () => {
     render(
       <ChatAttachmentMenu
