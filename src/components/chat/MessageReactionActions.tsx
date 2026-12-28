@@ -106,7 +106,6 @@ export function MessageReactionActions({
         transition={fadeTransition}
         className="fixed inset-0 z-30 bg-black/35"
         data-testid="reaction-picker-backdrop"
-        onClick={onDismiss}
       />
       <motion.div
         ref={panelRef}
