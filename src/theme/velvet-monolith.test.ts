@@ -99,6 +99,17 @@ describe('Velvet Monolith canonical design tokens', () => {
     expect(css).toContain('--nova-text-on-accent');
   });
 
+  it('keeps redesigned Profile tabs at the canonical touch target minimum', () => {
+    const selector = '[data-testid="profile-tabs"] button {';
+    const start = indexCss.indexOf(selector);
+    const end = start < 0 ? -1 : indexCss.indexOf('}', start);
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    const rule = indexCss.slice(start, end + 1);
+    expect(rule).toContain('min-height: var(--nova-touch-min, 44px) !important;');
+    expect(rule).toContain('min-width: var(--nova-touch-min, 44px) !important;');
+  });
+
   it('uses the canonical ambient background in both themes instead of legacy hard-coded gradients', () => {
     expect(indexCss).toContain('background-image: var(--nova-bg-ambient)');
     expect(css).toContain('--nova-bg: #3f3f3f');
