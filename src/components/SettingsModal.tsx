@@ -2520,7 +2520,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           <button
             onClick={handleClearCache}
-            className="w-full min-h-11 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-[0.98]"
+            className="w-full min-h-11 flex items-center justify-center gap-2 py-2 px-3 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] cursor-pointer active:scale-[0.98] motion-reduce:active:scale-100"
           >
             <span>{t('settings.clearCache')}</span>
           </button>
@@ -2589,7 +2589,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <button
                     onClick={handleGDriveDisconnect}
                     disabled={gdriveLoading}
-                    className="text-[11px] text-red-400 hover:text-red-300 disabled:opacity-50"
+                    className="min-h-11 min-w-11 px-2 rounded-[10px] text-[11px] text-red-400 hover:text-red-300 disabled:opacity-50 transition motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)]"
                   >
                     {t('common.disconnect')}
                   </button>
@@ -2602,7 +2602,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       type="password"
                       value={exportPassphrase}
                       onChange={(e) => setExportPassphrase(e.target.value)}
-                      className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-1.5 text-[11px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
+                      className="w-full min-h-11 bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-[10px] px-3 py-2 text-[11px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition motion-reduce:transition-none"
                       placeholder="••••••••"
                     />
                   </div>
@@ -2610,7 +2610,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <button
                       onClick={handleGDriveBackup}
                       disabled={backupBusy || exportPassphrase.trim().length < 8}
-                      className="flex-1 py-1.5 rounded-xl bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-[11px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="flex-1 min-h-11 py-2 rounded-[10px] bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-[11px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] active:scale-95 motion-reduce:active:scale-100 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <Upload className="w-3.5 h-3.5" />
                       {t('settings.backupNow')}
@@ -2619,7 +2619,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       onClick={handleGDriveRefresh}
                       disabled={gdriveLoading}
                       aria-label={t('settings.refreshBackups')}
-                      className="px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition active:scale-95 disabled:opacity-50"
+                      className="min-h-11 min-w-11 px-3 rounded-[10px] bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] active:scale-95 motion-reduce:active:scale-100 disabled:opacity-50"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                     </button>
@@ -2645,7 +2645,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             <button
                               onClick={() => handleGDriveRestore(backup.id)}
                               disabled={backupBusy || importPassphrase.length < 8}
-                              className="p-1.5 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition disabled:opacity-50"
+                              className="min-h-11 min-w-11 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] disabled:opacity-50"
                               title={t('onboarding.restoreAction')}
                             >
                               <Download className="w-3.5 h-3.5" />
@@ -2653,7 +2653,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             <button
                               onClick={() => handleGDriveDelete(backup.id)}
                               disabled={gdriveLoading}
-                              className="p-1.5 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-red-500/20 text-[var(--nova-text-muted)] hover:text-red-400 transition disabled:opacity-50"
+                              className="min-h-11 min-w-11 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-red-500/20 text-[var(--nova-text-muted)] hover:text-red-400 transition motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] disabled:opacity-50"
                               title={t('common.delete')}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
