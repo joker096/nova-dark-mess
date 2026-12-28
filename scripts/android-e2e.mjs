@@ -1464,6 +1464,28 @@ async function main() {
       10000,
     );
 
+    // Escape dismisses the React dialog, but the native Android IME may
+    // still be shrinking the WebView. Restore the full viewport before tapping
+    // the fixed bottom navigation; otherwise the tap can land over the IME.
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const active = document.activeElement;
+        if (active instanceof HTMLElement) active.blur();
+        return true;
+      })()`,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `window.innerHeight >= 700 &&
+          (!window.visualViewport || window.visualViewport.height >= 700)`,
+      ),
+      'Android software keyboard dismissal and full-height WebView viewport after Folders dialog',
+      10000,
+      250,
+    );
+
     // Capture WebView-side failures around the lazy SettingsModal mount. A React render
     // exception can blank the root without producing a native Android crash.
     await cdpEvaluate(
