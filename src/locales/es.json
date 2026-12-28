@@ -323,6 +323,7 @@
   },
   "stickers": {
     "title": "Calcomanías",
+    "tabs": "Secciones del selector de stickers",
     "gifs": "GIF",
     "tapToInsert": "Toca un emoji para insertarlo:",
     "searchGifs": "Buscar GIFs...",
