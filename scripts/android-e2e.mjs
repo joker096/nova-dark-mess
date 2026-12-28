@@ -1539,6 +1539,7 @@ async function main() {
             const headerCollision = headerActions.length !== 2 || (headerActions.length === 2 &&
               Math.max(headerActions[0].left, headerActions[1].left) < Math.min(headerActions[0].right, headerActions[1].right) &&
               Math.max(headerActions[0].top, headerActions[1].top) < Math.min(headerActions[0].bottom, headerActions[1].bottom));
+            const smallHeaderTargets = headerActions.filter((action) => action.width < 44 || action.height < 44);
             const visibleNav = Array.from(document.querySelectorAll('[data-testid="primary-navigation"]')).find(isVisible);
             const smallNavTargets = visibleNav
               ? Array.from(visibleNav.querySelectorAll('button')).filter(isVisible).map((button) => {
@@ -1548,7 +1549,7 @@ async function main() {
               : [];
             const pageOverflow = document.documentElement.scrollWidth > viewportWidth + 2;
             const searchOverflow = Boolean(searchBar && (searchBar.left < 0 || searchBar.right > viewportWidth));
-            return { viewportWidth, header, headerActions, searchBar, searchInput, fab, nav, emptyState, overlap, headerOverflow, headerCollision, searchOverflow, smallNavTargets, pageOverflow };
+            return { viewportWidth, header, headerActions, searchBar, searchInput, fab, nav, emptyState, overlap, headerOverflow, headerCollision, searchOverflow, smallHeaderTargets, smallNavTargets, pageOverflow };
           })()`,
         );
         viewportResults.push(layout);
@@ -1561,7 +1562,7 @@ async function main() {
         if (!layout.header || layout.headerActions.length !== 2 || !layout.searchBar || !layout.searchInput || !layout.nav || !layout.emptyState) fail(`mobile UI geometry targets missing at ${width}dp: ${JSON.stringify(layout)}`);
         if (layout.searchInput.width < 120 || layout.searchInput.height < 44 || layout.searchOverflow) fail(`search field is clipped or below its touch/typing dimensions at ${width}dp: ${JSON.stringify(layout)}`);
         if (layout.emptyState && layout.fab) fail(`empty chats state still shows a duplicate floating action at ${width}dp`);
-        if (layout.headerOverflow || layout.headerCollision || layout.overlap || layout.smallNavTargets.length) fail(`mobile UI collision/overflow at ${width}dp: ${JSON.stringify(layout)}`);
+        if (layout.headerOverflow || layout.headerCollision || layout.overlap || layout.smallHeaderTargets.length || layout.smallNavTargets.length) fail(`mobile UI collision/overflow or touch target below 44px at ${width}dp: ${JSON.stringify(layout)}`);
         if (layout.pageOverflow) fail(`mobile page has horizontal overflow at ${width}dp: ${JSON.stringify(layout)}`);
         await captureViewportScreen(targets.webSocketDebuggerUrl, `android-e2e-viewport-${width}.png`, `responsive chats viewport ${width}dp`, displayViewport.expectedCssWidth, 842);
       }
