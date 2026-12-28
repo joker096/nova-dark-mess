@@ -619,7 +619,8 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
         <button
           type="button"
           onClick={() => setStagedVoiceNote(null)}
-          className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400 flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
+          className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400 flex items-center justify-center active:scale-95 transition-colors motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer shadow-md shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2"
+          aria-label="Discard voice recording"
           title="Discard voice recording"
           data-testid="voice-memo-discard"
         >
@@ -646,7 +647,8 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
         <button
           type="button"
           onClick={() => startRecording(false)}
-          className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-color)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
+          className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-color)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center justify-center active:scale-95 transition-colors motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer shadow-md shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2"
+          aria-label="Re-record voice note"
           title="Re-record voice note"
         >
           <RefreshCw className="w-4 h-4" />
@@ -687,7 +689,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
               setStagedVoiceNote(null);
             }
           }}
-          className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-[var(--fixed-white-100)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] touch-manipulation"
+          className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-[var(--nova-on-accent)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/30 transition-colors motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 touch-manipulation"
           title="Send voice note (hold to schedule)"
         >
           <Send className="w-4 h-4 ml-0.5" />
@@ -714,11 +716,12 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
         <button
           type="button"
           onClick={cancelRecording}
-          className={`w-11 h-11 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+          className={`w-11 h-11 rounded-full border flex items-center justify-center active:scale-95 transition-colors motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer shadow-md shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 ${
             isCanceling
               ? 'bg-red-500 text-[var(--nova-on-accent)] border-red-500 scale-110'
               : 'bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400'
           }`}
+          aria-label={t('voiceMemo.cancel', 'Cancel')}
           title={t('voiceMemo.cancel', 'Cancel')}
         >
           <Trash2 className="w-4 h-4" />
@@ -788,7 +791,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
             <button
               type="button"
               onClick={stopAndPreview}
-              className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md shrink-0"
+              className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] flex items-center justify-center active:scale-90 transition-colors motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer shadow-md shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2"
               title={t('voiceMemo.stopAndPreview', 'Stop and preview')}
               data-testid="voice-memo-stop-preview"
             >
@@ -799,7 +802,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
               type="button"
               aria-label={t('voiceMemo.send')}
               onClick={sendRecordingDirectly}
-              className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-[var(--fixed-white-100)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)]"
+              className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-[var(--nova-on-accent)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/30 transition-colors motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2"
               title={t('voiceMemo.sendNow', 'Send now')}
             >
               <Send className="w-4 h-4 ml-0.5" />
@@ -842,7 +845,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
           data-testid="voice-memo-record"
           onPointerDown={beginPointerGesture}
           disabled={disabled || isStarting}
-          className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-accent-color)] hover:text-[var(--fixed-white-100)] hover:shadow-lg hover:shadow-[var(--nova-accent-color)]/30 border border-[var(--fixed-white-10)] text-[var(--fixed-white-80)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md group touch-none disabled:opacity-60 disabled:cursor-wait"
+          className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-accent-color)] hover:text-[var(--nova-on-accent)] hover:shadow-lg hover:shadow-[var(--nova-accent-color)]/30 border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] flex items-center justify-center active:scale-90 transition-colors motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer shadow-md group touch-none disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2"
           title={
             voiceSendMode === 'hold'
               ? t('voiceMemo.holdToRecord', 'Hold to record, release to send')
