@@ -4221,8 +4221,43 @@ async function main() {
     const resultNavigatorLayout = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const panel = document.querySelector('[data-testid="chat-search-result-navigator"]');
-        if (!(panel instanceof HTMLElement)) return null;
+        const candidates = Array.from(document.querySelectorAll('[data-testid="chat-search-result-navigator"]'));
+        const isVisible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        };
+        const candidateStates = candidates.map((element) => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            visible: isVisible(element),
+            display: style.display,
+            visibility: style.visibility,
+            opacity: style.opacity,
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            left: Math.round(rect.left),
+          };
+        });
+        // Desktop and mobile navigation shells can both remain mounted during
+        // responsive transitions. Measure the visible chat's navigator, not
+        // the first hidden duplicate in document order.
+        const panel = candidates.find(isVisible);
+        if (!(panel instanceof HTMLElement)) {
+          return {
+            width: 0,
+            clientWidth: 0,
+            scrollWidth: 0,
+            buttons: [],
+            buttonsInside: false,
+            candidates: candidateStates,
+          };
+        }
         const panelRect = panel.getBoundingClientRect();
         const buttons = Array.from(panel.querySelectorAll('button')).map((button) => {
           const rect = button.getBoundingClientRect();
@@ -4239,6 +4274,7 @@ async function main() {
           scrollWidth: panel.scrollWidth,
           buttons,
           buttonsInside: buttons.every((button) => button.left >= panelRect.left - 1 && button.right <= panelRect.right + 1),
+          candidates: candidateStates,
         };
       })()`,
     );
