@@ -74,7 +74,7 @@ This is a code-owned inventory of the shared UI primitives in `src/lib/ui/`. It 
 
 **API:** required `tabs` (`key`, `label`, `icon`, optional `badge`, `badgeMuted`, `disabled`), `activeTab` and `onTabChange(key)`; optional `fabSide` plus native div attributes.
 
-**Behavior:** renders a labelled horizontal `tablist` with accessible tab names, selected state and roving `tabIndex`. ArrowLeft/ArrowRight wrap; Home/End move to the first/last enabled tab and activate it. Disabled tabs are skipped. Tabs use a 48px height.
+**Behavior:** renders a horizontal `tablist` labelled by the localized `accessibility.primaryNavigation` key unless the caller supplies `aria-label`. Tabs expose accessible names, selected state and roving `tabIndex`. ArrowLeft/ArrowRight wrap; Home/End move to the first/last enabled tab and activate it. Disabled tabs are skipped. Tabs use a 48px height.
 
 ### `NovaSegmentedTabs`
 
