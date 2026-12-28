@@ -21,6 +21,15 @@ function lastResetPayloadFrom(sent: unknown[]) {
     | undefined;
 }
 
+async function waitForAsync(condition: () => Promise<boolean>, timeoutMs = 5000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await condition()) return;
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+  throw new Error('Timed out waiting for asynchronous P2P condition');
+}
+
 describe('P2PManager prekey bundle freshness', () => {
   const managers: P2PManager[] = [];
 
@@ -113,7 +122,10 @@ describe('P2PManager prekey bundle freshness', () => {
 
     await bobManager.rotateSignedPreKey();
 
-    expect(await aliceManager.rekeySession(bob.fingerprint)).toBe(true);
+    // The peer invokes delivery ACK asynchronously after committing the inbound
+    // ratchet state. Wait for that ACK to drain the sender's durable outbox before
+    // asserting a reset can start; rekeySession correctly returns false meanwhile.
+    await waitForAsync(() => aliceManager.rekeySession(bob.fingerprint));
 
     await aliceManager.sendMessage(bob.fingerprint, 'stale bundle reset');
     await waitFor(() => bobInbox.length === 2);
