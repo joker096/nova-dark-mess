@@ -323,6 +323,7 @@
   },
   "stickers": {
     "title": "Stiker",
+    "tabs": "Bagian pemilih stiker",
     "gifs": "GIF",
     "tapToInsert": "Ketuk emoji untuk menyisipkan:",
     "searchGifs": "Cari GIF...",
