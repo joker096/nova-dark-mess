@@ -944,6 +944,8 @@
     "sendNow": "Enviar agora",
     "scheduledMessageSentNow": "Mensagem agendada enviada agora",
     "scheduledMessagesCancelled": "Mensagens agendadas canceladas",
+    "offlineDeliveryNotice": "Você está offline — as mensagens serão enviadas quando a conexão for restabelecida",
+    "scrollToLatest": "Ir para as mensagens mais recentes",
     "searchSuggested": "Sugestões:",
     "searchNoWordsFound": "Nenhuma palavra encontrada nesta conversa",
     "searchNoMessagesMatch": "Nenhuma mensagem corresponde a “{{query}}”.",
