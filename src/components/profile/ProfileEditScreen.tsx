@@ -52,16 +52,15 @@ export const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({
   const submit = () => {
     onSave({
       displayName: nameDraft.trim() || name,
-      status: statusDraft.trim() || 'Online',
+      status: statusDraft.trim() || t('common.online', { defaultValue: 'Online' }),
       bio: bioDraft.trim(),
     });
   };
 
   const statusOptions = [
     t('profile.statusAvailable', { defaultValue: 'Available' }),
-    'Online',
-    'At work',
-    'Busy',
+    t('common.online', { defaultValue: 'Online' }),
+    t('common.busy', { defaultValue: 'Busy' }),
     t('common.offline', { defaultValue: 'Offline' }),
   ];
 
