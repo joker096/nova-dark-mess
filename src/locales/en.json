@@ -1300,7 +1300,8 @@
     "folderTab": "Folder {{name}}",
     "settingsItem": "Setting: {{name}}",
     "toggleTheme": "Toggle theme",
-    "toggleLanguage": "Change language"
+    "toggleLanguage": "Change language",
+    "primaryNavigation": "Primary navigation"
   },
   "premium": {
     "title": "Premium",

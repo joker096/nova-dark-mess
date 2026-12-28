@@ -361,7 +361,8 @@
     "folderTab": "フォルダー{{name}}",
     "settingsItem": "設定: {{name}}",
     "toggleTheme": "テーマの切り替え",
-    "toggleLanguage": "言語を変更する"
+    "toggleLanguage": "言語を変更する",
+    "primaryNavigation": "メインナビゲーション"
   },
   "designTokens": {
     "title": "デザイントークンとコンポーネントの仕様",

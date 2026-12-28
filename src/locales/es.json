@@ -446,7 +446,8 @@
     "folderTab": "Carpeta {{name}}",
     "settingsItem": "Ajuste: {{name}}",
     "toggleTheme": "Cambiar tema",
-    "toggleLanguage": "Cambiar idioma"
+    "toggleLanguage": "Cambiar idioma",
+    "primaryNavigation": "Navegación principal"
   },
   "designTokens": {
     "title": "Design Tokens y especificaciones",

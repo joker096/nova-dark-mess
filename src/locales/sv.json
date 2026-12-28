@@ -361,7 +361,8 @@
     "folderTab": "Mapp {{name}}",
     "settingsItem": "Inställning: {{name}}",
     "toggleTheme": "Växla tema",
-    "toggleLanguage": "Byt språk"
+    "toggleLanguage": "Byt språk",
+    "primaryNavigation": "Huvudnavigering"
   },
   "designTokens": {
     "title": "Designtokens och komponentspecifikationer",

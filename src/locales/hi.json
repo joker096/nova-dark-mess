@@ -361,7 +361,8 @@
     "folderTab": "फ़ोल्डर {{name}}",
     "settingsItem": "सेटिंग: {{name}}",
     "toggleTheme": "थीम टॉगल करें",
-    "toggleLanguage": "भाषा बदलें"
+    "toggleLanguage": "भाषा बदलें",
+    "primaryNavigation": "मुख्य नेविगेशन"
   },
   "designTokens": {
     "title": "डिज़ाइन टोकन और घटक विशिष्टताएँ",

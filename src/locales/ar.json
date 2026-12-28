@@ -449,7 +449,8 @@
     "folderTab": "مجلد {{name}}",
     "settingsItem": "إعداد: {{name}}",
     "toggleTheme": "تبديل السمة",
-    "toggleLanguage": "تغيير اللغة"
+    "toggleLanguage": "تغيير اللغة",
+    "primaryNavigation": "التنقل الرئيسي"
   },
   "designTokens": {
     "title": "رموز التصميم ومواصفات المكونات",

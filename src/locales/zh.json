@@ -361,7 +361,8 @@
     "folderTab": "文件夹{{name}}",
     "settingsItem": "设置：{{name}}",
     "toggleTheme": "切换主题",
-    "toggleLanguage": "更改语言"
+    "toggleLanguage": "更改语言",
+    "primaryNavigation": "主导航"
   },
   "designTokens": {
     "title": "设计令牌和组件规格",

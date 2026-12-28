@@ -678,7 +678,8 @@
     "folderTab": "Папка {{name}}",
     "settingsItem": "Налаштування: {{name}}",
     "toggleTheme": "Перемкнути тему",
-    "toggleLanguage": "Змiнити мову"
+    "toggleLanguage": "Змiнити мову",
+    "primaryNavigation": "Основна навігація"
   },
   "designTokens": {
     "title": "Дизайн-токени та специфікації",

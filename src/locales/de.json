@@ -445,7 +445,8 @@
     "folderTab": "Ordner {{name}}",
     "settingsItem": "Einstellung: {{name}}",
     "toggleTheme": "Design wechseln",
-    "toggleLanguage": "Sprache ändern"
+    "toggleLanguage": "Sprache ändern",
+    "primaryNavigation": "Hauptnavigation"
   },
   "designTokens": {
     "title": "Design-Tokens & Komponentenspezifikationen",

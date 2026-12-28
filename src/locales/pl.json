@@ -361,7 +361,8 @@
     "folderTab": "Folder {{name}}",
     "settingsItem": "Ustawienie: {{name}}",
     "toggleTheme": "Przełącz motyw",
-    "toggleLanguage": "Zmień język"
+    "toggleLanguage": "Zmień język",
+    "primaryNavigation": "Nawigacja główna"
   },
   "designTokens": {
     "title": "Tokeny projektowe i specyfikacje komponentów",

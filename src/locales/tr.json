@@ -445,7 +445,8 @@
     "folderTab": "Klasör {{name}}",
     "settingsItem": "Ayar: {{name}}",
     "toggleTheme": "Temayı değiştir",
-    "toggleLanguage": "Dili değiştir"
+    "toggleLanguage": "Dili değiştir",
+    "primaryNavigation": "Ana gezinme"
   },
   "designTokens": {
     "title": "Tasarım tokenları ve bileşen spesifikasyonları",

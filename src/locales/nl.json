@@ -361,7 +361,8 @@
     "folderTab": "Map {{name}}",
     "settingsItem": "Instelling: {{name}}",
     "toggleTheme": "Schakel van thema",
-    "toggleLanguage": "Taal wijzigen"
+    "toggleLanguage": "Taal wijzigen",
+    "primaryNavigation": "Hoofdnavigatie"
   },
   "designTokens": {
     "title": "Ontwerptokens en componentspecificaties",

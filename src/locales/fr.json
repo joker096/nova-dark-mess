@@ -361,7 +361,8 @@
     "folderTab": "Dossier {{name}}",
     "settingsItem": "Paramètre : {{name}}",
     "toggleTheme": "Changer de thème",
-    "toggleLanguage": "Changer de langue"
+    "toggleLanguage": "Changer de langue",
+    "primaryNavigation": "Navigation principale"
   },
   "designTokens": {
     "title": "Jetons de conception et spécifications des composants",

@@ -445,7 +445,8 @@
     "folderTab": "Thư mục {{name}}",
     "settingsItem": "Cài đặt: {{name}}",
     "toggleTheme": "Đổi chủ đề",
-    "toggleLanguage": "Đổi ngôn ngữ"
+    "toggleLanguage": "Đổi ngôn ngữ",
+    "primaryNavigation": "Điều hướng chính"
   },
   "designTokens": {
     "title": "Design Tokens & Đặc tả thành phần",

@@ -361,7 +361,8 @@
     "folderTab": "Cartella {{name}}",
     "settingsItem": "Impostazione: {{name}}",
     "toggleTheme": "Cambia tema",
-    "toggleLanguage": "Cambia lingua"
+    "toggleLanguage": "Cambia lingua",
+    "primaryNavigation": "Navigazione principale"
   },
   "designTokens": {
     "title": "Token di progettazione e specifiche dei componenti",

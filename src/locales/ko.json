@@ -361,7 +361,8 @@
     "folderTab": "폴더 {{name}}",
     "settingsItem": "설정: {{name}}",
     "toggleTheme": "테마 전환",
-    "toggleLanguage": "언어 변경"
+    "toggleLanguage": "언어 변경",
+    "primaryNavigation": "기본 탐색"
   },
   "designTokens": {
     "title": "디자인 토큰 및 구성 요소 사양",

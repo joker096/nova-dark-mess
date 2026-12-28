@@ -361,7 +361,8 @@
     "folderTab": "Pasta {{name}}",
     "settingsItem": "Configuração: {{name}}",
     "toggleTheme": "Alternar tema",
-    "toggleLanguage": "Alterar idioma"
+    "toggleLanguage": "Alterar idioma",
+    "primaryNavigation": "Navegação principal"
   },
   "designTokens": {
     "title": "Tokens de design e especificações de componentes",

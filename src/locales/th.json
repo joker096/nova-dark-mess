@@ -445,7 +445,8 @@
     "folderTab": "โฟลเดอร์ {{name}}",
     "settingsItem": "การตั้งค่า: {{name}}",
     "toggleTheme": "สลับธีม",
-    "toggleLanguage": "เปลี่ยนภาษา"
+    "toggleLanguage": "เปลี่ยนภาษา",
+    "primaryNavigation": "การนำทางหลัก"
   },
   "designTokens": {
     "title": "Design Tokens และสเปกคอมโพเนนต์",

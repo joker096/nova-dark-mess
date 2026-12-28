@@ -445,7 +445,8 @@
     "folderTab": "Map {{name}}",
     "settingsItem": "Pengaturan: {{name}}",
     "toggleTheme": "Ganti tema",
-    "toggleLanguage": "Ganti bahasa"
+    "toggleLanguage": "Ganti bahasa",
+    "primaryNavigation": "Navigasi utama"
   },
   "designTokens": {
     "title": "Design Tokens & Spesifikasi komponen",
