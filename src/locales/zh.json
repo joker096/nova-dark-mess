@@ -1147,6 +1147,7 @@
   },
   "stickers": {
     "title": "贴纸",
+    "tabs": "贴纸选择器分区",
     "gifs": "动图",
     "tapToInsert": "点击表情符号即可插入：",
     "searchGifs": "搜索 GIF...",
