@@ -7521,31 +7521,18 @@ html[data-theme='light'] .nova-chat-header [data-search-mode='active'] input[dat
   .nova-chat-list-screen .nova-primary-nav button { transition: none !important; }
 }
 
-/* At 320dp the composer needs slightly tighter gutters so its placeholder
-   remains fully readable alongside all four 44px primary controls. */
+
+
+
+/* Narrow phones: keep the composer placeholder readable without shrinking any 44px action. */
 @media (max-width: 360px) {
-  .nova-chat-composer {
-    padding-left: 8px !important;
-    padding-right: 8px !important;
-  }
-  [data-testid="chat-composer-row"] {
-    gap: 4px !important;
-  }
-}
-
-
-
-/* Narrow phones: reclaim horizontal space for the composer text field without shrinking any 44px action. */
-@media (max-width: 359px) {
   .nova-chat-composer {
     padding-left: 6px !important;
     padding-right: 6px !important;
   }
-
   [data-testid="chat-composer-row"] {
     gap: 4px !important;
   }
-
   [data-testid="chat-composer-row"] > .nova-chat-input {
     min-width: 0;
     padding-left: 10px !important;
