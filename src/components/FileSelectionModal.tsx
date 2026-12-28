@@ -469,10 +469,13 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
               {SIMULATED_IMAGES.map((img) => {
                 const isSelected = selectedImageIds.includes(img.id);
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={img.id}
+                    data-testid={`file-image-option-${img.id}`}
                     onClick={() => toggleImageSelect(img.id)}
-                    className={`group relative rounded-[14px] overflow-hidden aspect-[4/3] border cursor-pointer transition-colors duration-150 motion-reduce:transition-none select-none ${
+                    aria-pressed={isSelected}
+                    className={`group relative block w-full rounded-[14px] overflow-hidden aspect-[4/3] border cursor-pointer transition-colors duration-150 motion-reduce:transition-none select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] ${
                       isSelected
                         ? 'border-[var(--nova-accent-color)] ring-2 ring-[var(--nova-accent-color)] shadow-lg shadow-[var(--nova-accent-color)]/30 scale-[0.98]'
                         : 'border-[var(--fixed-white-10)] hover:border-[var(--fixed-white-30)]'
@@ -480,7 +483,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                   >
                     <LazyMedia
                       src={getThumbnailUrl(img.url)}
-                      alt={img.title}
+                      alt=""
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200 motion-reduce:transition-none"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-2.5 flex flex-col justify-between">
@@ -505,7 +508,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                         </p>
                       </div>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -514,10 +517,13 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
               {SIMULATED_DOCS.map((doc) => {
                 const isSelected = selectedDocId === doc.id;
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={doc.id}
+                    data-testid={`file-document-option-${doc.id}`}
                     onClick={() => handleSelectDoc(doc.id)}
-                    className={`flex items-center justify-between p-3 rounded-[10px] border transition-colors duration-150 motion-reduce:transition-none cursor-pointer select-none ${
+                    aria-pressed={isSelected}
+                    className={`flex w-full items-center justify-between p-3 rounded-[10px] border text-left transition-colors duration-150 motion-reduce:transition-none cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] ${
                       isSelected
                         ? 'bg-[#221820] border-[var(--nova-accent-color)] ring-1 ring-[var(--nova-accent-color)]/60 shadow-md shadow-[var(--nova-accent-color)]/15'
                         : 'bg-[#181926]/90 hover:bg-[#1f2132] border-[var(--fixed-white-5)]'
@@ -549,7 +555,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                     >
                       <Check className="w-3 h-3 stroke-[3]" />
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
