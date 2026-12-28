@@ -57,10 +57,10 @@ export const NovaSegmentedTabs = forwardRef<HTMLDivElement, NovaSegmentedTabsPro
         disabled={tab.disabled}
         className={`flex items-center justify-center gap-1.5 px-3 py-2.5 text-[15px] font-medium transition-all duration-200 ${
           variant === 'underline'
-            ? activeTab === tab.key
+            ? rovingIndex === index
               ? 'text-[var(--c-primary)]'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            : activeTab === tab.key
+            : rovingIndex === index
               ? 'bg-[var(--c-primary)] text-[var(--c-on-primary)] shadow-sm'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-field)]'
         } ${tab.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} ${
@@ -71,10 +71,10 @@ export const NovaSegmentedTabs = forwardRef<HTMLDivElement, NovaSegmentedTabsPro
         {tab.count !== undefined && (
           <span className={`text-[12px] font-semibold rounded-full px-1.5 py-0.2 ${
             variant === 'underline'
-              ? activeTab === tab.key
+              ? rovingIndex === index
                 ? 'bg-[var(--c-primary)] text-[var(--c-on-primary)]'
                 : 'bg-[var(--bg-field)] text-[var(--text-secondary)]'
-              : activeTab === tab.key
+              : rovingIndex === index
                 ? 'bg-[var(--c-on-primary)]/20 text-[var(--c-on-primary)]'
                 : 'bg-[var(--bg-field)] text-[var(--text-secondary)]'
           }`}>
@@ -94,9 +94,10 @@ export const NovaSegmentedTabs = forwardRef<HTMLDivElement, NovaSegmentedTabsPro
         style={style}
         {...props}
       >
-        {variant === 'underline' && (
+        {variant === 'underline' && tabs.length > 0 && rovingIndex >= 0 && (
           <div className="relative h-0.5 w-full overflow-hidden">
             <div
+              data-testid="segmented-tabs-indicator"
               className="absolute bottom-0 h-[3px] bg-[var(--c-primary)] rounded-full transition-transform duration-200"
               style={{
                 transform: `translateX(${Math.max(rovingIndex, 0) * (100 / tabs.length)}%)`,
