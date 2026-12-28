@@ -44,6 +44,9 @@ describe('ChatMoreMenu modal transitions', () => {
     const menu = screen.getByRole('menu');
     expect(menu).toHaveClass('nova-chat-more-menu', 'rounded-[12px]');
     expect(menu).not.toHaveClass('backdrop-blur-xl', 'slide-in-from-top-1');
+    const menuItems = screen.getAllByRole('menuitem');
+    expect(menuItems.length).toBeGreaterThan(0);
+    expect(menuItems.every((item) => item.className.includes('min-h-11'))).toBe(true);
     expect(menu).toHaveAttribute('aria-label', 'chat.chatActions');
   });
 
