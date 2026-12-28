@@ -68,7 +68,7 @@ This is a code-owned inventory of the shared UI primitives in `src/lib/ui/`. It 
 
 **Behavior:** Enter sends non-empty text unless an IME composition is active; Shift+Enter inserts a line break. Textarea height is capped at `44 × maxLines`. Attachment, emoji, send and reply/edit-cancel controls use 44 px hit areas. The forwarded ref exposes `focus()` and `blur()`.
 
-**Localization note:** the component still contains several built-in English action strings (for example, Attach, Emoji and Send). Callers should pass localized text where the API permits; the remaining strings are a tracked component-level localization gap and should be replaced before adding more uses.
+**Localization:** action labels, reply/edit context, cancel actions and the default placeholder use the shared i18n keys. A caller-supplied `placeholder` still overrides the localized default.
 
 ### `NovaModal`
 
