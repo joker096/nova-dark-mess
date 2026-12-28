@@ -486,8 +486,8 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                       alt=""
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200 motion-reduce:transition-none"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-2.5 flex flex-col justify-between">
-                      <div className="flex items-center justify-end">
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-2.5 flex flex-col justify-between">
+                      <span className="flex items-center justify-end">
                         <div
                           className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none ${
                             isSelected
@@ -497,17 +497,17 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                         >
                           <Check className="w-3 h-3 stroke-[3]" />
                         </div>
-                      </div>
+                      </span>
 
-                      <div>
-                        <p className="text-[11px] font-semibold text-[var(--fixed-white-100)] truncate leading-tight">
+                      <span className="flex flex-col">
+                        <span className="text-[11px] font-semibold text-[var(--fixed-white-100)] truncate leading-tight">
                           {img.title}
-                        </p>
-                        <p className="text-[9.5px] text-[var(--fixed-white-70)] font-mono mt-0.5">
+                        </span>
+                        <span className="text-[9.5px] text-[var(--fixed-white-70)] font-mono mt-0.5">
                           {img.size} • {img.dimensions}
-                        </p>
-                      </div>
-                    </div>
+                        </span>
+                      </span>
+                    </span>
                   </button>
                 );
               })}
@@ -529,24 +529,24 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                         : 'bg-[#181926]/90 hover:bg-[#1f2132] border-[var(--fixed-white-5)]'
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0 pr-2">
-                      <div className="w-10 h-10 rounded-xl bg-[var(--fixed-white-5)] border border-[var(--fixed-white-10)] flex items-center justify-center shrink-0">
+                    <span className="flex items-center gap-3 min-w-0 pr-2">
+                      <span className="w-10 h-10 rounded-xl bg-[var(--fixed-white-5)] border border-[var(--fixed-white-10)] flex items-center justify-center shrink-0">
                         <FileText className="w-5 h-5 text-[var(--nova-accent-color)]" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <p className="text-xs font-semibold text-[var(--fixed-white-100)] truncate">
+                      </span>
+                      <span className="flex min-w-0 flex-col">
+                        <span className="flex items-center gap-2">
+                          <span className="text-xs font-semibold text-[var(--fixed-white-100)] truncate">
                             {doc.name}
-                          </p>
+                          </span>
                           {getDocTypeBadge(doc.type)}
-                        </div>
-                        <p className="text-[10.5px] text-[#868b98] mt-0.5">
+                        </span>
+                        <span className="text-[10.5px] text-[#868b98] mt-0.5">
                           {doc.size} • Modified {doc.date}
-                        </p>
-                      </div>
-                    </div>
+                        </span>
+                      </span>
+                    </span>
 
-                    <div
+                    <span
                       className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-all ${
                         isSelected
                           ? 'bg-[var(--nova-accent-color)] border-[var(--nova-accent-color)] text-[var(--fixed-white-100)] scale-105'
@@ -554,7 +554,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                       }`}
                     >
                       <Check className="w-3 h-3 stroke-[3]" />
-                    </div>
+                    </span>
                   </button>
                 );
               })}
