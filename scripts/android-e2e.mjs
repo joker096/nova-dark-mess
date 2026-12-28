@@ -2251,7 +2251,9 @@ async function main() {
       await clickTestId('profile-back-button');
       await waitForVisibleTestId('chats-screen', 'Chats screen after Profile accessibility audit', 10000);
       await clickTestId('primary-nav-channels');
-      await waitForVisibleTestId('channel-screen', 'Channels screen at Android system fontScale 130%', 20000);
+      await waitForVisibleTestId('channels-screen', 'Channels list at Android system fontScale 130%', 20000);
+      await clickTestId('channel-list-item-kyiv-channel');
+      await waitForVisibleTestId('channel-screen', 'Selected channel feed at Android system fontScale 130%', 20000);
       const channelScaleAudit = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
