@@ -63,6 +63,12 @@ export function MessageReactionActions({
   }, [message.id, returnFocusTo]);
 
   const handlePanelKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      onDismiss();
+      return;
+    }
     if (event.key !== 'Tab') return;
     const panel = panelRef.current;
     if (!panel) return;
