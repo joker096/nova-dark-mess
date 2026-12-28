@@ -645,7 +645,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               <button
                 onClick={() => setIsSearchOpen(true)}
                 data-testid="chat-search-open"
-                className="max-sm:hidden h-11 w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#881337)]/20 border border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#881337)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#881337)] flex items-center justify-center transition cursor-pointer active:scale-95"
+                className="h-11 w-11 min-h-11 min-w-11 shrink-0 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#881337)]/20 border border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#881337)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#881337)] flex items-center justify-center transition cursor-pointer active:scale-95"
                 title={t('common.search')}
                 aria-label={t('common.search')}
               >
