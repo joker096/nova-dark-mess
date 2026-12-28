@@ -48,6 +48,7 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
   useEffect(() => {
     if (!isOpen) return;
     updatePosition();
+    menuRef.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
 
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
@@ -87,8 +88,9 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
+        aria-controls="language-switcher-menu"
         data-testid="language-switcher-trigger"
-        className={`flex min-h-11 items-center gap-2 rounded-lg border border-[var(--nova-field-border)] bg-[var(--nova-field-bg)] text-[var(--nova-text-primary)] transition-colors duration-150 hover:bg-[var(--nova-surface-hover)] cursor-pointer ${
+        className={`flex min-h-11 items-center gap-2 rounded-lg border border-[var(--nova-field-border)] bg-[var(--nova-field-bg)] text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--nova-surface-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-surface)] ${
           compact ? 'px-2.5 py-1.5 text-xs' : 'px-3.5 py-2 text-sm'
         }`}
         title={t('settings.language')}
@@ -102,9 +104,19 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
         createPortal(
           <div
             ref={menuRef}
+            id="language-switcher-menu"
+            role="group"
+            aria-label={t('settings.language')}
             data-testid="language-switcher-menu"
+            onKeyDown={(event) => {
+              if (event.key !== 'Escape') return;
+              event.preventDefault();
+              event.stopPropagation();
+              setIsOpen(false);
+              triggerRef.current?.focus({ preventScroll: true });
+            }}
             style={menuStyle}
-            className="z-[120] flex flex-col overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] rounded-lg bg-[var(--nova-surface)] border border-[var(--nova-border)] shadow-xl py-1.5 animate-in fade-in zoom-in-95 duration-150"
+            className="z-[120] flex flex-col overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] rounded-lg bg-[var(--nova-surface)] border border-[var(--nova-border)] shadow-xl py-1.5 animate-in fade-in zoom-in-95 duration-150 motion-reduce:animate-none"
           >
             <div className="sticky top-0 shrink-0 bg-[var(--nova-surface-elevated)] px-3 py-2 text-[11px] font-semibold text-[var(--nova-text-muted)] uppercase tracking-wider border-b border-[var(--nova-border)] flex items-center gap-1.5">
               <Globe className="w-3 h-3 text-[var(--nova-accent-bright)]" />
@@ -119,8 +131,9 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
                 onClick={() => {
                   changeLanguage(lang.code as Language);
                   setIsOpen(false);
+                  triggerRef.current?.focus({ preventScroll: true });
                 }}
-                className={`min-h-11 w-full shrink-0 text-left px-3.5 py-2.5 text-sm flex items-center justify-between hover:bg-[var(--nova-surface-hover)] transition-colors cursor-pointer ${
+                className={`min-h-11 w-full shrink-0 text-left px-3.5 py-2.5 text-sm flex items-center justify-between hover:bg-[var(--nova-surface-hover)] transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-inset ${
                   language === lang.code
                     ? 'text-[var(--nova-accent-bright)] font-semibold bg-[var(--nova-accent-soft)]'
                     : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'

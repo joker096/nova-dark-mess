@@ -5,11 +5,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
+const mocks = vi.hoisted(() => ({ changeLanguage: vi.fn() }));
+
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
     t: (key: string) => key,
     language: 'en',
-    changeLanguage: vi.fn(),
+    changeLanguage: mocks.changeLanguage,
     languages: [
       { code: 'en', name: 'English', nativeName: 'English', flag: '🇬🇧' },
       { code: 'ru', name: 'Russian', nativeName: 'Русский', flag: '🇷🇺' },
@@ -37,6 +39,9 @@ describe('LanguageSwitcher visual snapshot', () => {
     render(<LanguageSwitcher />);
     const btn = screen.getByTitle('settings.language');
     expect(btn).toHaveAttribute('data-testid', 'language-switcher-trigger');
+    expect(btn).toHaveAttribute('aria-controls', 'language-switcher-menu');
+    expect(btn.className).toContain('focus-visible:ring-2');
+    expect(btn.className).toContain('motion-reduce:transition-none');
     expect(btn.className).toContain('min-h-11');
     expect(btn.className).toContain('rounded-lg');
     expect(btn.className).toContain('border');
@@ -63,6 +68,10 @@ describe('LanguageSwitcher visual snapshot', () => {
     fireEvent.click(btn);
     const dropdown = findByClass(document, 'bg-[var(--nova-surface)]')!;
     expect(dropdown).toHaveAttribute('data-testid', 'language-switcher-menu');
+    expect(dropdown).toHaveAttribute('role', 'group');
+    expect(screen.getByRole('group', { name: 'settings.language' })).toBe(dropdown);
+    expect(dropdown).toHaveAttribute('id', 'language-switcher-menu');
+    expect(dropdown.className).toContain('motion-reduce:animate-none');
     const options = Array.from(dropdown.querySelectorAll('button[data-testid^="language-option-"]'));
     expect(options.map((option) => option.getAttribute('data-testid'))).toEqual([
       'language-option-en',
@@ -72,6 +81,8 @@ describe('LanguageSwitcher visual snapshot', () => {
     options.forEach((option) => {
       expect(option.className).toContain('min-h-11');
       expect(option).toHaveAttribute('aria-pressed');
+      expect(option.className).toContain('focus-visible:ring-2');
+      expect(option.className).toContain('motion-reduce:transition-none');
     });
     expect(dropdown.className).toContain('shadow-xl');
     expect(dropdown.className).toContain('border-[var(--nova-border)]');
@@ -93,6 +104,34 @@ describe('LanguageSwitcher visual snapshot', () => {
     expect(dropdown.textContent).toContain('English');
     expect(dropdown.textContent).toContain('Русский');
     expect(dropdown.textContent).toContain('Українська');
+  });
+
+  it('moves focus into the open list and restores it after Escape', () => {
+    render(<LanguageSwitcher />);
+    const trigger = screen.getByTestId('language-switcher-trigger');
+
+    fireEvent.click(trigger);
+    const selectedOption = screen.getByTestId('language-option-en');
+    expect(selectedOption).toHaveFocus();
+
+    fireEvent.keyDown(selectedOption, { key: 'Escape' });
+    expect(screen.queryByTestId('language-switcher-menu')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  it('changes language and restores focus after selecting an option', () => {
+    render(<LanguageSwitcher />);
+    const trigger = screen.getByTestId('language-switcher-trigger');
+
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(trigger).toHaveAttribute('aria-controls', 'language-switcher-menu');
+    fireEvent.click(screen.getByTestId('language-option-ru'));
+
+    expect(mocks.changeLanguage).toHaveBeenCalledWith('ru');
+    expect(screen.queryByTestId('language-switcher-menu')).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).toHaveFocus();
   });
 
   it('marks active language with accent color and check', () => {
