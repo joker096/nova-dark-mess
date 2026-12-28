@@ -83,7 +83,7 @@ describe('P2PManager prekey bundle freshness', () => {
     const rotated = await bobManager.rotateSignedPreKey();
     expect(rotated.signedPreKey.keyId).not.toBe(initialBundle.signedPreKey.keyId);
 
-    expect(await aliceManager.rekeySession(bob.fingerprint)).toBe(true);
+    await waitForRekeyAfterDeliveryAck(aliceManager, bob.fingerprint);
     expect(bus.sent.some((message) => message.type === 'prekey_request')).toBe(true);
 
     await aliceManager.sendMessage(bob.fingerprint, 'after rotation');
