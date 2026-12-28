@@ -10,6 +10,7 @@ import {
   MoreHorizontal,
   Pin,
   Reply,
+  X,
 } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import type { ChatMessage } from '../../types/messenger';
@@ -315,6 +316,18 @@ export function MessageReactionActions({
             aria-label={translate('chat.messageActions.forward')}
           >
             <Forward className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        <div className="flex w-full justify-end">
+          <button
+            type="button"
+            onClick={onDismiss}
+            aria-label={translate('common.close')}
+            title={translate('common.close')}
+            className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-secondary)] transition-colors hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] motion-reduce:transition-none"
+          >
+            <X className="h-4 w-4" />
           </button>
         </div>
       </motion.div>
