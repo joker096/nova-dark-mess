@@ -282,7 +282,12 @@ describe('ProfileScreen - quick actions', () => {
     const onOpenChat = vi.fn();
     renderProfile('katie', { onOpenChat });
     const message = screen.getByRole('button', { name: 'profile.message' });
+    const quickActions = screen.getByTestId('profile-quick-actions');
+    expect(quickActions.className).toContain('grid-cols-2');
+    expect(quickActions.className).toContain('min-[420px]:grid-cols-4');
+    expect(message.className).toContain('min-w-0');
     expect(message.className).toContain('min-h-[76px]');
+    expect(within(message).getByText('profile.message').className).toContain('break-words');
     fireEvent.click(message);
     expect(onOpenChat).toHaveBeenCalledTimes(1);
   });
