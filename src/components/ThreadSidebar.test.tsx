@@ -139,6 +139,10 @@ describe('ThreadSidebar keyboard accessibility', () => {
 
     const sidebar = screen.getByRole('complementary');
     expect(sidebar.className).toContain('w-full max-w-[360px] md:w-[360px]');
+
+    const messageCard = screen.getByRole('button', { name: /The project is ready/ });
+    expect(messageCard.className).toContain('rounded-[14px]');
+    expect(messageCard.className).not.toContain('rounded-[22px]');
   });
 
   it('does not activate a message for unrelated keys', () => {
