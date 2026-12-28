@@ -62,15 +62,19 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
               {pinnedMessages.length > 1 && (
                 <>
                   <button
+                    type="button"
                     onClick={handlePrevPin}
-                    className="w-6 h-6 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition cursor-pointer"
+                    aria-label={t('common.previous')}
+                    className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
                     title={t('common.previous')}
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
                   <button
+                    type="button"
                     onClick={handleNextPin}
-                    className="w-6 h-6 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition cursor-pointer"
+                    aria-label={t('common.next')}
+                    className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
                     title={t('common.next')}
                   >
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -78,8 +82,10 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
                 </>
               )}
               <button
+                type="button"
                 onClick={() => setIsPinnedCarouselOpen(false)}
-                className="w-6 h-6 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition cursor-pointer ml-1"
+                aria-label={t('common.close')}
+                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition cursor-pointer ml-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
                 title={t('common.close')}
               >
                 <X className="w-3.5 h-3.5" />
@@ -89,12 +95,15 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
 
           {/* Current Pinned Message Card */}
           {currentPinnedMsg ? (
-            <div
-              onClick={() => handleJumpToMessage(currentPinnedMsg.id)}
-              className="mt-2 p-2 rounded-xl bg-[#1b1c28]/90 hover:bg-[#202232] border border-[var(--fixed-white-5)] transition cursor-pointer group flex items-start justify-between gap-2.5 active:scale-[0.99]"
-              title={t('chat.replyingTo')}
-            >
-              <div className="flex items-start gap-2.5 min-w-0 flex-1">
+            <div className="mt-2 p-2 rounded-xl bg-[#1b1c28]/90 hover:bg-[#202232] border border-[var(--fixed-white-5)] transition group flex items-start justify-between gap-2.5">
+              <button
+                type="button"
+                data-testid="pinned-message-jump"
+                onClick={() => handleJumpToMessage(currentPinnedMsg.id)}
+                aria-label={`${t('chat.replyingTo')}: ${currentPinnedMsg.text || t('chat.photoAttachment')}`}
+                className="min-h-11 min-w-0 flex flex-1 items-start gap-2.5 rounded-lg text-left cursor-pointer active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
+                title={t('chat.replyingTo')}
+              >
                 {currentPinnedMsg.images && currentPinnedMsg.images.length > 0 ? (
                   <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 border border-[var(--fixed-white-10)]">
                     <LazyMedia
@@ -134,12 +143,15 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
                       : currentPinnedMsg.text || t('chat.photoAttachment')}
                   </p>
                 </div>
-              </div>
+              </button>
 
               <div className="flex items-center gap-1 shrink-0 self-center">
                 <button
+                  type="button"
+                  data-testid="pinned-message-unpin"
                   onClick={(e) => handleUnpinMessage(currentPinnedMsg.id, e)}
-                  className="p-1 rounded-md text-[var(--fixed-white-40)] hover:text-red-400 hover:bg-[var(--fixed-white-5)] transition cursor-pointer"
+                  aria-label={t('common.unpin')}
+                  className="h-11 w-11 min-h-11 min-w-11 flex items-center justify-center rounded-md text-[var(--fixed-white-40)] hover:text-red-400 hover:bg-[var(--fixed-white-5)] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
                   title={t('common.unpin')}
                 >
                   <PinOff className="w-3.5 h-3.5" />
@@ -160,16 +172,24 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
             <div className="flex items-center justify-center gap-1.5 mt-2">
               {pinnedMessages.map((_, idx) => (
                 <button
+                  type="button"
                   key={idx}
+                  data-testid={`pinned-message-page-${idx}`}
                   onClick={() => setCurrentPinIndex(idx)}
-                  className={`transition-all duration-200 cursor-pointer ${
-                    idx === currentPinIndex
-                      ? 'w-4 h-1 rounded-full bg-[var(--nova-accent-color,#881337)]'
-                      : 'w-1.5 h-1 rounded-full bg-[var(--fixed-white-20)] hover:bg-[var(--fixed-white-40)]'
-                  }`}
+                  aria-pressed={idx === currentPinIndex}
+                  className="h-11 w-11 min-h-11 min-w-11 inline-flex items-center justify-center rounded-full transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
                   title={`Go to pinned message ${idx + 1}`}
                   aria-label={`Go to pinned message ${idx + 1}`}
-                />
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`transition-all duration-200 ${
+                      idx === currentPinIndex
+                        ? 'w-4 h-1 rounded-full bg-[var(--nova-accent-color,#881337)]'
+                        : 'w-1.5 h-1 rounded-full bg-[var(--fixed-white-20)]'
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           )}
