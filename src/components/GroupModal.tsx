@@ -337,7 +337,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
           </button>
           <button
             onClick={() => setActiveTab('members')}
-            className={`nova-group-tab inline-flex min-h-11 items-center px-3 py-2 text-sm font-medium border-b-2 transition-colors duration-150 motion-reduce:transition-none ${
+            className={`nova-group-tab inline-flex min-h-11 min-w-0 flex-1 items-center justify-center px-2 sm:px-3 py-2 text-center text-xs sm:text-sm font-medium border-b-2 transition-colors duration-150 motion-reduce:transition-none ${
               activeTab === 'members'
                 ? 'border-[var(--nova-accent-color)] text-[var(--nova-accent-color)]'
                 : 'border-transparent text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -348,7 +348,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
           </button>
           <button
             onClick={() => setActiveTab('manage')}
-            className={`nova-group-tab inline-flex min-h-11 items-center px-3 py-2 text-sm font-medium border-b-2 transition-colors duration-150 motion-reduce:transition-none ${
+            className={`nova-group-tab inline-flex min-h-11 min-w-0 flex-1 items-center justify-center px-2 sm:px-3 py-2 text-center text-xs sm:text-sm font-medium border-b-2 transition-colors duration-150 motion-reduce:transition-none ${
               activeTab === 'manage'
                 ? 'border-[var(--nova-accent-color)] text-[var(--nova-accent-color)]'
                 : 'border-transparent text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
