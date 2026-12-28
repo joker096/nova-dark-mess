@@ -5,7 +5,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ProfileEditScreen } from './ProfileEditScreen';
 
-vi.mock('../../../context/LanguageContext', () => ({
+vi.mock('../../context/LanguageContext', () => ({
   useLanguage: () => ({
     t: (key: string) => ({
       'common.back': 'Back',
