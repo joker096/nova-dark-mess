@@ -3063,7 +3063,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       <div
                         key={bot.manifest.id}
                         data-testid={`installed-bot-${bot.manifest.id}`}
-                        className="flex items-center justify-between px-2 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--fixed-white-2)]"
+                        className="flex flex-col items-stretch gap-2 px-2 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--fixed-white-2)] sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <div className="nova-bot-icon-tile w-8 h-8 rounded-xl bg-[var(--nova-overlay-weak)] flex items-center justify-center shrink-0">
@@ -3080,7 +3080,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             </p>
                           </div>
                         </div>
-                        <div className="flex items-center gap-1">
+                        <div data-testid={`bot-row-actions-${bot.manifest.id}`} className="flex min-w-0 flex-wrap items-center justify-end gap-1">
                           {pending.length > 0 ? (
                             <>
                               <button
