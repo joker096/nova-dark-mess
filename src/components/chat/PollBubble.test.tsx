@@ -63,7 +63,7 @@ describe('PollBubble touch targets and voting behavior', () => {
     const selected = screen.getByRole('button', { name: /Central station/ });
     expect(selected).toHaveAttribute('aria-pressed', 'true');
     expect(selected).toHaveClass('min-h-11');
-    const retract = screen.getByRole('button', { name: 'poll.retractVote' });
+    const retract = screen.getByRole('button', { name: 'Retract vote' });
     expect(retract).toHaveClass('min-h-11', 'min-w-11', 'focus-visible:ring-2');
     fireEvent.click(retract);
     expect(onRetractVote).toHaveBeenCalledWith('poll-1');
