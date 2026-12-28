@@ -172,7 +172,7 @@ describe('chat panels accessibility', () => {
         onTranslate={vi.fn()}
       />,
     );
-    expect(screen.getByRole('group', { name: 'chat.chatActions' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'chat.chatActions' })).toHaveAttribute('aria-modal', 'true');
     expect(screen.getByRole('button', { name: 'common.copy' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'chat.translate' })).toBeTruthy();
     await expectNoViolations();
@@ -462,7 +462,7 @@ describe('chat panels accessibility', () => {
     );
     await expectNoViolations();
   });
-  it('MessageReactionActions exposes an accessible reaction group and dismiss action', async () => {
+  it('MessageReactionActions exposes an accessible modal dialog, reaction actions and dismiss control', async () => {
     const onSelectReaction = vi.fn();
     const onDismiss = vi.fn();
     render(

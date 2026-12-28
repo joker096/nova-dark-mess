@@ -386,7 +386,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                     else reactionTriggerRefs.current.delete(msg.id);
                   }}
                   type="button"
-                  aria-label={t('chat.chatActions')}
+                  aria-label={`${t('chat.chatActions')} ${msg.time} ${msg.id.slice(-4)}`}
                   aria-haspopup="dialog"
                   aria-expanded={isPickerOpen}
                   aria-controls={`message-reaction-actions-${msg.id}`}
