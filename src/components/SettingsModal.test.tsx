@@ -137,6 +137,23 @@ describe('SettingsModal', () => {
     expect(compactActionCards.length).toBeGreaterThanOrEqual(5);
   });
 
+  it('keeps settings search clear and result actions at the 44px touch baseline', () => {
+    renderSettings();
+    const search = screen.getByTestId('settings-search');
+    fireEvent.change(search, { target: { value: 'language' } });
+
+    const result = screen.getByTestId('settings-search-result-settings-language');
+    expect(result.className).toContain('min-h-11');
+    expect(result.className).toContain('focus-visible:outline');
+
+    const clear = screen.getByRole('button', { name: 'common.clear' });
+    expect(clear.className).toContain('h-11');
+    expect(clear.className).toContain('w-11');
+    expect(clear.className).toContain('min-h-11');
+    expect(clear.className).toContain('min-w-11');
+    expect(clear.className).toContain('focus-visible:outline');
+  });
+
   it('keeps compact appearance and language controls at the standard touch height', () => {
     renderSettings();
     const themeButtons = Array.from(
