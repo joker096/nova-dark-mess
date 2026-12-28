@@ -229,3 +229,42 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+
+      # A separate arm64 build is needed for real Android phones. The emulator
+      # artifact above deliberately targets x86_64 and cannot be installed on
+      # most physical Android devices.
+      - name: Build Android debug APK (arm64)
+        if: always()
+        run: npx tauri android build --apk --debug --target aarch64
+
+      - name: Locate and verify physical-phone APK
+        if: always()
+        run: |
+          APK_PATH=$(find src-tauri/gen/android/app/build/outputs/apk -path '*arm64*debug*' -name '*.apk' | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            APK_PATH=$(find src-tauri/gen/android/app/build/outputs/apk -name 'app-*-debug.apk' -type f | while read -r candidate; do
+              if unzip -Z1 "$candidate" | grep -q '^lib/arm64-v8a/'; then
+                echo "$candidate"
+                break
+              fi
+            done)
+          fi
+          if [ -z "$APK_PATH" ]; then
+            echo "ARM64 debug APK not found." >&2
+            find src-tauri/gen/android/app/build/outputs/apk -type f >&2 || true
+            exit 1
+          fi
+          if ! unzip -Z1 "$APK_PATH" | grep -q '^lib/arm64-v8a/'; then
+            echo "Selected APK does not contain arm64-v8a native libraries: $APK_PATH" >&2
+            exit 1
+          fi
+          echo "ANDROID_PHONE_APK=$APK_PATH" >> "$GITHUB_ENV"
+          echo "Verified physical-phone APK: $APK_PATH"
+
+      - name: Upload physical-phone debug APK
+        if: always() && env.ANDROID_PHONE_APK != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-arm64-debug-apk
+          path: ${{ env.ANDROID_PHONE_APK }}
+          retention-days: 7
