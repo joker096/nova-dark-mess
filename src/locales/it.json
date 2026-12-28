@@ -944,6 +944,8 @@
     "sendNow": "Invia ora",
     "scheduledMessageSentNow": "Messaggio programmato inviato ora",
     "scheduledMessagesCancelled": "Messaggi programmati annullati",
+    "offlineDeliveryNotice": "Sei offline — i messaggi verranno inviati quando la connessione sarà ripristinata",
+    "scrollToLatest": "Vai ai messaggi più recenti",
     "searchSuggested": "Suggerimenti:",
     "searchNoWordsFound": "Nessuna parola trovata in questa chat",
     "searchNoMessagesMatch": "Nessun messaggio corrisponde a “{{query}}”.",
