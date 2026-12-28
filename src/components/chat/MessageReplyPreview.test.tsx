@@ -23,6 +23,33 @@ describe('MessageReplyPreview', () => {
     expect(onJump).toHaveBeenCalledWith('source-1');
   });
 
+  it('supports keyboard activation with a visible focus target', () => {
+    const onJump = vi.fn();
+    const onParentKeyDown = vi.fn();
+    render(
+      <div onKeyDown={onParentKeyDown}>
+        <MessageReplyPreview
+          reply={{ id: 'source-keyboard', senderName: 'Alex', text: 'Keyboard reply' }}
+          variant="incoming"
+          onJump={onJump}
+        />
+      </div>,
+    );
+
+    const preview = screen.getByRole('button', { name: 'Alex Keyboard reply' });
+    expect(preview).toHaveAttribute('tabindex', '0');
+    expect(preview.className).toContain('min-h-11');
+    expect(preview.className).toContain('focus-visible:ring-2');
+    preview.focus();
+    expect(preview).toHaveFocus();
+
+    fireEvent.keyDown(preview, { key: 'Enter' });
+    fireEvent.keyDown(preview, { key: ' ' });
+    expect(onJump).toHaveBeenNthCalledWith(1, 'source-keyboard');
+    expect(onJump).toHaveBeenNthCalledWith(2, 'source-keyboard');
+    expect(onParentKeyDown).not.toHaveBeenCalled();
+  });
+
   it('stops pointer and click events from reaching the message bubble', () => {
     const onJump = vi.fn();
     const onParentClick = vi.fn();
