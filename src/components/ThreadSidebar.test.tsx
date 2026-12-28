@@ -126,6 +126,21 @@ describe('ThreadSidebar keyboard accessibility', () => {
     expect(screen.getByText('Replying to Unknown...')).toBeInTheDocument();
   });
 
+  it('caps the thread sidebar at 360px while allowing narrow viewport width', () => {
+    renderWithLanguage(
+      <ThreadSidebar
+        threadRootId="root-1"
+        chatId="chat-1"
+        onClose={vi.fn()}
+        onScrollToMessage={vi.fn()}
+        profile={profile}
+      />,
+    );
+
+    const sidebar = screen.getByRole('complementary');
+    expect(sidebar.className).toContain('w-full max-w-[360px] md:w-[360px]');
+  });
+
   it('does not activate a message for unrelated keys', () => {
     const onScrollToMessage = vi.fn();
     renderWithLanguage(
