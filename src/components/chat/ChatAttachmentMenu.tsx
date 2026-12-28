@@ -25,8 +25,8 @@ interface ChatAttachmentMenuProps {
   onOpenGallery?: () => void;
 }
 
-const actionClassName = 'flex min-h-[76px] flex-col items-center justify-center gap-1 px-2 py-2 rounded-[10px] bg-[var(--bg-surface)]/90 hover:bg-[var(--accent-soft)] text-[var(--text-secondary)] hover:text-[var(--nova-accent-color)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer text-[11px] font-medium shrink-0 min-w-[56px] border border-[var(--border)] active:scale-[0.98]';
-const mediaThumbClassName = 'relative w-14 h-14 rounded-[8px] overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border)] shrink-0 active:scale-[0.98] transition-transform duration-150 motion-reduce:transition-none';
+const actionClassName = 'flex min-h-[76px] min-w-[56px] flex-col items-center justify-center gap-1 px-2 py-2 rounded-[10px] bg-[var(--bg-surface)]/90 hover:bg-[var(--accent-soft)] text-[var(--text-secondary)] hover:text-[var(--nova-accent-color)] transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] cursor-pointer text-[11px] font-medium shrink-0 border border-[var(--border)] active:scale-[0.98]';
+const mediaThumbClassName = 'relative h-14 w-14 min-h-14 min-w-14 rounded-[8px] overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border)] shrink-0 active:scale-[0.98] transition-transform duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]';
 
 export function ChatAttachmentMenu({
   isOpen,
@@ -75,7 +75,7 @@ export function ChatAttachmentMenu({
             <button
               type="button"
               onClick={onOpenGallery}
-              className="text-[11px] font-semibold text-[var(--nova-accent-color)] hover:underline"
+              className="min-h-11 min-w-11 inline-flex items-center justify-center px-2 rounded-lg text-[11px] font-semibold text-[var(--nova-accent-color)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
             >
               {t('chat.attachMenu.all', 'All')} →
             </button>
@@ -87,30 +87,31 @@ export function ChatAttachmentMenu({
       {recentImages.length > 0 && (
         <div className="flex gap-2 overflow-x-auto overscroll-x-contain no-scrollbar pb-1 px-1" role="list" aria-label={t('chat.attachMenu.recentMedia', 'Recent media')}>
           {recentImages.map((media) => (
-            <button
-              key={media.id}
-              type="button"
-              onClick={() => {
-                onAttach('photo');
-              }}
-              className={mediaThumbClassName}
-              aria-label={`${t('chat.attachMenu.recent')} ${media.date}`}
-              role="listitem"
-            >
-              <LazyMedia
-                src={media.thumbnail || media.url}
-                alt=""
-                className="w-full h-full object-cover"
-              />
-              {media.type === 'video' && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                  <svg className="w-6 h-6 text-[var(--fixed-white-100)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <polygon points="23 7 16 12 23 17 23 7" />
-                    <rect x="1" y="5" width="15" height="14" rx="2" />
-                  </svg>
-                </div>
-              )}
-            </button>
+            <div key={media.id} role="listitem" className="shrink-0">
+              <button
+                type="button"
+                data-testid={`attachment-recent-media-${media.id}`}
+                onClick={() => {
+                  onAttach('photo');
+                }}
+                className={mediaThumbClassName}
+                aria-label={`${t('chat.attachMenu.recent')} ${media.date}`}
+              >
+                <LazyMedia
+                  src={media.thumbnail || media.url}
+                  alt=""
+                  className="w-full h-full object-cover"
+                />
+                {media.type === 'video' && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                    <svg className="w-6 h-6 text-[var(--fixed-white-100)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <polygon points="23 7 16 12 23 17 23 7" />
+                      <rect x="1" y="5" width="15" height="14" rx="2" />
+                    </svg>
+                  </div>
+                )}
+              </button>
+            </div>
           ))}
         </div>
       )}
@@ -197,7 +198,7 @@ export function ChatAttachmentMenu({
       <button
         type="button"
         onClick={onClose}
-        className="min-h-11 min-w-11 self-end p-2 rounded-[8px] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors duration-150 motion-reduce:transition-none mt-1 shrink-0"
+        className="min-h-11 min-w-11 self-end inline-flex items-center justify-center p-2 rounded-[8px] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] mt-1 shrink-0"
         title={t('common.close', 'Close')}
         aria-label={t('common.close', 'Close')}
       >
