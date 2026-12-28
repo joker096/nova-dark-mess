@@ -46,11 +46,16 @@ describe('ChatEmojiQuickBar', () => {
     const emojiButton = screen.getByRole('button', { name: 'stickers.tapToInsert ❤️' });
     expect(emojiButton.className).toContain('h-11 w-11');
     expect(emojiButton.className).toContain('rounded-[8px]');
+    expect(emojiButton.className).toContain('focus-visible:ring-2');
+    expect(emojiButton.className).toContain('motion-reduce:active:scale-100');
 
     fireEvent.click(emojiButton);
     expect(onSelect).toHaveBeenCalledWith('❤️');
 
-    fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
+    const closeButton = screen.getByRole('button', { name: 'common.close' });
+    expect(closeButton.className).toContain('h-11 w-11');
+    expect(closeButton.className).toContain('focus-visible:ring-2');
+    fireEvent.click(closeButton);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
