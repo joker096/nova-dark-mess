@@ -3075,6 +3075,54 @@ async function main() {
       );
     }
 
+    // A responsive WebView re-mount can surface the replayable first-run guide
+    // again after native display/font-scale changes. It has already been tested
+    // for first-run display and replay above; clear any visible instance here so
+    // it cannot intercept the independent New Chat touch-path audit.
+    const resurfacedGuide = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const isVisible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        };
+        const dialogs = Array.from(document.querySelectorAll('[data-testid="getting-started-dialog"]')).filter(isVisible);
+        const pendingFlag = localStorage.getItem('nova_getting_started_pending_v1');
+        if (!dialogs.length) return { visible: false, pendingFlag };
+        const dialog = dialogs[0];
+        const skip = dialog.querySelector('[data-testid="getting-started-skip"]');
+        const snapshot = {
+          visible: true,
+          pendingFlag,
+          dialogText: (dialog.innerText || '').replace(/\\s+/g, ' ').slice(0, 180),
+          skipAvailable: skip instanceof HTMLButtonElement,
+        };
+        if (skip instanceof HTMLButtonElement) skip.click();
+        return snapshot;
+      })()`,
+    );
+    if (resurfacedGuide?.visible) {
+      log(`Getting Started guide resurfaced before New Chat after the responsive/font-scale sweep: ${JSON.stringify(resurfacedGuide)}`);
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `!Array.from(document.querySelectorAll('[data-testid="getting-started-dialog"]')).some((element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            const rect = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > 0;
+          })`,
+        ),
+        'resurfaced Getting Started guide dismissal before New Chat audit',
+        10000,
+      );
+    }
+
     // A brand-new account must be guided to start a conversation, not manage an empty folder.
     // The CDP touch path can occasionally drop a click immediately after a
     // focus-trapped dialog closes. Verify the UI transition, then retry once
