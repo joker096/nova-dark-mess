@@ -90,7 +90,7 @@ describe('ChatAttachmentMenu', () => {
     const list = screen.getByRole('list', { name: 'Recent media' });
     const item = within(list).getByRole('listitem');
     const preview = within(item).getByRole('button', { name: /video/i });
-    expect(within(item).getByRole('img', { hidden: true })).toBeInTheDocument();
+    expect(item.querySelector('svg')).toBeInTheDocument();
     fireEvent.click(preview);
     expect(onAttach).toHaveBeenCalledWith('photo');
   });
