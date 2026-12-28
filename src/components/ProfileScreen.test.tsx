@@ -28,6 +28,7 @@ vi.mock('../context/LanguageContext', () => ({
       if (key === 'profile.newDevice') return 'New device';
       if (key === 'profile.thisDevice') return 'This device';
       if (key === 'profile.scanQrWithCamera') return 'Scan QR with camera';
+      if (key === 'profile.myQR') return 'QR Code';
       if (key === 'profile.stopCameraScan') return 'Stop camera scan';
       if (key === 'profile.linkNewDevice') return 'Link a new device';
       return key;
