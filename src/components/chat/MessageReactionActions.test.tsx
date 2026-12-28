@@ -125,6 +125,33 @@ describe('MessageReactionActions', () => {
     trigger.remove();
   });
 
+  it('keeps all quick reactions and message actions visibly focusable by keyboard', () => {
+    renderActions({ emojis: REACTION_EMOJI_OPTIONS });
+
+    const quickReaction = screen.getByRole('button', { name: 'React with: ❤️' });
+    expect(quickReaction).toHaveClass('min-h-11', 'min-w-11', 'focus-visible:ring-2');
+
+    const expand = screen.getByRole('button', { name: 'Emojis' });
+    fireEvent.click(expand);
+    const expandedGrid = screen.getByTestId('reaction-picker-expanded-grid');
+    Array.from(expandedGrid.querySelectorAll('button')).forEach((button) => {
+      expect(button).toHaveClass('min-h-11', 'min-w-11', 'focus-visible:ring-2');
+    });
+
+    const primaryActions = [
+      screen.getByRole('button', { name: 'Reply' }),
+      screen.getByRole('button', { name: 'Pin message' }),
+      screen.getByRole('button', { name: 'Copy' }),
+      screen.getByRole('button', { name: 'Translate' }),
+      screen.getByRole('button', { name: 'Forward message' }),
+    ];
+    primaryActions.forEach((button) => {
+      expect(button).toHaveClass('min-h-11', 'min-w-11', 'focus-visible:ring-2');
+      button.focus();
+      expect(button).toHaveFocus();
+    });
+  });
+
   it('dispatches reaction and message actions with the current message', () => {
     const { props } = renderActions({ message: message({ isPinned: true }) });
     fireEvent.click(screen.getByRole('button', { name: 'React with: 😂' }));
