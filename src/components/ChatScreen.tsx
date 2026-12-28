@@ -3935,7 +3935,7 @@ const longPressTimerRef = useRef<number | null>(null);
       {!isOnline && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[var(--nova-surface-high)]/95 border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] text-xs px-3.5 py-1.5 rounded-full shadow-2xl backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
           <Clock className="w-3.5 h-3.5 text-[var(--nova-text-muted)]" />
-          <span>You appear to be offline — messages will send when reconnected</span>
+          <span>{t('chat.offlineDeliveryNotice')}</span>
         </div>
       )}
 
@@ -4197,8 +4197,8 @@ const longPressTimerRef = useRef<number | null>(null);
             if (node) node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
           }}
           className="absolute bottom-20 right-4 z-30 flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color,#881337)]/30 transition hover:brightness-110 active:scale-95"
-          aria-label={`Scroll to ${unreadCount} new message${unreadCount === 1 ? '' : 's'}`}
-          title="Scroll to latest messages"
+          aria-label={t('chat.scrollToLatest')}
+          title={t('chat.scrollToLatest')}
         >
           <ChevronDown className="h-4 w-4" />
           {unreadCount > 0 && (
