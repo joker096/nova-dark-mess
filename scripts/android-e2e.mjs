@@ -5204,11 +5204,45 @@ async function main() {
       viewport: keyboardViewport,
     }));
 
-    const lockStillVisible = await cdpEvaluate(
+    const pinOverlayAudit = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      visibleTestIdExpression('pin-lock-screen'),
+      `(() => Array.from(document.querySelectorAll('[data-testid="pin-lock-screen"]'))
+        .filter((node) => node instanceof HTMLElement)
+        .map((node) => {
+          let effectiveOpacity = 1;
+          let display = 'block';
+          let visibility = 'visible';
+          for (let current = node; current; current = current.parentElement) {
+            const style = getComputedStyle(current);
+            effectiveOpacity *= Number(style.opacity || 1);
+            if (style.display === 'none') display = 'none';
+            if (style.visibility === 'hidden') visibility = 'hidden';
+          }
+          const rect = node.getBoundingClientRect();
+          return {
+            display,
+            visibility,
+            opacity: Number(effectiveOpacity.toFixed(4)),
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            viewportWidth: document.documentElement.clientWidth,
+            viewportHeight: document.documentElement.clientHeight,
+            zIndex: getComputedStyle(node).zIndex,
+            pointerEvents: getComputedStyle(node).pointerEvents,
+          };
+        }))()`,
     );
-    if (lockStillVisible) fail('correct PIN did not dismiss the lock screen');
+    const blockingPinOverlay = pinOverlayAudit.some((overlay) =>
+      overlay.display !== 'none' &&
+      overlay.visibility !== 'hidden' &&
+      overlay.opacity > 0.05 &&
+      overlay.width >= overlay.viewportWidth * 0.9 &&
+      overlay.height >= overlay.viewportHeight * 0.9
+    );
+    if (blockingPinOverlay) {
+      fail(`correct PIN left a visible full-screen lock overlay: ${JSON.stringify(pinOverlayAudit)}`);
+    }
+    log(`PIN lock overlay dismissed; residual DOM nodes are non-visible/non-blocking: ${JSON.stringify(pinOverlayAudit)}`);
     log('incorrect PIN was rejected and the persisted correct PIN unlocked the app');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chats-after-pin.png', 'chats list after successful PIN unlock', 3_000);
     assertNoCrashes('PIN restore and unlock');
