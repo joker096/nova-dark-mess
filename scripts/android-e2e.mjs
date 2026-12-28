@@ -1645,15 +1645,13 @@ async function main() {
     if (!groupClose) fail('Group creation close button was not available');
     await waitFor(() => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[role=dialog].nova-group-dialog')`), 'Group creation dialog to close back to Chats', 10000, 200);
     log('Group creation modal layout and close behavior verified: ' + JSON.stringify(groupDialogLayout));
-    // Exercise Folders and Settings as modal destinations too. Each tap must
-    // open a real accessible dialog, and Escape must close it without trapping
-    // the app behind an overlay.
+    // Exercise the FolderModal's real mobile hit geometry across every tab.
     await clickTestId('chats-create-folder');
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
-          const dialog = document.querySelector('[role="dialog"][aria-modal="true"]');
+          const dialog = document.querySelector('[data-testid="folder-modal-dialog"]');
           if (!(dialog instanceof HTMLElement)) return false;
           const style = getComputedStyle(dialog);
           const rect = dialog.getBoundingClientRect();
@@ -1664,26 +1662,210 @@ async function main() {
       'Folders dialog after mobile navigation tap',
       10000,
     );
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.querySelector('[data-testid="folder-name-input"]')?.blur()`,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `window.innerHeight >= 700 && (!window.visualViewport || window.visualViewport.height >= 700)`,
+      ),
+      'FolderModal initial input focus and Android keyboard dismissal',
+      10000,
+      200,
+    );
+    const folderCreateLayout = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
+      const dialog = document.querySelector('[data-testid="folder-modal-dialog"]');
+      if (!(dialog instanceof HTMLElement)) return null;
+      const measure = (selector) => Array.from(dialog.querySelectorAll(selector)).map((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          testId: element.getAttribute('data-testid'),
+          width: rect.width,
+          height: rect.height,
+        };
+      });
+      return {
+        tabs: measure('[data-testid^="folder-tab-"]'),
+        icons: measure('[data-testid^="folder-icon-option-"]'),
+        input: measure('[data-testid="folder-name-input"]'),
+        actions: measure('[data-testid="folder-save"], [data-testid="folder-cancel"]'),
+        close: measure('[data-testid="folder-close"]'),
+      };
+    })()`);
+    const folderCreateTargets = [
+      ...(folderCreateLayout?.tabs || []),
+      ...(folderCreateLayout?.icons || []),
+      ...(folderCreateLayout?.actions || []),
+    ];
+    if (
+      !folderCreateLayout ||
+      folderCreateLayout.tabs.length !== 3 ||
+      folderCreateLayout.icons.length !== 12 ||
+      folderCreateLayout.input.length !== 1 ||
+      folderCreateLayout.actions.length !== 2 ||
+      folderCreateLayout.close.length !== 1 ||
+      folderCreateTargets.some((target) => target.width < 44 || target.height < 44) ||
+      [...folderCreateLayout.input, ...folderCreateLayout.close].some((target) => target.width < 44 || target.height < 44)
+    ) {
+      fail('Folder creation controls are below the 44px touch-target minimum: ' + JSON.stringify(folderCreateLayout));
+    }
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-folders-tab.png', 'Folders dialog from mobile navigation');
+
+    // Create a temporary custom folder so the notification and delete controls
+    // are measured in their real rendered states, then remove it before leaving.
+    const folderNameSet = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
+      const dialog = document.querySelector('[data-testid="folder-modal-dialog"]');
+      const input = dialog?.querySelector('input[type="text"]');
+      if (!(input instanceof HTMLInputElement)) return false;
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+      if (!setter) return false;
+      setter.call(input, 'Android touch audit');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      input.blur();
+      return input.value === 'Android touch audit';
+    })()`);
+    if (!folderNameSet) fail('Could not prepare the temporary FolderModal touch-target fixture');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `window.innerHeight >= 700 && (!window.visualViewport || window.visualViewport.height >= 700)`,
+      ),
+      'Temporary FolderModal input blur and Android keyboard dismissal',
+      10000,
+      200,
+    );
+    await clickTestId('folder-save');
+    await waitFor(
+      () => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="folder-modal-dialog"]')`),
+      'Temporary FolderModal audit folder to save',
+      10000,
+    );
+
+    await clickTestId('chats-create-folder');
+    await waitFor(
+      () => cdpEvaluate(targets.webSocketDebuggerUrl, `Boolean(document.querySelector('[data-testid="folder-modal-dialog"]'))`),
+      'Folders dialog reopened for notification touch-target audit',
+      10000,
+    );
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.querySelector('[data-testid="folder-name-input"]')?.blur()`,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `window.innerHeight >= 700 && (!window.visualViewport || window.visualViewport.height >= 700)`,
+      ),
+      'Reopened FolderModal input focus and Android keyboard dismissal',
+      10000,
+      200,
+    );
+    await clickTestId('folder-tab-notifications');
+    await waitFor(
+      () => cdpEvaluate(targets.webSocketDebuggerUrl, `Boolean(document.querySelector('[data-testid="folder-notification-level-all"]'))`),
+      'Folder notification controls for the temporary audit folder',
+      10000,
+    );
+    const folderNotificationLayout = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
+      const dialog = document.querySelector('[data-testid="folder-modal-dialog"]');
+      if (!(dialog instanceof HTMLElement)) return null;
+      const measure = (selector) => Array.from(dialog.querySelectorAll(selector)).map((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          testId: element.getAttribute('data-testid'),
+          width: rect.width,
+          height: rect.height,
+        };
+      });
+      return {
+        levels: measure('[data-testid^="folder-notification-level-"]'),
+        mute: measure('[data-testid^="folder-mute-"], [data-testid="folder-unmute"]'),
+      };
+    })()`);
+    const folderNotificationTargets = [
+      ...(folderNotificationLayout?.levels || []),
+      ...(folderNotificationLayout?.mute || []),
+    ];
+    if (
+      !folderNotificationLayout ||
+      folderNotificationLayout.levels.length !== 3 ||
+      folderNotificationLayout.mute.length < 3 ||
+      folderNotificationTargets.some((target) => target.width < 44 || target.height < 44)
+    ) {
+      fail('Folder notification controls are below the 44px touch-target minimum: ' + JSON.stringify(folderNotificationLayout));
+    }
+
+    await clickTestId('folder-tab-manage');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `Array.from(document.querySelectorAll('[data-testid^="folder-row-"]'))
+          .some((row) => (row.textContent || '').includes('Android touch audit'))`,
+      ),
+      'Temporary FolderModal audit folder in Manage tab',
+      10000,
+    );
+    const folderManageLayout = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
+      const dialog = document.querySelector('[data-testid="folder-modal-dialog"]');
+      if (!(dialog instanceof HTMLElement)) return null;
+      const row = Array.from(dialog.querySelectorAll('[data-testid^="folder-row-"]'))
+        .find((element) => (element.textContent || '').includes('Android touch audit'));
+      if (!(row instanceof HTMLElement)) return null;
+      const add = dialog.querySelector('[data-testid="folder-add-another"]');
+      const remove = row.querySelector('[data-testid^="folder-delete-"]');
+      const rect = (element) => {
+        if (!(element instanceof HTMLElement)) return null;
+        const box = element.getBoundingClientRect();
+        return { width: box.width, height: box.height, testId: element.getAttribute('data-testid') };
+      };
+      return { add: rect(add), remove: rect(remove) };
+    })()`);
+    if (
+      !folderManageLayout ||
+      !folderManageLayout.add ||
+      !folderManageLayout.remove ||
+      folderManageLayout.add.width < 44 ||
+      folderManageLayout.add.height < 44 ||
+      folderManageLayout.remove.width < 44 ||
+      folderManageLayout.remove.height < 44
+    ) {
+      fail('Folder management controls are below the 44px touch-target minimum: ' + JSON.stringify(folderManageLayout));
+    }
+    const folderAuditRemoved = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
+      const row = Array.from(document.querySelectorAll('[data-testid^="folder-row-"]'))
+        .find((element) => (element.textContent || '').includes('Android touch audit'));
+      const remove = row?.querySelector('[data-testid^="folder-delete-"]');
+      if (!(remove instanceof HTMLElement)) return false;
+      remove.click();
+      return true;
+    })()`);
+    if (!folderAuditRemoved) fail('Temporary FolderModal audit folder could not be removed');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `!Array.from(document.querySelectorAll('[data-testid^="folder-row-"]'))
+          .some((row) => (row.textContent || '').includes('Android touch audit'))`,
+      ),
+      'Temporary FolderModal audit folder cleanup',
+      10000,
+    );
     await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
     );
     await waitFor(
-      () => cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `!((() => {
-          const dialog = document.querySelector('[role="dialog"][aria-modal="true"]');
-          if (!(dialog instanceof HTMLElement)) return false;
-          const style = getComputedStyle(dialog);
-          const rect = dialog.getBoundingClientRect();
-          return style.display !== 'none' && style.visibility !== 'hidden' &&
-            Number(style.opacity) > 0 && rect.width > 0 && rect.height > 0;
-        })())`,
-      ),
+      () => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="folder-modal-dialog"]')`),
       'Folders dialog dismissal with Escape',
       10000,
     );
+    log('FolderModal touch targets verified on Android: ' + JSON.stringify({
+      create: folderCreateLayout,
+      notifications: folderNotificationLayout,
+      manage: folderManageLayout,
+    }));
 
     // The folder-name input can open Android's software keyboard. Escape closes
     // the React dialog but does not guarantee that the native IME has finished
@@ -4626,9 +4808,27 @@ async function main() {
         if (!scroller) return { found: false };
         const scrollerRect = scroller.getBoundingClientRect();
         const bubbleRect = welcomeBubble?.getBoundingClientRect();
+        const welcomeRow = welcomeBubble?.closest('[role="listitem"]');
+        const renderedItems = Array.from(scroller.querySelectorAll('[role="listitem"]')).map((item) => {
+          const rect = item.getBoundingClientRect();
+          const itemBubble = item.querySelector('[data-testid^="bubble-"]');
+          return {
+            position: item.getAttribute('aria-posinset'),
+            setSize: item.getAttribute('aria-setsize'),
+            bubbleTestId: itemBubble?.getAttribute('data-testid') ?? null,
+            text: (item.innerText || '').replace(/\s+/g, ' ').slice(0, 140),
+            top: Math.round(rect.top),
+            bottom: Math.round(rect.bottom),
+            height: Math.round(rect.height),
+          };
+        });
         const distanceFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
         return {
           found: true,
+          welcomeItemPosition: welcomeRow?.getAttribute('aria-posinset') ?? null,
+          welcomeItemSetSize: welcomeRow?.getAttribute('aria-setsize') ?? null,
+          lastRenderedItem: renderedItems[renderedItems.length - 1] ?? null,
+          renderedItems: renderedItems.slice(-8),
           expectedBubbleTestId: ${JSON.stringify(movieWelcomeBubbleTestId)},
           latestBubbleTestId: latestBubble?.getAttribute('data-testid') ?? null,
           isLatestBubble: latestBubble === welcomeBubble,
