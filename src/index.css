@@ -7527,8 +7527,8 @@ html[data-theme='light'] .nova-chat-header [data-search-mode='active'] input[dat
 /* Narrow phones: keep the composer placeholder readable without shrinking any 44px action. */
 @media (max-width: 360px) {
   .nova-chat-composer {
-    padding-left: 6px !important;
-    padding-right: 6px !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
   }
   [data-testid="chat-composer-row"] {
     gap: 4px !important;
