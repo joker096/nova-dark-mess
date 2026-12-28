@@ -58,10 +58,11 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
     // Use the passed profile or fall back to the repository profile
     const contactProfile = profile || chatRepository.getProfile(chatId);
     if (contactProfile) {
+      const name = msg.senderName || contactProfile.name || t('common.unknown');
       return {
-        name: msg.senderName || contactProfile.name,
+        name,
         avatar: explicitAvatar || contactProfile.avatar || '',
-        initials: (msg.senderName || contactProfile.name).slice(0, 2).toUpperCase(),
+        initials: name.slice(0, 2).toUpperCase(),
       };
     }
     if (msg.senderName) {
@@ -72,7 +73,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
       };
     }
     return {
-      name: 'Unknown',
+      name: t('common.unknown'),
       avatar: '',
       initials: '??',
     };
@@ -141,7 +142,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
               <div className="relative shrink-0">
                 <div className="w-10 h-10 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)]">
                   {msg.senderId === 'me' ? (
-                    <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--fixed-white-100)] text-xs font-bold">You</div>
+                    <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--fixed-white-100)] text-xs font-bold">{t('chat.you')}</div>
                   ) : senderInfo.avatar ? (
                     <LazyMedia src={senderInfo.avatar} alt="" className="w-full h-full object-cover" />
                   ) : (
@@ -167,7 +168,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
 
                 {msg.replyTo && (
                   <div className="mt-1.5 pt-1.5 border-t border-[var(--nova-border-color)] text-[11px] text-[var(--nova-text-secondary)]">
-                    Replying to {msg.replyTo.senderName || 'Unknown'}
+                    {t('chat.replyingToName', { name: msg.replyTo.senderName || t('common.unknown') })}
                   </div>
                 )}
               </div>
@@ -203,7 +204,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
           <div className="flex items-start gap-2">
             <div className="w-8 h-8 rounded-full overflow-hidden border border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] shrink-0 mt-0.5">
               {rootMessage.senderId === 'me' ? (
-                <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--fixed-white-100)] text-xs font-bold">You</div>
+                <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--fixed-white-100)] text-xs font-bold">{t('chat.you')}</div>
               ) : (() => {
                 const senderInfo = getSenderInfo(rootMessage);
                 return senderInfo.avatar ? (
