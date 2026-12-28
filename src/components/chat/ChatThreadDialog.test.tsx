@@ -29,6 +29,8 @@ describe('ChatThreadDialog compact surface', () => {
     const close = screen.getByRole('button', { name: 'common.close' });
     expect(close.className).toContain('h-11 w-11');
     expect(close.className).toContain('rounded-[10px]');
+    expect(close.className).toContain('focus-visible:ring-2');
+    expect(close.className).toContain('focus-visible:ring-inset');
     const reply = screen.getByText('Thread reply');
     expect(reply.className).toContain('rounded-[10px]');
     fireEvent.click(close);
