@@ -4789,6 +4789,25 @@ async function main() {
     );
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-pin-lock.png', 'PIN lock screen', 3000);
     log('persisted PIN correctly re-locked the app after process restart');
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        window.__novaPinLifecycleAudit = [];
+        const record = (event) => window.__novaPinLifecycleAudit.push({
+          type: event.type,
+          visibility: document.visibilityState,
+          focused: document.hasFocus(),
+          activeElement: document.activeElement?.tagName ?? null,
+          activeTestId: document.activeElement?.getAttribute?.('data-testid') ?? null,
+          time: Math.round(performance.now()),
+        });
+        ['visibilitychange', 'focus', 'blur', 'pagehide', 'pageshow'].forEach((type) =>
+          window.addEventListener(type, record, true),
+        );
+        record({ type: 'instrumentation-installed' });
+        return true;
+      })()`
+    );
 
     // One invalid PIN must be rejected; the correct PIN must then unlock.
     for (const digit of '0000') {
@@ -5152,11 +5171,41 @@ async function main() {
       viewport: keyboardViewport,
     }));
 
-    const lockStillVisible = await cdpEvaluate(
+    const pinUnlockDiagnostic = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      visibleTestIdExpression('pin-lock-screen'),
+      `(() => {
+        const isVisible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        };
+        const lock = Array.from(document.querySelectorAll('[data-testid="pin-lock-screen"]')).find(isVisible);
+        const chats = Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find(isVisible);
+        const rect = lock?.getBoundingClientRect();
+        const style = lock ? getComputedStyle(lock) : null;
+        return {
+          lockVisible: Boolean(lock),
+          chatsVisible: Boolean(chats),
+          visibility: document.visibilityState,
+          focused: document.hasFocus(),
+          activeElement: document.activeElement?.tagName ?? null,
+          activeTestId: document.activeElement?.getAttribute?.('data-testid') ?? null,
+          lockRect: rect ? { x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height) } : null,
+          lockDisplay: style?.display ?? null,
+          lockVisibility: style?.visibility ?? null,
+          lockOpacity: style?.opacity ?? null,
+          lifecycle: window.__novaPinLifecycleAudit ?? [],
+        };
+      })()`
     );
-    if (lockStillVisible) fail('correct PIN did not dismiss the lock screen');
+    log('PIN unlock lifecycle diagnostic: ' + JSON.stringify(pinUnlockDiagnostic));
+    if (pinUnlockDiagnostic.lockVisible) {
+      fail('correct PIN did not dismiss the lock screen: ' + JSON.stringify(pinUnlockDiagnostic));
+    }
     log('incorrect PIN was rejected and the persisted correct PIN unlocked the app');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chats-after-pin.png', 'chats list after successful PIN unlock', 3_000);
     assertNoCrashes('PIN restore and unlock');
