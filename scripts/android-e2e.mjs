@@ -2219,113 +2219,126 @@ async function main() {
         );
       } catch (error) {
         if (localeCase.code !== 'en') throw error;
-        log(`Retrying English locale restore through native Android input after WebView tap: ${error.message}`);
-        let retryMenuVisible = await cdpEvaluate(
+        log(`Retrying English locale restore after WebView selection: ${error.message}`);
+        const readEnglishRetryMenuState = () => cdpEvaluate(
           targets.webSocketDebuggerUrl,
-          visibleTestIdExpression('language-switcher-menu'),
+          `(() => {
+            const isVisible = (element) => {
+              if (!(element instanceof HTMLElement)) return false;
+              for (let node = element; node; node = node.parentElement) {
+                const style = getComputedStyle(node);
+                if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+              }
+              const rect = element.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0;
+            };
+            const trigger = Array.from(document.querySelectorAll('[data-testid="language-switcher-trigger"]')).find(isVisible);
+            const menus = Array.from(document.querySelectorAll('[data-testid="language-switcher-menu"]'));
+            const visibleMenu = menus.find(isVisible);
+            return {
+              visible: Boolean(visibleMenu),
+              expanded: trigger?.getAttribute('aria-expanded') === 'true',
+              triggerExists: Boolean(trigger),
+              triggerExpanded: trigger?.getAttribute('aria-expanded') ?? null,
+              menuCount: menus.length,
+              menuRects: menus.map((menu) => {
+                const rect = menu.getBoundingClientRect();
+                const style = getComputedStyle(menu);
+                return { width: Math.round(rect.width), height: Math.round(rect.height), opacity: style.opacity, display: style.display, visibility: style.visibility };
+              }),
+            };
+          })()`,
         );
-        log(`English retry language menu is ${retryMenuVisible ? 'already open' : 'closed; reopening it'}`);
-        if (!retryMenuVisible) {
+        let retryMenuState = await readEnglishRetryMenuState();
+        log(`English retry menu initial state: ${JSON.stringify(retryMenuState)}`);
+        // The trigger can report aria-expanded=true before the opening
+        // transition gives the menu measurable geometry. Never toggle it again
+        // merely because the menu has not become visible yet.
+        if (!retryMenuState?.visible && !retryMenuState?.expanded) {
           const opened = await cdpEvaluate(
             targets.webSocketDebuggerUrl,
             `(() => {
-              const trigger = document.querySelector('[data-testid="language-switcher-trigger"]');
-              if (!(trigger instanceof HTMLElement)) return false;
+              const isVisible = (element) => {
+                if (!(element instanceof HTMLElement)) return false;
+                const rect = element.getBoundingClientRect();
+                return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+              };
+              const trigger = Array.from(document.querySelectorAll('[data-testid="language-switcher-trigger"]')).find(isVisible);
+              if (!(trigger instanceof HTMLElement)) return { opened: false, reason: 'trigger-missing' };
               trigger.click();
-              return true;
+              return { opened: true, expanded: trigger.getAttribute('aria-expanded') };
             })()`,
           );
-          log(`English retry menu reopened through the current WebView trigger: ${opened}`);
+          log(`English retry menu DOM toggle: ${JSON.stringify(opened)}`);
         }
         try {
-          await waitForVisibleTestId('language-switcher-menu', 'language menu for English retry', 2500);
-        } catch (domOpenError) {
-          const menuAfterDomOpen = await cdpEvaluate(
-            targets.webSocketDebuggerUrl,
-            visibleTestIdExpression('language-switcher-menu'),
-          );
-          if (!menuAfterDomOpen) {
-            log('English retry menu did not open from the WebView trigger; retrying with native Android touch: ' + domOpenError.message);
+          await waitForVisibleTestId('language-switcher-menu', 'language menu for English retry', 6000);
+        } catch (menuWaitError) {
+          retryMenuState = await readEnglishRetryMenuState();
+          log(`English menu did not become visibly measurable after DOM open: ${JSON.stringify({ error: menuWaitError.message, state: retryMenuState })}`);
+          if (!retryMenuState?.visible && !retryMenuState?.expanded) {
             await clickNativeTestId('language-switcher-trigger');
           }
-          await waitForVisibleTestId('language-switcher-menu', 'language menu after native English retry', 8000);
+          await waitForVisibleTestId('language-switcher-menu', 'language menu after state-aware native fallback', 8000);
         }
         const englishOptionState = await cdpEvaluate(
           targets.webSocketDebuggerUrl,
           `(() => {
-            const option = document.querySelector('[data-testid="language-option-en"]');
-            if (!(option instanceof HTMLElement)) return { found: false };
-            const rect = option.getBoundingClientRect();
-            const menu = option.closest('[data-testid="language-switcher-menu"]');
-            return {
-              found: true,
-              visible: rect.width > 0 && rect.height > 0 && getComputedStyle(option).display !== 'none',
-              width: Math.round(rect.width),
-              height: Math.round(rect.height),
-              menuVisible: Boolean(menu && menu.getBoundingClientRect().width > 0),
-              pressed: option.getAttribute('aria-pressed'),
-              storedLanguage: localStorage.getItem('appLanguage'),
-            };
-          })()`,
+            const isVisible = (element) => {
+              if (!(element instanceof HTMLElement)) return false;
+              for (let node = element; node; node = node.parentElement) {
+                const style = getComputedStyle(node);
+                if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+              }
+              const option = Array.from(document.querySelectorAll('[data-testid="language-option-en"]')).find(isVisible);
+              if (!(option instanceof HTMLElement)) return { found: false };
+              const rect = option.getBoundingClientRect();
+              return {
+                found: true,
+                width: Math.round(rect.width),
+                height: Math.round(rect.height),
+                label: (option.innerText || '').trim(),
+                triggerExpanded: document.querySelector('[data-testid="language-switcher-trigger"]')?.getAttribute('aria-expanded') ?? null,
+                storedLanguage: localStorage.getItem('appLanguage'),
+              };
+            })()`,
         );
-        if (!englishOptionState?.found || !englishOptionState.visible) {
-          fail('English retry option is not visible in the open menu: ' + JSON.stringify(englishOptionState));
+        if (!englishOptionState?.found) {
+          fail('English retry option is not visible after opening the menu: ' + JSON.stringify({ state: retryMenuState, option: englishOptionState }));
         }
-        log('English retry option before native selection: ' + JSON.stringify(englishOptionState));
+        log('English option ready for retry: ' + JSON.stringify(englishOptionState));
         let englishRestored = false;
         try {
           await clickNativeTestId('language-option-en');
           await waitFor(languageReady, 'document language and direction for English native retry', 7000, 250);
           englishRestored = true;
         } catch (nativeSelectionError) {
-          const beforeDomFallback = await cdpEvaluate(
+          const domSelection = await cdpEvaluate(
             targets.webSocketDebuggerUrl,
-            `({
-              language: document.documentElement.lang,
-              direction: document.documentElement.dir,
-              storedLanguage: localStorage.getItem('appLanguage'),
-              menuVisible: Boolean(document.querySelector('[data-testid="language-switcher-menu"]')),
-              optionVisible: (() => {
-                const option = document.querySelector('[data-testid="language-option-en"]');
-                if (!(option instanceof HTMLElement)) return false;
-                const rect = option.getBoundingClientRect();
-                return rect.width > 0 && rect.height > 0 && getComputedStyle(option).display !== 'none';
-              })(),
-            })`,
-          );
-          log('English native selection did not settle; checking current DOM before fallback: ' + JSON.stringify({
-            error: nativeSelectionError.message,
-            state: beforeDomFallback,
-          }));
-          if (beforeDomFallback?.language !== 'en' || beforeDomFallback?.direction !== 'ltr') {
-            const domSelection = await cdpEvaluate(
-              targets.webSocketDebuggerUrl,
-              `(() => {
-                const option = document.querySelector('[data-testid="language-option-en"]');
-                if (!(option instanceof HTMLElement)) return { clicked: false, reason: 'option-missing' };
-                const rect = option.getBoundingClientRect();
-                if (rect.width <= 0 || rect.height <= 0 || getComputedStyle(option).display === 'none') {
-                  return { clicked: false, reason: 'option-not-visible' };
+            `(() => {
+              const isVisible = (element) => {
+                if (!(element instanceof HTMLElement)) return false;
+                for (let node = element; node; node = node.parentElement) {
+                  const style = getComputedStyle(node);
+                  if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
                 }
+                const option = Array.from(document.querySelectorAll('[data-testid="language-option-en"]')).find(isVisible);
+                if (!(option instanceof HTMLButtonElement)) return { clicked: false, reason: 'visible-option-missing' };
+                const rect = option.getBoundingClientRect();
                 option.click();
-                return { clicked: true, width: Math.round(rect.width), height: Math.round(rect.height) };
+                return { clicked: true, width: Math.round(rect.width), height: Math.round(rect.height), label: (option.innerText || '').trim() };
               })()`,
-            );
-            log('English DOM click fallback result: ' + JSON.stringify(domSelection));
-            if (!domSelection?.clicked) {
-              fail('English language selection could not be activated after native retry: ' + JSON.stringify({
-                nativeError: nativeSelectionError.message,
-                state: beforeDomFallback,
-                domSelection,
-              }));
-            }
+          );
+          log('English native retry failed; DOM selection fallback result: ' + JSON.stringify({ error: nativeSelectionError.message, result: domSelection }));
+          if (!domSelection?.clicked) {
+            fail('English language selection could not be activated after native retry: ' + JSON.stringify({ nativeError: nativeSelectionError.message, state: retryMenuState, option: englishOptionState, domSelection }));
           }
           await waitFor(languageReady, 'document language and direction after English DOM fallback', 15000, 250);
           englishRestored = true;
         }
         if (!englishRestored) fail('English locale did not restore after native and DOM selection attempts');
       }
-      const localeLayout = await cdpEvaluate(
+const localeLayout = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
           const dialog = document.querySelector('[data-testid="settings-dialog"]');
