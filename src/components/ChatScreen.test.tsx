@@ -884,6 +884,21 @@ describe('ChatScreen - horizontal lists hide scrollbar', () => {
     expect(list.className).not.toContain('scrollbar-x');
   });
 
+  it('uses translated labels for quick search suggestions and empty results', () => {
+    renderChat();
+    fireEvent.click(screen.getByTitle('common.search'));
+
+    expect(screen.getByText('chat.searchSuggested')).toBeTruthy();
+    fireEvent.change(screen.getByTestId('chat-search-input'), {
+      target: { value: '__nova_no_match__' },
+    });
+
+    expect(screen.getByText('chat.searchNoWordsFound')).toBeTruthy();
+    expect(screen.getByText('chat.searchNoMessagesMatch')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'common.clear' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'chat.searchTryExample' })).toBeTruthy();
+  });
+
   it('emoji quick bar uses no-scrollbar when emoji picker opened', () => {
     renderChat();
     fireEvent.click(screen.getByTitle('common.react'));
