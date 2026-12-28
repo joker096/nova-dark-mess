@@ -31,10 +31,10 @@ export const ProfileQrCodeModal: React.FC<ProfileQrCodeModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/85 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] backdrop-blur-sm animate-in fade-in"
     >
       <div className="my-auto max-h-[min(90dvh,42rem)] w-full max-w-xs overflow-y-auto rounded-[14px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-5 text-center shadow-2xl [overscroll-behavior:contain]">
-        <h3 id="profile-qr-title" className="mb-4 font-bold text-lg text-[var(--nova-text-primary)]">{t('contact.myQR')}</h3>
+        <h3 id="profile-qr-title" className="mb-4 font-bold text-lg text-[var(--nova-text-primary)]">{t('profile.myQR')}</h3>
         <div className="mx-auto inline-flex items-center justify-center rounded-[10px] bg-[var(--nova-on-accent)] p-3 shadow-inner">
           {qrDataUrl ? (
-            <img src={qrDataUrl} alt={t('contact.myQR')} className="h-auto w-full max-w-48 aspect-square rounded-lg object-contain" />
+            <img src={qrDataUrl} alt={t('profile.myQR')} className="h-auto w-full max-w-48 aspect-square rounded-lg object-contain" />
           ) : (
             <div className="flex aspect-square w-full max-w-48 flex-col items-center justify-center gap-2 rounded-lg bg-[var(--nova-surface-high)] p-4 text-center text-[var(--nova-text-secondary)]">
               <QrCode className="w-10 h-10" />
@@ -42,7 +42,7 @@ export const ProfileQrCodeModal: React.FC<ProfileQrCodeModalProps> = ({
             </div>
           )}
         </div>
-        <p id="profile-qr-description" className="my-4 text-xs text-[var(--nova-text-muted)]">{t('contact.shareQRCode')}</p>
+        <p id="profile-qr-description" className="my-4 text-xs text-[var(--nova-text-muted)]">{t('profile.shareQRCode')}</p>
         <button
           type="button"
           onClick={onClose}
