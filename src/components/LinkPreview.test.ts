@@ -1,6 +1,7 @@
 /// <reference types="vitest/globals" />
 /// <reference types="@testing-library/jest-dom" />
 
+import { createElement } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { extractLinkPreviewUrls, LinkPreview } from './LinkPreview';
@@ -25,9 +26,11 @@ describe('LinkPreview mobile close action', () => {
     const onParentPointerDown = vi.fn();
 
     render(
-      <div onClick={onParentClick} onPointerDown={onParentPointerDown}>
-        <LinkPreview url="https://example.com" onClose={onClose} />
-      </div>,
+      createElement(
+        'div',
+        { onClick: onParentClick, onPointerDown: onParentPointerDown },
+        createElement(LinkPreview, { url: 'https://example.com', onClose }),
+      ),
     );
 
     const close = await screen.findByRole('button', { name: 'Remove link preview' });
