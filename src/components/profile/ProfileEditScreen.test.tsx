@@ -45,6 +45,16 @@ describe('ProfileEditScreen touch targets', () => {
   it('keeps header, avatar and destructive actions at the 44px baseline', () => {
     render(<ProfileEditScreen {...baseProps} />);
 
+    const header = screen.getByTestId('profile-edit-screen').querySelector('header') as HTMLElement;
+    const title = screen.getByRole('heading', { name: 'Edit profile' });
+    const done = screen.getByTestId('profile-edit-done');
+    expect(header.className).toContain('min-w-0');
+    expect(header.className).toContain('gap-2');
+    expect(title.className).toContain('min-w-0');
+    expect(title.className).toContain('break-words');
+    expect(title.className).toContain('flex-1');
+    expect(done.className).toContain('shrink-0');
+
     const back = screen.getByRole('button', { name: 'Back' });
     const done = screen.getByRole('button', { name: 'Done' });
     const avatarInput = screen.getByLabelText('Change avatar');
