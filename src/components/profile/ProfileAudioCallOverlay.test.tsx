@@ -23,7 +23,7 @@ describe('ProfileAudioCallOverlay', () => {
     expect(dialog.getAttribute('aria-labelledby')).toBe('profile-audio-call-title');
     expect(dialog.contains(document.activeElement)).toBe(true);
     expect(dialog).toHaveClass('min-h-[100dvh]', 'overscroll-contain', 'motion-reduce:animate-none');
-    expect(screen.getByRole('button', { name: 'End call' })).toHaveClass('min-h-16');
+    expect(screen.getByRole('button', { name: 'End call' })).toHaveClass('h-16');
     expect(screen.getByRole('button', { name: /speaker/i })).toHaveClass('focus-visible:outline');
     fireEvent.click(screen.getByRole('button', { name: 'End call' }));
     expect(onEndCall).toHaveBeenCalledOnce();
