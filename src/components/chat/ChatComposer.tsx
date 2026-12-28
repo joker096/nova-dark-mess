@@ -255,6 +255,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           <button
             type="button"
             onClick={(event) => openSendOptions(event.currentTarget)}
+            data-testid="chat-send-options-trigger"
             className={`relative w-11 h-11 shrink-0 rounded-[10px] border flex items-center justify-center active:scale-[0.97] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shadow-sm ${
               disappearAfter > 0 || viewOnceMode
                 ? 'bg-[var(--nova-accent-color,#881337)]/20 border-[var(--nova-accent-color,#881337)]/50 text-[var(--nova-accent-color,#881337)]'
@@ -418,13 +419,14 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                   }
                   mainInputRef.current?.focus();
                 }}
-                className={`min-w-9 min-h-9 p-1.5 rounded-[8px] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shrink-0 active:scale-[0.97] ${
+                className={`min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded-[8px] transition-colors duration-150 motion-reduce:transition-none cursor-pointer shrink-0 active:scale-[0.97] ${
                   commandMenuOpen
                     ? 'text-[var(--nova-accent-color,#881337)] bg-[var(--nova-overlay-medium)]'
                     : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-overlay-medium)]'
                 }`}
                 title={t('bot.commands', { defaultValue: 'Bot commands' })}
                 aria-label={t('bot.commands', { defaultValue: 'Bot commands' })}
+                data-testid="chat-bot-command-toggle"
               >
                 <Bot className="w-4 h-4" />
               </button>
@@ -443,6 +445,8 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                   : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-overlay-medium)]'
               }`}
               title={t('common.react')}
+              aria-label={t('common.react')}
+              data-testid="chat-emoji-picker-toggle"
             >
               <Smile className="w-4 h-4" />
             </button>
@@ -470,7 +474,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                   if (e.detail === 0) handleSendMessage();
                 }}
                 style={{ touchAction: 'manipulation' }}
-                className="nova-action-cta w-11 h-11 rounded-[10px] active:scale-90 flex items-center justify-center shadow-lg transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
+                className="nova-action-cta w-11 h-11 min-w-11 min-h-11 rounded-[10px] active:scale-90 flex items-center justify-center shadow-lg transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
                 title={t('common.send')}
                 aria-haspopup="menu"
                 aria-expanded={isSendOptionsOpen}
@@ -501,10 +505,11 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
         {isSendOptionsOpen &&
           createPortal(
           <>
-            <div className="fixed inset-0 z-[70]" onClick={() => setIsSendOptionsOpen(false)} />
+            <div className="fixed inset-0 z-[70]" data-testid="chat-send-options-backdrop" onClick={() => setIsSendOptionsOpen(false)} />
             <div
               ref={sendOptionsPanelRef}
               role="menu"
+              data-testid="chat-send-options-menu"
               aria-label={t('chat.sendOptions.title')}
               style={{
                 top: sendOptionsPosition?.top,
@@ -576,7 +581,8 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                       setIsSendOptionsOpen(false);
                     }}
                     aria-pressed={disappearAfter === option.value}
-                    className={`min-h-9 rounded-[8px] px-2.5 py-1 text-[12px] font-semibold transition-colors duration-150 cursor-pointer ${
+                    data-testid={`chat-disappearing-option-${option.value}`}
+                    className={`min-h-11 min-w-11 rounded-[8px] px-2.5 py-1 text-[12px] font-semibold transition-colors duration-150 cursor-pointer ${
                       disappearAfter === option.value
                         ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
                         : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
