@@ -118,7 +118,8 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
               <button
                 type="button"
                 onClick={() => void copyContactId()}
-                className="nova-contact-share-copy w-11 h-11 rounded-[8px] flex items-center justify-center border text-[10px] font-semibold text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none active:scale-95 motion-reduce:active:scale-100 cursor-pointer"
+                data-testid="contact-share-copy-id"
+                className="nova-contact-share-copy h-11 w-11 min-h-11 min-w-11 shrink-0 rounded-[8px] flex items-center justify-center border text-[10px] font-semibold text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] cursor-pointer"
                 title={t('common.copy')}
                 aria-label={t('common.copy')}
               >
@@ -142,7 +143,8 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
               <button
                 type="button"
                 onClick={() => void copyNovaLink()}
-                className="nova-contact-share-copy w-11 h-11 rounded-[8px] flex items-center justify-center border text-[10px] font-semibold text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none active:scale-95 motion-reduce:active:scale-100 cursor-pointer"
+                data-testid="contact-share-copy-link"
+                className="nova-contact-share-copy h-11 w-11 min-h-11 min-w-11 shrink-0 rounded-[8px] flex items-center justify-center border text-[10px] font-semibold text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] cursor-pointer"
                 title={t('common.copy')}
                 aria-label={t('common.copy')}
               >
@@ -165,7 +167,8 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
             type="checkbox"
             checked={consentGiven}
             onChange={(e) => setConsentGiven(e.target.checked)}
-            className="nova-contact-share-checkbox w-5 h-5 rounded border text-[var(--nova-accent-color)] focus:ring-0 cursor-pointer accent-[var(--nova-accent-color)]"
+            data-testid="contact-share-consent"
+            className="nova-contact-share-checkbox w-5 h-5 rounded border text-[var(--nova-accent-color)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-surface)] cursor-pointer accent-[var(--nova-accent-color)]"
           />
           <span className="text-[11px] text-[var(--nova-text-secondary)]">
             {t('contact.consent', 'I agree to share only this contact ID')}
@@ -178,15 +181,17 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="nova-contact-share-action flex-1 min-h-11 px-3 py-2 rounded-[8px] border text-xs font-semibold text-[var(--nova-text-secondary)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
+            data-testid="contact-share-cancel"
+            className="nova-contact-share-action flex-1 min-h-11 px-3 py-2 rounded-[8px] border text-xs font-semibold text-[var(--nova-text-secondary)] transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] cursor-pointer"
           >
             {t('common.cancel')}
           </button>
           <button
             type="button"
             onClick={() => void handleShare()}
+            data-testid="contact-share-submit"
             disabled={!consentGiven || !inviteUrl}
-            className="nova-contact-share-action flex-1 min-h-11 px-3 py-2 rounded-[8px] bg-[var(--nova-accent-color)] text-xs font-semibold text-[var(--nova-text-on-accent)] disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150 motion-reduce:transition-none hover:brightness-110 active:scale-95 motion-reduce:active:scale-100 cursor-pointer"
+            className="nova-contact-share-action flex-1 min-h-11 px-3 py-2 rounded-[8px] bg-[var(--nova-accent-color)] text-xs font-semibold text-[var(--nova-text-on-accent)] disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150 motion-reduce:transition-none hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] cursor-pointer"
           >
             <Share2 className="w-4 h-4 mr-1" />
             {t('contact.share', 'Share')}
