@@ -7520,3 +7520,15 @@ html[data-theme='light'] .nova-chat-header [data-search-mode='active'] input[dat
   .nova-chat-list-screen .nova-primary-nav,
   .nova-chat-list-screen .nova-primary-nav button { transition: none !important; }
 }
+
+/* At 320dp the composer needs slightly tighter gutters so its placeholder
+   remains fully readable alongside all four 44px primary controls. */
+@media (max-width: 360px) {
+  .nova-chat-composer {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+  [data-testid="chat-composer-row"] {
+    gap: 4px !important;
+  }
+}
