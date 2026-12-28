@@ -1028,6 +1028,8 @@
     "sendNow": "ส่งตอนนี้",
     "scheduledMessageSentNow": "ส่งข้อความที่ตั้งเวลาไว้แล้ว",
     "scheduledMessagesCancelled": "ยกเลิกข้อความที่ตั้งเวลาไว้แล้ว",
+    "offlineDeliveryNotice": "คุณออฟไลน์อยู่ — ข้อความจะถูกส่งเมื่อเชื่อมต่ออีกครั้ง",
+    "scrollToLatest": "ไปยังข้อความล่าสุด",
     "searchSuggested": "คำแนะนำ:",
     "searchNoWordsFound": "ไม่พบคำในแชทนี้",
     "searchNoMessagesMatch": "ไม่มีข้อความที่ตรงกับ “{{query}}”",
