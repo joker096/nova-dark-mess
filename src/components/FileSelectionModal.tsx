@@ -469,10 +469,14 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
               {SIMULATED_IMAGES.map((img) => {
                 const isSelected = selectedImageIds.includes(img.id);
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={img.id}
+                    data-testid={`file-image-option-${img.id}`}
+                    aria-label={img.title}
                     onClick={() => toggleImageSelect(img.id)}
-                    className={`group relative rounded-[14px] overflow-hidden aspect-[4/3] border cursor-pointer transition-colors duration-150 motion-reduce:transition-none select-none ${
+                    aria-pressed={isSelected}
+                    className={`group relative block w-full rounded-[14px] overflow-hidden aspect-[4/3] border cursor-pointer transition-colors duration-150 motion-reduce:transition-none select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] ${
                       isSelected
                         ? 'border-[var(--nova-accent-color)] ring-2 ring-[var(--nova-accent-color)] shadow-lg shadow-[var(--nova-accent-color)]/30 scale-[0.98]'
                         : 'border-[var(--fixed-white-10)] hover:border-[var(--fixed-white-30)]'
@@ -480,12 +484,12 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                   >
                     <LazyMedia
                       src={getThumbnailUrl(img.url)}
-                      alt={img.title}
+                      alt=""
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200 motion-reduce:transition-none"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-2.5 flex flex-col justify-between">
-                      <div className="flex items-center justify-end">
-                        <div
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-2.5 flex flex-col justify-between">
+                      <span className="flex items-center justify-end">
+                        <span
                           className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none ${
                             isSelected
                               ? 'bg-[var(--nova-accent-color)] border-[var(--nova-accent-color)] text-[var(--fixed-white-100)] scale-110 shadow-sm'
@@ -493,19 +497,19 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                           }`}
                         >
                           <Check className="w-3 h-3 stroke-[3]" />
-                        </div>
-                      </div>
+                        </span>
+                      </span>
 
-                      <div>
-                        <p className="text-[11px] font-semibold text-[var(--fixed-white-100)] truncate leading-tight">
+                      <span className="flex flex-col">
+                        <span className="text-[11px] font-semibold text-[var(--fixed-white-100)] truncate leading-tight">
                           {img.title}
-                        </p>
-                        <p className="text-[9.5px] text-[var(--fixed-white-70)] font-mono mt-0.5">
+                        </span>
+                        <span className="text-[9.5px] text-[var(--fixed-white-70)] font-mono mt-0.5">
                           {img.size} • {img.dimensions}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+                        </span>
+                      </span>
+                    </span>
+                  </button>
                 );
               })}
             </div>
@@ -514,33 +518,37 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
               {SIMULATED_DOCS.map((doc) => {
                 const isSelected = selectedDocId === doc.id;
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={doc.id}
+                    data-testid={`file-document-option-${doc.id}`}
+                    aria-label={doc.name}
                     onClick={() => handleSelectDoc(doc.id)}
-                    className={`flex items-center justify-between p-3 rounded-[10px] border transition-colors duration-150 motion-reduce:transition-none cursor-pointer select-none ${
+                    aria-pressed={isSelected}
+                    className={`flex w-full items-center justify-between p-3 rounded-[10px] border text-left transition-colors duration-150 motion-reduce:transition-none cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] ${
                       isSelected
                         ? 'bg-[#221820] border-[var(--nova-accent-color)] ring-1 ring-[var(--nova-accent-color)]/60 shadow-md shadow-[var(--nova-accent-color)]/15'
                         : 'bg-[#181926]/90 hover:bg-[#1f2132] border-[var(--fixed-white-5)]'
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0 pr-2">
-                      <div className="w-10 h-10 rounded-xl bg-[var(--fixed-white-5)] border border-[var(--fixed-white-10)] flex items-center justify-center shrink-0">
+                    <span className="flex items-center gap-3 min-w-0 pr-2">
+                      <span className="w-10 h-10 rounded-xl bg-[var(--fixed-white-5)] border border-[var(--fixed-white-10)] flex items-center justify-center shrink-0">
                         <FileText className="w-5 h-5 text-[var(--nova-accent-color)]" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <p className="text-xs font-semibold text-[var(--fixed-white-100)] truncate">
+                      </span>
+                      <span className="flex min-w-0 flex-col">
+                        <span className="flex items-center gap-2">
+                          <span className="text-xs font-semibold text-[var(--fixed-white-100)] truncate">
                             {doc.name}
-                          </p>
+                          </span>
                           {getDocTypeBadge(doc.type)}
-                        </div>
-                        <p className="text-[10.5px] text-[#868b98] mt-0.5">
+                        </span>
+                        <span className="text-[10.5px] text-[#868b98] mt-0.5">
                           {doc.size} • Modified {doc.date}
-                        </p>
-                      </div>
-                    </div>
+                        </span>
+                      </span>
+                    </span>
 
-                    <div
+                    <span
                       className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-all ${
                         isSelected
                           ? 'bg-[var(--nova-accent-color)] border-[var(--nova-accent-color)] text-[var(--fixed-white-100)] scale-105'
@@ -548,8 +556,8 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                       }`}
                     >
                       <Check className="w-3 h-3 stroke-[3]" />
-                    </div>
-                  </div>
+                    </span>
+                  </button>
                 );
               })}
             </div>
