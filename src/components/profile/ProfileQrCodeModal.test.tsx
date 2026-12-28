@@ -5,6 +5,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import React, { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { ProfileQrCodeModal } from './ProfileQrCodeModal';
+import { LanguageProvider } from '../../context/LanguageContext';
 
 describe('ProfileQrCodeModal', () => {
   it('renders the QR contact details and closes on request', () => {
@@ -18,10 +19,11 @@ describe('ProfileQrCodeModal', () => {
         qrDataUrl={null}
         onClose={onClose}
       />,
+      { wrapper: LanguageProvider },
     );
-    expect(screen.getByRole('dialog', { name: 'QR code' })).toBeInTheDocument();
-    expect(screen.getByText("Alex's QR Code")).toBeInTheDocument();
-    expect(screen.getByText(/Scan to add @alex/)).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'My QR code' })).toBeInTheDocument();
+    expect(screen.getByText('My QR code')).toBeInTheDocument();
+    expect(screen.getByText('Show this QR code to your contact.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledOnce();
   });
