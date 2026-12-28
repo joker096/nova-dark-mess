@@ -480,8 +480,21 @@ describe('SettingsModal', () => {
     );
 
     await waitFor(() => expect(screen.getByTestId('installed-bot-movie_catalog')).toBeTruthy());
-    expect(screen.getByTestId('open-bot-chat-movie_catalog')).toBeTruthy();
-    expect(screen.getByTestId('bot-permissions-required-movie_catalog')).toHaveTextContent('bot.reviewPermissions');
+    const installedRow = screen.getByTestId('installed-bot-movie_catalog');
+    const rowActions = screen.getByTestId('bot-row-actions-movie_catalog');
+    expect(installedRow.className).toContain('flex-col');
+    expect(installedRow.className).toContain('sm:flex-row');
+    expect(rowActions.className).toContain('flex-wrap');
+    expect(rowActions.className).toContain('min-w-0');
+    const reviewPermissions = screen.getByTestId('bot-permissions-required-movie_catalog');
+    const openBotChat = screen.getByTestId('open-bot-chat-movie_catalog');
+    for (const action of [reviewPermissions, openBotChat]) {
+      expect(action.className).toContain('min-h-11');
+      expect(action.className).toContain('whitespace-normal');
+      expect(action.className).toContain('break-words');
+    }
+    expect(openBotChat).toBeTruthy();
+    expect(reviewPermissions).toHaveTextContent('bot.reviewPermissions');
 
     fireEvent.click(screen.getByTestId('bot-permissions-required-movie_catalog'));
     expect(screen.getByRole('switch', { name: 'bot.readMessages' })).toHaveAttribute('aria-checked', 'true');
