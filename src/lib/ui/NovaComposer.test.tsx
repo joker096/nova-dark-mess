@@ -2,17 +2,18 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
+import { renderWithLanguage } from '../../test/renderWithLanguage';
 import { NovaComposer } from './NovaComposer';
 
 describe('NovaComposer', () => {
   it('hides attachment controls when no attachment action is available', () => {
-    render(<NovaComposer value="" onChange={vi.fn()} onSend={vi.fn()} />);
-    expect(screen.queryByRole('button', { name: 'Attach' })).toBeNull();
+    renderWithLanguage(<NovaComposer value="" onChange={vi.fn()} onSend={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Attach file' })).toBeNull();
   });
 
   it('places the reply preview above the composer controls', () => {
-    render(
+    renderWithLanguage(
       <NovaComposer
         value=""
         onChange={vi.fn()}
@@ -26,12 +27,12 @@ describe('NovaComposer', () => {
     const previewRow = preview.parentElement?.parentElement?.parentElement;
     const composer = previewRow?.parentElement;
     expect(composer).toHaveClass('flex', 'flex-col', 'items-stretch', 'relative');
-    expect(previewRow?.nextElementSibling).toContainElement(screen.getByRole('button', { name: 'Attach' }));
+    expect(previewRow?.nextElementSibling).toContainElement(screen.getByRole('button', { name: 'Attach file' }));
   });
 
   it('uses accessible touch-sized attachment and emoji controls', () => {
-    render(<NovaComposer value="" onChange={vi.fn()} onSend={vi.fn()} onAttach={vi.fn()} onVoiceStart={vi.fn()} />);
-    for (const label of ['Attach', 'Emoji', 'Voice message']) {
+    renderWithLanguage(<NovaComposer value="" onChange={vi.fn()} onSend={vi.fn()} onAttach={vi.fn()} onVoiceStart={vi.fn()} />);
+    for (const label of ['Attach file', 'Emojis', 'Record voice message']) {
       const button = screen.getByRole('button', { name: label });
       expect(button).toHaveClass('min-h-11', 'min-w-11');
       expect(button).toHaveClass('focus-visible:ring-2');
@@ -41,7 +42,7 @@ describe('NovaComposer', () => {
   it('keeps the voice control mounted through a complete pointer recording gesture', () => {
     const onVoiceStart = vi.fn();
     const onVoiceEnd = vi.fn();
-    render(
+    renderWithLanguage(
       <NovaComposer
         value=""
         onChange={vi.fn()}
@@ -50,10 +51,10 @@ describe('NovaComposer', () => {
         onVoiceEnd={onVoiceEnd}
       />,
     );
-    const voice = screen.getByRole('button', { name: 'Voice message' });
+    const voice = screen.getByRole('button', { name: 'Record voice message' });
     fireEvent.pointerDown(voice, { pointerId: 1, pointerType: 'touch' });
     expect(onVoiceStart).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('button', { name: 'Stop voice message' })).toBe(voice);
+    expect(screen.getByRole('button', { name: 'Stop and preview' })).toBe(voice);
     fireEvent.pointerUp(voice, { pointerId: 1, pointerType: 'touch' });
     expect(onVoiceEnd).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button', { name: 'Voice message' })).toBe(voice);
@@ -61,9 +62,9 @@ describe('NovaComposer', () => {
 
   it('closes the emoji panel after inserting a selection', () => {
     const onChange = vi.fn();
-    render(<NovaComposer value="" onChange={onChange} onSend={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Emoji' }));
-    expect(screen.getByRole('group', { name: 'Emoji picker' })).toBeInTheDocument();
+    renderWithLanguage(<NovaComposer value="" onChange={onChange} onSend={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Emojis' }));
+    expect(screen.getByRole('group', { name: 'Emojis' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '😀' }));
     expect(onChange).toHaveBeenCalledWith('😀');
     expect(screen.queryByRole('group', { name: 'Emoji picker' })).toBeNull();
@@ -72,7 +73,7 @@ describe('NovaComposer', () => {
 
   it('does not send when Enter is used to confirm an IME composition', () => {
     const onSend = vi.fn();
-    render(<NovaComposer value="draft" onChange={vi.fn()} onSend={onSend} showVoice={false} />);
+    renderWithLanguage(<NovaComposer value="draft" onChange={vi.fn()} onSend={onSend} showVoice={false} />);
     const input = screen.getByRole('textbox');
 
     fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', isComposing: true, keyCode: 229 });
@@ -84,7 +85,7 @@ describe('NovaComposer', () => {
   });
 
   it('does not expose a send action for an empty draft', () => {
-    render(<NovaComposer value="   " onChange={vi.fn()} onSend={vi.fn()} showVoice={false} />);
+    renderWithLanguage(<NovaComposer value="   " onChange={vi.fn()} onSend={vi.fn()} showVoice={false} />);
     expect(screen.queryByRole('button', { name: 'Send' })).toBeNull();
   });
 });
