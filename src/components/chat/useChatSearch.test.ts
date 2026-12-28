@@ -53,6 +53,31 @@ describe('useChatSearch', () => {
     expect(result.current.activeMatchIndex).toBe(0);
   });
 
+  it('resets search state when the active conversation changes', () => {
+    const firstMessages = [message({ id: 'first', text: 'needle in first chat' })];
+    const secondMessages = [message({ id: 'second', text: 'needle in second chat' })];
+    const { result, rerender } = renderHook(
+      ({ messages, conversationId }) => useChatSearch(messages, conversationId),
+      { initialProps: { messages: firstMessages, conversationId: 'chat-a' } },
+    );
+
+    act(() => {
+      result.current.setIsSearchOpen(true);
+      result.current.setSearchQuery('needle');
+      result.current.setSearchFilterMode('filtered');
+      result.current.setActiveMatchIndex(4);
+    });
+    expect(result.current.isSearchOpen).toBe(true);
+    expect(result.current.searchQuery).toBe('needle');
+
+    rerender({ messages: secondMessages, conversationId: 'chat-b' });
+
+    expect(result.current.isSearchOpen).toBe(false);
+    expect(result.current.searchQuery).toBe('');
+    expect(result.current.searchFilterMode).toBe('context');
+    expect(result.current.activeMatchIndex).toBe(0);
+  });
+
   it('keeps voice and image category matching and resets state on close', () => {
     const messages = [
       message({ id: 'voice', text: '', voiceNote: { duration: '00:14' } as ChatMessage['voiceNote'] }),
