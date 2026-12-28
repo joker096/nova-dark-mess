@@ -2156,10 +2156,10 @@ async function main() {
           // Select the active ProfileScreen rather than the hidden desktop copy.
           const root = Array.from(document.querySelectorAll('[data-testid="profile-screen"]')).find(visible) ?? null;
           const header = root?.querySelector('[data-testid="profile-header"]');
-          const actions = root?.querySelector('[data-testid="profile-quick-actions"]');
+          const controls = root?.querySelector('[data-testid="profile-tabs"]');
           const targets = [
             ...Array.from(header?.querySelectorAll('button') ?? []),
-            ...Array.from(actions?.querySelectorAll('button') ?? []),
+            ...Array.from(controls?.querySelectorAll('button') ?? []),
           ].filter(visible).map((button) => {
             const rect = button.getBoundingClientRect();
             return { label: button.getAttribute('aria-label') || button.innerText.trim(), width: rect.width, height: rect.height };
@@ -2167,7 +2167,7 @@ async function main() {
           return {
             rootFound: Boolean(root),
             headerFound: Boolean(header),
-            actionsFound: Boolean(actions),
+            controlsFound: Boolean(controls),
             viewportClientWidth: document.documentElement.clientWidth,
             viewportScrollWidth: document.documentElement.scrollWidth,
             rootClientWidth: root?.clientWidth ?? 0,
@@ -2180,7 +2180,7 @@ async function main() {
       if (
         !profileScaleAudit?.rootFound ||
         !profileScaleAudit?.headerFound ||
-        !profileScaleAudit?.actionsFound ||
+        !profileScaleAudit?.controlsFound ||
         profileScaleAudit.viewportScrollWidth > profileScaleAudit.viewportClientWidth + 1 ||
         profileScaleAudit.rootScrollWidth > profileScaleAudit.rootClientWidth + 1 ||
         !profileScaleAudit.targets.length ||
