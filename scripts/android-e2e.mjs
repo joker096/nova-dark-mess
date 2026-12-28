@@ -3109,9 +3109,30 @@ async function main() {
           const rect = element.getBoundingClientRect();
           return { width: rect.width, height: rect.height };
         };
+        const composerRow = Array.from(document.querySelectorAll('[data-testid="chat-composer-row"]')).find(visible);
+        const sendOptions = rectFor('[data-testid="chat-send-options-trigger"]') ??
+          rectFor('[data-testid="chat-composer-row"] button[aria-haspopup="menu"]');
+        const rowButtons = composerRow
+          ? Array.from(composerRow.querySelectorAll('button')).map((button) => {
+              const rect = button.getBoundingClientRect();
+              const style = getComputedStyle(button);
+              return {
+                testId: button.getAttribute('data-testid'),
+                label: button.getAttribute('aria-label'),
+                title: button.getAttribute('title'),
+                popup: button.getAttribute('aria-haspopup'),
+                width: Math.round(rect.width),
+                height: Math.round(rect.height),
+                display: style.display,
+                visibility: style.visibility,
+              };
+            })
+          : null;
         return {
           emoji: rectFor('[data-testid="chat-emoji-picker-toggle"]'),
-          sendOptions: rectFor('[data-testid="chat-send-options-trigger"]'),
+          sendOptions,
+          composerRow: Boolean(composerRow),
+          rowButtons,
         };
       })()`
     );
