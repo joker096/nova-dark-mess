@@ -137,6 +137,16 @@ describe('SettingsModal', () => {
     expect(compactActionCards.length).toBeGreaterThanOrEqual(5);
   });
 
+  it('keeps backup entry actions at the 44px touch and keyboard-focus baseline', () => {
+    renderSettings();
+    for (const name of [/settings.exportBackup/, /settings.importBackup/]) {
+      const action = screen.getByRole('button', { name });
+      expect(action.className).toContain('min-h-11');
+      expect(action.className).toContain('focus-visible:outline');
+      expect(action.className).toContain('motion-reduce:transition-none');
+    }
+  });
+
   it('keeps settings search clear and result actions at the 44px touch baseline', () => {
     renderSettings();
     const search = screen.getByTestId('settings-search');
