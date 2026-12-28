@@ -8,6 +8,29 @@ import { MessageEditForm } from './MessageEditForm';
 const translate = (key: string) => key;
 
 describe('MessageEditForm', () => {
+  it('keeps the editor and Save / Cancel actions touch-friendly with visible keyboard focus', () => {
+    render(
+      <MessageEditForm
+        value="Draft"
+        translate={translate}
+        onChange={vi.fn()}
+        onSave={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+
+    const input = screen.getByTestId('message-edit-input');
+    const save = screen.getByTestId('message-edit-save');
+    const cancel = screen.getByTestId('message-edit-cancel');
+
+    expect(input).toHaveClass('min-h-11', 'focus-visible:ring-2');
+    for (const button of [save, cancel]) {
+      expect(button).toHaveClass('min-h-11', 'min-w-11', 'focus-visible:ring-2');
+      button.focus();
+      expect(button).toHaveFocus();
+    }
+  });
+
   it('updates text and saves with the button', () => {
     const onChange = vi.fn();
     const onSave = vi.fn();
