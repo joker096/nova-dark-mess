@@ -161,6 +161,14 @@ describe('FolderModal - open/close', () => {
       action.focus();
       expect(action).toHaveFocus();
     });
+    fireEvent.click(screen.getByTestId('folder-mute-1h'));
+    const unmute = screen.getByTestId('folder-unmute');
+    expect(unmute).toHaveClass('min-h-11', 'min-w-11', 'focus-visible:ring-2');
+    unmute.focus();
+    expect(unmute).toHaveFocus();
+    fireEvent.click(unmute);
+    const muteAgain = screen.getByTestId('folder-mute-1h');
+    expect(muteAgain).toHaveClass('min-h-11', 'min-w-11', 'focus-visible:ring-2');
   });
 });
 
