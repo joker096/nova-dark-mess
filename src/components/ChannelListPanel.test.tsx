@@ -54,6 +54,15 @@ const CHANNELS: ChannelInfo[] = [
 ];
 
 describe('ChannelListPanel', () => {
+  it('exposes stable markers for the channel list and selectable rows', () => {
+    render(
+      <ChannelListPanel channels={CHANNELS} activeChannelId="my-channel" onSelectChannel={vi.fn()} />,
+    );
+    expect(screen.getByTestId('channels-screen')).toBeInTheDocument();
+    expect(screen.getByTestId('channel-list-item-kyiv-channel')).toBeInTheDocument();
+    expect(screen.getByTestId('channels-create-button')).toBeInTheDocument();
+  });
+
   it('renders only channels and marks the active one', () => {
     render(
       <ChannelListPanel

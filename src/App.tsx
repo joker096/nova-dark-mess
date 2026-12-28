@@ -792,10 +792,13 @@ export default function App() {
   };
 
   const openChannel = (channelId?: string) => {
+    setPendingCommentsPostId(null);
     if (typeof channelId === 'string' && channelId) {
       setActiveChannelId(channelId);
+      // On mobile the Channels tab opens the list; choosing a row opens details.
+      navigate('channel-kyiv');
+      return;
     }
-    setPendingCommentsPostId(null);
     navigate('channels');
   };
 
