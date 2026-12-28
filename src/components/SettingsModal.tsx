@@ -2380,7 +2380,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className="space-y-2 px-1 py-1">
                   <div className="flex items-center justify-between">
                     <span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.pinLength')}</span>
-                  <div data-testid={`bot-row-actions-${bot.manifest.id}`} className="flex min-w-0 flex-wrap items-center justify-end gap-1">
+                  <div className="flex items-center gap-1">
                     {[4, 6].map((length) => (
                       <button
                         key={length}
