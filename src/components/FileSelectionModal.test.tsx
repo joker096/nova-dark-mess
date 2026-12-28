@@ -33,14 +33,28 @@ describe('FileSelectionModal compact mobile sheet', () => {
   expect([imagesTab,documentsTab,browse].every((button)=>button.className.includes('motion-reduce:transition-none'))).toBe(true);
 
   const panel=screen.getByTestId('file-selection-panel');
-  const photo=panel.querySelector('.grid.grid-cols-2 > div') as HTMLElement;
+  const photo=screen.getByTestId('file-image-option-img1');
+  expect(photo.tagName).toBe('BUTTON');
+  expect(photo).toHaveAttribute('aria-pressed', 'true');
+  expect(photo).toHaveClass('focus-visible:ring-2');
   expect(photo.className).toContain('rounded-[14px]');
   expect(photo.className).toContain('motion-reduce:transition-none');
+  photo.focus();
+  expect(photo).toHaveFocus();
+  fireEvent.click(photo);
+  expect(photo).toHaveAttribute('aria-pressed', 'false');
 
   fireEvent.click(documentsTab);
-  const documentRow=panel.querySelector('.space-y-2 > div') as HTMLElement;
+  const documentRow=screen.getByTestId('file-document-option-doc1');
+  expect(documentRow.tagName).toBe('BUTTON');
+  expect(documentRow).toHaveAttribute('aria-pressed', 'false');
+  expect(documentRow).toHaveClass('focus-visible:ring-2');
   expect(documentRow.className).toContain('rounded-[10px]');
   expect(documentRow.className).toContain('motion-reduce:transition-none');
+  documentRow.focus();
+  expect(documentRow).toHaveFocus();
+  fireEvent.click(documentRow);
+  expect(documentRow).toHaveAttribute('aria-pressed', 'true');
 
   const caption=screen.getByPlaceholderText('Add an optional message or caption...');
   expect(caption.className).toContain('min-h-11');
