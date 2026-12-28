@@ -749,7 +749,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       >
         <button
           onClick={onBack}
-          className="w-11 h-11 rounded-[10px] bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-[0.98] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
+          className="w-11 h-11 min-w-11 min-h-11 rounded-[10px] bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-[0.98] motion-reduce:active:scale-100 transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] cursor-pointer"
           title={t('common.back')}
           aria-label={t('common.back')}
           data-testid="profile-back-button"
@@ -767,7 +767,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 openContactEdit();
               }
             }}
-            className="w-11 h-11 rounded-[10px] bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-[0.98] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
+            className="w-11 h-11 min-w-11 min-h-11 rounded-[10px] bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-[0.98] motion-reduce:active:scale-100 transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] cursor-pointer"
             title={isOwnProfile ? t('profile.editProfile') : t('profile.editContact')}
             aria-label={isOwnProfile ? t('profile.editProfile') : t('profile.editContact')}
           >
@@ -775,7 +775,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </button>
           <button
             onClick={() => setShareContactOpen(true)}
-            className="w-11 h-11 rounded-[10px] bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-[0.98] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
+            className="w-11 h-11 min-w-11 min-h-11 rounded-[10px] bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-[0.98] motion-reduce:active:scale-100 transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] cursor-pointer"
             title={t('common.share')}
             aria-label={t('common.share')}
           >
