@@ -53,7 +53,7 @@ describe('BackupTransferModal', () => {
     expect(overlay.className).toContain('pt-[var(--nova-safe-top)]');
     expect(overlay.className).toContain('pb-[var(--nova-safe-bottom)]');
 
-    const passphrase = screen.getByRole('textbox', { name: 'Passphrase' });
+    const passphrase = screen.getByLabelText('Passphrase');
     expect(passphrase.className).toContain('min-h-11');
 
     for (const name of ['Cancel', 'Export']) {
