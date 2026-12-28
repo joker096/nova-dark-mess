@@ -80,7 +80,9 @@ describe('VoiceMemoInput visual snapshot', () => {
     render(<VoiceMemoInput onSendVoiceMemo={vi.fn()} />);
     const btn = screen.getByLabelText('voiceMemo.tapToRecord');
     expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'idle');
-    expect(btn.className).toContain('w-11 h-11 rounded-full');
+    expect(btn.className).toContain('w-11 h-11');
+    expect(btn.className).toContain('rounded-full');
+    expect(btn.className).toContain('focus-visible:ring-2');
     expect(btn.className).toContain('bg-[var(--nova-surface-raised)]/95');
     expect(btn.className).toContain('border-[var(--fixed-white-10)]');
     expect(btn.className).toContain('hover:bg-[var(--nova-accent-color)]');
