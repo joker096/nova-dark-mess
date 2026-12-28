@@ -36,8 +36,9 @@ export const ChatThreadDialog: React.FC<ChatThreadDialogProps> = ({
           <h3 id="chat-thread-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.thread')}</h3>
           <button
             type="button"
+            data-testid="chat-thread-close"
             onClick={onClose}
-            className="h-11 w-11 shrink-0 rounded-[10px] flex items-center justify-center text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
+            className="h-11 w-11 min-h-11 min-w-11 shrink-0 rounded-[10px] flex items-center justify-center text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] cursor-pointer"
             aria-label={t('common.close')}
             title={t('common.close')}
           >
