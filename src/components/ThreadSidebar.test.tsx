@@ -10,7 +10,7 @@ const mockMessages = vi.hoisted(() => ({
 vi.mock('../lib/chats/chatRepository', () => ({
   chatRepository: {
     getMessages: () => mockMessages.rows,
-    getProfile: () => ({ name: 'Alex', avatar: '' }),
+    getProfile: () => null,
   },
 }));
 
@@ -85,6 +85,45 @@ describe('ThreadSidebar keyboard accessibility', () => {
     fireEvent.keyUp(message, { key: ' ' });
     expect(onScrollToMessage).toHaveBeenCalledOnce();
     expect(onScrollToMessage).toHaveBeenCalledWith('reply-1');
+  });
+
+  it('uses localized copy for own-message labels and reply context', () => {
+    renderWithLanguage(
+      <ThreadSidebar
+        threadRootId="root-1"
+        chatId="chat-1"
+        onClose={vi.fn()}
+        onScrollToMessage={vi.fn()}
+        profile={profile}
+      />,
+    );
+
+    expect(screen.getAllByText('You')).toHaveLength(2);
+    expect(screen.getByText('Replying to Alex...')).toBeInTheDocument();
+  });
+
+  it('uses the localized unknown label when sender metadata is missing', () => {
+    const unknownMessage = {
+      id: 'unknown-1',
+      senderId: 'peer-2',
+      text: 'Message from an unknown peer',
+      time: '10:10',
+      createdAt: 3,
+      replyTo: { id: 'root-1' },
+    } as unknown as ChatMessage;
+    mockMessages.rows = [rootMessage, unknownMessage] as unknown as Array<Record<string, unknown>>;
+
+    renderWithLanguage(
+      <ThreadSidebar
+        threadRootId="root-1"
+        chatId="chat-1"
+        onClose={vi.fn()}
+        onScrollToMessage={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('Unknown', { selector: 'span' })).toBeInTheDocument();
+    expect(screen.getByText('Replying to Unknown...')).toBeInTheDocument();
   });
 
   it('does not activate a message for unrelated keys', () => {
