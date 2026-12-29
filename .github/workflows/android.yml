@@ -18,16 +18,24 @@ on:
         options: ['release', 'debug']
         default: 'release'
       sourceSha:
-        description: 'Validated commit SHA (set by the automatic release gate)'
+        description: 'Exact main commit SHA that passed CI and Android E2E'
         required: false
+      track:
+        description: 'Google Play track (Internal is the safe default)'
+        type: choice
+        options: ['internal', 'production']
+        default: 'internal'
       publishToPlay:
-        description: 'Publish to Google Play Production (automation only)'
+        description: 'Upload the signed AAB to the selected Google Play track'
         type: boolean
         required: false
         default: false
 
 jobs:
   build-android:
+    # workflow_dispatch must use the trusted workflow definition on main.
+    # Tag pushes remain supported for the existing release flow.
+    if: ${{ github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main' }}
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -212,14 +220,19 @@ jobs:
           path: dist/android/*
           retention-days: 30
 
-      - name: Verify Production release gates
+      - name: Verify validated Google Play release gates
         if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.publishToPlay == 'true' && github.event.inputs.channel == 'release' }}
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         with:
           script: |
             const sha = context.payload.inputs.sourceSha;
+            const track = context.payload.inputs.track;
+            if (!['internal', 'production'].includes(track)) {
+              core.setFailed('Select either the internal or production Google Play track.');
+              return;
+            }
             if (!sha) {
-              core.setFailed('Production publishing requires the exact sourceSha that passed CI and Android Emulator E2E.');
+              core.setFailed('Play upload requires the exact sourceSha that passed CI and Android Emulator E2E.');
               return;
             }
             const main = await github.rest.repos.getBranch({
@@ -228,7 +241,7 @@ jobs:
               branch: 'main',
             });
             if (main.data.commit.sha !== sha) {
-              core.setFailed('Production publishing blocked: main has advanced since the validated commit.');
+              core.setFailed('Google Play upload blocked: main has advanced since the validated commit.');
               return;
             }
             const runs = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
@@ -245,16 +258,16 @@ jobs:
               run.conclusion === 'success'
             );
             if (!passed('CI') || !passed('Android E2E (emulator)')) {
-              core.setFailed('Production publishing blocked: CI (including iOS Simulator) and Android Emulator E2E must both pass on the exact main commit.');
+              core.setFailed('Google Play upload blocked: CI and Android Emulator E2E must both pass on the exact main commit.');
             }
 
-      - name: Publish signed AAB to Google Play Production
+      - name: Publish signed AAB to selected Google Play track
         if: ${{ github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner && github.event.inputs.publishToPlay == 'true' && github.event.inputs.channel == 'release' }}
         uses: r0adkll/upload-google-play@935ef9c68bb393a8e6116b1575626a7f5be3a7fb # v1.1.3
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: ${{ vars.ANDROID_APPLICATION_ID || 'com.messanger.e2e' }}
           releaseFiles: dist/android/*.aab
-          track: production
+          track: ${{ github.event.inputs.track || 'internal' }}
           status: completed
           releaseName: ${{ github.event.inputs.version }}
