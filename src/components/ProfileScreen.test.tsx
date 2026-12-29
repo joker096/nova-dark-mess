@@ -28,6 +28,7 @@ vi.mock('../context/LanguageContext', () => ({
       if (key === 'profile.newDevice') return 'New device';
       if (key === 'profile.thisDevice') return 'This device';
       if (key === 'profile.scanQrWithCamera') return 'Scan QR with camera';
+      if (key === 'profile.myQR') return 'QR Code';
       if (key === 'profile.stopCameraScan') return 'Stop camera scan';
       if (key === 'profile.linkNewDevice') return 'Link a new device';
       return key;
@@ -217,11 +218,14 @@ describe('ProfileScreen - header and avatar', () => {
     const back = screen.getByTitle('common.back');
     expect(back.className).toContain('w-11');
     expect(back.className).toContain('h-11');
+    for (const action of [back, screen.getByTitle('common.share'), screen.getByTitle('profile.editContact')]) {
+      expect(action.className).toContain('min-w-11');
+      expect(action.className).toContain('min-h-11');
+      expect(action.className).toContain('focus-visible:outline');
+      expect(action.className).toContain('motion-reduce:transition-none');
+    }
     fireEvent.click(back);
     expect(onBack).toHaveBeenCalledTimes(1);
-
-    expect(screen.getByTitle('common.share')).toBeTruthy();
-    expect(screen.getByTitle('profile.editContact')).toBeTruthy();
   });
 
   it('renders the avatar image instead of hiding it behind initials', async () => {
@@ -278,7 +282,12 @@ describe('ProfileScreen - quick actions', () => {
     const onOpenChat = vi.fn();
     renderProfile('katie', { onOpenChat });
     const message = screen.getByRole('button', { name: 'profile.message' });
+    const quickActions = screen.getByTestId('profile-quick-actions');
+    expect(quickActions.className).toContain('grid-cols-2');
+    expect(quickActions.className).toContain('min-[420px]:grid-cols-4');
+    expect(message.className).toContain('min-w-0');
     expect(message.className).toContain('min-h-[76px]');
+    expect(within(message).getByText('profile.message').className).toContain('break-words');
     fireEvent.click(message);
     expect(onOpenChat).toHaveBeenCalledTimes(1);
   });
@@ -359,6 +368,32 @@ describe('ProfileScreen - inline field editing', () => {
     await waitFor(() => {
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith('nova://katie_rogers');
     });
+  });
+
+  it('clears transient feedback timers when the profile unmounts', async () => {
+    const setTimeoutSpy = vi.spyOn(window, 'setTimeout');
+    const clearTimeoutSpy = vi.spyOn(window, 'clearTimeout');
+    const view = renderProfile('katie');
+
+    fireEvent.click(screen.getByRole('button', { name: 'common.copy' }));
+    await waitFor(() => {
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith('nova://katie_rogers');
+      expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 1800);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'common.more' }));
+    fireEvent.click(screen.getByText('profile.copyId'));
+    await waitFor(() => {
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith('katie');
+      expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 2200);
+    });
+
+    const copiedFieldTimer = setTimeoutSpy.mock.results[setTimeoutSpy.mock.calls.findIndex((call) => call[1] === 1800)]?.value;
+    const mediaToastTimer = setTimeoutSpy.mock.results[setTimeoutSpy.mock.calls.findIndex((call) => call[1] === 2200)]?.value;
+    view.unmount();
+
+    expect(clearTimeoutSpy).toHaveBeenCalledWith(copiedFieldTimer);
+    expect(clearTimeoutSpy).toHaveBeenCalledWith(mediaToastTimer);
   });
 });
 
@@ -497,9 +532,9 @@ describe('ProfileScreen - QR and security modals', () => {
       fireEvent.click(screen.getByTitle('profile.safetyNumber'));
       await Promise.resolve();
     });
-    expect(screen.getByPlaceholderText('Paste contact safety number')).toBeTruthy();
+    expect(screen.getByPlaceholderText('profile.safetyNumber')).toBeTruthy();
     fireEvent.keyDown(document.documentElement, { key: 'Escape' });
-    expect(screen.queryByPlaceholderText('Paste contact safety number')).toBeNull();
+    expect(screen.queryByPlaceholderText('profile.safetyNumber')).toBeNull();
   });
 
   it('opens the share contact modal from the header', () => {
@@ -568,6 +603,20 @@ describe('ProfileScreen - media tabs and lightbox', () => {
     fireEvent.keyDown(document.documentElement, { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: 'profile.mediaViewer' })).toBeNull();
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it('keeps the lightbox visually lightweight and uses compact media controls', () => {
+    renderProfile('katie');
+    const mediaTile = screen.getByRole('button', { name: firstMedia.caption });
+    expect(mediaTile.className).toContain('rounded-[10px]');
+    fireEvent.click(mediaTile);
+    const lightbox = screen.getByTestId('media-lightbox');
+    expect(lightbox.className).toContain('backdrop-blur-[2px]');
+    expect(lightbox.className).not.toContain('backdrop-blur-xl');
+    const next = within(lightbox).getByRole('button', { name: 'common.next' });
+    expect(next.className).toContain('rounded-[10px]');
+    const mediaFrame = lightbox.querySelector('.rounded-\\[14px\\]') as HTMLElement | null;
+    expect(mediaFrame).toBeTruthy();
   });
 
   it('swipes between media items on touch devices', () => {
@@ -681,20 +730,20 @@ describe('ProfileScreen - device linking', () => {
     expect(offerUrl).toContain('nova://device-link?');
 
     fireEvent.click(screen.getByText('New device'));
-    fireEvent.change(screen.getByLabelText('Device link offer'), {
+    fireEvent.change(screen.getByLabelText('profile.enterLinkCode'), {
       target: { value: offerUrl },
     });
-    fireEvent.click(screen.getByText('Create reply code'));
+    fireEvent.click(screen.getByTestId('create-device-link-reply'));
 
     const reply = screen.getByTestId('device-link-reply').textContent ?? '';
     expect(reply).toContain('nova://device-link-response?');
 
     fireEvent.click(screen.getByText('This device'));
-    fireEvent.change(screen.getByLabelText('Device link reply'), { target: { value: reply } });
-    fireEvent.click(screen.getByText('Complete linking'));
+    fireEvent.change(screen.getByLabelText('profile.enterLinkCode'), { target: { value: reply } });
+    fireEvent.click(screen.getByTestId('complete-device-link'));
 
-    expect(screen.getByText(/Handshake complete/)).toBeTruthy();
-    fireEvent.click(screen.getAllByText('Close')[0]);
+    expect(screen.getAllByText(/profile\.linkedDevices/).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getAllByText('common.close')[0]);
     expect(screen.getByText('2 devices')).toBeTruthy();
   });
 
@@ -702,13 +751,13 @@ describe('ProfileScreen - device linking', () => {
     await openDeviceLink();
 
     fireEvent.click(screen.getByText('New device'));
-    fireEvent.change(screen.getByLabelText('Device link offer'), {
+    fireEvent.change(screen.getByLabelText('profile.enterLinkCode'), {
       target: { value: 'https://example.com/device-link?code=ABCDEF' },
     });
-    fireEvent.click(screen.getByText('Create reply code'));
+    fireEvent.click(screen.getByTestId('create-device-link-reply'));
 
     expect(screen.getByRole('alert').textContent).toContain(
-      'not a valid Nova device link',
+      'settings.networkProfileInvalid',
     );
     expect(screen.queryByTestId('device-link-reply')).toBeNull();
   });
@@ -759,22 +808,22 @@ describe('ProfileScreen - device linking', () => {
     const offerUrl = link.textContent ?? '';
 
     fireEvent.click(screen.getByText('New device'));
-    fireEvent.change(screen.getByLabelText('Device link offer'), {
+    fireEvent.change(screen.getByLabelText('profile.enterLinkCode'), {
       target: { value: offerUrl },
     });
-    fireEvent.click(screen.getByText('Create reply code'));
+    fireEvent.click(screen.getByTestId('create-device-link-reply'));
 
     const reply = screen.getByTestId('device-link-reply').textContent ?? '';
 
     fireEvent.click(screen.getByText('This device'));
-    fireEvent.change(screen.getByLabelText('Device link reply'), { target: { value: reply } });
+    fireEvent.change(screen.getByLabelText('profile.enterLinkCode'), { target: { value: reply } });
 
     await act(async () => {
-      fireEvent.click(screen.getByText('Complete linking'));
+      fireEvent.click(screen.getByTestId('complete-device-link'));
       await Promise.resolve();
     });
 
-    expect(screen.getByText(/Handshake complete/)).toBeTruthy();
+    expect(screen.getAllByText(/profile\.linkedDevices/).length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByText('New device'));
     await act(async () => {
@@ -782,7 +831,20 @@ describe('ProfileScreen - device linking', () => {
       await Promise.resolve();
     });
 
-    expect(await screen.findByText(/History synced/, {}, { timeout: 5000 })).toBeTruthy();
+    expect((await screen.findAllByText(/profile\.historySynced/, {}, { timeout: 5000 })).length).toBeGreaterThan(0);
+  });
+});
+
+describe('ProfileScreen - compact header', () => {
+  it('keeps the sticky header lightweight and reduces background blur', () => {
+    renderProfile('katie');
+    const header = screen.getByTestId('profile-header');
+    expect(header.className).toContain('backdrop-blur-[2px]');
+    expect(header.className).not.toContain('backdrop-blur-md');
+    expect(screen.getByTestId('profile-back-button').className).toContain('w-11');
+    expect(screen.getByTestId('profile-back-button').className).toContain('rounded-[10px]');
+    expect(screen.getByTestId('profile-back-button').className).toContain('motion-reduce:transition-none');
+    expect(screen.getByTestId('profile-hero').className).toContain('rounded-[14px]');
   });
 });
 

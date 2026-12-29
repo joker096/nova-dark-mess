@@ -2,6 +2,7 @@ import { forwardRef } from 'react';
 import type { HTMLAttributes } from 'react';
 import { X } from 'lucide-react';
 import { ModalOverlay } from '../../components/ModalOverlay';
+import { useLanguage } from '../../context/LanguageContext';
 interface NovaModalProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onClose'> {
   isOpen: boolean;
   onClose: () => void;
@@ -20,18 +21,17 @@ const MAX_WIDTH_CONFIG: Record<string, string> = {
 };
 
 const MODAL_CONTENT =
-  'bg-[var(--bg-surface)]/[0.95] backdrop-blur-xl border border-[var(--border)] rounded-2xl shadow-[var(--shadow-2)] flex flex-col max-h-[90vh] max-h-[calc(100dvh-2rem)] overflow-hidden animate-in zoom-in-95 duration-200';
+  'nova-modal-surface bg-[var(--bg-surface)]/[0.97] border border-[var(--border)] rounded-[14px] shadow-[var(--shadow-2)] flex flex-col max-h-[90vh] max-h-[calc(100dvh-2rem)] overflow-hidden nova-modal-enter';
 
 const MODAL_HEADER =
-  'flex items-center justify-between px-4 py-3 border-b border-[var(--border-strong)]';
+  'nova-modal-header flex items-center justify-between px-4 py-2.5 border-b border-[var(--border-strong)]';
 
-const MODAL_TITLE =
-  'text-lg font-semibold text-[var(--text-primary)]';
+const MODAL_TITLE = 'text-base font-semibold text-[var(--text-primary)]';
 
 const MODAL_CLOSE =
-  'w-8 h-8 min-w-11 min-h-11 rounded-full bg-[var(--bg-surface-2)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]';
+  'nova-modal-close w-11 h-11 min-w-11 min-h-11 rounded-[10px] bg-[var(--bg-surface-2)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]';
 
-const MODAL_BODY = 'min-h-0 flex-1 overflow-y-auto overscroll-contain p-4';
+const MODAL_BODY = 'nova-modal-body min-h-0 flex-1 overflow-y-auto overscroll-contain p-4';
 
 export const NovaModal = forwardRef<HTMLDivElement, NovaModalProps>(
   ({
@@ -45,6 +45,7 @@ export const NovaModal = forwardRef<HTMLDivElement, NovaModalProps>(
     className,
     children,
   }, ref) => {
+    const { t } = useLanguage();
     return (
       <ModalOverlay
         isOpen={isOpen}
@@ -57,7 +58,7 @@ export const NovaModal = forwardRef<HTMLDivElement, NovaModalProps>(
       >
         <div
           ref={ref}
-          className={`${MODAL_CONTENT} ${MAX_WIDTH_CONFIG[maxWidth]} flex flex-col nova-modal-surface`}
+          className={`${MODAL_CONTENT} ${MAX_WIDTH_CONFIG[maxWidth]} flex flex-col`}
         >
           {(title || showCloseButton) && (
             <div className={MODAL_HEADER}>
@@ -74,7 +75,7 @@ export const NovaModal = forwardRef<HTMLDivElement, NovaModalProps>(
                     onClose();
                   }}
                   className={MODAL_CLOSE}
-                  aria-label="Close modal"
+                  aria-label={t('accessibility.closeButton')}
                 >
                   <X className="w-4 h-4" />
                 </button>

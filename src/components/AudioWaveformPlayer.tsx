@@ -266,6 +266,7 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
                 key={i}
                 role="button"
                 tabIndex={0}
+                aria-label={`Seek to ${Math.round(((i + 1) / waveform.length) * 100)}%`}
                 onClick={(e) => handleSeek(e, i)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { MediaLightbox } from './MediaLightbox';
-vi.mock('./LazyMedia', () => ({ LazyMedia: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} /> }));
+vi.mock('./LazyMedia', () => ({ LazyMedia: ({ src, alt, className }: { src: string; alt: string; className?: string }) => <img src={src} alt={alt} className={className} /> }));
 vi.mock('../lib/media/downloadMedia', () => ({ downloadMedia: vi.fn().mockResolvedValue('downloaded') }));
 vi.mock('../lib/media/useMediaZoom', () => ({ useMediaZoom: () => ({
  zoom:{scale:1,x:0,y:0}, dragging:false, imgRef:{current:null}, containerRef:{current:null},
@@ -14,7 +14,15 @@ describe('MediaLightbox', () => {
   const onClose=vi.fn();
   render(<MediaLightbox item={item} index={0} count={3} onClose={onClose} onPrevious={vi.fn()} onNext={vi.fn()} onCloseGallery={vi.fn()} showToast={vi.fn()} />);
   expect(screen.getByText('1 / 3')).toBeTruthy();
-  expect(screen.getByAltText('Test photo')).toBeTruthy();
+  const backdrop = screen.getByText('1 / 3').closest('.fixed') as HTMLElement;
+  expect(backdrop.className).toContain('backdrop-blur-[2px]');
+  const photo = screen.getByAltText('Test photo');
+  expect(photo.className).toContain('rounded-[14px]');
+  const actionNames = ['Download media', 'Copy media URL', 'Close lightbox', 'Previous media', 'Next media', 'Уменьшить', 'Увеличить', 'Сбросить масштаб'];
+  for (const name of actionNames) {
+    expect(screen.getByRole('button', { name }).className).toContain('h-11 w-11');
+  }
+  expect(screen.getByRole('button', { name: 'Close lightbox' }).className).toContain('rounded-[10px]');
   fireEvent.click(screen.getByTitle('Close lightbox'));
   expect(onClose).toHaveBeenCalledOnce();
  });

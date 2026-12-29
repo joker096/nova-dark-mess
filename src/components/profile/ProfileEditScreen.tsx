@@ -52,39 +52,38 @@ export const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({
   const submit = () => {
     onSave({
       displayName: nameDraft.trim() || name,
-      status: statusDraft.trim() || 'Online',
+      status: statusDraft.trim() || t('common.online', { defaultValue: 'Online' }),
       bio: bioDraft.trim(),
     });
   };
 
   const statusOptions = [
     t('profile.statusAvailable', { defaultValue: 'Available' }),
-    'Online',
-    'At work',
-    'Busy',
+    t('common.online', { defaultValue: 'Online' }),
+    t('common.busy', { defaultValue: 'Busy' }),
     t('common.offline', { defaultValue: 'Offline' }),
   ];
 
   return (
     <div className="nova-profile-edit flex h-full w-full flex-col bg-[var(--bg-app)]" data-testid="profile-edit-screen">
-      <header className="nova-profile-edit-header flex items-center justify-between px-4 py-3 shrink-0">
+      <header className="nova-profile-edit-header flex min-w-0 items-center gap-2 px-3 py-3 shrink-0">
         <button
           type="button"
           onClick={onBack}
-          className="nova-round-back flex h-10 w-10 min-h-10 min-w-10 items-center justify-center rounded-full transition active:scale-95 cursor-pointer"
+          className="nova-round-back flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-[10px] transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] motion-reduce:transition-none cursor-pointer"
           aria-label={t('common.back')}
           title={t('common.cancel')}
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight">
+        <h1 className="min-w-0 flex-1 break-words text-center text-lg font-bold text-[var(--text-primary)] tracking-tight">
           {t('profile.title')}
         </h1>
         <button
           type="button"
           data-testid="profile-edit-done"
           onClick={submit}
-          className="min-h-10 px-2 text-sm font-semibold text-[var(--nova-accent-color)] transition active:scale-95 cursor-pointer"
+          className="min-h-11 shrink-0 rounded-[10px] px-2 sm:px-3 text-sm font-semibold text-[var(--nova-accent-color)] transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] motion-reduce:transition-none cursor-pointer"
         >
           {t('common.done')}
         </button>
@@ -104,7 +103,7 @@ export const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({
               {initials}
             </div>
           )}
-          <label className="nova-avatar-pencil absolute bottom-0 right-0 flex h-10 w-10 items-center justify-center rounded-full cursor-pointer transition active:scale-95">
+          <label className="nova-avatar-pencil absolute bottom-0 right-0 flex h-11 w-11 items-center justify-center rounded-full cursor-pointer transition active:scale-[0.98] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--nova-accent-color)] motion-reduce:transition-none">
             <input
               type="file"
               accept="image/*"
@@ -125,7 +124,7 @@ export const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({
             <button
               type="button"
               onClick={onRemoveAvatar}
-              className="text-xs font-medium text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition cursor-pointer"
+              className="inline-flex min-h-11 items-center rounded-[10px] px-3 text-xs font-medium text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] motion-reduce:transition-none cursor-pointer"
             >
               {t('profile.removeAvatar')}
             </button>

@@ -90,6 +90,23 @@ describe('AccountSwitcher', () => {
     renderSwitcher();
     expect(screen.getByRole('dialog')).toBeTruthy();
     expect(screen.getByText('settings.accounts.title')).toBeTruthy();
+    expect(screen.getByTestId('account-switcher-list').className).toContain('nova-account-list');
+    expect(screen.getByTestId('account-switcher-list').querySelectorAll('.nova-account-row')).toHaveLength(3);
+    expect(screen.getAllByTitle('settings.accounts.switch')[0].className).toContain('nova-account-action');
+    expect(screen.getByText('settings.accounts.addAccount').closest('button')?.className).toContain('nova-account-add-button');
+    expect(screen.getByText('settings.accounts.addAccount').closest('button')?.className).toContain('min-h-11');
+    expect(screen.getByText('settings.accounts.addAccount').closest('button')?.className).toContain('rounded-[10px]');
+  });
+
+  it('uses compact account rows and keeps action targets comfortably tappable', () => {
+    renderSwitcher();
+    const list = screen.getByTestId('account-switcher-list');
+    const row = list.querySelector('.nova-account-row') as HTMLElement;
+    expect(row.className).toContain('rounded-[10px]');
+    expect(row.className).toContain('transition-colors');
+    const action = screen.getAllByTitle('settings.accounts.switch')[0];
+    expect(action.className).toContain('h-10');
+    expect(action.className).toContain('w-10');
   });
 
   it('shows current account with primary indicator', () => {

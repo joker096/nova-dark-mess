@@ -27,7 +27,7 @@ This document extends the main threat model (`docs/threat-model.md`) to cover th
 **Threat:** Bot sends buttons with malicious URLs or deceptive labels.
 **Mitigation:**
 - Long-press on button shows full URL/intent before action
-- URL allowlist for streaming sources (movie catalog)
+- Movie Catalog exposes one fixed HTTPS Lampa destination; no user-supplied stream URLs or dynamic source links are accepted
 - `web_app` buttons restricted to same-origin iframe (no `allow-same-origin`)
 
 ### T3: Bot Token Leak

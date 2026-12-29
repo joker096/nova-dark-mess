@@ -1009,7 +1009,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
       {/* Floating Header Card with Date Scrubber */}
       <div className="relative z-20 shrink-0 p-3">
           <div
-            className={`relative overflow-hidden rounded-3xl border border-[var(--nova-border-subtle)] shadow-xl shadow-black/70 backdrop-blur-xl transition-all duration-300 ${
+            className={`relative overflow-hidden rounded-[14px] border border-[var(--nova-border-subtle)] shadow-lg shadow-black/40 backdrop-blur-[2px] transition-all duration-180 motion-reduce:transition-none ${
               headerCollapsed || searchOpen ? 'p-2' : 'p-3 min-h-[200px]'
             } bg-[var(--nova-surface)]/70`}
           >
@@ -1030,7 +1030,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
             {searchOpen ? (
               <>
-                <div className="nova-channel-search flex min-w-0 flex-1 items-center gap-2 rounded-full border bg-[var(--nova-surface)] px-3 py-1.5">
+                <div className="nova-channel-search flex min-w-0 flex-1 items-center gap-2 rounded-xl border bg-[var(--nova-surface)] px-3 py-1.5">
                   <Search className="h-3.5 w-3.5 shrink-0 text-[var(--nova-text-muted)]" />
                   <input
                     ref={searchInputRef}
@@ -1049,7 +1049,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
-                      className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+                      className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[10px] text-[var(--nova-text-muted)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
                       aria-label={t('common.reset')}
                       title={t('common.reset')}
                     >
@@ -1121,7 +1121,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     : notificationsEnabled
                     ? t('channel.disableNotifications')
                     : t('channel.enableNotifications')}
-                  className={`flex h-8 shrink-0 items-center justify-center rounded-full border px-2.5 transition active:scale-95 cursor-pointer ${
+                  className={`flex h-8 shrink-0 items-center justify-center rounded-[8px] border px-2.5 transition-colors duration-150 motion-reduce:transition-none active:scale-[0.98] cursor-pointer ${
                     !subscribed
                       ? 'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
                       : notificationsEnabled
@@ -1143,7 +1143,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   <button
                     type="button"
                     onClick={openDiscussionGroup}
-                    className="flex h-8 shrink-0 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 px-2.5 transition active:scale-95 cursor-pointer hover:bg-emerald-500/20 hover:text-emerald-300"
+                    className="flex h-8 shrink-0 items-center justify-center rounded-[8px] border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 px-2.5 transition-colors duration-150 motion-reduce:transition-none active:scale-[0.98] cursor-pointer hover:bg-emerald-500/20 hover:text-emerald-300"
                     title={t('channel.openDiscussionGroup', 'Open discussion group')}
                     aria-label={t('channel.openDiscussionGroup', 'Open discussion group')}
                   >
@@ -1281,7 +1281,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 <button
                   type="button"                    onClick={() => shiftMonth(-1)}
                   data-testid="channel-previous-month"
-                  className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
+                  className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-[10px] text-[var(--nova-text-muted)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
                   aria-label={t('channel.previousMonth')}
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
@@ -1305,7 +1305,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     type="button"
                     onClick={goToday}
                     data-testid="channel-jump-today"
-                    className={`min-h-11 rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${
+                    className={`min-h-11 rounded-[8px] border px-3 py-1.5 text-[10px] font-semibold transition-colors duration-150 motion-reduce:transition-none ${
                       selectedDay !== dayKey(now)
                         ? 'border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]'
                         : 'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] hover:border-[var(--nova-accent-color)]/40 hover:text-[var(--nova-text-primary)]'
@@ -1318,7 +1318,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 <button
                   type="button"                    onClick={() => shiftMonth(1)}
                   data-testid="channel-next-month"
-                  className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
+                  className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-[10px] text-[var(--nova-text-muted)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
                   aria-label={t('channel.nextMonth')}
                 >
                   <ChevronRight className="h-3.5 w-3.5" />
@@ -1326,13 +1326,13 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               </div>
 
               {canUse('date_picker') && isMonthPickerOpen && (
-                <div data-testid="channel-month-picker" className="mt-1 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] p-2 shadow-2xl shadow-black/60">
+                <div data-testid="channel-month-picker" className="mt-1 rounded-[10px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] p-2 shadow-2xl shadow-black/60">
                   <div className="mb-2 flex items-center justify-between">
                     <button
                       type="button"
                       onClick={() => setFocusYear(focusYear - 1)}
                       data-testid="channel-previous-year"
-                      className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+                      className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-[10px] text-[var(--nova-text-muted)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
                       aria-label={t('channel.previousYear', 'Previous year')}
                     >
                       <ChevronLeft className="h-3.5 w-3.5" />
@@ -1342,7 +1342,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                       type="button"
                       onClick={() => setFocusYear(focusYear + 1)}
                       data-testid="channel-next-year"
-                      className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+                      className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-[10px] text-[var(--nova-text-muted)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
                       aria-label={t('channel.nextYear', 'Next year')}
                     >
                       <ChevronRight className="h-3.5 w-3.5" />
@@ -1397,7 +1397,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
       {/* Reply Preview Bar - shows when composing a comment */}
       {commentingPost && commentDraft && (
-        <div className="px-4 py-2 bg-[var(--nova-surface-raised)]/95 border-t border-b border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-between text-xs z-20 backdrop-blur-xl shadow-lg animate-in slide-in-from-bottom-2 duration-150">
+        <div className="px-4 py-2 bg-[var(--nova-surface-raised)]/95 border-t border-b border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-between text-xs z-20 backdrop-blur-[2px] shadow-md animate-in slide-in-from-bottom-2 duration-150 motion-reduce:animate-none">
           <div
             onClick={() => postsScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
             className="flex items-center gap-2.5 truncate cursor-pointer group flex-1 mr-2"
@@ -1423,7 +1423,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               setCommentingPostId(null);
               setCommentDraft('');
             }}
-            className="px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 text-[12px] font-semibold cursor-pointer shrink-0 active:scale-95"
+            className="min-h-11 min-w-11 px-2 py-1 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none flex items-center justify-center gap-1 text-[12px] font-semibold cursor-pointer shrink-0 active:scale-[0.98]"
             title={t('common.cancel')}
           >
             <X className="w-3.5 h-3.5 text-[var(--nova-text-secondary)]" />
@@ -1439,7 +1439,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
         data-testid="channel-posts-scroll"
         className="relative z-10 flex-1 overflow-y-auto px-4 py-1 pb-20"
       >
-        <div className="sticky top-0 z-10 mb-2 flex flex-col gap-1 bg-[var(--nova-canvas)]/80 px-1 py-1 backdrop-blur-sm">
+        <div className="sticky top-0 z-10 mb-2 flex flex-col gap-1 bg-[var(--nova-canvas)]/80 px-1 py-1 backdrop-blur-[2px]">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">
               {query ? t('common.search') : dateLabel}
@@ -1452,7 +1452,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   key={filter}
                   type="button"
                   onClick={() => setSearchFilter(filter)}
-                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                  className={`min-h-9 rounded-[8px] border px-2.5 py-1 text-[11px] font-semibold transition-colors duration-150 motion-reduce:transition-none ${
                     searchFilter === filter
                       ? 'border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]'
                       : 'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -1466,14 +1466,14 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 value={searchDateFrom}
                 onChange={(event) => setSearchDateFrom(event.target.value)}
                 aria-label={t('channel.searchDateFrom', 'From date')}
-                className="rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-2 py-0.5 text-[11px] text-[var(--nova-text-secondary)] outline-none"
+                className="min-h-9 rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-2 py-1 text-[11px] text-[var(--nova-text-secondary)] outline-none"
               />
               <input
                 type="date"
                 value={searchDateTo}
                 onChange={(event) => setSearchDateTo(event.target.value)}
                 aria-label={t('channel.searchDateTo', 'To date')}
-                className="rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-2 py-0.5 text-[11px] text-[var(--nova-text-secondary)] outline-none"
+                className="min-h-9 rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-2 py-1 text-[11px] text-[var(--nova-text-secondary)] outline-none"
               />
             </div>
           )}
@@ -1503,7 +1503,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setPostComposerOpen(true)}
-                className="mt-3 flex items-center gap-1.5 rounded-full bg-[var(--nova-accent-color)] px-3.5 py-1.5 text-xs font-semibold text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25 transition hover:brightness-110 active:scale-95"
+                className="mt-3 flex min-h-11 items-center gap-1.5 rounded-[10px] bg-[var(--nova-accent-color)] px-3.5 py-1.5 text-xs font-semibold text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25 transition-colors duration-150 motion-reduce:transition-none hover:brightness-110 active:scale-[0.98]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 {t('channel.newPost')}
@@ -1534,7 +1534,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                         else dayHeaderRefs.current.delete(dayKeyForPost);
                       }}
                       data-day-key={dayKeyForPost}
-                      className="sticky top-0 z-20 -mx-4 mb-2 border-b border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/90 px-4 py-1.5 backdrop-blur-sm"
+                      className="sticky top-0 z-20 -mx-4 mb-2 border-b border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/90 px-4 py-1.5 backdrop-blur-[2px]"
                     >
                       <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--nova-text-secondary)]">
                         {new Intl.DateTimeFormat(language, {
@@ -1547,7 +1547,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   )}
                   {/* Post Card - full width with time inside */}
                   <div
-                    className={`space-y-3 rounded-[24px] p-4 text-[var(--nova-text-primary)] ${postCardClassName}`}
+                    className={`nova-channel-post-card space-y-3 rounded-[14px] p-4 text-[var(--nova-text-primary)] ${postCardClassName}`} 
                     onDoubleClick={() => handlePostDoubleTap(post.id)}
                   >
                     {/* Time inside card at top */}
@@ -1667,7 +1667,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                               current === post.id ? null : post.id,
                             );
                           }}
-                          className="rounded-full p-1 text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
+                          className="rounded-[8px] p-1.5 text-[var(--nova-text-muted)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
                           aria-label={t('common.more')}
                         >
                           <MoreVertical className="h-4 w-4" />
@@ -1969,14 +1969,14 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           tabIndex={-1}
           data-testid="media-lightbox"
           onClick={() => { setLightbox(null); setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 text-[var(--nova-on-accent)] backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 text-[var(--nova-on-accent)] backdrop-blur-[2px]"
         >
           <div className="absolute inset-0" onClick={() => { setLightbox(null); setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }} />
           <div className="relative z-10 flex max-h-full max-w-full items-center gap-3" onClick={(event) => event.stopPropagation()}>
             {lightbox.images.length > 1 && (
               <button
                 type="button"
-                aria-label="Previous media"
+                aria-label={t('chat.previousMedia')}
                 onClick={() => {
                   setLightbox((current) =>
                     current
@@ -1986,7 +1986,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   setMediaScale(1);
                   setMediaPosition({ x: 0, y: 0 });
                 }}
-                className="absolute left-2 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/50 p-2 hover:bg-black/75 cursor-pointer sm:static sm:translate-y-0"
+                className="absolute left-2 top-1/2 z-20 -translate-y-1/2 min-h-11 min-w-11 rounded-[10px] bg-black/50 p-2 hover:bg-black/75 transition-colors duration-150 motion-reduce:transition-none cursor-pointer sm:static sm:translate-y-0"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -1997,7 +1997,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 controls
                 playsInline
                 aria-label={`Media ${lightbox.index + 1}`}
-                className="max-h-[85vh] max-w-[85vw] rounded-xl bg-black"
+                className="max-h-[85vh] max-w-[85vw] rounded-[14px] bg-black"
               />
             ) : (
               <div
@@ -2041,7 +2041,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   src={lightbox.images[lightbox.index]}
                   alt={`Media ${lightbox.index + 1}`}
                   eager
-                  className="max-h-[85vh] max-w-[85vw] rounded-xl object-contain shadow-2xl"
+                  className="max-h-[85vh] max-w-[85vw] rounded-[14px] object-contain shadow-2xl"
                   style={{
                     transform: `translate(${mediaPosition.x}px, ${mediaPosition.y}px) scale(${mediaScale})`,
                     transformOrigin: 'center center',
@@ -2053,7 +2053,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             {lightbox.images.length > 1 && (
               <button
                 type="button"
-                aria-label="Next media"
+                aria-label={t('chat.nextMedia')}
                 onClick={() => {
                   setLightbox((current) =>
                     current
@@ -2063,7 +2063,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   setMediaScale(1);
                   setMediaPosition({ x: 0, y: 0 });
                 }}
-                className="absolute right-2 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/50 p-2 hover:bg-black/75 cursor-pointer sm:static sm:translate-y-0"
+                className="absolute right-2 top-1/2 z-20 -translate-y-1/2 min-h-11 min-w-11 rounded-[10px] bg-black/50 p-2 hover:bg-black/75 transition-colors duration-150 motion-reduce:transition-none cursor-pointer sm:static sm:translate-y-0"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
@@ -2077,28 +2077,28 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
           {/* Zoom controls */}
           {!isVideoMediaUrl(lightbox.images[lightbox.index]) && mediaScale > 1 && (
-            <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/70 backdrop-blur-sm rounded-full px-3 py-1.5">
+            <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/70 backdrop-blur-[2px] rounded-[14px] px-3 py-1.5">
               <button
                 type="button"
-                aria-label="Zoom out"
+                aria-label={t('chat.zoomOut')}
                 onClick={() => setMediaScale((s) => Math.max(1, s - 0.5))}
-                className="p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
+                className="min-h-11 min-w-11 p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
               >
                 <ZoomOut className="h-5 w-5" />
               </button>
               <button
                 type="button"
-                aria-label="Reset zoom"
+                aria-label={t('chat.resetZoom')}
                 onClick={() => { setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
-                className="px-2 py-1.5 text-xs font-medium text-[var(--nova-text-secondary)] bg-[var(--nova-overlay-medium)] rounded-full hover:bg-[var(--nova-overlay-strong)] cursor-pointer"
+                className="min-h-11 min-w-11 px-2 py-1.5 text-xs font-medium text-[var(--nova-text-secondary)] bg-[var(--nova-overlay-medium)] rounded-[8px] hover:bg-[var(--nova-overlay-strong)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
               >
                 100%
               </button>
               <button
                 type="button"
-                aria-label="Zoom in"
+                aria-label={t('chat.zoomIn')}
                 onClick={() => setMediaScale((s) => Math.min(4, s + 0.5))}
-                className="p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
+                className="min-h-11 min-w-11 p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
               >
                 <ZoomIn className="h-5 w-5" />
               </button>
@@ -2109,23 +2109,23 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           <div className="absolute bottom-16 right-4 z-20 flex items-center gap-2">
             <button
               type="button"
-              aria-label="Share"
+              aria-label={t('common.share')}
               onClick={async () => {
                 const url = lightbox.images[lightbox.index];
                 if (navigator.share) {
-                  await navigator.share({ title: 'Media', url });
+                  await navigator.share({ title: t('chat.mediaViewer'), url });
                 } else {
                   await navigator.clipboard.writeText(url);
-                  showToast('Link copied');
+                  showToast(t('channel.linkCopied'));
                 }
               }}
-              className="p-2 bg-black/70 backdrop-blur-sm rounded-full text-[var(--nova-on-accent)] hover:text-[var(--nova-accent-color)] cursor-pointer"
+              className="min-h-11 min-w-11 p-2 bg-black/70 backdrop-blur-[2px] rounded-[10px] text-[var(--nova-on-accent)] hover:text-[var(--nova-accent-color)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
             >
               <Share2 className="h-5 w-5" />
             </button>
             <button
               type="button"
-              aria-label="Save"
+              aria-label={t('common.save')}
               onClick={async () => {
                 const url = lightbox.images[lightbox.index];
                 try {
@@ -2139,12 +2139,12 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   a.click();
                   document.body.removeChild(a);
                   URL.revokeObjectURL(blobUrl);
-                  showToast('Saved to device');
+                  showToast(t('common.saved'));
                 } catch {
-                  showToast('Failed to save');
+                  showToast(t('profile.saveFailed'));
                 }
               }}
-              className="p-2 bg-black/70 backdrop-blur-sm rounded-full text-[var(--nova-on-accent)] hover:text-[var(--nova-accent-color)] cursor-pointer"
+              className="min-h-11 min-w-11 p-2 bg-black/70 backdrop-blur-[2px] rounded-[10px] text-[var(--nova-on-accent)] hover:text-[var(--nova-accent-color)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
             >
               <Download className="h-5 w-5" />
             </button>
@@ -2153,7 +2153,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           <button
             type="button"
             onClick={() => { setLightbox(null); setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
-            className="absolute right-4 top-4 z-20 rounded-full bg-black/50 p-2 text-[var(--nova-on-accent)] hover:bg-black/75 cursor-pointer"
+            className="absolute right-4 top-4 z-20 flex min-h-11 min-w-11 items-center justify-center rounded-[10px] bg-black/50 p-2 text-[var(--nova-on-accent)] transition-colors duration-150 motion-reduce:transition-none hover:bg-black/75 cursor-pointer"
             aria-label={t('common.close')}
           >
             <X className="h-5 w-5" />
@@ -2169,7 +2169,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
         <button
           type="button"
           onClick={() => postsScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="absolute bottom-20 right-4 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30 transition hover:brightness-110 active:scale-95"
+          className="absolute bottom-20 right-4 z-30 flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-[10px] bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30 transition-colors duration-150 motion-reduce:transition-none hover:brightness-110 active:scale-[0.98]"
           aria-label={t('channel.jumpToLatest', 'Jump to latest')}
           title={t('channel.jumpToLatest', 'Jump to latest')}
         >
@@ -2238,11 +2238,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
       {/* Channel Statistics Panel */}
       {statsPanelOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setStatsPanelOpen(false)}>
-          <div ref={statsDialogRef} role="dialog" aria-modal="true" aria-labelledby="channel-statistics-title" className="w-full max-w-3xl max-h-[85vh] max-h-[calc(100dvh-2rem)] min-h-0 overflow-y-auto overscroll-contain bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] px-0 sm:p-4 pt-[var(--nova-safe-top)] pb-[var(--nova-safe-bottom)] sm:py-4" onClick={() => setStatsPanelOpen(false)}>
+          <div ref={statsDialogRef} role="dialog" aria-modal="true" aria-labelledby="channel-statistics-title" className="w-full max-w-3xl max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom)-0.5rem)] sm:max-h-[calc(100dvh-2rem)] min-h-0 overflow-y-auto overscroll-contain bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-t-[14px] sm:rounded-[14px] shadow-[var(--shadow-2)] p-4 sm:p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 id="channel-statistics-title" className="font-semibold text-[var(--text-primary)] text-lg">{t('channel.statistics', 'Statistics')}</h2>
-              <button onClick={() => setStatsPanelOpen(false)} aria-label={t('common.close')} className="w-11 h-11 shrink-0 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition">
+              <button onClick={() => setStatsPanelOpen(false)} aria-label={t('common.close')} className="w-11 h-11 shrink-0 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -2412,11 +2412,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
       {/* Admin Management Panel */}
       {adminsPanelOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setAdminsPanelOpen(false)}>
-          <div ref={adminsDialogRef} role="dialog" aria-modal="true" aria-labelledby="channel-admins-title" className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] px-0 sm:p-4 pt-[var(--nova-safe-top)] pb-[var(--nova-safe-bottom)] sm:py-4" onClick={() => setAdminsPanelOpen(false)}>
+          <div ref={adminsDialogRef} role="dialog" aria-modal="true" aria-labelledby="channel-admins-title" className="w-full max-w-md max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom)-0.5rem)] overflow-y-auto overscroll-contain bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-t-[14px] sm:rounded-[14px] shadow-[var(--shadow-2)] p-4 sm:p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 id="channel-admins-title" className="font-semibold text-[var(--text-primary)] text-lg">{t('channel.manageAdmins', 'Manage admins')}</h2>
-              <button onClick={() => setAdminsPanelOpen(false)} aria-label={t('common.close')} className="w-11 h-11 shrink-0 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition">
+              <button onClick={() => setAdminsPanelOpen(false)} aria-label={t('common.close')} className="w-11 h-11 shrink-0 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none">
                 <X className="w-4 h-4" />
               </button>
             </div>

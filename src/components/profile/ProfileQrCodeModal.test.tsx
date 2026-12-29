@@ -6,6 +6,17 @@ import React, { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { ProfileQrCodeModal } from './ProfileQrCodeModal';
 
+vi.mock('../../context/LanguageContext', () => ({
+  useLanguage: () => ({
+    t: (key: string) => ({
+      'profile.myQR': 'My QR code',
+      'profile.shareQRCode': 'Show this QR code to your contact.',
+      'privacy.unavailable': 'Unavailable',
+      'common.close': 'Close',
+    }[key] ?? key),
+  }),
+}));
+
 describe('ProfileQrCodeModal', () => {
   it('renders the QR contact details and closes on request', () => {
     const onClose = vi.fn();
@@ -19,9 +30,11 @@ describe('ProfileQrCodeModal', () => {
         onClose={onClose}
       />,
     );
-    expect(screen.getByRole('dialog', { name: 'QR code' })).toBeInTheDocument();
-    expect(screen.getByText("Alex's QR Code")).toBeInTheDocument();
-    expect(screen.getByText(/Scan to add @alex/)).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'My QR code' })).toBeInTheDocument();
+    expect(screen.getByText('My QR code')).toBeInTheDocument();
+    expect(screen.getByText('Show this QR code to your contact.')).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toHaveAttribute('aria-describedby', 'profile-qr-description');
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveClass('min-h-11');
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledOnce();
   });

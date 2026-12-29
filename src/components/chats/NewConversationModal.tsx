@@ -91,7 +91,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
   return (
     <div
       onClick={close}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 p-0 pt-[var(--nova-safe-top)] pb-[var(--nova-safe-bottom)] backdrop-blur-[2px] animate-in fade-in duration-150 motion-reduce:animate-none sm:p-3 sm:pt-[max(0.75rem,var(--nova-safe-top))] sm:pb-[max(0.75rem,var(--nova-safe-bottom))]"
     >
       <div
         ref={dialogRef}
@@ -101,7 +101,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
         data-testid="new-conversation-dialog"
         tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
-        className="max-h-[calc(100dvh-2rem)] w-full max-w-xs space-y-4 overflow-y-auto overscroll-contain rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-5 shadow-2xl outline-none"
+        className="nova-new-conversation-dialog max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom))] w-full max-w-xs space-y-4 overflow-y-auto overscroll-contain rounded-t-[14px] rounded-b-none sm:rounded-[14px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-4 shadow-2xl outline-none animate-in slide-in-from-bottom-3 fade-in duration-180 motion-reduce:animate-none sm:p-5"
       >
         <div className="flex items-center gap-2">
           {addingDirectChat && (
@@ -120,7 +120,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
         </div>
 
         {addingDirectChat ? (
-          <form className="space-y-3" onSubmit={submitDirectChat}>
+          <form className="nova-new-conversation-form space-y-3" onSubmit={submitDirectChat}>
             <label htmlFor="direct-chat-invite" className="sr-only">{directChatPlaceholder}</label>
             <textarea
               id="direct-chat-invite"
@@ -136,7 +136,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
               disabled={savingDirectChat}
               className="min-h-24 w-full resize-none rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] p-3 text-sm text-[var(--nova-text-primary)] outline-none placeholder:text-[var(--nova-text-muted)] focus:border-[var(--nova-accent-color)]"
             />
-            <div className="rounded-xl border border-[var(--nova-accent-color)]/20 bg-[var(--nova-accent-color)]/5 p-3">
+            <div className="nova-new-conversation-hint rounded-xl border border-[var(--nova-accent-color)]/20 bg-[var(--nova-accent-color)]/5 p-3">
               <p className="text-xs font-semibold text-[var(--nova-text-primary)]">{directChatHintTitle}</p>
               <p className="mt-1 text-xs leading-relaxed text-[var(--nova-text-secondary)]">{directChatHintBody}</p>
               <code className="mt-2 inline-block rounded-md bg-[var(--nova-surface-high)] px-2 py-1 text-[11px] text-[var(--nova-accent-color)]">{directChatExample}</code>
@@ -157,15 +157,15 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
           </form>
         ) : (
           <>
-            <div className="space-y-2">
+            <div className="nova-new-conversation-options space-y-2">
               <button
                 type="button"
                 onClick={() => { setAddingDirectChat(true); setDirectChatError(null); }}
-                className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-accent-color)]/15"
+                className="nova-new-conversation-option nova-new-conversation-option-primary flex min-h-11 w-full items-center gap-3 rounded-xl border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-accent-color)]/15"
                 aria-label={directChatLabel}
                 data-testid="new-conversation-add-direct"
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
+                <span className="nova-new-conversation-option-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
                   <Fingerprint className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 text-left">
@@ -180,10 +180,11 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
                   close();
                   onCreateGroup();
                 }}
-                className="flex min-h-11 w-full items-center gap-3 rounded-xl bg-[var(--nova-surface-high)] p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-medium)]"
+                className="nova-new-conversation-option flex min-h-11 w-full items-center gap-3 rounded-xl bg-[var(--nova-surface-high)] p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-medium)]"
                 aria-label={newGroupLabel}
+                data-testid="new-conversation-create-group"
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
+                <span className="nova-new-conversation-option-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
                   <Users className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 text-left">
@@ -199,10 +200,10 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
                   // Closing here would unmount it before Android dispatches change.
                   document.getElementById('vcf-file-input')?.click();
                 }}
-                className="flex min-h-11 w-full items-center gap-3 rounded-xl bg-[var(--nova-surface-high)] p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-medium)]"
+                className="nova-new-conversation-option flex min-h-11 w-full items-center gap-3 rounded-xl bg-[var(--nova-surface-high)] p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-medium)]"
                 aria-label={contactsImportLabel}
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
+                <span className="nova-new-conversation-option-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
                   <Cloud className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 text-left">
@@ -219,10 +220,10 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
                   close();
                   onOpenAnonymous();
                 }}
-                className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 p-3 text-left transition hover:bg-[var(--nova-accent-color)]/20"
+                className="nova-new-conversation-option nova-new-conversation-option-accent flex min-h-11 w-full items-center gap-3 rounded-xl border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 p-3 text-left transition hover:bg-[var(--nova-accent-color)]/20"
                 aria-label={anonymousLabel}
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
+                <span className="nova-new-conversation-option-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
                   <UserRound className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 text-left">

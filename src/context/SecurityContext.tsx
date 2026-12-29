@@ -43,8 +43,9 @@ import {
   clearPinFailures,
   getPinLockoutUntil,
   recordPinFailure,
-  requestPinReset,
-  isPinResetAllowed,
+  requestPinReset as createPinResetRequest,
+  isPinResetAllowed as checkPinResetAllowed,
+  getPinResetAllowedAt as readPinResetAllowedAt,
   clearPinResetRequest,
 } from '../lib/security/pinAttemptLimiter';
 import { createKeychain } from '../lib/storage/keychain';
@@ -148,6 +149,8 @@ export interface SecurityContextType {
   resetLocalAccount: () => Promise<void>;
   /** Requests a PIN reset (starts 7-day wait). Returns when reset will be allowed. */
   requestPinReset: () => number;
+  /** Reads the persisted PIN reset deadline so the wait survives app restarts. */
+  getPinResetAllowedAt: () => number | null;
   /** Checks if PIN reset is allowed (7 days elapsed). */
   isPinResetAllowed: () => boolean;
   /** Performs PIN reset after wait period: wipes local data, removes PIN, keeps identity. */
@@ -954,36 +957,18 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const requestPinReset = useCallback((): number => {
-    return requestPinReset();
+    return createPinResetRequest();
+  }, []);
+
+  const getPinResetAllowedAt = useCallback((): number | null => {
+    return readPinResetAllowedAt();
   }, []);
 
   const isPinResetAllowed = useCallback((): boolean => {
-    return isPinResetAllowed();
+    return checkPinResetAllowed();
   }, []);
 
-  const performPinReset = useCallback(async (): Promise<void> => {
-    if (!isPinResetAllowed()) {
-      throw new Error('PIN reset not yet allowed. Wait 7 days after request.');
-    }
-    clearPinFailures();
-    clearPinResetRequest();
-    const kc = createKeychain();
-    await kc.remove(KEYCHAIN_SERVICE, PIN_HASH_KEY);
-    await kc.remove(KEYCHAIN_SERVICE, PIN_ENABLED_KEY);
-    await kc.remove(KEYCHAIN_SERVICE, PIN_SALT_KEY);
-    await removeWrappedMasterKey();
-    unwrappedMasterKey = null;
-    try {
-      localStorage.removeItem(PIN_HASH_KEY);
-      localStorage.removeItem(PIN_ENABLED_KEY);
-    } catch {
-      /* storage may be unavailable */
-    }
-    setPinHash(null);
-    setPinEnabled(false);
-    setPinLockoutUntil(null);
-    setIsLocked(false);
-  }, []);
+
 
   const unlock = useCallback((): void => {
     setIsLocked(false);
@@ -1150,6 +1135,24 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [wipeLocalState]);
 
+  const performPinReset = useCallback(async (): Promise<void> => {
+    if (!isPinResetAllowed()) {
+      throw new Error('PIN reset not yet allowed. Wait 7 days after request.');
+    }
+    // A cold-start locked vault has no unwrapped master key, so removing only
+    // its PIN wrapper would strand the old IndexedDB ciphertext. Preserve the
+    // already-loaded identity, erase/recreate the vault with a fresh key, then
+    // put that same identity back into the device-protected identity store.
+    if (!identity) {
+      throw new Error('The existing identity is unavailable. Restore it before resetting the PIN.');
+    }
+
+    await clearLocalEncryptedData();
+    await saveStoredIdentity(identity);
+    setIdentity(identity);
+    completeOnboarding('restore');
+  }, [identity, clearLocalEncryptedData, isPinResetAllowed]);
+
   const recoverAccessWithMnemonic = useCallback(
     async (mnemonic: string): Promise<UserIdentity> => {
       const restored = await recoverFromMnemonicSafely(
@@ -1244,6 +1247,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         recoverAccessWithBackup,
         resetLocalAccount,
         requestPinReset,
+        getPinResetAllowedAt,
         isPinResetAllowed,
         performPinReset,
       }}

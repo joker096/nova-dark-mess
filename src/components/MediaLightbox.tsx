@@ -85,11 +85,11 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
     <>
       <div
         onClick={onClose}
-        className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex flex-col justify-between animate-in fade-in duration-200 select-none"
+        className="fixed inset-0 z-50 bg-black/95 backdrop-blur-[2px] flex flex-col justify-between animate-in fade-in duration-150 motion-reduce:animate-none select-none"
       >
         <div
           onClick={(event) => event.stopPropagation()}
-          className="p-4 flex items-center justify-between border-b border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/60 backdrop-blur-md relative z-10"
+          className="p-4 flex items-center justify-between border-b border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/60 backdrop-blur-[2px] relative z-10"
         >
           <div className="flex items-center gap-2.5">
             <div className="text-xs text-[var(--nova-text-primary)]/70 font-mono">
@@ -116,7 +116,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
                   }
                 }
               }}
-              className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer"
+              className="h-11 w-11 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
               title="Download media"
               aria-label="Download media"
             >
@@ -125,7 +125,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
             <button
               type="button"
               onClick={handleCopyLink}
-              className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer"
+              className="h-11 w-11 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
               title="Copy media URL"
               aria-label="Copy media URL"
             >
@@ -137,7 +137,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
                 event.stopPropagation();
                 onClose();
               }}
-              className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer"
+              className="h-11 w-11 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
               title="Close lightbox"
               aria-label="Close lightbox"
             >
@@ -154,7 +154,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
             type="button"
             onClick={handlePrev}
             disabled={count <= 1}
-            className="absolute left-4 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] flex items-center justify-center backdrop-blur-md border border-[var(--fixed-white-10)] transition active:scale-95 cursor-pointer shadow-xl disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-black/60"
+            className="absolute left-4 z-20 h-11 w-11 rounded-[10px] bg-black/60 hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] flex items-center justify-center backdrop-blur-[2px] border border-[var(--fixed-white-10)] transition-colors duration-150 motion-reduce:transition-none active:scale-[0.98] cursor-pointer shadow-xl disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-black/60"
             title="Previous media (Left Arrow)"
             aria-label="Previous media"
           >
@@ -174,7 +174,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
             style={{ touchAction: zoom.scale > 1 ? 'none' : 'pan-y' }}
           >
             {activeLightboxItem.type === 'video' ? (
-              <div className="relative w-full max-h-[70vh] rounded-2xl overflow-hidden shadow-2xl bg-[var(--nova-canvas)] border border-[var(--nova-border-color)]">
+              <div className="relative w-full max-h-[70vh] rounded-[14px] overflow-hidden shadow-2xl bg-[var(--nova-canvas)] border border-[var(--nova-border-color)]">
                 <video
                   ref={videoRef}
                   src={activeLightboxItem.url}
@@ -182,7 +182,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
                   controls
                   autoPlay
                   playsInline
-                  className="w-full max-h-[70vh] object-contain rounded-2xl"
+                  className="w-full max-h-[70vh] object-contain rounded-[14px]"
                 />
               </div>
             ) : (
@@ -192,7 +192,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
                 imgRef={imgRef}
                 eager
                 draggable={false}
-                className="max-h-[75vh] max-w-full object-contain rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200"
+                className="max-h-[75vh] max-w-full object-contain rounded-[14px] shadow-2xl animate-in zoom-in-95 duration-150 motion-reduce:animate-none"
                 style={{
                   transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`,
                   transformOrigin: 'center center',
@@ -207,7 +207,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
             type="button"
             onClick={handleNext}
             disabled={count <= 1}
-            className="absolute right-4 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] flex items-center justify-center backdrop-blur-md border border-[var(--fixed-white-10)] transition active:scale-95 cursor-pointer shadow-xl disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-black/60"
+            className="absolute right-4 z-20 h-11 w-11 rounded-[10px] bg-black/60 hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] flex items-center justify-center backdrop-blur-[2px] border border-[var(--fixed-white-10)] transition-colors duration-150 motion-reduce:transition-none active:scale-[0.98] cursor-pointer shadow-xl disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-black/60"
             title="Next media (Right Arrow)"
             aria-label="Next media"
           >
@@ -217,7 +217,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
 
         <div
           onClick={(event) => event.stopPropagation()}
-          className="p-4 border-t border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/80 backdrop-blur-xl relative z-10 space-y-2.5"
+          className="p-4 border-t border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/80 backdrop-blur-[2px] relative z-10 space-y-2.5"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             {activeLightboxItem.type === 'image' && (
@@ -226,7 +226,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
                   type="button"
                   onClick={() => setZoomScale(zoom.scale - 0.25)}
                   disabled={zoom.scale <= 1}
-                  className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="h-11 w-11 rounded-[8px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:opacity-40 disabled:cursor-not-allowed"
                   title="Уменьшить"
                   aria-label="Уменьшить"
                 >
@@ -236,7 +236,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
                   type="button"
                   onClick={() => setZoomScale(zoom.scale + 0.25)}
                   disabled={zoom.scale >= 4}
-                  className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="h-11 w-11 rounded-[8px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:opacity-40 disabled:cursor-not-allowed"
                   title="Увеличить"
                   aria-label="Увеличить"
                 >
@@ -245,7 +245,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
                 <button
                   type="button"
                   onClick={() => setZoomScale(1)}
-                  className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer"
+                  className="h-11 w-11 rounded-[8px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   title="По размеру"
                   aria-label="Сбросить масштаб"
                 >
@@ -273,7 +273,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
                   onCloseGallery();
                   onJumpToMessage(id);
                 }}
-                className="px-4 py-2 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] text-xs font-semibold flex items-center gap-2 shadow-lg shadow-[var(--nova-accent-color)]/30 transition active:scale-95 cursor-pointer shrink-0 self-start sm:self-auto"
+                className="min-h-11 px-4 py-2 rounded-[10px] bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] text-xs font-semibold flex items-center gap-2 shadow-lg shadow-[var(--nova-accent-color)]/30 transition active:scale-95 cursor-pointer shrink-0 self-start sm:self-auto"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>View in Chat</span>

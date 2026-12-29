@@ -13,6 +13,9 @@ process.env.PAYMENTO_VERIFY_URL = 'https://paymento.test/v1/payment/verify';
 process.env.PAYMENTO_API_KEY = 'test';
 process.env.PREMIUM_PURCHASES_ENABLED = 'true';
 process.env.ADMIN_TOKEN = '';
+// A token alone must not activate TMDB: usage approval is a separate fail-closed gate.
+process.env.TMDB_API_READ_ACCESS_TOKEN = 'test-tmdb-token-must-not-be-used';
+process.env.TMDB_USAGE_APPROVED = '0';
 
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import http from 'node:http';
@@ -212,6 +215,20 @@ afterAll(async () => {
   // Don't clean up for debugging
   // fs.rmSync(TMP_ROOT, { recursive: true, force: true });
   console.log('[test] TMP_ROOT preserved at:', TMP_ROOT);
+});
+
+describe('server: TMDB usage approval gate', () => {
+  it('keeps the Movie Catalog API disabled when a token exists but usage is not approved', async () => {
+    const response = await call('GET', '/api/movies/status');
+    expect(response.status).toBe(503);
+    expect(response.json).toEqual({
+      ok: false,
+      provider: 'tmdb',
+      configured: false,
+      reachable: false,
+      error: 'TMDB_NOT_CONFIGURED',
+    });
+  });
 });
 
 describe('server: backup cleanup scheduling', () => {

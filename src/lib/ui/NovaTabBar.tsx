@@ -1,4 +1,5 @@
 import { forwardRef, type HTMLAttributes, useMemo, type KeyboardEvent } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface TabItem {
   key: string;
@@ -17,7 +18,8 @@ interface NovaTabBarProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
-  ({ tabs, activeTab, onTabChange, fabSide: _fabSide = 'right', className, onKeyDown, ...props }, ref) => {
+  ({ tabs, activeTab, onTabChange, fabSide: _fabSide = 'right', className, onKeyDown, 'aria-label': ariaLabel, ...props }, ref) => {
+    const { t } = useLanguage();
     const activeIndex = tabs.findIndex((tab) => tab.key === activeTab && !tab.disabled);
     const selectedTabIndex = activeIndex >= 0 ? activeIndex : tabs.findIndex((tab) => !tab.disabled);
     const tabElements = useMemo(() => tabs.map((tab, index) => (
@@ -82,7 +84,7 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
         {...props}
         ref={ref}
         role="tablist"
-        aria-label="Primary navigation"
+        aria-label={ariaLabel ?? t('accessibility.primaryNavigation')}
         aria-orientation="horizontal"
         onKeyDown={(event) => { onKeyDown?.(event); if (!event.defaultPrevented) handleTabKeyDown(event); }}
         className={`fixed bottom-0 left-[var(--space-screen)] right-[var(--space-screen)] z-40 mx-[var(--space-screen)] mb-[calc(var(--space-screen) + var(--safe-bottom))] min-h-[58px] bg-[var(--bg-card)] border border-[var(--border-divider)] rounded-full p-1 shadow-[0_12px_36px_rgba(0,0,0,0.38)] backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--bg-card)]/85 flex items-center justify-between ${className ?? ''}`}

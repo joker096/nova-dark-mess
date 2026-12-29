@@ -89,9 +89,16 @@ describe('NewConversationModal', () => {
   it('keeps the dialog scrollable within short or zoomed viewports', () => {
     render(<NewConversationModal {...baseProps} />);
     const dialog = screen.getByRole('dialog', { name: 'New conversation' });
-    expect(dialog.className).toContain('max-h-[calc(100dvh-2rem)]');
+    expect(dialog.className).toContain('max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom))]');
     expect(dialog.className).toContain('overflow-y-auto');
     expect(dialog.className).toContain('overscroll-contain');
+    expect(dialog.className).toContain('nova-new-conversation-dialog');
+    expect(dialog.className).toContain('rounded-t-[14px]');
+    expect(dialog.className).toContain('sm:rounded-[14px]');
+    expect(dialog.className).toContain('motion-reduce:animate-none');
+    expect(screen.getByTestId('new-conversation-add-direct').className).toContain('nova-new-conversation-option');
+    expect(screen.getByRole('button', { name: 'New group' }).className).toContain('nova-new-conversation-option');
+    expect(screen.getByTestId('new-conversation-create-group')).toBeTruthy();
   });
 
   it('does not render while closed', () => {

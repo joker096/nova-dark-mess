@@ -142,7 +142,7 @@ export function MediaGallery({
   return (
     <div
       onClick={() => !isZooming && setShowControls(prev => !prev)}
-      className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex flex-col animate-in fade-in duration-200 select-none touch-none"
+      className="fixed inset-0 z-50 bg-black/95 backdrop-blur-[2px] flex flex-col animate-in fade-in duration-150 motion-reduce:animate-none select-none touch-none"
       onTouchStart={handleDragStart}
       onTouchMove={handleDragMove}
       onTouchEnd={handleDragEnd}
@@ -161,7 +161,7 @@ export function MediaGallery({
           type="button"
           onClick={goPrevious}
           disabled={items.length <= 1}
-          className="absolute left-2 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] flex items-center justify-center backdrop-blur-md border border-[var(--fixed-white-10)] transition active:scale-95 cursor-pointer shadow-xl disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-black/60"
+          className="absolute left-2 z-20 w-11 h-11 rounded-[10px] bg-black/60 hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] flex items-center justify-center backdrop-blur-[2px] border border-[var(--fixed-white-10)] transition-colors duration-150 motion-reduce:transition-none active:scale-[0.98] cursor-pointer shadow-xl disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-black/60"
           title="Previous (Left Arrow)"
           aria-label="Previous media"
         >
@@ -187,7 +187,7 @@ export function MediaGallery({
               controls
               autoPlay
               playsInline
-              className="w-full max-h-[70vh] object-contain rounded-2xl shadow-2xl bg-[var(--nova-canvas)] border border-[var(--nova-border-color)]"
+              className="w-full max-h-[70vh] object-contain rounded-[14px] shadow-2xl bg-[var(--nova-canvas)] border border-[var(--nova-border-color)]"
             />
           ) : (
             <LazyMedia
@@ -196,7 +196,7 @@ export function MediaGallery({
               imgRef={imgRef}
               eager
               draggable={false}
-              className="max-h-[75vh] max-w-full object-contain rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200"
+              className="max-h-[75vh] max-w-full object-contain rounded-[14px] shadow-2xl animate-in zoom-in-95 duration-150 motion-reduce:animate-none"
               style={{
                 transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`,
                 transformOrigin: 'center center',
@@ -211,7 +211,7 @@ export function MediaGallery({
           type="button"
           onClick={goNext}
           disabled={items.length <= 1}
-          className="absolute right-2 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] flex items-center justify-center backdrop-blur-md border border-[var(--fixed-white-10)] transition active:scale-95 cursor-pointer shadow-xl disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-black/60"
+          className="absolute right-2 z-20 w-11 h-11 rounded-[10px] bg-black/60 hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] flex items-center justify-center backdrop-blur-[2px] border border-[var(--fixed-white-10)] transition-colors duration-150 motion-reduce:transition-none active:scale-[0.98] cursor-pointer shadow-xl disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-black/60"
           title="Next (Right Arrow)"
           aria-label="Next media"
         >
@@ -238,7 +238,7 @@ export function MediaGallery({
       {showControls && !isDragging && (
         <>
           {/* Top Bar */}
-          <div className="p-4 flex items-center justify-between border-b border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/60 backdrop-blur-md animate-in slide-in-from-top-2 duration-200">
+          <div className="p-4 flex items-center justify-between border-b border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/60 backdrop-blur-[2px] animate-in slide-in-from-top-2 duration-150 motion-reduce:animate-none">
             <div className="flex items-center gap-2.5">
               <div className="text-xs text-[var(--text-primary)]/70 font-mono">
                 {index + 1} / {items.length}
@@ -254,7 +254,7 @@ export function MediaGallery({
               <button
                 type="button"
                 onClick={handleDownload}
-                className="w-9 h-9 rounded-full bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-hover)] text-[var(--text-primary)] flex items-center justify-center transition cursor-pointer backdrop-blur-sm border border-[var(--border)]"
+                className="h-11 w-11 rounded-[10px] bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-hover)] text-[var(--text-primary)] flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none cursor-pointer backdrop-blur-[2px] border border-[var(--border)]"
                 title="Download"
                 aria-label="Download media"
               >
@@ -263,7 +263,7 @@ export function MediaGallery({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-9 h-9 rounded-full bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-hover)] text-[var(--text-primary)] flex items-center justify-center transition cursor-pointer backdrop-blur-sm border border-[var(--border)]"
+                className="h-11 w-11 rounded-[10px] bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-hover)] text-[var(--text-primary)] flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none cursor-pointer backdrop-blur-[2px] border border-[var(--border)]"
                 title="Close gallery"
                 aria-label="Close gallery"
               >
@@ -273,7 +273,7 @@ export function MediaGallery({
           </div>
 
           {/* Bottom Info Bar */}
-          <div className="p-4 border-t border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/80 backdrop-blur-xl animate-in slide-in-from-bottom-2 duration-200">
+          <div className="p-4 border-t border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/80 backdrop-blur-[2px] animate-in slide-in-from-bottom-2 duration-150 motion-reduce:animate-none">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 {item.type === 'image' && (
@@ -282,7 +282,7 @@ export function MediaGallery({
                       type="button"
                       onClick={() => setZoomScale(zoom.scale - 0.25)}
                       disabled={zoom.scale <= 1}
-                      className="w-8 h-8 rounded-full bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-hover)] text-[var(--text-primary)] flex items-center justify-center transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed border border-[var(--border)]"
+                      className="h-11 w-11 rounded-[8px] bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-hover)] text-[var(--text-primary)] flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed border border-[var(--border)]"
                       title="Zoom out"
                       aria-label="Zoom out"
                     >
@@ -292,7 +292,7 @@ export function MediaGallery({
                       type="button"
                       onClick={() => setZoomScale(zoom.scale + 0.25)}
                       disabled={zoom.scale >= 4}
-                      className="w-8 h-8 rounded-full bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-hover)] text-[var(--text-primary)] flex items-center justify-center transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed border border-[var(--border)]"
+                      className="h-11 w-11 rounded-[8px] bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-hover)] text-[var(--text-primary)] flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed border border-[var(--border)]"
                       title="Zoom in"
                       aria-label="Zoom in"
                     >
@@ -301,7 +301,7 @@ export function MediaGallery({
                     <button
                       type="button"
                       onClick={() => setZoomScale(1)}
-                      className="w-8 h-8 rounded-full bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-hover)] text-[var(--text-primary)] flex items-center justify-center transition cursor-pointer border border-[var(--border)]"
+                      className="h-11 w-11 rounded-[8px] bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-hover)] text-[var(--text-primary)] flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none cursor-pointer border border-[var(--border)]"
                       title="Reset zoom"
                       aria-label="Reset zoom"
                     >
@@ -325,7 +325,7 @@ export function MediaGallery({
                 <button
                   type="button"
                   onClick={handleJumpToChat}
-                  className="px-4 py-2 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] text-xs font-semibold flex items-center gap-2 shadow-lg shadow-[var(--nova-accent-color)]/30 transition active:scale-95 cursor-pointer shrink-0 self-start sm:self-auto"
+                  className="min-h-11 px-4 py-2 rounded-[10px] bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] text-xs font-semibold flex items-center gap-2 shadow-lg shadow-[var(--nova-accent-color)]/30 transition active:scale-95 cursor-pointer shrink-0 self-start sm:self-auto"
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
                   <span>View in Chat</span>

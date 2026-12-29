@@ -20,6 +20,27 @@ describe('MessageEditForm', () => {
     expect(onSave).toHaveBeenCalledOnce();
   });
 
+  it('keeps the editor and both actions touch-friendly with visible keyboard focus', () => {
+    render(
+      <MessageEditForm
+        value="Draft"
+        translate={translate}
+        onChange={vi.fn()}
+        onSave={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+
+    const input = screen.getByRole('textbox');
+    expect(input.className).toContain('min-h-11');
+    expect(input.className).toContain('focus-visible:ring-2');
+    for (const action of screen.getAllByRole('button')) {
+      expect(action.className).toContain('min-h-11');
+      expect(action.className).toContain('min-w-11');
+      expect(action.className).toContain('focus-visible:ring-2');
+    }
+  });
+
   it('saves on Enter but preserves newlines on Shift+Enter', () => {
     const onSave = vi.fn();
     render(

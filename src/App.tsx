@@ -560,6 +560,8 @@ export default function App() {
     Array<{ screen: ScreenId; chatId: string; profileId: string; channelId: string }>
   >([]);
   const [activeChatId, setActiveChatId] = useState<string>('katie');
+  const [pendingMovieComposerInsert, setPendingMovieComposerInsert] = useState<{ id: number; text: string } | null>(null);
+  const movieComposerInsertIdRef = useRef(0);
   const [callSignaling, setCallSignaling] = useState<P2PSignalingClient | null>(null);
   const [pendingIncomingCall, setPendingIncomingCall] = useState<{
     chatId: string;
@@ -792,10 +794,12 @@ export default function App() {
   };
 
   const openChannel = (channelId?: string) => {
+    setPendingCommentsPostId(null);
     if (typeof channelId === 'string' && channelId) {
       setActiveChannelId(channelId);
+      navigate('channel-kyiv', { channelId });
+      return;
     }
-    setPendingCommentsPostId(null);
     navigate('channels');
   };
 
@@ -830,6 +834,20 @@ export default function App() {
       setCurrentScreen(prev.screen);
       return h.slice(0, -1);
     });
+  }, []);
+
+  const handleSendMovieCardToChat = useCallback((text: string) => {
+    const chats = chatRepository.listChats();
+    const targetChat = chats.find((chat) => chat.id === activeChatId) ?? chats[0];
+    if (!targetChat) throw new Error('No chat is available for the movie card.');
+
+    const id = ++movieComposerInsertIdRef.current;
+    setPendingMovieComposerInsert({ id, text });
+    navigate('chat-katie', { chatId: targetChat.id });
+  }, [activeChatId, navigate]);
+
+  const handleMovieComposerInsertConsumed = useCallback((id: number) => {
+    setPendingMovieComposerInsert((current) => current?.id === id ? null : current);
   }, []);
 
   // Deep links are handled locally; contact invites carry one-time payloads
@@ -1014,7 +1032,7 @@ export default function App() {
         );
       case 'movies':
       case 'movie-detail':
-        return <MoviesScreen onBack={goBack} />;
+        return <MoviesScreen onBack={goBack} onSendToChat={handleSendMovieCardToChat} />;
       case 'analytics':
         return <AnalyticsScreen onBack={goBack} />;
       case 'sites':
@@ -1062,6 +1080,8 @@ export default function App() {
             onScrollToThreadMessage={(msgId) => {
               window.dispatchEvent(new CustomEvent('nova:scrollToThreadMessage', { detail: { msgId } }));
             }}
+            pendingComposerInsert={isDesktopLayout ? pendingMovieComposerInsert : null}
+            onPendingComposerInsertConsumed={handleMovieComposerInsertConsumed}
           />
         );
       }
@@ -1151,6 +1171,8 @@ export default function App() {
             sharedCallSignaling={callSignaling}
             pendingIncomingCall={pendingIncomingCall}
             onPendingIncomingCallConsumed={() => setPendingIncomingCall(null)}
+            pendingComposerInsert={!isDesktopLayout ? pendingMovieComposerInsert : null}
+            onPendingComposerInsertConsumed={handleMovieComposerInsertConsumed}
           />
         );
       }
@@ -1159,6 +1181,7 @@ export default function App() {
         return (
           <MoviesScreen
             onBack={goBack}
+            onSendToChat={handleSendMovieCardToChat}
           />
         );
       case 'profile':
@@ -1464,7 +1487,7 @@ export default function App() {
       </section>
 
       {/* Right Main Content Stage (Desktop Only) */}
-      <main className="hidden lg:flex flex-1 min-w-0 h-full overflow-hidden bg-[#090a0e] flex-col relative">
+      <main id={isDesktopLayout ? 'main-content' : undefined} className="hidden lg:flex flex-1 min-w-0 h-full overflow-hidden bg-[#090a0e] flex-col relative">
         <Suspense fallback={<ScreenFallback />}>{renderDesktopMainScreen()}</Suspense>
       </main>
 
@@ -1487,9 +1510,9 @@ export default function App() {
       {/* ======================================================== */}
       {/* 2. MOBILE VIEW (< 768px md: breakpoint)                   */}
       {/* ======================================================== */}
-        <div className="flex-1 w-full h-full lg:hidden overflow-hidden flex flex-col relative bg-[var(--bg-app)]">
+        <main id={isDesktopLayout ? undefined : 'main-content'} className="flex-1 w-full h-full lg:hidden overflow-hidden flex flex-col relative bg-[var(--bg-app)]">
         <Suspense fallback={<ScreenFallback />}>{renderMobileScreen()}</Suspense>
-      </div>
+      </main>
 
 
 

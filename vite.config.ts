@@ -194,7 +194,7 @@ export default defineConfig(({ mode, command }) => {
       // Local machines use four isolated workers; CI uses two.
       minWorkers: 1,
       maxWorkers: process.env.CI ? 2 : 4,
-      include: ['src/**/*.test.{ts,tsx}', 'packages/**/*.test.{ts,tsx}'],
+      include: ['src/**/*.test.{ts,tsx}', 'packages/**/*.test.{ts,tsx}', 'server/**/*.test.js'],
       setupFiles: ['./src/test/setup.ts'],
       globals: true,
     },

@@ -31,12 +31,42 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
-    const node = menuRef.current;
-    if (!node) return;
-    // Focus the first command for keyboard navigation.
-    const first = node.querySelector<HTMLElement>('[role="menuitem"]');
-    first?.focus();
+    const previousFocus = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const first = menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]');
+    first?.focus({ preventScroll: true });
+
+    return () => {
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+    };
   }, [isOpen]);
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const items = Array.from(
+      menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [],
+    );
+    if (items.length === 0) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      onClose();
+      return;
+    }
+
+    const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
+    let nextIndex: number | null = null;
+    if (event.key === 'ArrowDown') nextIndex = (currentIndex + 1 + items.length) % items.length;
+    else if (event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + items.length) % items.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = items.length - 1;
+
+    if (nextIndex !== null) {
+      event.preventDefault();
+      items[nextIndex].focus({ preventScroll: true });
+    }
+  };
 
   if (!isOpen || commands.length === 0) return null;
 
@@ -45,7 +75,8 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       ref={menuRef}
       role="menu"
       aria-label={t('bot.commandMenu', { defaultValue: 'Bot commands' })}
-      className="z-50 w-[260px] bg-[#171825]/95 backdrop-blur-xl border border-[var(--fixed-white-10)] rounded-2xl shadow-2xl p-1.5 animate-in fade-in zoom-in-90 duration-150"
+      onKeyDown={handleKeyDown}
+      className="z-50 w-[min(260px,calc(100vw-24px))] max-w-[calc(100vw-24px)] max-h-[min(45dvh,320px)] overflow-y-auto overscroll-contain bg-[var(--nova-surface)]/95 backdrop-blur-[2px] border border-[var(--nova-border-subtle)] rounded-[14px] shadow-2xl p-1.5 animate-in fade-in zoom-in-90 duration-150 motion-reduce:animate-none"
     >
       {commands.map((cmd) => (
         <button
@@ -56,7 +87,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
             onSelect(cmd.command);
             onClose();
           }}
-          className="flex w-full items-center gap-2 px-3 py-2 text-sm text-[var(--fixed-white-90)] rounded-xl border border-transparent hover:bg-[var(--fixed-white-10)] hover:border-[var(--fixed-white-10)] transition cursor-pointer active:scale-95"
+          className="flex min-h-11 w-full min-w-0 items-center gap-2 px-3 py-2 text-sm text-[var(--nova-text-primary)] rounded-[8px] border border-transparent hover:bg-[var(--nova-overlay-medium)] hover:border-[var(--nova-border-subtle)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-inset"
         >
           <span className="shrink-0 text-[var(--nova-accent-color,#ff4e18)] font-mono text-xs">{`/${cmd.command}`}</span>
           <span className="flex-1 truncate text-xs text-[var(--fixed-white-70)]">{cmd.description}</span>

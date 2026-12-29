@@ -2,7 +2,7 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, within, waitFor, act } from '@testing-library/react';
 import { PinLockScreen } from './PinLockScreen';
 
 const securityMock = vi.hoisted(() => ({
@@ -16,11 +16,15 @@ const securityMock = vi.hoisted(() => ({
   recoverAccessWithMnemonic: vi.fn(async (_mnemonic: string) => undefined),
   recoverAccessWithBackup: vi.fn(async (_content: string, _passphrase: string) => ({})),
   resetLocalAccount: vi.fn(async () => undefined),
+  requestPinReset: vi.fn(() => Date.now() + 7 * 24 * 60 * 60 * 1000),
+  getPinResetAllowedAt: vi.fn(() => null as number | null),
+  isPinResetAllowed: vi.fn(() => false),
+  performPinReset: vi.fn(async () => undefined),
 }));
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
-    t: (key: string) => key,
+    t: (key: string, options?: Record<string, string | number>) => options ? Object.values(options).join(' ') : key,
     language: 'en',
     changeLanguage: vi.fn(),
     languages: [],
@@ -39,6 +43,10 @@ vi.mock('../hooks/useSecurity', () => ({
     recoverAccessWithMnemonic: securityMock.recoverAccessWithMnemonic,
     recoverAccessWithBackup: securityMock.recoverAccessWithBackup,
     resetLocalAccount: securityMock.resetLocalAccount,
+    requestPinReset: securityMock.requestPinReset,
+    getPinResetAllowedAt: securityMock.getPinResetAllowedAt,
+    isPinResetAllowed: securityMock.isPinResetAllowed,
+    performPinReset: securityMock.performPinReset,
   }),
 }));
 
@@ -61,6 +69,8 @@ describe('PinLockScreen visual snapshot', () => {
     securityMock.biometricEnabled = false;
     securityMock.verifyPin.mockResolvedValue(true);
     securityMock.unlockWithBiometric.mockResolvedValue(true);
+    securityMock.getPinResetAllowedAt.mockReturnValue(null);
+    securityMock.isPinResetAllowed.mockReturnValue(false);
   });
 
   it('renders lock screen container with dark bg, blur and center layout', () => {
@@ -78,6 +88,14 @@ describe('PinLockScreen visual snapshot', () => {
     expect(chip.className).toContain('border-[var(--nova-accent-color)]/30');
     expect(chip.className).toContain('w-12 h-12 rounded-full');
     expect(chip.querySelector('svg')).toBeTruthy();
+  });
+
+  it('uses compact canonical card geometry and restrained WebView blur', () => {
+    render(<PinLockScreen onUnlock={vi.fn()} />);
+    const card = findByClass(document, 'max-w-sm flex-col')!;
+    expect(card.className).toContain('rounded-[var(--nova-radius-xl)]');
+    expect(card.className).toContain('backdrop-blur-[3px]');
+    expect(card.className).toContain('shadow-[var(--nova-elev-2)]');
   });
 
   it('renders heading with passcode lock state', () => {
@@ -176,6 +194,59 @@ describe('PinLockScreen visual snapshot', () => {
     expect(screen.queryByRole('button', { name: 'onboarding.skip' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /common.forgotPin/ }));
     expect(screen.getByText('common.recoverTitle')).toBeTruthy();
+  });
+
+  it('restores an existing seven-day PIN reset request after a cold start', () => {
+    securityMock.pinHash = 'stored-pin-hash';
+    const allowedAt = Date.now() + 6 * 24 * 60 * 60 * 1000;
+    securityMock.getPinResetAllowedAt.mockReturnValue(allowedAt);
+    render(<PinLockScreen onUnlock={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /common.forgotPin/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'common.pinReset7Days' }));
+
+    expect(screen.getByText('settings.pinResetRequested')).toBeTruthy();
+    expect(screen.getByRole('timer').textContent).toMatch(/^\d+ \d{2}$/);
+    expect(securityMock.requestPinReset).not.toHaveBeenCalled();
+  });
+
+  it('updates the persisted reset countdown and enables reset when seven days elapse', async () => {
+    vi.useFakeTimers();
+    try {
+      securityMock.pinHash = 'stored-pin-hash';
+      const allowedAt = Date.now() + 2_000;
+      securityMock.getPinResetAllowedAt.mockReturnValue(allowedAt);
+      securityMock.isPinResetAllowed.mockImplementation(() => Date.now() >= allowedAt);
+      render(<PinLockScreen onUnlock={vi.fn()} />);
+
+      fireEvent.click(screen.getByRole('button', { name: /common.forgotPin/ }));
+      fireEvent.click(screen.getByRole('button', { name: 'common.pinReset7Days' }));
+
+      const resetButton = screen.getByRole('button', { name: 'settings.pinResetNow' });
+      expect(resetButton).toBeDisabled();
+
+      await act(async () => {
+        vi.advanceTimersByTime(2_000);
+      });
+
+      expect(resetButton).toBeEnabled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('starts a seven-day PIN reset request without bypassing the wait', () => {
+    securityMock.pinHash = 'stored-pin-hash';
+    render(<PinLockScreen onUnlock={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /common.forgotPin/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'common.pinReset7Days' }));
+    fireEvent.click(screen.getByRole('button', { name: 'settings.pinResetRequest' }));
+
+    expect(securityMock.requestPinReset).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('settings.pinResetRequested')).toBeTruthy();
+    expect(screen.getByRole('timer').textContent).toMatch(/^\d+ \d{2}$/);
+    expect(screen.getByRole('button', { name: 'settings.pinResetNow' })).toBeDisabled();
   });
 
   it('recovers access from the recovery phrase and reloads the app', async () => {

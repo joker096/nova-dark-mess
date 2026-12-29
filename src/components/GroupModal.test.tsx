@@ -93,8 +93,40 @@ describe('GroupModal', () => {
     const createTabs = screen.getAllByRole('button', { name: 'group.create' });
     expect(createTabs.length).toBeGreaterThanOrEqual(1);
     expect(createTabs[0]).toBeVisible();
-    expect(screen.getByPlaceholderText('Group name')).toBeVisible();
-    expect(screen.getByPlaceholderText('http://relay.example')).toBeVisible();
+    const dialog = screen.getByRole('dialog');
+    const header = dialog.querySelector('.nova-group-header') as HTMLElement;
+    const title = screen.getByRole('heading', { name: 'group.create' });
+    const tabs = dialog.querySelector('.nova-group-tabs') as HTMLElement;
+    expect(header.className).toContain('min-w-0');
+    expect(header.className).toContain('gap-2');
+    expect(title.className).toContain('break-words');
+    expect(title.className).toContain('flex-1');
+    expect(tabs.className).toContain('flex-wrap');
+    expect(dialog.querySelectorAll('.nova-group-tab')).toHaveLength(3);
+    dialog.querySelectorAll('.nova-group-tab').forEach((tab) => {
+      expect((tab as HTMLElement).className).toContain('min-w-0');
+      expect((tab as HTMLElement).className).toContain('min-h-11');
+    });
+    expect(dialog.className).toContain('nova-group-dialog');
+    expect(dialog.className).toContain('rounded-t-[14px]');
+    expect(dialog.className).toContain('max-h-[90dvh]');
+    expect(dialog.className).toContain('overscroll-contain');
+    expect(dialog.className).toContain('safe-area-inset-bottom');
+    expect(dialog.parentElement?.className).toContain('backdrop-blur-[2px]');
+    expect(dialog.parentElement?.className).toContain('items-end');
+    expect(dialog.querySelector('.nova-group-tabs')).toBeTruthy();
+    expect(dialog.querySelector('.nova-group-close')?.className).toContain('min-h-11');
+    expect(dialog.querySelectorAll('.nova-group-tab')[0].className).toContain('min-h-11');
+    const nameInput = screen.getByPlaceholderText('group.name');
+    const relayInput = screen.getByPlaceholderText('group.relayUrl');
+    expect(nameInput).toBeVisible();
+    expect(nameInput.className).toContain('min-h-11');
+    expect(nameInput.className).toContain('rounded-[8px]');
+    expect(relayInput.className).toContain('min-h-11');
+    const memberRows = dialog.querySelectorAll('[data-testid="group-member-list"] label');
+    expect(memberRows.length).toBeGreaterThan(0);
+    expect((memberRows[0] as HTMLElement).className).toContain('rounded-[10px]');
+    expect(createTabs[0].className).toContain('min-h-11');
   });
 
   it('shows members tab when existing group provided', () => {
@@ -115,8 +147,9 @@ describe('GroupModal', () => {
     };
 
     render(<GroupModal isOpen existingGroup={existingGroup} onClose={vi.fn()} />);
-    expect(screen.getByText('group.settings')).toBeVisible();
-    expect(screen.getByText('group.members')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'group.settings' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'group.settings' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'group.members' })).toBeVisible();
   });
 
   it('adds member when add button clicked', () => {
@@ -135,7 +168,7 @@ describe('GroupModal', () => {
     const submitBtn = buttons.find(btn => btn.hasAttribute('disabled'));
     expect(submitBtn).toBeDisabled();
 
-    fireEvent.change(screen.getByPlaceholderText('Group name'), { target: { value: 'Test Group' } });
+    fireEvent.change(screen.getByPlaceholderText('group.name'), { target: { value: 'Test Group' } });
     expect(submitBtn).toBeEnabled();
   });
 
@@ -166,6 +199,51 @@ describe('GroupModal', () => {
     await waitFor(() => expect(screen.getByText('group.members (3)')).toBeVisible());
   });
 
+  it('keeps group management actions compact and touch accessible', async () => {
+    const mockSession = {
+      id: 'g_test123',
+      version: 1,
+      keyJwk: {},
+      members: ['q1', 'q2'],
+      createdAt: Date.now(),
+      rotatedAt: Date.now(),
+    };
+    const existingGroup = {
+      id: 'g_test123',
+      name: 'Test Group',
+      session: mockSession,
+      members: [],
+      relayUrl: 'http://localhost',
+    };
+
+    render(<GroupModal isOpen existingGroup={existingGroup} onClose={vi.fn()} />);
+
+    const addMember = screen.getByTestId('group-add-member');
+    expect(addMember.className).toContain('min-h-11');
+    expect(addMember.className).toContain('rounded-[8px]');
+
+    // Rotation and test-message controls live in Members.
+    await waitFor(() => expect(screen.getByTestId('group-rotate-key')).toBeVisible());
+    for (const testId of ['group-rotate-key', 'group-send-test-message']) {
+      const button = screen.getByTestId(testId);
+      expect(button).toBeVisible();
+      expect(button.className).toContain('min-h-11');
+      expect(button.className).toContain('rounded-[8px]');
+      expect(button.className).toContain('motion-reduce:transition-none');
+    }
+
+    // Destructive and import/export controls belong to Manage.
+    fireEvent.click(screen.getByRole('button', { name: 'group.manage' }));
+    await waitFor(() => expect(screen.getByTestId('group-delete')).toBeVisible());
+    for (const testId of ['group-delete', 'group-export', 'group-import']) {
+      const button = screen.getByTestId(testId);
+      expect(button).toBeVisible();
+      expect(button.className).toContain('min-h-11');
+      expect(button.className).toContain('rounded-[8px]');
+      expect(button.className).toContain('motion-reduce:transition-none');
+    }
+  });
+
   it('closes on close button click', () => {
     const onClose = vi.fn();
     render(<GroupModal isOpen onClose={onClose} />);
@@ -182,7 +260,7 @@ describe('GroupModal', () => {
     expect(submitBtn).toBeDisabled();
     
     // Enter a name to enable the button
-    fireEvent.change(screen.getByPlaceholderText('Group name'), { target: { value: 'Test Group' } });
+    fireEvent.change(screen.getByPlaceholderText('group.name'), { target: { value: 'Test Group' } });
     expect(submitBtn).toBeEnabled();
   });
 });

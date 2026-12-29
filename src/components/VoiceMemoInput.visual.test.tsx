@@ -79,10 +79,14 @@ describe('VoiceMemoInput visual snapshot', () => {
   it('renders idle mic button with dark bg and accent mic', () => {
     render(<VoiceMemoInput onSendVoiceMemo={vi.fn()} />);
     const btn = screen.getByLabelText('voiceMemo.tapToRecord');
+    expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'idle');
     expect(btn.className).toContain('w-11 h-11 rounded-full');
     expect(btn.className).toContain('bg-[var(--nova-surface-raised)]/95');
-    expect(btn.className).toContain('border-[var(--fixed-white-10)]');
+    expect(btn.className).toContain('border-[var(--nova-border-subtle)]');
     expect(btn.className).toContain('hover:bg-[var(--nova-accent-color)]');
+    expect(btn.className).toContain('touch-none');
+    expect(btn.className).toContain('focus-visible:ring-2');
+    expect(btn.className).toContain('motion-reduce:transition-none');
     const mic = btn.querySelector('svg')!;
     const micClass = mic.getAttribute('class') ?? '';
     expect(micClass).toContain('text-[var(--nova-accent-color)]');
@@ -112,6 +116,64 @@ describe('VoiceMemoInput visual snapshot', () => {
     expect(onSendVoiceMemo).not.toHaveBeenCalled();
   });
 
+  it('keeps the slide-up lock gesture when microphone permission is still pending', async () => {
+    let resolvePendingStream: ((stream: MediaStream) => void) | undefined;
+    const track = { stop: vi.fn() };
+    const stream = { getTracks: () => [track] } as unknown as MediaStream;
+    const getUserMedia = vi.fn()
+      .mockImplementationOnce(() => new Promise<MediaStream>((resolve) => {
+        resolvePendingStream = resolve;
+      }))
+      .mockResolvedValue(stream);
+
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia },
+    });
+    vi.stubGlobal('MediaRecorder', TestMediaRecorder);
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn(() => 'blob:voice-lock-test'),
+    });
+
+    render(<VoiceMemoInput onSendVoiceMemo={vi.fn()} />);
+    const mic = screen.getByLabelText('voiceMemo.tapToRecord');
+    fireEvent.pointerDown(mic, { pointerId: 1, pointerType: 'touch', clientX: 10, clientY: 100 });
+
+    // The normal hold threshold expires, but the browser has not resolved
+    // getUserMedia yet. The upward movement must still be treated as a lock.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    });
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+    fireEvent.pointerMove(window, { pointerId: 1, pointerType: 'touch', clientX: 10, clientY: 30 });
+    fireEvent.pointerUp(window, { pointerId: 1, pointerType: 'touch', clientX: 10, clientY: 30 });
+
+    await act(async () => {
+      resolvePendingStream?.(stream);
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'recording');
+    });
+
+    fireEvent.click(screen.getByTitle('Stop and preview voice waveform'));
+    await waitFor(() => {
+      expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'preview');
+    });
+
+    // Finishing a locked recording must unlock the primary mic control again.
+    fireEvent.click(screen.getByTestId('voice-memo-discard'));
+    const micAgain = screen.getByLabelText('voiceMemo.tapToRecord');
+    fireEvent.pointerDown(micAgain, { pointerId: 2, pointerType: 'touch', clientX: 10, clientY: 100 });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    });
+    await waitFor(() => {
+      expect(getUserMedia).toHaveBeenCalledTimes(2);
+      expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'recording');
+    });
+  });
+
   it('records, previews, and sends captured audio from the primary voice button', async () => {
     vi.useRealTimers();
     const onSendVoiceMemo = vi.fn();
@@ -132,6 +194,8 @@ describe('VoiceMemoInput visual snapshot', () => {
     fireEvent.pointerUp(window, { pointerId: 1, pointerType: 'touch', clientX: 10, clientY: 10 });
 
     await waitFor(() => expect(screen.getByTitle('Stop and preview voice waveform')).toBeTruthy());
+    expect(screen.getByTitle('Stop and preview voice waveform').className).toContain('focus-visible:ring-2');
+    expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'recording');
     // Stopping the recorder is async and findBy* can resolve the detached node
     // from the previous render, so wait until the composer really renders the
     // staged (preview) tree before grabbing the send button.
@@ -139,6 +203,9 @@ describe('VoiceMemoInput visual snapshot', () => {
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 50));
     });
+    expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'preview');
+    expect(screen.getByTitle('Discard voice recording').className).toContain('focus-visible:ring-2');
+    expect(screen.getByTitle('Re-record voice note').className).toContain('focus-visible:ring-2');
     let sendButton: HTMLElement | null = null;
     await waitFor(() => {
       const candidate = screen.getByTitle('Send voice note (hold to schedule)');
@@ -146,6 +213,8 @@ describe('VoiceMemoInput visual snapshot', () => {
       expect(candidate.isConnected).toBe(true);
     });
     expect(sendButton!.className).toContain('hover:brightness-110');
+    expect(sendButton!.className).toContain('focus-visible:ring-2');
+    expect(sendButton!.className).toContain('motion-reduce:transition-none');
     expect(sendButton!.className).not.toContain('ff5d2b');
     await act(async () => {
       fireEvent.click(sendButton!);
@@ -161,6 +230,9 @@ describe('VoiceMemoInput visual snapshot', () => {
       ),
     );
     expect(track.stop).toHaveBeenCalled();
+    await waitFor(() => {
+      expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'idle');
+    });
   });
 });
 

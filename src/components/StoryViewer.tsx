@@ -132,12 +132,12 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   return (
     <div
       ref={dialogRef}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-[var(--nova-canvas)]/95 backdrop-blur-xl animate-in fade-in"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-[var(--nova-canvas)]/95 backdrop-blur-[2px] animate-in fade-in duration-150 motion-reduce:animate-none"
       role="dialog"
       aria-modal="true"
       aria-label={t('stories.viewStory')}
     >
-      <div className="relative flex h-full w-full max-w-md flex-col overflow-hidden sm:h-[92vh] sm:rounded-[28px] sm:border sm:border-[var(--nova-border-color)] sm:shadow-2xl sm:shadow-black/80">
+      <div className="relative flex h-full w-full max-w-md flex-col overflow-hidden sm:h-[92vh] sm:rounded-[14px] sm:border sm:border-[var(--nova-border-color)] sm:shadow-2xl sm:shadow-black/80">
         <LazyMedia
           src={activeStory.coverImage}
           alt=""
@@ -190,7 +190,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
               <button
                 type="button"
                 onClick={handleDelete}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)]/75 backdrop-blur-md transition hover:bg-red-500/25 hover:text-red-300"
+                className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)]/75 backdrop-blur-[2px] transition-colors duration-150 motion-reduce:transition-none hover:bg-red-500/25 hover:text-red-300"
                 aria-label={t('stories.deleteStory')}
                 title={t('stories.deleteStory')}
               >
@@ -200,7 +200,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)]/80 backdrop-blur-md transition hover:bg-[var(--nova-overlay-medium)]"
+              className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)]/80 backdrop-blur-[2px] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--nova-overlay-medium)]"
               aria-label={t('common.close')}
             >
               <X className="h-4 w-4" />
@@ -257,7 +257,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
                     onClick={() => onToggleReaction(activeStory.id, emoji)}
                     aria-label={`${t('common.react')} ${emoji}`}
                     aria-pressed={reacted}
-                    className={`flex h-8 items-center gap-1 rounded-full border px-2.5 text-sm backdrop-blur-md transition active:scale-90 ${
+                    className={`flex h-11 min-w-11 items-center gap-1 rounded-[8px] border px-2.5 text-sm backdrop-blur-[2px] transition-colors duration-150 motion-reduce:transition-none active:scale-[0.98] ${
                       reacted
                         ? 'border-[var(--nova-accent-color)]/60 bg-[var(--nova-accent-color)]/25 text-[var(--nova-text-primary)]'
                         : 'border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/35 text-[var(--nova-text-primary)]/80 hover:bg-[var(--nova-canvas)]/50'
@@ -275,7 +275,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-2 rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/35 px-3.5 py-2 backdrop-blur-md">
+          <div className="flex items-center justify-between gap-2 rounded-[10px] border border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/35 px-3.5 py-2 backdrop-blur-[2px]">
             <span className="text-[11px] text-[var(--nova-text-primary)]/55">
               {t('stories.tapToAdvance')}
             </span>

@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, forwardRef, useImperativeHandle, useCallback } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { FOLDERS_STORAGE_KEY, CHAT_SEARCH_CHIPS } from './chats/constants';
 import { LazyMedia } from './LazyMedia';
 import { getImportedContacts, setImportedContacts } from '../lib/contacts/importedContactsStore';
@@ -206,6 +207,13 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     showGettingStartedOnMount = true,
   } = props;
   const { t } = useLanguage();
+  const prefersReducedMotion = useReducedMotion();
+  const swipeSettleTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : { type: 'spring' as const, stiffness: 520, damping: 42, mass: 0.52 };
+  const swipeRevealTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : { type: 'spring' as const, stiffness: 560, damping: 40, mass: 0.5 };
   const { account } = useAccount();
   const [, setDirectChatsVersion] = useState(0);
   useEffect(() => {
@@ -337,6 +345,13 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     },
   }));
   const [folderToast, setFolderToast] = useState<string | null>(null);
+  const folderToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (folderToastTimerRef.current !== null) {
+      clearTimeout(folderToastTimerRef.current);
+      folderToastTimerRef.current = null;
+    }
+  }, []);
   const [swipeHintDismissed, setSwipeHintDismissed] = useState(() => {
     try {
       return localStorage.getItem('nova_chats_swipe_hint_dismissed') === 'true';
@@ -491,8 +506,14 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   }, []);
 
   const triggerFolderToast = (msg: string) => {
+    if (folderToastTimerRef.current !== null) {
+      clearTimeout(folderToastTimerRef.current);
+    }
     setFolderToast(msg);
-    setTimeout(() => setFolderToast(null), 2000);
+    folderToastTimerRef.current = setTimeout(() => {
+      folderToastTimerRef.current = null;
+      setFolderToast(null);
+    }, 2000);
   };
 
   const handleSaveFolder = (folderToSave: ChatFolder) => {
@@ -649,6 +670,20 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     return null;
   };
 
+  // Default folder names come from the active locale; user-created names remain user-authored.
+  const getFolderLabel = (folder: ChatFolder) => {
+    if (!folder.isDefault) return folder.name;
+    const translationKey: Record<string, string> = {
+      all: 'chats.folders.all',
+      personal: 'chats.folders.personal',
+      work: 'chats.folders.work',
+      favorites: 'stickers.favorites',
+      archive: 'common.archived',
+    };
+    const key = translationKey[folder.id];
+    return key ? t(key, { defaultValue: folder.name }) : folder.name;
+  };
+
   // Search through chats (by contact name OR message preview / conversation history)
   const matchedChats = useMemo(() => {
     if (!searchQuery.trim()) return [];
@@ -714,6 +749,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       active: activeNavTab === 'chats',
       onClick: () => setActiveFolderId('all'),
       badge: totalUnreadChats,
+      badgeLabel: totalUnreadChats > 0 ? t('chats.unreadBadge', { count: totalUnreadChats }) : undefined,
     },
     {
       key: 'channels',
@@ -722,6 +758,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       active: activeNavTab === 'channels',
       onClick: () => onOpenChannel?.(),
       badge: totalUnreadChannels,
+      badgeLabel: totalUnreadChannels > 0 ? t('chats.unreadBadge', { count: totalUnreadChannels }) : undefined,
     },
     {
       key: 'movies',
@@ -957,16 +994,17 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
   return (
     <div data-testid="chats-screen" className="nova-chat-list-screen flex flex-col h-full bg-[var(--bg-app)] text-[var(--text-primary)] relative select-none">
+      <h1 className="sr-only">{t('chats.title')}</h1>
       {/* Toast Notification */}
       {folderToast && (
-        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-[var(--bg-surface)]/[0.95] border border-[var(--nova-accent-color)]/50 text-[var(--text-primary)] text-xs px-3.5 py-1.5 rounded-full shadow-[var(--shadow-2)] backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
+        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-[var(--bg-surface)]/[0.95] border border-[var(--nova-accent-color)]/50 text-[var(--text-primary)] text-xs px-3.5 py-1.5 rounded-[10px] shadow-[var(--shadow-2)] backdrop-blur-[2px] flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
           <FolderPlus className="w-3.5 h-3.5 text-[var(--nova-accent-color)]" />
           <span>{folderToast}</span>
         </div>
       )}
 
       {/* Velvet Monolith Header: Compact brand, search, add contact */}
-      <header className="nova-chats-header shrink-0 sticky top-0 z-20 bg-[var(--bg-app)]/80 backdrop-blur-[10px] border-b border-[var(--border)] px-4 py-2 sm:px-5">
+      <header className="nova-chats-header shrink-0 sticky top-0 z-20 bg-[var(--bg-app)]/95 backdrop-blur-[2px] border-b border-[var(--nova-border-subtle)] px-4 py-2 sm:px-5 motion-reduce:transition-none">
         <div className="flex items-center justify-between gap-3 min-h-12">
           {/* Brand */}
           <div className="flex items-center gap-2 shrink-0">
@@ -1021,7 +1059,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             }
           }}
         >
-          <div className="group relative flex items-center gap-2">
+          <div className="group relative flex min-h-11 items-center gap-2 rounded-[10px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] px-2.5 transition-colors duration-150 focus-within:border-[var(--nova-accent-color)] motion-reduce:transition-none">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--nova-accent-color)]/10 text-[var(--nova-accent-color)] transition-colors group-focus-within:bg-[var(--nova-accent-color)]/15">
               <Search className="h-[18px] w-[18px]" aria-hidden="true" />
             </span>
@@ -1168,10 +1206,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 <div className="w-12 h-12 rounded-full bg-[var(--bg-surface-2)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-tertiary)] mb-3">
                   <Search className="w-5 h-5" />
                 </div>
-                <p className="text-sm font-semibold text-[var(--text-primary)]">No results found</p>
-                <p className="text-sm leading-5 text-[var(--text-tertiary)] mt-1 max-w-[260px]">
-                  No chats or messages match &quot;{searchQuery}&quot;
-                </p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{t('common.noResults')}</p>
               </div>
             ) : (
               <>
@@ -1180,9 +1215,8 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   <div className="space-y-2">
                     <div className="flex items-center justify-between px-1">
                       <span className="text-[12px] font-bold text-[var(--text-tertiary)] uppercase tracking-wider">
-                        Matching Chats ({matchedChats.length})
+                        {t('chats.title')} ({matchedChats.length})
                       </span>
-                      <span className="text-[11px] text-[var(--nova-accent-color)] font-medium">Real-time match</span>
                     </div>
                     {matchedChats.map((chat) => {
                       const isSelected = activeChatId === chat.id;
@@ -1195,71 +1229,75 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         m.text?.toLowerCase().includes(query)
                       );
                       const isSwipingThis = swipingChatId === chat.id;
-
+                      const previewText = snippetMatches
+                        ? chat.snippet
+                        : matchingHistMsg?.text || chat.snippet;
                       return (
-                        <div
+                        <motion.div
                           key={chat.id}
                           onTouchStart={(e) => { handleTouchStart(e, chat.id); startLongPress(e, chat.id); }}
                           onTouchMove={(e) => { handleTouchMove(e); cancelLongPress(); }}
                           onTouchEnd={() => { handleTouchEnd(chat.id, chat.isChannel); cancelLongPress(); }}
                           onTouchCancel={() => { resetSwipe(); cancelLongPress(); }}
                           className="relative overflow-hidden"
-                          style={{ transform: isSwipingThis ? `translateX(-${swipeOffset}px)` : undefined }}
-                        >
+                          data-swipe-motion={prefersReducedMotion ? 'reduced' : 'spring'}
+                          data-swipe-phase={isSwipingThis ? (Math.abs(swipeOffset) > 0 ? 'dragging' : 'tracking') : 'idle'}
+                          animate={{ x: isSwipingThis ? -swipeOffset : 0 }}
+                          transition={isSwipingThis && isSwipingRef.current ? { duration: 0 } : swipeSettleTransition}
+                          >
                           {/* Swipe Action Buttons */}
-                          <div className="absolute inset-y-0 right-0 z-0 flex items-center gap-1 pr-2" data-testid={`chat-row-actions-${chat.id}`} aria-hidden={!isSwipingThis || swipeOffset === 0} style={{
+                          <motion.div className={`absolute inset-y-0 right-0 z-0 flex items-center gap-1 pr-2 ${isSwipingThis && swipeOffset > 0 ? 'pointer-events-auto' : 'pointer-events-none'}`} data-testid={`chat-row-actions-${chat.id}`} aria-hidden={!isSwipingThis || swipeOffset === 0} data-swipe-interactive={isSwipingThis && swipeOffset > 0 ? 'true' : 'false'}
+                    animate={{ opacity: isSwipingThis && swipeOffset > 0 ? 1 : 0 }}
+                    transition={swipeRevealTransition}
+                    data-swipe-motion={prefersReducedMotion ? 'reduced' : 'spring'} style={{
                             width: '320px',
-                            pointerEvents: isSwipingThis && swipeOffset > 0 ? 'auto' : 'none',
                             visibility: isSwipingThis && swipeOffset > 0 ? 'visible' : 'hidden',
-                            opacity: isSwipingThis && swipeOffset > 0 ? 1 : 0,
-                            transition: 'opacity 0.15s ease',
                           }}>
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); handlePinToggle(chat.id); resetSwipe(); }}
-                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
+                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-[10px] bg-transparent transition-colors duration-150 motion-reduce:transition-none active:scale-[0.98] cursor-pointer"
                               aria-label={pinnedChatIds.has(chat.id) ? t('common.unpin') : t('common.pin')}
                               title={pinnedChatIds.has(chat.id) ? 'Unpin' : 'Pin'}
                             >
-                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20 text-amber-400 transition group-hover:bg-amber-500/30"><Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} /></span>
+                              <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-text)] transition-colors duration-150 motion-reduce:transition-none group-hover:bg-[var(--nova-accent-color)]/30"><Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} /></span>
                             </button>
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); handleArchiveToggle(chat.id); resetSwipe(); }}
-                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
+                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-[10px] bg-transparent transition-colors duration-150 motion-reduce:transition-none active:scale-[0.98] cursor-pointer"
                               aria-label={archivedChatIds.has(chat.id) ? t('actions.unarchive') : t('actions.archive')}
                               title={archivedChatIds.has(chat.id) ? 'Unarchive' : 'Archive'}
                             >
-                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/20 text-blue-400 transition group-hover:bg-blue-500/30"><Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} /></span>
+                              <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--bg-surface-2)] text-[var(--text-secondary)] transition-colors duration-150 motion-reduce:transition-none group-hover:bg-[var(--bg-hover)] group-hover:text-[var(--text-primary)]"><Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} /></span>
                             </button>
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); handleDeleteChat(chat.id); resetSwipe(); }}
-                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
+                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-[10px] bg-transparent transition-colors duration-150 motion-reduce:transition-none active:scale-[0.98] cursor-pointer"
                               aria-label={t('common.delete', { defaultValue: 'Delete' })}
-                              title="Delete"
+                              title={t('chats.actions.delete')}
                             >
-                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/20 text-red-400 transition group-hover:bg-red-500/30"><Trash2 className="w-4 h-4" /></span>
+                              <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-red-500/20 text-red-400 transition-colors duration-150 motion-reduce:transition-none group-hover:bg-red-500/30"><Trash2 className="w-4 h-4" /></span>
                             </button>
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); handleMuteToggle(chat.id); resetSwipe(); }}
-                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
+                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-[10px] bg-transparent transition-colors duration-150 motion-reduce:transition-none active:scale-[0.98] cursor-pointer"
                               aria-label={t('common.mute', { defaultValue: 'Mute' })}
-                              title="Mute"
+                              title={t('chats.actions.mute')}
                             >
-                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-500/20 text-gray-400 transition group-hover:bg-gray-500/30"><VolumeX className="w-4 h-4" /></span>
+                              <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-gray-500/20 text-gray-400 transition-colors duration-150 motion-reduce:transition-none group-hover:bg-gray-500/30"><VolumeX className="w-4 h-4" /></span>
                             </button>
-                          </div>
+                          </motion.div>
 
                           <div
                             onClick={() => handleChatClick(chat.id, chat.isChannel)}
                             role="button"
                             onKeyDown={activateButtonLikeRowOnKeyDown}
                             onKeyUp={activateButtonLikeRowOnKeyUp}
-                            aria-label={`Chat with ${chat.name}`}
                             tabIndex={0}
-                            className={`nova-chat-list-row group relative z-10 overflow-hidden border rounded-[20px] p-3.5 transition-all duration-200 cursor-pointer flex items-center gap-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:-translate-y-px ${
+                            className={`nova-chat-list-row group relative z-10 overflow-hidden border rounded-[10px] p-3 transition-colors duration-150 cursor-pointer flex items-center gap-3 shadow-[0_3px_12px_rgba(0,0,0,0.10)] hover:-translate-y-px ${
                               isSelected
                                 ? 'bg-[var(--bg-surface-2)] border-[var(--nova-accent-color)]/60 shadow-lg shadow-[var(--nova-accent-color)]/15 ring-1 ring-[var(--nova-accent-color)]/30'
                                 : 'bg-[var(--bg-app)] hover:bg-[var(--bg-surface-2)] active:bg-[var(--bg-hover)] border border-[var(--border)]'
@@ -1290,7 +1328,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                                 {chat.avatar ? (
                                   <LazyMedia
                                     src={chat.avatar}
-                                    alt={chat.name}
+                                    alt=""
                                     className="w-full h-full object-cover"
                                     placeholder={<span className="flex h-full w-full items-center justify-center bg-[var(--bg-surface-2)] text-xs font-bold text-[var(--text-tertiary)]">{chat.name.slice(0, 2).toUpperCase()}</span>}
                                   />
@@ -1332,7 +1370,6 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                                   highlightMatch(chat.snippet, searchQuery)
                                 ) : matchingHistMsg ? (
                                   <span>
-                                    <span className="text-[var(--nova-accent-color)] font-medium">Found in message: </span>
                                     {highlightMatch(matchingHistMsg.text || '', searchQuery)}
                                   </span>
                                 ) : (
@@ -1355,7 +1392,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             </div>
                           </div>
                         </div>
-                      </div>
+                      </motion.div>
                       );
                     })}
                   </div>
@@ -1370,13 +1407,13 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     {matchedMessages.map((match) => (
                       <div
                         key={match.messageId}
+                        data-testid="message-search-result"
                         onClick={() => handleChatClick(match.chatId, match.isChannel)}
                         role="button"
                         onKeyDown={activateButtonLikeRowOnKeyDown}
                         onKeyUp={activateButtonLikeRowOnKeyUp}
-                        aria-label={`Message from ${match.chatName} by ${match.senderName}`}
                         tabIndex={0}
-                        className="group bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-raised)] active:bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-2xl p-3 transition cursor-pointer flex items-start gap-3 shadow-sm"
+                        className="group bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-raised)] active:bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-[10px] p-3 transition-colors duration-150 cursor-pointer flex items-start gap-3 shadow-sm"
                       >
                         <div className="w-9 h-9 rounded-full overflow-hidden border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] shrink-0 mt-0.5">
                           {match.isChannel ? (
@@ -1428,7 +1465,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 className="w-[76px] h-[96px] shrink-0 flex flex-col items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95 transition cursor-pointer"
                 aria-label={t('stories.addStory')}
               >
-                <span className="w-[68px] h-[68px] rounded-full border-2 border-dashed border-[var(--nova-accent-color)]/70 bg-[var(--nova-accent-color)]/10 flex items-center justify-center shadow-[0_0_0_3px_rgba(49,139,185,0.1)]">
+                <span className="w-[68px] h-[68px] rounded-full border-2 border-dashed border-[var(--nova-accent-color)]/70 bg-[var(--nova-accent-color)]/10 flex items-center justify-center shadow-[0_0_0_3px_color-mix(in_srgb,var(--nova-accent-color)_12%,transparent)]">
                   <span className="w-9 h-9 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center">
                     <Plus className="w-4 h-4" />
                   </span>
@@ -1443,9 +1480,9 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   data-testid={`story-item-${story.id}`}
                   onClick={() => setStoryViewerIndex(index)}
                   className="w-[76px] h-[96px] shrink-0 flex flex-col items-center gap-1.5 group focus:outline-none active:scale-95 transition cursor-pointer"
-                  aria-label={`Story from ${story.name}`}
+                  aria-label={`${story.name}${isStoryScheduled(story, now) ? `, ${t('stories.scheduled')}` : story.unreadCount > 0 ? `, ${t('chats.unreadBadge', { count: story.unreadCount })}` : ''}`}
                 >
-                  <span className="relative block w-[68px] h-[68px] rounded-full p-[2px] bg-gradient-to-br from-[#f4a135] via-[#e8942a] to-[#f4a135] shadow-[0_3px_14px_rgba(244,161,53,0.28)]">
+                  <span className="relative block w-[68px] h-[68px] rounded-full p-[2px] bg-[var(--nova-accent-color)] shadow-[0_3px_14px_color-mix(in_srgb,var(--nova-accent-color)_14%,transparent)]">
                     <span className="relative block w-full h-full rounded-full overflow-hidden border-2 border-[var(--nova-canvas)] bg-[var(--nova-surface-high)]">
                       <LazyMedia
                         src={story.coverImage}
@@ -1476,14 +1513,14 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 <div key={folder.id} className="relative group shrink-0">
                   <button
                     onClick={() => setActiveFolderId(folder.id)}
-                    className={`min-h-11 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-1.5 active:scale-95 ${
+                    className={`min-h-11 px-3.5 py-2 rounded-[8px] text-xs font-semibold whitespace-nowrap transition-colors duration-150 motion-reduce:transition-none cursor-pointer flex items-center gap-1.5 active:scale-[0.98] ${
                       isActive
                         ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25'
                         : 'bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-[var(--border-strong)]'
                     }`}
-                    aria-label={`Folder ${folder.name}${isActive ? ', active' : ''}`}
+                    aria-current={isActive ? 'page' : undefined}
                   >
-                    <span>{folder.name}</span>
+                    <span>{getFolderLabel(folder)}</span>
                     {badge && (
                       <span
                         className={`text-[11px] px-1.5 py-0.2 rounded-full ${
@@ -1503,7 +1540,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         setEditingFolder(folder);
                         setIsFolderModalOpen(true);
                       }}
-                      className="absolute -top-3 -right-3 z-10 group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent border-0 shadow-none opacity-100 transition cursor-pointer sm:-top-1 sm:-right-1 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 sm:opacity-0 sm:group-hover:opacity-100"
+                      className="absolute -top-3 -right-3 z-10 group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-[10px] bg-transparent border-0 shadow-none opacity-100 transition-colors duration-150 motion-reduce:transition-none cursor-pointer sm:-top-1 sm:-right-1 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 sm:opacity-0 sm:group-hover:opacity-100"
                       aria-label={t('common.editFolder') ?? `Edit folder ${folder.name}`}
                       title={t('common.edit')}
                     >
@@ -1516,7 +1553,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
             <button
               onClick={toggleSelectMode}
-              className={`h-11 w-11 min-h-11 min-w-11 rounded-full border flex items-center justify-center transition active:scale-95 shrink-0 ${selectMode ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]' : 'border-[var(--border-strong)] bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+              className={`h-11 w-11 min-h-11 min-w-11 rounded-[10px] border flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none active:scale-[0.98] shrink-0 ${selectMode ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]' : 'border-[var(--border-strong)] bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
               aria-label={selectMode ? t('common.cancel') : `${t('common.select')} ${t('common.chats')}`}
               title={selectMode ? t('common.cancel') : `${t('common.select')} ${t('common.chats')}`}
               data-testid="chats-select-mode"
@@ -1530,7 +1567,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 setEditingFolder(null);
                 setIsFolderModalOpen(true);
               }}
-              className="w-8 h-8 min-w-[44px] min-h-[44px] rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] text-[var(--text-secondary)] hover:text-[var(--text-on-accent)] hover:shadow-md hover:shadow-[var(--nova-accent-color)]/25 border border-[var(--border-strong)] flex items-center justify-center transition active:scale-95 cursor-pointer shrink-0"
+              className="w-8 h-8 min-w-[44px] min-h-[44px] rounded-[10px] bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] text-[var(--text-secondary)] hover:text-[var(--text-on-accent)] hover:shadow-md hover:shadow-[var(--nova-accent-color)]/25 border border-[var(--border-strong)] flex items-center justify-center transition active:scale-95 cursor-pointer shrink-0"
               aria-label={t('foldersObj.addAnother') ?? 'Create new folder'}
               title={t('foldersObj.title') ?? 'Folders'}
               data-testid="chats-create-folder"
@@ -1541,7 +1578,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
           {/* One-time hint teaching the swipe gesture for archive/pin/mute/delete */}
           {!swipeHintDismissed && !isSearching && currentFolder?.filterType !== 'channels' && (
-            <div className="mx-4 mb-2 px-3 py-2 rounded-xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] flex items-center gap-2 animate-in slide-in-from-bottom-2 duration-300">
+            <div className="mx-4 mb-2 px-3 py-2 rounded-[10px] bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] flex items-center gap-2 animate-in slide-in-from-bottom-2 duration-150 motion-reduce:animate-none">
               <Clock className="w-4 h-4 text-[var(--nova-accent-color)] shrink-0" />
               <span className="text-[12px] text-[var(--nova-text-secondary)]">
                 {t('chats.swipeHint')}
@@ -1577,7 +1614,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   type="button"
                   data-testid="hidden-chats-lock"
                   onClick={() => setHiddenRevealed(false)}
-                  className="mb-2 flex w-full items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface-2)] px-4 py-2 text-sm text-[var(--text-secondary)]"
+                  className="mb-2 flex w-full items-center gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--bg-surface-2)] px-4 py-2 text-sm text-[var(--text-secondary)]"
                 >
                   <Lock className="h-4 w-4" /> {t('chats.hidden_hiddenLock', { defaultValue: 'Hide hidden chats' })}
                 </button>
@@ -1586,7 +1623,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   type="button"
                   data-testid="hidden-chats-open"
                   onClick={() => { setPinValue(''); setPinError(false); setPinPromptOpen(true); }}
-                  className="mb-2 flex w-full items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface-2)] px-4 py-2 text-sm text-[var(--text-secondary)]"
+                  className="mb-2 flex w-full items-center gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--bg-surface-2)] px-4 py-2 text-sm text-[var(--text-secondary)]"
                 >
                   <EyeOff className="h-4 w-4" /> {t('chats.hidden_hiddenOpen', { defaultValue: 'Hidden chats' })}
                 </button>
@@ -1595,7 +1632,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             {categoryChats.length === 0 ? (
               /* Empty Folder State */
               <div data-testid="chats-empty-state" className="flex min-h-[200px] flex-col items-center justify-center py-8 px-4 text-center animate-in fade-in">
-                <div className="w-14 h-14 rounded-2xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-muted)] mb-4 shadow-inner">
+                <div className="w-14 h-14 rounded-[10px] bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-muted)] mb-4 shadow-inner">
                   {activeFolderId === 'all' ? (
                     <MessageSquare className="w-6 h-6 text-[var(--nova-accent-color)]" />
                   ) : (
@@ -1612,7 +1649,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   type="button"
                   data-testid="chats-empty-new-chat"
                   onClick={() => setNewChatModalOpen(true)}
-                  className="nova-action-cta mt-4 min-h-11 px-4 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-sm font-semibold hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
+                  className="nova-action-cta mt-4 min-h-11 px-4 rounded-[10px] bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-sm font-semibold hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
                 >
                   {t('chats.newChat')}
                 </button>
@@ -1620,7 +1657,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   <button
                     type="button"
                     onClick={() => setGettingStartedOpen(true)}
-                    className="mt-2 min-h-10 px-3 rounded-full text-xs font-medium text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-overlay-weak)]"
+                    className="mt-2 min-h-10 px-3 rounded-[8px] text-xs font-medium text-[var(--nova-accent-color)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--nova-overlay-weak)]"
                     data-testid="chats-empty-help"
                   >
                     {t('gettingStarted.howToAddContact')}
@@ -1633,7 +1670,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       setEditingFolder(currentFolder);
                       setIsFolderModalOpen(true);
                     }}
-                    className="mt-2 min-h-10 px-3 rounded-full text-xs font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                    className="mt-2 min-h-10 px-3 rounded-[8px] text-xs font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
                     aria-label={t('chats.manageFolderChats', { defaultValue: 'Manage folder chats' })}
                   >
                     {t('chats.manageFolderChats', { defaultValue: 'Manage folder chats' })}
@@ -1645,83 +1682,98 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 const isSelected = activeChatId === chat.id;
                 const unreadCount = readChats.has(chat.id) ? 0 : chat.unreadCount || 0;
                 const isSwipingThis = swipingChatId === chat.id;
+                const previewText = drafts[chat.id]
+                  ? `${t('chat.draft')}: ${drafts[chat.id]}`
+                  : chat.isTyping
+                    ? `${chat.name} ${t('chat.typing')}`
+                    : chat.lastMessageType === 'voice'
+                      ? t('chat.voiceMessage')
+                      : chat.lastMessageType === 'image'
+                        ? t('chat.photo')
+                        : chat.lastMessageType === 'file'
+                          ? t('chat.file')
+                          : chat.snippet;
                 return (
-                <div
+                <motion.div
                   key={chat.id}
                   onTouchStart={(e) => { handleTouchStart(e, chat.id); startLongPress(e, chat.id); }}
                   onTouchMove={(e) => { handleTouchMove(e); cancelLongPress(); }}
                   onTouchEnd={() => { handleTouchEnd(chat.id, chat.isChannel); cancelLongPress(); }}
                   onTouchCancel={() => { resetSwipe(); cancelLongPress(); }}
                   className="relative overflow-hidden"
-                  style={{ transform: isSwipingThis ? `translateX(-${swipeOffset}px)` : undefined }}
-                >
+                          data-swipe-motion={prefersReducedMotion ? 'reduced' : 'spring'}
+                          data-swipe-phase={isSwipingThis ? (Math.abs(swipeOffset) > 0 ? 'dragging' : 'tracking') : 'idle'}
+                          animate={{ x: isSwipingThis ? -swipeOffset : 0 }}
+                          transition={isSwipingThis && isSwipingRef.current ? { duration: 0 } : swipeSettleTransition}
+                  >
                   {/* Swipe Action Buttons - Left swipe (archive) and Right swipe (read/unread) */}
                   {/* Left swipe actions (revealed from right) */}
-                  <div className="absolute inset-y-0 right-0 z-0 flex items-center gap-1 pr-2" data-testid={`chat-row-actions-left-${chat.id}`} aria-hidden={!isSwipingThis || swipeOffset <= 0} style={{
+                  <motion.div className={`absolute inset-y-0 right-0 z-0 flex items-center gap-1 pr-2 ${isSwipingThis && swipeOffset > 0 ? 'pointer-events-auto' : 'pointer-events-none'}`} data-testid={`chat-row-actions-left-${chat.id}`} aria-hidden={!isSwipingThis || swipeOffset <= 0} data-swipe-interactive={isSwipingThis && swipeOffset > 0 ? 'true' : 'false'}
+                    animate={{ opacity: isSwipingThis && swipeOffset > 0 ? 1 : 0 }}
+                    transition={swipeRevealTransition}
+                    data-swipe-motion={prefersReducedMotion ? 'reduced' : 'spring'} style={{
                             width: '320px',
                             pointerEvents: isSwipingThis && swipeOffset > 0 ? 'auto' : 'none',
                             visibility: isSwipingThis && swipeOffset > 0 ? 'visible' : 'hidden',
-                            opacity: isSwipingThis && swipeOffset > 0 ? 1 : 0,
-                            transition: 'opacity 0.15s ease',
                           }}>
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); handlePinToggle(chat.id); resetSwipe(); }}
-                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
+                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-[10px] bg-transparent transition-colors duration-150 motion-reduce:transition-none active:scale-[0.98] cursor-pointer"
                       aria-label={pinnedChatIds.has(chat.id) ? t('common.unpin') : t('common.pin')}
                       title={pinnedChatIds.has(chat.id) ? 'Unpin' : 'Pin'}
                     >
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20 text-amber-400 transition group-hover:bg-amber-500/30"><Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} /></span>
+                      <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-text)] transition-colors duration-150 motion-reduce:transition-none group-hover:bg-[var(--nova-accent-color)]/30"><Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} /></span>
                     </button>
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); handleArchiveToggle(chat.id); resetSwipe(); }}
-                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
+                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-[10px] bg-transparent transition-colors duration-150 motion-reduce:transition-none active:scale-[0.98] cursor-pointer"
                       aria-label={archivedChatIds.has(chat.id) ? t('actions.unarchive') : t('actions.archive')}
                       title={archivedChatIds.has(chat.id) ? 'Unarchive' : 'Archive'}
                     >
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/20 text-blue-400 transition group-hover:bg-blue-500/30"><Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} /></span>
+                      <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--bg-surface-2)] text-[var(--text-secondary)] transition-colors duration-150 motion-reduce:transition-none group-hover:bg-[var(--bg-hover)] group-hover:text-[var(--text-primary)]"><Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} /></span>
                     </button>
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); handleDeleteChat(chat.id); resetSwipe(); }}
-                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
+                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-[10px] bg-transparent transition-colors duration-150 motion-reduce:transition-none active:scale-[0.98] cursor-pointer"
                       aria-label={t('common.delete', { defaultValue: 'Delete' })}
-                      title="Delete"
+                      title={t('chats.actions.delete')}
                     >
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/20 text-red-400 transition group-hover:bg-red-500/30"><Trash2 className="w-4 h-4" /></span>
+                      <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-red-500/20 text-red-400 transition-colors duration-150 motion-reduce:transition-none group-hover:bg-red-500/30"><Trash2 className="w-4 h-4" /></span>
                     </button>
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); handleMuteToggle(chat.id); resetSwipe(); }}
-                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
+                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-[10px] bg-transparent transition-colors duration-150 motion-reduce:transition-none active:scale-[0.98] cursor-pointer"
                       aria-label={t('common.mute', { defaultValue: 'Mute' })}
-                      title="Mute"
+                      title={t('chats.actions.mute')}
                     >
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-500/20 text-gray-400 transition group-hover:bg-gray-500/30"><VolumeX className="w-4 h-4" /></span>
+                      <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-gray-500/20 text-gray-400 transition-colors duration-150 motion-reduce:transition-none group-hover:bg-gray-500/30"><VolumeX className="w-4 h-4" /></span>
                     </button>
-                  </div>
+                  </motion.div>
 
                   {/* Right swipe actions (revealed from left) - Read/Unread */}
-                  <div className="absolute inset-y-0 left-0 z-0 flex items-center gap-1 pl-2 justify-end" data-testid={`chat-row-actions-right-${chat.id}`} aria-hidden={!isSwipingThis || swipeOffset >= 0} style={{
+                  <motion.div className={`absolute inset-y-0 left-0 z-0 flex items-center gap-1 pl-2 justify-end ${isSwipingThis && swipeOffset < 0 ? 'pointer-events-auto' : 'pointer-events-none'}`} data-testid={`chat-row-actions-right-${chat.id}`} aria-hidden={!isSwipingThis || swipeOffset >= 0} data-swipe-interactive={isSwipingThis && swipeOffset < 0 ? 'true' : 'false'}
+                    animate={{ opacity: isSwipingThis && swipeOffset < 0 ? 1 : 0 }}
+                    transition={swipeRevealTransition}
+                    data-swipe-motion={prefersReducedMotion ? 'reduced' : 'spring'} style={{
                             width: '120px',
-                            pointerEvents: isSwipingThis && swipeOffset < 0 ? 'auto' : 'none',
                             visibility: isSwipingThis && swipeOffset < 0 ? 'visible' : 'hidden',
-                            opacity: isSwipingThis && swipeOffset < 0 ? 1 : 0,
-                            transition: 'opacity 0.15s ease',
                           }}>
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); handleReadUnreadToggle(chat.id); resetSwipe(); }}
-                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
+                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-[10px] bg-transparent transition-colors duration-150 motion-reduce:transition-none active:scale-[0.98] cursor-pointer"
                       aria-label={readChats.has(chat.id) ? t('chat.markUnread') : t('chat.markRead')}
                       title={readChats.has(chat.id) ? 'Mark unread' : 'Mark read'}
                     >
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-green-500/20 text-green-400 transition group-hover:bg-green-500/30">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-green-500/20 text-green-400 transition-colors duration-150 motion-reduce:transition-none group-hover:bg-green-500/30">
                         <Check className="w-4 h-4" />
                       </span>
                     </button>
-                  </div>
+                  </motion.div>
 
                   {/* Selection Checkbox (Select Mode) */}
                   {selectMode && (
@@ -1732,7 +1784,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         onChange={(e) => { e.stopPropagation(); toggleChatSelection(chat.id); }}
                         onClick={(e) => e.stopPropagation()}
                         className="w-5 h-5 rounded border-2 border-[var(--nova-accent-color)] bg-transparent appearance-none cursor-pointer checked:bg-[var(--nova-accent-color)] checked:border-[var(--nova-accent-color)] checked:after:content-['✓'] checked:after:text-[var(--fixed-white-100)] checked:after:flex checked:after:items-center checked:after:justify-center transition-all duration-150"
-                        aria-label="Select chat"
+                        aria-label={t('chat.messageActions.select')}
                       />
                     </div>
                   )}
@@ -1744,9 +1796,8 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     role="button"
                     onKeyDown={activateButtonLikeRowOnKeyDown}
                     onKeyUp={activateButtonLikeRowOnKeyUp}
-                    aria-label={`Chat with ${chat.name}, ${chat.time}`}
                     tabIndex={0}
-                    className={`group relative z-10 overflow-hidden border rounded-lg p-2.5 transition-all duration-200 cursor-pointer flex items-center gap-2.5 hover:bg-[var(--bg-surface)] active:bg-[var(--bg-hover)] border-[var(--border)] hover:border-[var(--nova-accent-color)]/30 ${
+                    className={`nova-chat-list-row group relative z-10 min-h-[72px] overflow-hidden border rounded-[10px] p-2.5 transition-colors duration-150 cursor-pointer flex items-center gap-2.5 hover:bg-[var(--bg-surface)] active:bg-[var(--bg-hover)] border-[var(--border)] hover:border-[var(--nova-accent-color)]/30 motion-reduce:transition-none ${
                       isSelected
                         ? 'bg-[var(--accent-soft)] border-[var(--nova-accent-color)]/40 ring-1 ring-[var(--nova-accent-color)]/20'
                         : ''
@@ -1785,7 +1836,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       <div className="w-12 h-12 rounded-[var(--radius-lg)] overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)] relative shadow-[0_2px_8px_rgba(0,0,0,0.2)] ring-2 ring-[var(--fixed-white-3)]">
                         <LazyMedia
                           src={chat.avatar}
-                          alt={chat.name}
+                          alt=""
                           className="w-full h-full object-cover"
                           placeholder={<span className="flex h-full w-full items-center justify-center bg-[var(--bg-surface-2)] text-xs font-bold text-[var(--text-tertiary)]">{chat.name.slice(0, 2).toUpperCase()}</span>}
                         />
@@ -1896,7 +1947,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             e.stopPropagation();
                             handleArchiveToggle(chat.id);
                           }}
-                          className="nova-row-quick-action group flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
+                          className="nova-row-quick-action group flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[10px] bg-transparent transition-colors duration-150 motion-reduce:transition-none cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                           aria-label={
                             archivedChatIds.has(chat.id)
                               ? t('actions.unarchive', { defaultValue: 'Unarchive chat' })
@@ -1908,7 +1959,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                               : t('actions.archive', { defaultValue: 'Archive chat' })
                           }
                         >
-                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition-colors duration-150 motion-reduce:transition-none group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]">
                             {archivedChatIds.has(chat.id) ? (
                               <Archive className="w-3 h-3" />
                             ) : (
@@ -1922,7 +1973,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             e.stopPropagation();
                             handlePinToggle(chat.id);
                           }}
-                          className="nova-row-quick-action group flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-7 sm:w-7 sm:min-h-0 sm:min-w-0"
+                          className="nova-row-quick-action group flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[10px] bg-transparent transition-colors duration-150 motion-reduce:transition-none cursor-pointer sm:h-7 sm:w-7 sm:min-h-0 sm:min-w-0"
                           aria-label={
                             pinnedChatIds.has(chat.id)
                               ? t('common.unpin', { defaultValue: 'Unpin' })
@@ -1934,7 +1985,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                               : t('actions.pin', { defaultValue: 'Pin chat' })
                           }
                         >
-                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]"><Pin className={`w-3 h-3 ${pinnedChatIds.has(chat.id) ? 'fill-[var(--nova-accent-color,#318bb9)]' : ''}`} /></span>
+                          <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition-colors duration-150 motion-reduce:transition-none group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]"><Pin className={`w-3 h-3 ${pinnedChatIds.has(chat.id) ? 'fill-[var(--nova-accent-color,#318bb9)]' : ''}`} /></span>
                         </button>
                       </div>
                       <ChevronRight className="nova-row-chevron h-5 w-5 shrink-0 text-[var(--text-tertiary)]" aria-hidden="true" />
@@ -1975,7 +2026,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     )}
                   </div>
                 </div>
-                  </div>
+                  </motion.div>
               );
             })
           )}
@@ -1996,15 +2047,15 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
         {isFabMenuOpen && (
           <>
             <div
-              className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+              className="fixed inset-0 z-40 bg-black/60 backdrop-blur-[2px] animate-in fade-in duration-200"
               onClick={() => setIsFabMenuOpen(false)}
             />
             <div
               ref={fabMenuDialogRef}
               role="dialog"
               aria-modal="true"
-              aria-label="Quick Actions"
-              className="relative z-50 mb-3 w-56 rounded-3xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/98 p-2 shadow-2xl backdrop-blur-2xl animate-in slide-in-from-bottom-5 zoom-in-95 duration-200 space-y-1"
+              aria-label={t('accessibility.menuButton')}
+              className="relative z-50 mb-3 w-56 rounded-[14px] border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/98 p-2 shadow-2xl backdrop-blur-[2px] animate-in slide-in-from-bottom-5 zoom-in-95 duration-150 motion-reduce:animate-none space-y-1"
             >
               <button
                 type="button"
@@ -2012,7 +2063,7 @@ onClick={() => {
                   setIsFabMenuOpen(false);
                   setNewChatModalOpen(true);
                 }}
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-[8px] text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-[0.98] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
               >
                 <div className="w-8 h-8 rounded-lg bg-[var(--nova-accent-color,#318bb9)]/20 text-[var(--nova-accent-color,#318bb9)] flex items-center justify-center">
                   <UserPlus className="w-4 h-4" />
@@ -2022,12 +2073,13 @@ onClick={() => {
 
               <button
                 type="button"
+                data-testid="chats-fab-new-group"
                 onClick={() => {
                   setIsFabMenuOpen(false);
                   setGroupModalExisting(null);
                   setGroupModalOpen(true);
                 }}
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-[8px] text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-[0.98] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
               >
                 <div className="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center">
                   <Users className="w-4 h-4" />
@@ -2041,9 +2093,9 @@ onClick={() => {
                   setIsFabMenuOpen(false);
                   document.getElementById('vcf-file-input')?.click();
                 }}
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-[8px] text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-[0.98] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
               >
-                <div className="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-text)] flex items-center justify-center">
                   <Upload className="w-4 h-4" />
                 </div>
                 <span>{t('contacts.import', { defaultValue: 'Import VCF' })}</span>
@@ -2055,7 +2107,7 @@ onClick={() => {
                   toggleFabSide();
                   setIsFabMenuOpen(false);
                 }}
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-[8px] text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-[0.98] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
                 aria-label={t('chats.fabOtherSide', { defaultValue: 'Move button to the other side' })}
               >
                 <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
@@ -2171,7 +2223,7 @@ onClick={() => {
         <div ref={hiddenPinDialogRef} role="dialog" aria-modal="true" aria-label={t('chats.hidden_hiddenOpen', { defaultValue: 'Hidden chats' })} aria-describedby="hidden-chats-pin-prompt" className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4">
           <form
             onSubmit={(e) => { e.preventDefault(); void submitHiddenPin(); }}
-            className="w-full max-w-xs rounded-3xl border border-[var(--border)] bg-[var(--bg-app)] p-5"
+            className="w-full max-w-xs rounded-[14px] border border-[var(--border)] bg-[var(--bg-app)] p-5"
           >
             <p id="hidden-chats-pin-prompt" className="mb-3 text-sm text-[var(--text-primary)]">{t('chats.hidden_pinPrompt', { defaultValue: 'Enter your PIN to show hidden chats' })}</p>
             <input
@@ -2181,7 +2233,7 @@ onClick={() => {
               aria-label={t('chats.hidden_pinLabel', { defaultValue: 'PIN' })}
               value={pinValue}
               onChange={(e) => { setPinValue(e.target.value); setPinError(false); }}
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-surface-2)] px-3 py-2 text-[var(--text-primary)]"
+              className="w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg-surface-2)] px-3 py-2 text-[var(--text-primary)]"
             />
             {pinError && <p role="alert" className="mt-2 text-xs text-red-400">{t('chats.hidden_pinWrong', { defaultValue: 'Wrong PIN' })}</p>}
             <div className="mt-4 flex justify-end gap-2">

@@ -46,20 +46,21 @@ export function listBotReports(): BotReport[] {
   }
 }
 
-/** Appends a report and returns the updated list. Never throws. */
+/** Appends a report and returns true only when local storage accepts the write. */
 export function recordBotReport(
   botId: string,
   reason: BotReportReason,
   now = Date.now(),
-): BotReport[] {
+): boolean {
   const report: BotReport = { botId, reason, createdAt: now };
   const reports = [...listBotReports(), report].slice(-MAX_REPORTS);
   try {
     localStorage.setItem(REPORTS_KEY, JSON.stringify(reports));
+    return true;
   } catch {
-    /* storage may be unavailable; reporting must not break the chat */
+    /* Storage may be unavailable; the caller can show an honest failure state. */
+    return false;
   }
-  return reports;
 }
 
 /** For tests and "clear local reports" affordances. */

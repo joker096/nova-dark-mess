@@ -123,12 +123,55 @@ describe('SettingsModal', () => {
     const closeButton = screen.getByRole('button', { name: 'common.close' });
     expect(closeButton.className).toContain('min-w-11');
     expect(closeButton.className).toContain('min-h-11');
+    expect(closeButton.className).toContain('rounded-[10px]');
+    expect(closeButton.className).toContain('motion-reduce:transition-none');
+    expect(screen.getByTestId('settings-dialog-header')).toBeTruthy();
+    expect(screen.getByTestId('settings-title-icon').className).toContain('nova-settings-title-icon');
+    expect(screen.getByTestId('settings-title-icon').className).toContain('rounded-[10px]');
+    expect(screen.getByTestId('open-account-switcher')).toBeTruthy();
+    expect(screen.getByTestId('settings-scroll-content').className).toContain('nova-settings-scroll-content');
+    expect(dialog.className).toContain('rounded-t-[14px]');
+    expect(dialog.className).toContain('sm:rounded-[14px]');
+    expect(dialog.className).toContain('motion-reduce:animate-none');
+    const compactActionCards = Array.from(dialog.querySelectorAll('button')).filter((button) => button.className.includes('rounded-[10px]'));
+    expect(compactActionCards.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('keeps backup entry actions at the 44px touch and keyboard-focus baseline', () => {
+    renderSettings();
+    for (const name of [/settings.exportBackup/, /settings.importBackup/]) {
+      const action = screen.getByRole('button', { name });
+      expect(action.className).toContain('min-h-11');
+      expect(action.className).toContain('focus-visible:outline');
+      expect(action.className).toContain('motion-reduce:transition-none');
+    }
+  });
+
+  it('keeps settings search clear and result actions at the 44px touch baseline', () => {
+    renderSettings();
+    const search = screen.getByTestId('settings-search');
+    fireEvent.change(search, { target: { value: 'language' } });
+
+    const result = screen.getByTestId('settings-search-result-settings-language');
+    expect(result.className).toContain('min-h-11');
+    expect(result.className).toContain('focus-visible:outline');
+
+    const clear = screen.getByRole('button', { name: 'common.clear' });
+    expect(clear.className).toContain('h-11');
+    expect(clear.className).toContain('w-11');
+    expect(clear.className).toContain('min-h-11');
+    expect(clear.className).toContain('min-w-11');
+    expect(clear.className).toContain('focus-visible:outline');
   });
 
   it('keeps compact appearance and language controls at the standard touch height', () => {
     renderSettings();
-    const themeButtons = screen.getByText('settings.theme').parentElement?.querySelectorAll('button') ?? [];
-    expect(themeButtons.length).toBe(3);
+    const themeButtons = Array.from(
+      screen.getByText('settings.theme').parentElement?.querySelectorAll('button') ?? [],
+    );
+    expect(themeButtons).toHaveLength(3);
+    expect(themeButtons.every((button) => ['true', 'false'].includes(button.getAttribute('data-selected') ?? ''))).toBe(true);
+    expect(themeButtons.filter((button) => button.getAttribute('data-selected') === 'true')).toHaveLength(1);
     themeButtons.forEach((button) => {
       expect(button.className).toContain('min-h-11');
       expect(button.className).toContain('flex-col');
@@ -144,7 +187,7 @@ describe('SettingsModal', () => {
       expect(buttons).toHaveLength(3);
       buttons.forEach((button) => {
         expect(button.className).toContain('whitespace-normal');
-        expect(button.className).toContain('break-words');
+        expect(button.className).not.toContain('break-words');
         expect(button.className).toContain('min-w-0');
         expect(button.className).toContain('min-h-11');
       });
@@ -156,7 +199,7 @@ describe('SettingsModal', () => {
       expect(buttons).toHaveLength(3);
       buttons.forEach((button) => {
         expect(button.className).toContain('whitespace-normal');
-        expect(button.className).toContain('break-words');
+        expect(button.className).not.toContain('break-words');
         expect(button.className).toContain('min-w-0');
         expect(button.className).toContain('min-h-11');
       });
@@ -164,7 +207,7 @@ describe('SettingsModal', () => {
     const handButtons = screen.getByRole('radiogroup', { name: 'settings.fabSide' }).querySelectorAll('button');
     expect(handButtons).toHaveLength(2);
     handButtons.forEach((button) => expect(button.className).toContain('min-h-11'));
-    const languageButton = screen.getByTitle('Change Language / Змінити мову / Сменить язык');
+    const languageButton = screen.getByTitle('settings.language');
     expect(languageButton.className).toContain('min-h-11');
     const activationButton = screen.getByTestId('premium-license-activation').querySelector('button');
     expect(activationButton?.className).toContain('min-h-11');
@@ -202,6 +245,12 @@ describe('SettingsModal', () => {
     await waitFor(() => expect(screen.getByText('bot.availableTitle')).toBeTruthy());
     expect(screen.getByRole('dialog', { name: 'bot.title' })).toHaveAttribute('aria-modal', 'true');
     expect(screen.getByTestId('available-bot-movie_catalog')).toBeTruthy();
+    expect(screen.getByTestId('bots-registry-dialog').className).toContain('nova-bots-registry-dialog');
+    expect(screen.getByTestId('bots-registry-dialog').className).toContain('rounded-t-[14px]');
+    expect(screen.getByTestId('bots-registry-dialog').className).toContain('sm:rounded-[14px]');
+    expect(screen.getByTestId('bots-registry-dialog').className).toContain('motion-reduce:animate-none');
+    expect(screen.getByTestId('bots-registry-footer').className).toContain('nova-bots-registry-footer');
+    expect(screen.getByTestId('install-bot-movie_catalog').className).toContain('nova-bot-row-action');
     expect(session.ensureReady).toHaveBeenCalledTimes(1);
     expect(onBotsOpenHandled).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Movie Catalog 🎬')).toBeTruthy();
@@ -250,6 +299,8 @@ describe('SettingsModal', () => {
 
     await waitFor(() => expect(screen.getByRole('dialog', { name: 'bot.install' })).toBeTruthy());
     const consent = screen.getByRole('dialog', { name: 'bot.install' });
+    expect(consent.className).toContain('rounded-t-[14px]');
+    expect(consent.className).toContain('sm:rounded-[14px]');
     await waitFor(() => expect(consent.contains(document.activeElement)).toBe(true));
 
     fireEvent.keyDown(document, { key: 'Escape' });
@@ -352,13 +403,20 @@ describe('SettingsModal', () => {
     );
 
     await waitFor(() => expect(screen.getByTestId('bot-install-confirm')).toBeTruthy());
+    expect(screen.getByTestId('bot-install-consent-dialog').className).toContain('nova-bot-consent-dialog');
+    expect(screen.getByTestId('bot-install-consent-scroll-content').className).toContain('nova-bot-consent-content');
+    expect(screen.getByRole('switch', { name: 'bot.readMessages' }).className).toContain('nova-bot-permission-toggle');
+    expect(screen.getByTestId('bot-install-confirm').parentElement?.className).toContain('nova-bot-consent-actions');
     expect(screen.getByRole('dialog', { name: 'bot.install' })).toHaveAttribute('aria-modal', 'true');
     const confirmButton = screen.getByTestId('bot-install-confirm');
     expect(confirmButton).toBeDisabled();
-    expect(screen.getByRole('switch', { name: 'read_messages' })).toBeTruthy();
+    expect(screen.getByRole('switch', { name: 'bot.readMessages' })).toBeTruthy();
 
-    for (const permission of ['read_messages', 'send_messages', 'inline_keyboard', 'media']) {
+    for (const permission of ['bot.readMessages', 'bot.sendMessages', 'bot.inlineKeyboard', 'bot.media']) {
       expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
+    }
+    for (const rawPermission of ['read_messages', 'send_messages', 'inline_keyboard', 'media']) {
+      expect(screen.queryByText(rawPermission)).toBeNull();
     }
 
     // An empty consent set cannot be confirmed or installed.
@@ -367,15 +425,15 @@ describe('SettingsModal', () => {
 
     // Updating the permission selection must not move keyboard focus away
     // from the control the user is operating.
-    const readMessagesSwitch = screen.getByRole('switch', { name: 'read_messages' });
+    const readMessagesSwitch = screen.getByRole('switch', { name: 'bot.readMessages' });
     readMessagesSwitch.focus();
     fireEvent.click(readMessagesSwitch);
     expect(document.activeElement).toBe(readMessagesSwitch);
     expect(readMessagesSwitch).toHaveAttribute('aria-checked', 'true');
 
     // The permission was explicitly granted above; the other requested permissions remain off.
-    expect(screen.getByRole('switch', { name: 'read_messages' })).toHaveAttribute('aria-checked', 'true');
-    for (const permission of ['send_messages', 'inline_keyboard', 'media']) {
+    expect(screen.getByRole('switch', { name: 'bot.readMessages' })).toHaveAttribute('aria-checked', 'true');
+    for (const permission of ['bot.sendMessages', 'bot.inlineKeyboard', 'bot.media']) {
       expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
     }
     expect(confirmButton).toBeEnabled();
@@ -422,17 +480,31 @@ describe('SettingsModal', () => {
     );
 
     await waitFor(() => expect(screen.getByTestId('installed-bot-movie_catalog')).toBeTruthy());
-    expect(screen.getByTestId('open-bot-chat-movie_catalog')).toBeTruthy();
+    const installedRow = screen.getByTestId('installed-bot-movie_catalog');
+    const rowActions = screen.getByTestId('bot-row-actions-movie_catalog');
+    expect(installedRow.className).toContain('flex-col');
+    expect(installedRow.className).toContain('sm:flex-row');
+    expect(rowActions.className).toContain('flex-wrap');
+    expect(rowActions.className).toContain('min-w-0');
+    const reviewPermissions = screen.getByTestId('bot-permissions-required-movie_catalog');
+    const openBotChat = screen.getByTestId('open-bot-chat-movie_catalog');
+    for (const action of [reviewPermissions, openBotChat]) {
+      expect(action.className).toContain('min-h-11');
+      expect(action.className).toContain('whitespace-normal');
+      expect(action.className).toContain('break-words');
+    }
+    expect(openBotChat).toBeTruthy();
+    expect(reviewPermissions).toHaveTextContent('bot.reviewPermissions');
 
     fireEvent.click(screen.getByTestId('bot-permissions-required-movie_catalog'));
-    expect(screen.getByRole('switch', { name: 'read_messages' })).toHaveAttribute('aria-checked', 'true');
-    for (const permission of ['send_messages', 'inline_keyboard', 'media']) {
+    expect(screen.getByRole('switch', { name: 'bot.readMessages' })).toHaveAttribute('aria-checked', 'true');
+    for (const permission of ['bot.sendMessages', 'bot.inlineKeyboard', 'bot.media']) {
       expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
     }
 
     const saveButton = screen.getByTestId('bot-install-confirm');
     expect(saveButton).toBeDisabled();
-    fireEvent.click(screen.getByRole('switch', { name: 'send_messages' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'bot.sendMessages' }));
     expect(saveButton).toBeEnabled();
     fireEvent.click(saveButton);
 
@@ -564,7 +636,7 @@ describe('SettingsModal', () => {
 
   it('keeps the dialog open after changing language', () => {
     const { onClose } = renderSettings();
-    fireEvent.click(screen.getByTitle(/Change Language/));
+    fireEvent.click(screen.getByTitle(/settings\.language/));
     fireEvent.click(screen.getByRole('button', { name: /Русский/ }));
 
     expect(languageMock.changeLanguage).toHaveBeenCalledWith('ru');

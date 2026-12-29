@@ -2058,7 +2058,7 @@ export const AnonymousMessengerScreen: React.FC<{
   }
 
   return (
-    <main className="relay-shell flex h-full min-h-0 flex-col bg-[var(--relay-bg,#1a1712)] text-[var(--fixed-white-100)]" data-theme-preserve="dark" data-relay-mode="amber">
+    <div className="relay-shell flex h-full min-h-0 flex-col bg-[var(--relay-bg,#1a1712)] text-[var(--fixed-white-100)]" data-theme-preserve="dark" data-relay-mode="amber">
       <header className="relay-header flex shrink-0 items-center gap-3 border-b border-dashed border-[var(--relay-border,#d97706)]/45 px-4 py-3">
         <button
           type="button"
@@ -2700,6 +2700,6 @@ export const AnonymousMessengerScreen: React.FC<{
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 };

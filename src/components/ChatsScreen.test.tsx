@@ -110,7 +110,7 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
 
   it('renders four primary-nav tabs with localized keys', () => {
     renderChats();
-    expect(screen.getByRole('button', { name: 'chats.title' })).toBeTruthy();
+    expect(screen.getByTestId('primary-nav-chats')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'channels' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'movies.title' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'profile.title' })).toBeTruthy();
@@ -128,14 +128,21 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
 
   it('renders the primary navigation with labels and accessible names', () => {
     renderChats();
-    for (const label of ['chats.title', 'channels', 'movies.title', 'profile.title']) {
-      const button = screen.getByRole('button', { name: label });
+    const navItems = [
+      ['chats.title', 'chats'],
+      ['channels', 'channels'],
+      ['movies.title', 'movies'],
+      ['profile.title', 'profile'],
+    ] as const;
+    for (const [label, key] of navItems) {
+      const button = screen.getByTestId(`primary-nav-${key}`);
       expect(button.textContent?.trim()).toContain(label.split('.').pop() || '');
-      expect(button.getAttribute('aria-label')).toBe(label);
+      expect(button.getAttribute('aria-label')).toContain(label);
       expect(button.querySelector('svg')).toHaveAttribute('fill', 'none');
       expect(button.querySelector('svg')).toHaveAttribute('stroke-width');
     }
-    const activeTab = screen.getByRole('button', { name: 'chats.title' });
+    expect(screen.getByTestId('primary-nav-chats').getAttribute('aria-label')).toContain('chats.unreadBadge');
+    const activeTab = screen.getByTestId('primary-nav-chats');
     expect(activeTab).toHaveAttribute('aria-current', 'page');
     expect(activeTab.className).toContain('bg-[var(--accent-soft)]');
     expect(screen.getByTestId('primary-navigation')).toBeTruthy();
@@ -144,9 +151,9 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     );
     expect(navigationButtons).toHaveLength(4);
     for (const button of navigationButtons) {
-      expect(button.className).toContain('h-[56px]');
-      expect(button.className).toContain('min-h-[56px]');
-      expect(button.className).toContain('min-w-[56px]');
+      expect(button.className).toContain('h-[52px]');
+      expect(button.className).toContain('min-h-[52px]');
+      expect(button.className).toContain('min-w-[52px]');
     }
   });
 
@@ -154,7 +161,7 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     renderChats();
 
     expect(screen.queryByTestId('chats-account-nickname')).toBeNull();
-    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('sr-only');
     expect(screen.queryByText('chats.greeting')).toBeNull();
     expect(screen.queryByText('chats.unreadCount')).toBeNull();
     expect(screen.getByRole('button', { name: 'profile.title' })).toBeTruthy();
@@ -194,7 +201,10 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     renderChats({ onSelectChat });
 
     expect(screen.getByTestId('unread-katie').textContent).toBe('1');
-    fireEvent.click(screen.getByRole('button', { name: /Chat with Katie Rogers/ }));
+    const chatRow = screen.getByTestId('chat-row-katie');
+    expect(chatRow).not.toHaveAttribute('aria-label');
+    expect(screen.getByRole('button', { name: /Katie Rogers/ })).toBe(chatRow);
+    fireEvent.click(chatRow);
 
     expect(screen.queryByTestId('unread-katie')).toBeNull();
     expect(localStorage.getItem('nova_read_chats_v1')).toContain('katie');
@@ -282,13 +292,20 @@ describe('ChatsScreen - swipe actions layering', () => {
     const leftActions = screen.getByTestId('chat-row-actions-left-katie');
     const rightActions = screen.getByTestId('chat-row-actions-right-katie');
 
+    const gestureSurface = row.parentElement;
+    expect(gestureSurface).toHaveAttribute('data-swipe-motion', 'spring');
+    expect(gestureSurface).toHaveAttribute('data-swipe-phase', 'idle');
     expect(row.className).toContain('z-10');
     expect(leftActions.className).toContain('z-0');
     expect(rightActions.className).toContain('z-0');
     expect(leftActions).toHaveAttribute('aria-hidden', 'true');
     expect(rightActions).toHaveAttribute('aria-hidden', 'true');
-    expect(leftActions).toHaveStyle({ pointerEvents: 'none', visibility: 'hidden', opacity: '0' });
-    expect(rightActions).toHaveStyle({ pointerEvents: 'none', visibility: 'hidden', opacity: '0' });
+    expect(leftActions).toHaveAttribute('data-swipe-interactive', 'false');
+    expect(rightActions).toHaveAttribute('data-swipe-interactive', 'false');
+    expect(leftActions.className).toContain('pointer-events-none');
+    expect(rightActions.className).toContain('pointer-events-none');
+    expect(leftActions).toHaveStyle({ visibility: 'hidden' });
+    expect(rightActions).toHaveStyle({ visibility: 'hidden' });
   });
 });
 
@@ -328,17 +345,32 @@ describe('ChatsScreen - forwardRef openFolderModal', () => {
 });
 
 describe('ChatsScreen - default folders render', () => {
-  it('renders default folder tabs without a Channels tab', () => {
+  it('uses localized visible names as folder tab accessible names', () => {
     renderChats();
-    expect(screen.getByText('All')).toBeTruthy();
-    expect(screen.getByText('Personal')).toBeTruthy();
-    expect(screen.getByText('Work')).toBeTruthy();
-    expect(screen.getByText('Favorites')).toBeTruthy();
+    const folderLabels = [
+      'chats.folders.all',
+      'chats.folders.personal',
+      'chats.folders.work',
+      'stickers.favorites',
+      'common.archived',
+    ];
+    for (const label of folderLabels) {
+      const folderButton = screen.getByText(label).closest('button');
+      expect(folderButton).not.toBeNull();
+      expect(folderButton?.className).toContain('min-h-11');
+      expect(folderButton?.className).toContain('rounded-[8px]');
+      expect(folderButton?.className).toContain('motion-reduce:transition-none');
+      expect(folderButton).not.toHaveAttribute('aria-label');
+    }
     // Channels have their own section; the list keeps them under "All".
     expect(screen.queryByText('Channels')).toBeNull();
-    for (const label of [/Folder All/, /Folder Personal/, /Folder Work/, /Folder Favorites/, /Folder Archive/]) {
-      expect(screen.getByRole('button', { name: label }).className).toContain('min-h-11');
-    }
+    expect(screen.getByText('chats.folders.all').closest('button')).toHaveAttribute('aria-current', 'page');
+    const selectMode = screen.getByTestId('chats-select-mode');
+    const createFolder = screen.getByTestId('chats-create-folder');
+    expect(selectMode.className).toContain('rounded-[10px]');
+    expect(createFolder.className).toContain('rounded-[10px]');
+    expect(createFolder.className).toContain('min-w-[44px]');
+    expect(createFolder.className).toContain('min-h-[44px]');
   });
 });
 
@@ -483,8 +515,19 @@ describe('ChatsScreen - horizontal lists hide scrollbar', () => {
     expect(screen.getByTestId('chats-search-bar-container')).toBeTruthy();
 
     fireEvent.change(search, { target: { value: 'Katie' } });
-    expect(screen.getByText(/Matching Chats/)).toBeTruthy();
+    expect(screen.getByText('chats.title', { selector: 'span' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Chats filter/ }).className).toContain('min-h-11');
+  });
+
+  it('uses visible message details as the accessible name for history results', () => {
+    renderChats();
+    const search = screen.getByTestId('chats-search-bar-container').querySelector('input') as HTMLInputElement;
+    fireEvent.change(search, { target: { value: 'wireframes' } });
+    fireEvent.click(screen.getByRole('button', { name: /Messages filter/ }));
+
+    const historyRow = screen.getByRole('button', { name: /wireframes/i });
+    expect(historyRow).not.toHaveAttribute('aria-label');
+    expect(historyRow.textContent).toContain('wireframes');
   });
 
   it('gives focused quick-search chips a comfortable touch height', () => {
@@ -549,14 +592,14 @@ describe('ChatsScreen - mobile quick actions accessibility', () => {
     fabButton.focus();
     fireEvent.click(fabButton);
 
-    const dialog = screen.getByRole('dialog', { name: 'Quick Actions' });
+    const dialog = screen.getByRole('dialog', { name: 'accessibility.menuButton' });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(fabButton).toHaveAttribute('aria-expanded', 'true');
     expect(dialog.contains(document.activeElement)).toBe(true);
 
     fireEvent.keyDown(document, { key: 'Escape' });
 
-    expect(screen.queryByRole('dialog', { name: 'Quick Actions' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'accessibility.menuButton' })).toBeNull();
     expect(fabButton).toHaveAttribute('aria-expanded', 'false');
     expect(fabButton).toHaveFocus();
   });
@@ -623,7 +666,7 @@ describe('ChatsScreen - hidden chats behind PIN', () => {
     try {
       const onVerifyPin = vi.fn(async (pin: string) => pin === '1234');
       renderChats({ pinEnabled: true, onVerifyPin });
-      expect(screen.queryByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeNull();
+      expect(screen.queryByRole('button', { name: new RegExp(target.name) })).toBeNull();
 
       const openHiddenChats = screen.getByTestId('hidden-chats-open');
       openHiddenChats.focus();
@@ -640,14 +683,14 @@ describe('ChatsScreen - hidden chats behind PIN', () => {
       fireEvent.change(screen.getByLabelText('chats.hidden_pinLabel'), { target: { value: '0000' } });
       await act(async () => { fireEvent.submit(screen.getByLabelText('chats.hidden_pinLabel').closest('form')!); });
       expect(screen.getByRole('alert')).toBeTruthy();
-      expect(screen.queryByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeNull();
+      expect(screen.queryByRole('button', { name: new RegExp(target.name) })).toBeNull();
 
       fireEvent.change(screen.getByLabelText('chats.hidden_pinLabel'), { target: { value: '1234' } });
       await act(async () => { fireEvent.submit(screen.getByLabelText('chats.hidden_pinLabel').closest('form')!); });
-      expect(screen.getByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeTruthy();
+      expect(screen.getByRole('button', { name: new RegExp(target.name) })).toBeTruthy();
 
       fireEvent.click(screen.getByTestId('hidden-chats-lock'));
-      expect(screen.queryByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeNull();
+      expect(screen.queryByRole('button', { name: new RegExp(target.name) })).toBeNull();
     } finally {
       resetHiddenChats();
     }
@@ -664,7 +707,7 @@ describe('ChatsScreen - hidden chats behind PIN', () => {
     });
     try {
       renderChats();
-      expect(screen.getByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeTruthy();
+      expect(screen.getByRole('button', { name: new RegExp(target.name) })).toBeTruthy();
       expect(screen.queryByTestId('hidden-chats-open')).toBeNull();
     } finally {
       resetHiddenChats();
@@ -674,10 +717,91 @@ describe('ChatsScreen - hidden chats behind PIN', () => {
 
 
 describe('ChatsScreen - messenger composition system', () => {
+  it('keeps swipe and row quick actions compact and square', () => {
+    renderChats();
+    const swipeActions = document.querySelector('[data-testid="chat-row-actions-left-katie"]');
+    expect(swipeActions).toBeTruthy();
+    const actionButtons = Array.from(swipeActions!.querySelectorAll('button'));
+    expect(actionButtons.length).toBeGreaterThanOrEqual(4);
+    actionButtons.forEach((button) => {
+      expect(button.className).toContain('rounded-[10px]');
+      expect(button.className).toContain('h-11 w-11');
+      expect(button.className).toContain('motion-reduce:transition-none');
+      const iconSurface = button.querySelector('span') as HTMLElement | null;
+      expect(iconSurface?.className).toContain('rounded-[8px]');
+    });
+  });
+
+  it('keeps the list header, search surface, and chat rows compact and low-blur', () => {
+    renderChats();
+    const header = document.querySelector('.nova-chats-header') as HTMLElement;
+    const searchSurface = screen.getByTestId('chats-search-bar-container').firstElementChild as HTMLElement;
+    const row = screen.getByTestId('chat-row-katie');
+
+    expect(header.className).toContain('backdrop-blur-[2px]');
+    expect(header.className).not.toContain('backdrop-blur-[10px]');
+    expect(searchSurface.className).toContain('rounded-[10px]');
+    expect(searchSurface.className).toContain('bg-[var(--nova-surface-raised)]');
+    expect(row.className).toContain('min-h-[72px]');
+    expect(row.className).toContain('rounded-[10px]');
+    expect(row.className).toContain('transition-colors');
+    expect(row.className).not.toContain('transition-all');
+  });
+
   it('uses the dedicated responsive messenger composition scope', () => {
     renderChats();
     expect(screen.getByTestId('chats-screen').className).toContain('nova-chat-list-screen');
     expect(screen.getByTestId('chats-search-bar-container')).toBeTruthy();
     expect(screen.getByTestId('primary-navigation')).toBeTruthy();
+  });
+});
+
+
+describe('ChatsScreen - floating action menu styling', () => {
+  it('uses a compact low-blur menu with squared action rows', () => {
+    renderChats();
+    fireEvent.click(screen.getByTestId('chats-mobile-fab'));
+    const menu = screen.getByRole('dialog', { name: 'accessibility.menuButton' });
+    expect(menu.className).toContain('rounded-[14px]');
+    expect(menu.className).toContain('backdrop-blur-[2px]');
+    expect(menu.className).not.toContain('backdrop-blur-2xl');
+    const firstAction = menu.querySelector('button') as HTMLButtonElement;
+    expect(firstAction.className).toContain('rounded-[8px]');
+    expect(firstAction.className).toContain('motion-reduce:transition-none');
+  });
+});
+
+describe('ChatsScreen - group creation modal', () => {
+  it('opens the GroupModal stub from the accessible New Conversation flow', () => {
+    renderChats();
+    fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
+    expect(screen.getByTestId('new-conversation-dialog')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('new-conversation-create-group'));
+    expect(screen.getByTestId('group-modal')).toBeTruthy();
+  });
+});
+
+describe('ChatsScreen - compact search result cards', () => {
+  it('uses the compact surface for matching message-history results', () => {
+    renderChats();
+    const search = screen.getByTestId('chats-search-bar-container').querySelector('input') as HTMLInputElement;
+    fireEvent.change(search, { target: { value: 'wireframes' } });
+    const historyCard = screen.getByTestId('message-search-result');
+    expect(historyCard.className).toContain('rounded-[10px]');
+    expect(historyCard.className).toContain('transition-colors');
+    expect(historyCard.className).not.toContain('rounded-2xl');
+  });
+});
+
+describe('ChatsScreen - chats and calls segmented switch', () => {
+  it('keeps both tabs accessible and exposes the active tab state', () => {
+    renderChats();
+    const chatsTab = screen.getByTestId('chats-tab-chats');
+    const callsTab = screen.getByTestId('chats-tab-calls');
+    expect(chatsTab).toHaveAttribute('aria-selected', 'true');
+    expect(callsTab).toHaveAttribute('aria-selected', 'false');
+    fireEvent.click(callsTab);
+    expect(callsTab).toHaveAttribute('aria-selected', 'true');
+    expect(chatsTab).toHaveAttribute('aria-selected', 'false');
   });
 });

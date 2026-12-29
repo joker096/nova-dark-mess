@@ -61,7 +61,7 @@
       </div>
       <header>
         <h1>Nova Dark Messenger — Privacy Policy</h1>
-        <div class="sub">Last updated: December 7, 2026</div>
+        <div class="sub">Last updated: December 26, 2026</div>
       </header>
 
       <div class="sec">
@@ -99,6 +99,16 @@
             WebRTC signaling uses a pseudonymous public-key fingerprint; active peer mappings exist only
             while a socket is connected. Hosting or reverse-proxy logs may have separate retention rules,
             depending on the deployment.
+          </li>
+          <li>
+            <b>Movie catalogue region lookup.</b> When you use automatic country detection in the Movies catalogue,
+            the server sends the public IP address of your connection to the third-party IPWho.is service to
+            estimate a two-letter country code for regional viewing-provider results. The provider receives the
+            lookup IP. Nova returns only the country code to the app; it does not return city, coordinates or
+            ISP details. The server keeps an in-memory cache keyed by a one-way SHA-256 digest of the IP and
+            country code for up to 24 hours; this lookup cache is not written to the application database.
+            You can choose a country manually instead. A manual choice is stored locally for the active app
+            account. This feature does not request GPS or precise location permission.
           </li>
           <li>
             <b>Optional Presence metadata.</b> Presence is off by default. If enabled, the app sends a

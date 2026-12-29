@@ -154,7 +154,7 @@ Double Ratchet, X3DH — well-reviewed primitives only.
 |---|---|---|
 | Device or other IDs | При покупке Premium | Случайный install/device ID передаётся для создания заказа и привязки лицензии; order/receipt records сохраняются на сервере |
 | User IDs | Только при включённом Presence | Fingerprint или хешированный presence ID, signing public key, подпись и timestamp передаются relay; heartbeat хранится в памяти по TTL 45 секунд – 5 минут |
-| Location | Только локальная карта либо явная отправка в E2E-чат | GPS fix для карты остаётся в памяти устройства; location-сообщение шифруется и отправляется выбранному получателю по действию пользователя |
+| Location | Только локальная карта либо явная отправка в E2E-чат | Approximate location fix для карты остаётся в памяти устройства; location-сообщение шифруется и отправляется выбранному получателю по действию пользователя |
 | Messages, photos, audio | При отправке сообщения/медиа | E2E payload недоступен relay и разработчику; Google исключает корректно реализованное E2E-содержимое из сбора |
 
 Рекомендуемая техническая позиция для заполнения формы (проверьте по фактической конфигурации релиза и договору с оператором):
@@ -179,7 +179,9 @@ Google Play считает передачу данных с устройства
 - INTERNET — P2P, API, relay и загрузка картографических тайлов.
 - CAMERA — QR-сканирование и проверка ключей; камера не обязательна для установки.
 - RECORD_AUDIO + MODIFY_AUDIO_SETTINGS — голосовые сообщения и звонки; микрофон не обязателен для установки.
-- ACCESS_COARSE_LOCATION и ACCESS_FINE_LOCATION — только для кнопки «Показать моё местоположение» на Mesh Map; разрешение запрашивается после действия пользователя, фонового отслеживания нет.
+- ACCESS_COARSE_LOCATION — только для кнопки «Показать моё местоположение» на Mesh Map; разрешение запрашивается после действия пользователя, фонового отслеживания нет. `ACCESS_FINE_LOCATION` намеренно не объявляется: приблизительной геолокации достаточно для локального маркера карты.
+
+Это также исключает необходимость в точной геолокации и Android Location Button для одноразового точного доступа по требованиям Google Play, вступающим в силу 27 января 2027 года.
 
 Не заявлены: READ_CONTACTS, READ_PHONE_STATE, READ_SMS и background location.
 
@@ -217,7 +219,8 @@ encrypted; the relay operator cannot read their contents.
 What stays on your device: your private identity keys and recovery phrase,
 encrypted message history, local analytics and settings. A location fix used
 by the Mesh Map is held in device memory and is not automatically sent to a
-server.
+server. The app requests approximate location only; it does not request precise
+GPS location.
 
 Network metadata: direct peer connections may expose network addresses to
 the peer. If you enable Presence, the configured relay receives a signed
@@ -233,8 +236,8 @@ queue metadata, source IP and traffic timing, but not end-to-end encrypted
 message contents. A relay you choose yourself is operated under that
 provider's own privacy policy. No relay is required for local-only use.
 
-Location: the app requests location only after you tap the in-app locate
-control. The map's local GPS fix is kept in memory. If you explicitly send a
+Location: the app requests approximate location only after you tap the in-app
+locate control. The map's approximate location fix is kept in memory. If you explicitly send a
 location in a chat, it is end-to-end encrypted and delivered to the selected
 recipient(s).
 

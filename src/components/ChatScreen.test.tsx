@@ -5,6 +5,7 @@ import { render, screen, fireEvent, within, act, waitFor } from '@testing-librar
 import type { ComponentProps } from 'react';
 import { ChatScreen } from './ChatScreen';
 import { CONTACT_PROFILES, CONVERSATION_HISTORIES } from '../data/mockMessengerData';
+import { clearDraft, getDraft, setDraft } from '../lib/messaging/drafts';
 
 const peerKeyMock = vi.hoisted(() => ({
   result: null as null | {
@@ -111,7 +112,7 @@ vi.mock('./DoodleBackground', () => ({
 // Group members moved into the chat "..." menu.
 const openGroupMembers = () => {
   fireEvent.click(screen.getByRole('button', { name: 'chat.chatActions' }));
-  fireEvent.click(screen.getByRole('button', { name: 'chat.groupMembers' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'chat.groupMembers' }));
 };
 
 const baseProps = {
@@ -163,7 +164,86 @@ describe('ChatScreen - message rendering', () => {
 
     expect(screen.getByTestId('chat-empty-state')).toBeTruthy();
     expect(screen.getByTestId('chat-header-name').textContent).toBe('chat.newConversation');
+    expect(screen.queryByText('Today, 24 June')).toBeNull();
     expect(document.getElementById('msg-m1')).toBeNull();
+  });
+
+  it('exposes report and block actions from the direct bot chat header menu', () => {
+    const session = {
+      listBots: () => [{
+        peerFingerprint: 'nova_pk_movie_catalog',
+        manifest: {
+          id: 'movie_catalog',
+          name: 'Movie Catalog Bot',
+          username: 'movie_catalog_bot',
+        },
+      }],
+      setMessageSink: vi.fn(),
+      isBlocked: vi.fn(() => false),
+    } as never;
+
+    renderChat({
+      ...baseProps,
+      chatId: 'movie-catalog-actions-menu-test',
+      botId: 'movie_catalog',
+      getBotSession: () => session,
+    });
+
+    fireEvent.click(screen.getByTestId('chat-header-more-menu'));
+    const menu = screen.getByRole('menu', { name: 'chat.chatActions' });
+    expect(within(menu).getByTestId('chat-menu-report-bot')).toBeTruthy();
+    expect(within(menu).getByTestId('chat-menu-block-bot')).toBeTruthy();
+  });
+
+  it('sends /start from the bot header and hides unsupported call actions', async () => {
+    const chatId = 'movie-catalog-header-test';
+    const unsentDraft = 'Keep this message draft';
+    setDraft(chatId, unsentDraft);
+    const deliverMessage = vi.fn(async () => undefined);
+    const session = {
+      listBots: () => [{
+        peerFingerprint: 'nova_pk_movie_catalog',
+        manifest: {
+          id: 'movie_catalog',
+          name: 'Movie Catalog Bot',
+          username: 'movie_catalog_bot',
+        },
+      }],
+      setMessageSink: vi.fn(),
+      isBlocked: vi.fn(() => false),
+      deliverMessage,
+    } as never;
+
+    renderChat({
+      ...baseProps,
+      chatId,
+      botId: 'movie_catalog',
+      getBotSession: () => session,
+    });
+
+    expect(screen.getByTestId('chat-header-name')).toHaveTextContent('Movie Catalog Bot');
+    expect(screen.queryByTestId('chat-header-voice-call')).toBeNull();
+    expect(screen.queryByTestId('chat-header-video-call')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('chat-header-bot-start'));
+
+    await waitFor(() => {
+      expect(deliverMessage).toHaveBeenCalledWith(
+        'movie_catalog',
+        expect.objectContaining({
+          type: 'message',
+          payload: expect.objectContaining({
+            text: '/start',
+            isCommand: true,
+            command: 'start',
+          }),
+        }),
+      );
+    });
+
+    expect(screen.getByTestId('chat-message-input')).toHaveValue(unsentDraft);
+    expect(getDraft(chatId)).toBe(unsentDraft);
+    clearDraft(chatId);
   });
 
   it('does not show an online avatar badge when the contact is offline', async () => {
@@ -274,12 +354,12 @@ describe('ChatScreen - message rendering', () => {
     renderChat();
     fireEvent.click(screen.getByTestId('chat-media-m2-0'));
 
-    const viewer = screen.getByRole('dialog', { name: 'Media viewer' });
-    expect(within(viewer).getByRole('img', { name: 'Media 1' })).toBeTruthy();
-    fireEvent.click(within(viewer).getByRole('button', { name: 'Next media' }));
-    expect(within(viewer).getByRole('img', { name: 'Media 2' })).toBeTruthy();
-    fireEvent.click(within(viewer).getByRole('button', { name: 'Close media viewer' }));
-    expect(screen.queryByRole('dialog', { name: 'Media viewer' })).toBeNull();
+    const viewer = screen.getByRole('dialog', { name: 'chat.mediaViewer' });
+    expect(within(viewer).getByRole('img', { name: 'chat.mediaNumber' })).toBeTruthy();
+    fireEvent.click(within(viewer).getByRole('button', { name: 'chat.nextMedia' }));
+    expect(within(viewer).getByRole('img', { name: 'chat.mediaNumber' })).toBeTruthy();
+    fireEvent.click(within(viewer).getByRole('button', { name: 'chat.closeMediaViewer' }));
+    expect(screen.queryByRole('dialog', { name: 'chat.mediaViewer' })).toBeNull();
   });
 
   it('opens video attachments with native playback controls', () => {
@@ -291,7 +371,7 @@ describe('ChatScreen - message rendering', () => {
     try {
       renderChat();
       fireEvent.click(screen.getByTestId('chat-media-m2-0'));
-      expect(screen.getByRole('dialog', { name: 'Media viewer' }).querySelector('video[controls]')).toBeTruthy();
+      expect(screen.getByRole('dialog', { name: 'chat.mediaViewer' }).querySelector('video[controls]')).toBeTruthy();
     } finally {
       imageMessage.images = originalImages;
     }
@@ -306,32 +386,32 @@ describe('ChatScreen - message rendering', () => {
     expect(menu.parentElement).toBe(document.body);
     expect(menu.className).toContain('fixed');
     expect(menu.className).toContain('z-50');
-    fireEvent.click(within(menu).getByRole('button', { name: 'common.close' }));
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'common.close' }));
     expect(screen.queryByRole('menu', { name: 'chat.chatActions' })).toBeNull();
   });
 
   it('renders reply and forward quick actions on messages', () => {
     renderChat();
     const bubble = getBubble();
-    expect(within(bubble).getByTitle('Reply to message')).toBeTruthy();
-    expect(within(bubble).getByTitle('Forward message')).toBeTruthy();
+    expect(within(bubble).getAllByRole('button', { name: 'common.reply' }).length).toBeGreaterThan(0);
+    expect(within(bubble).getAllByRole('button', { name: 'common.forward' }).length).toBeGreaterThan(0);
   });
 
   it('traps focus in the forward recipient dialog and restores focus to the action', () => {
     renderChat();
-    fireEvent.click(within(getBubble()).getByTitle('Forward message'));
+    fireEvent.click(within(getBubble()).getAllByRole('button', { name: 'common.forward' })[0]);
 
-    const openForward = screen.getByRole('button', { name: 'common.forward' });
+    const openForward = screen.getByTestId('chat-forward-open-recipient');
     openForward.focus();
     fireEvent.click(openForward);
 
-    const dialog = screen.getByRole('dialog', { name: 'Forward to' });
+    const dialog = screen.getByRole('dialog', { name: 'common.forward' });
     expect(dialog.getAttribute('aria-modal')).toBe('true');
     expect(dialog.contains(document.activeElement)).toBe(true);
 
     fireEvent.keyDown(document, { key: 'Escape' });
 
-    expect(screen.queryByRole('dialog', { name: 'Forward to' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'common.forward' })).toBeNull();
     expect(document.activeElement).toBe(openForward);
   });
 
@@ -339,7 +419,7 @@ describe('ChatScreen - message rendering', () => {
     renderChat();
     const bubble = getBubble();
 
-    fireEvent.click(within(bubble).getByTitle('Reply to message'));
+    fireEvent.click(within(bubble).getAllByRole('button', { name: 'common.reply' })[0]);
 
     expect(bubble.className).not.toContain('ring-2');
     expect(bubble.className).toContain('shadow-[0_0_18px_color-mix(in_srgb,var(--nova-accent-color,#881337)_24%,transparent)]');
@@ -360,6 +440,8 @@ describe('ChatScreen - swipe-to-reply gesture', () => {
     pointer(bubble, 'pointerMove', 160, 202);
 
     expect(screen.getByTestId('swipe-reply-indicator')).toBeTruthy();
+    expect(bubble).toHaveAttribute('data-swipe-motion', 'spring');
+    expect(bubble).toHaveAttribute('data-swipe-phase', 'dragging');
   });
 
   it('starts a reply when the swipe crosses the threshold', () => {
@@ -383,6 +465,14 @@ describe('ChatScreen - swipe-to-reply gesture', () => {
 
     expect(screen.queryByPlaceholderText('chat.replyingToName')).toBeNull();
     expect(screen.getByPlaceholderText('chat.typeMessage')).toBeTruthy();
+  });
+
+  it('exposes the composer with a persistent accessible name and a 44px touch target', () => {
+    renderChat();
+    const input = screen.getByRole('textbox', { name: 'chat.typeMessage' });
+
+    expect(input).toHaveAttribute('data-testid', 'chat-message-input');
+    expect(input.className).toContain('min-h-11');
   });
 
   it('cancels the gesture on pointer cancel', () => {
@@ -413,12 +503,30 @@ describe('ChatScreen - swipe-to-reply gesture', () => {
     renderChat();
     const bubble = getBubble();
 
-    fireEvent.click(within(bubble).getByTitle('Forward message'));
+    fireEvent.click(within(bubble).getByRole('button', { name: 'common.forward' }));
     pointer(bubble, 'pointerDown', 100, 200);
     pointer(bubble, 'pointerMove', 220, 200);
     pointer(bubble, 'pointerUp', 220, 200);
 
     expect(screen.queryByPlaceholderText('chat.replyingToName')).toBeNull();
+  });
+});
+
+describe('ChatScreen - compact composer styling', () => {
+  it('uses compact squared controls while preserving accessible touch targets', () => {
+    renderChat();
+    const attachment = screen.getByTestId('chat-attachment-toggle');
+    expect(attachment.className).toContain('rounded-[10px]');
+    expect(attachment.className).not.toContain('rounded-full');
+    expect(attachment.className).toContain('w-11 h-11');
+    const options = screen.getByTitle('chat.sendOptions.title');
+    expect(options.className).toContain('rounded-[10px]');
+    expect(options.className).toContain('w-11 h-11');
+
+    fireEvent.change(screen.getByTestId('chat-message-input'), { target: { value: 'Ready to send' } });
+    const send = screen.getByTitle('common.send');
+    expect(send.className).toContain('rounded-[10px]');
+    expect(send.className).toContain('w-11 h-11');
   });
 });
 
@@ -447,6 +555,25 @@ describe('ChatScreen - send button interactions', () => {
 
     expect(screen.getByText('Keyboard sent message')).toBeTruthy();
     expect((input as HTMLInputElement).value).toBe('');
+  });
+
+  it('appends a pending movie card to the existing draft without sending it', async () => {
+    setDraft('katie', 'My existing draft');
+    const consumed = vi.fn();
+    renderChat({
+      ...baseProps,
+      pendingComposerInsert: { id: 23, text: '🎬 The Matrix (1999)' },
+      onPendingComposerInsertConsumed: consumed,
+    });
+
+    const input = screen.getByPlaceholderText('chat.typeMessage') as HTMLTextAreaElement;
+    await waitFor(() => expect(input.value).toBe('My existing draft\n\n🎬 The Matrix (1999)'));
+    expect(consumed).toHaveBeenCalledTimes(1);
+    expect(consumed).toHaveBeenCalledWith(23);
+    expect(getDraft('katie')).toBe('My existing draft\n\n🎬 The Matrix (1999)');
+    expect(screen.queryByText('🎬 The Matrix (1999)')).toBeNull();
+
+    clearDraft('katie');
   });
 
   it('sends the draft on Enter without Shift', async () => {
@@ -551,7 +678,7 @@ describe('ChatScreen - send button interactions', () => {
       fireEvent.pointerDown(sendButton, { button: 0, buttons: 1, pointerId: 1, pointerType: 'touch', isPrimary: true });
       vi.advanceTimersByTime(500);
     });
-    expect(screen.getByRole('menu', { name: 'chat.sendOptions.title' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'chat.sendOptions.title' })).toBeTruthy();
 
     fireEvent.pointerUp(sendButton, { button: 0, buttons: 0, pointerId: 1, pointerType: 'touch' });
     expect(screen.getByDisplayValue('Keep this as a draft')).toBeTruthy();
@@ -626,6 +753,24 @@ describe('ChatScreen - long press and double tap', () => {
     vi.useRealTimers();
   });
 
+  it('opens message actions from the keyboard-accessible trigger and restores focus on Escape', async () => {
+    renderChat();
+    const trigger = screen.getByTestId('message-actions-trigger-m1');
+
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    const dialog = await screen.findByRole('dialog', { name: 'chat.chatActions' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'chat.messageActions.react: ❤️' })).toHaveFocus();
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'chat.chatActions' })).toBeNull());
+    expect(trigger).toHaveFocus();
+  });
+
   it('opens the reaction picker after a long press', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
     renderChat();
@@ -636,7 +781,7 @@ describe('ChatScreen - long press and double tap', () => {
       vi.advanceTimersByTime(420);
     });
 
-    expect(screen.getByTitle('React with ❤️')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'chat.messageActions.react: ❤️' })).toBeTruthy();
     expect(bubble.className).not.toContain('ring-2');
   });
 
@@ -651,7 +796,7 @@ describe('ChatScreen - long press and double tap', () => {
       vi.advanceTimersByTime(420);
     });
 
-    expect(screen.queryByTitle('React with ❤️')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'chat.messageActions.react: ❤️' })).toBeNull();
   });
 
   it('does not open the reaction picker via long press in forward-select mode', () => {
@@ -659,13 +804,13 @@ describe('ChatScreen - long press and double tap', () => {
     renderChat();
     const bubble = getBubble();
 
-    fireEvent.click(within(bubble).getByTitle('Forward message'));
+    fireEvent.click(within(bubble).getByRole('button', { name: 'common.forward' }));
     pointer(bubble, 'pointerDown', 100, 200);
     act(() => {
       vi.advanceTimersByTime(420);
     });
 
-    expect(screen.queryByTitle('React with ❤️')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'chat.messageActions.react: ❤️' })).toBeNull();
   });
 
   it('opens the reaction picker on double tap', () => {
@@ -688,12 +833,12 @@ describe('ChatScreen - long press and double tap', () => {
   it('ignores taps that land on interactive message controls', () => {
     renderChat();
     const bubble = getBubble();
-    const forwardButton = within(bubble).getByTitle('Forward message');
+    const forwardButton = within(bubble).getByRole('button', { name: 'common.forward' });
 
     fireEvent.pointerUp(forwardButton);
     fireEvent.pointerUp(forwardButton);
 
-    expect(screen.queryByTitle('React with ❤️')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'chat.messageActions.react: ❤️' })).toBeNull();
   });
 
   it('closes the reaction picker on Escape', () => {
@@ -710,7 +855,7 @@ describe('ChatScreen - long press and double tap', () => {
     expect(bubble.textContent).toContain('❤️');
 
     fireEvent.keyDown(window, { key: 'Escape' });
-    expect(screen.queryByTitle('React with ❤️')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'chat.messageActions.react: ❤️' })).toBeNull();
   });
 
   it('reacting to a message does not auto-scroll the conversation to the bottom', () => {
@@ -729,7 +874,7 @@ describe('ChatScreen - long press and double tap', () => {
       const bubble = getBubble();
       pointer(bubble, 'pointerDown', 100, 200);
       fireEvent.contextMenu(bubble);
-      fireEvent.click(screen.getByTitle('React with ❤️'));
+      fireEvent.click(screen.getByRole('button', { name: 'chat.messageActions.react: ❤️' }));
 
       expect(screen.getByTestId('bubble-m1').textContent).toContain('❤️');
       // The only allowed scroll after reacting is the reaction-picker cleanup,
@@ -743,12 +888,33 @@ describe('ChatScreen - long press and double tap', () => {
 });
 
 describe('ChatScreen - horizontal lists hide scrollbar', () => {
+  it('keeps the in-chat search action available at mobile widths', () => {
+    renderChat();
+    const searchButton = screen.getByTestId('chat-search-open');
+    expect(searchButton.className).not.toContain('max-sm:hidden');
+  });
+
   it('quick search chips list uses no-scrollbar when search opened', () => {
     renderChat();
     fireEvent.click(screen.getByTitle('common.search'));
     const list = screen.getByTestId('quick-search-chips');
     expect(list.className).toContain('no-scrollbar');
     expect(list.className).not.toContain('scrollbar-x');
+  });
+
+  it('uses translated labels for quick search suggestions and empty results', () => {
+    renderChat();
+    fireEvent.click(screen.getByTitle('common.search'));
+
+    expect(screen.getByText('chat.searchSuggested')).toBeTruthy();
+    fireEvent.change(screen.getByTestId('chat-search-input'), {
+      target: { value: '__nova_no_match__' },
+    });
+
+    expect(screen.getByText('chat.searchNoWordsFound')).toBeTruthy();
+    expect(screen.getByText('chat.searchNoMessagesMatch')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'common.clear' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'chat.searchTryExample' })).toBeTruthy();
   });
 
   it('emoji quick bar uses no-scrollbar when emoji picker opened', () => {
@@ -854,7 +1020,7 @@ describe('ChatScreen - group chat and P2P wiring', () => {
       onBack: vi.fn(),
       onOpenProfile: vi.fn(),
     });
-    expect(screen.getByText('Thailand Trip')).toBeTruthy();
+    expect(screen.getByTestId('chat-header-name')).toHaveTextContent('Thailand Trip');
     expect(screen.getByText(/Group/i)).toBeTruthy();
   });
 
@@ -1133,5 +1299,66 @@ describe('ChatScreen lifecycle cleanup', () => {
     expect(vi.getTimerCount()).toBeGreaterThan(0);
     unmount();
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe('ChatScreen - attachment menu surface', () => {
+  it('uses compact low-blur attachment tiles with comfortable touch targets', () => {
+    renderChat();
+    fireEvent.click(screen.getByTestId('chat-attachment-toggle'));
+    const menu = screen.getByTestId('chat-attachment-menu');
+    expect(menu.className).toContain('backdrop-blur-[2px]');
+    expect(menu.className).toContain('rounded-[14px]');
+    const photo = screen.getByRole('button', { name: 'chat.attachMenu.photo' });
+    expect(photo.className).toContain('rounded-[10px]');
+    expect(photo.className).toContain('min-h-[76px]');
+  });
+});
+
+describe('ChatScreen - compact composer surfaces', () => {
+  it('keeps the composer compact with restrained blur and consistent surface radii', () => {
+    renderChat();
+    const composer = document.querySelector('.nova-chat-composer') as HTMLElement;
+    const input = document.querySelector('.nova-chat-input') as HTMLElement;
+    expect(composer.className).toContain('p-2');
+    expect(composer.className).toContain('space-y-1.5');
+    expect(input.className).toContain('rounded-[10px]');
+    expect(input.className).toContain('shadow-sm');
+    expect(input.className).not.toContain('rounded-2xl');
+  });
+});
+
+describe('ChatScreen - compact conversation header', () => {
+  it('uses the low-blur 14px conversation header surface', () => {
+    renderChat();
+    const surface = document.querySelector('.nova-chat-header .nova-glass-surface') as HTMLElement;
+    expect(surface.className).toContain('backdrop-blur-[2px]');
+    expect(surface.className).toContain('rounded-[14px]');
+    expect(surface.className).not.toContain('backdrop-blur-2xl');
+  });
+
+  it('keeps header actions squared and comfortably tappable', () => {
+    renderChat();
+    const controls = [
+      screen.getByTestId('chat-header-back-button'),
+      screen.getByTestId('chat-search-open'),
+      screen.getByTestId('chat-header-more-menu'),
+      screen.getByTestId('e2ee-badge'),
+    ];
+    for (const control of controls) {
+      expect(control.className).toContain('rounded-[10px]');
+      expect(control.className).toContain('h-11 w-11');
+    }
+  });
+});
+
+describe('ChatScreen - message quick action surface', () => {
+  it('uses a compact low-blur toolbar surface', () => {
+    renderChat();
+    const toolbar = document.querySelector('[data-testid="message-quick-actions"]') as HTMLElement;
+    expect(toolbar).toBeTruthy();
+    expect(toolbar.className).toContain('backdrop-blur-[2px]');
+    expect(toolbar.className).toContain('rounded-[10px]');
+    expect(toolbar.className).not.toContain('backdrop-blur-xl');
   });
 });

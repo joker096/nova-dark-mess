@@ -595,6 +595,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
             {isOwnProfile && premium && (
               <span
                 data-testid="premium-crown"
+                role="img"
                 aria-label={t('premium.active')}
                 title={t('premium.active')}
                 className="text-amber-300 drop-shadow"
@@ -625,17 +626,17 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
       )}
 
       {/* Quick Actions Row */}
-      <div className="mt-5 grid grid-cols-4 gap-2 max-w-[360px] mx-auto">
+      <div data-testid="profile-quick-actions" className="mt-5 grid grid-cols-4 gap-2 max-w-[360px] mx-auto">
         {!isOwnProfile && (
           <button
             onClick={onOpenChat}
-            className="flex flex-col items-center gap-1.5 group cursor-pointer min-h-[76px] p-2"
+            className="flex flex-col items-center gap-1.5 group cursor-pointer min-h-[76px] min-w-0 px-1 py-2"
             aria-label={t('profile.message')}
           >
             <div className="w-12 h-12 rounded-[var(--radius-xl)] bg-[var(--bg-surface)] group-hover:bg-[var(--nova-accent-color)] group-hover:shadow-lg group-hover:shadow-[var(--nova-accent-color)]/25 border border-[var(--border)] flex items-center justify-center transition duration-200 active:scale-95">
               <MessageSquare className="w-5 h-5 text-[var(--text-primary)] group-hover:text-[var(--text-on-accent)]" />
             </div>
-            <span className="text-xs font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition">
+            <span className="text-xs font-medium text-center leading-tight max-w-full text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition">
               {t('profile.message')}
             </span>
           </button>
@@ -643,13 +644,13 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
         {!isOwnProfile && (
           <button
             onClick={() => setShowCallModal('audio')}
-            className="flex flex-col items-center gap-1.5 group cursor-pointer min-h-[76px] p-2"
+            className="flex flex-col items-center gap-1.5 group cursor-pointer min-h-[76px] min-w-0 px-1 py-2"
             aria-label={t('common.audio')}
           >
             <div className="w-12 h-12 rounded-full bg-[var(--bg-surface)] group-hover:bg-[var(--nova-accent-color)] group-hover:shadow-lg group-hover:shadow-[var(--nova-accent-color)]/25 border border-[var(--border)] flex items-center justify-center transition duration-200 active:scale-95">
               <Phone className="w-5 h-5 text-[var(--text-primary)] group-hover:text-[var(--text-on-accent)]" />
             </div>
-            <span className="text-xs font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition">
+            <span className="text-xs font-medium text-center leading-tight max-w-full text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition">
               {t('common.audio')}
             </span>
           </button>
@@ -657,13 +658,13 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
         {!isOwnProfile && (
           <button
             onClick={() => setShowVideoCall(true)}
-            className="flex flex-col items-center gap-1.5 group cursor-pointer min-h-[76px] p-2"
+            className="flex flex-col items-center gap-1.5 group cursor-pointer min-h-[76px] min-w-0 px-1 py-2"
             aria-label={t('common.video')}
           >
             <div className="w-12 h-12 rounded-full bg-[var(--bg-surface)] group-hover:bg-[var(--nova-accent-color)] group-hover:shadow-lg group-hover:shadow-[var(--nova-accent-color)]/25 border border-[var(--border)] flex items-center justify-center transition duration-200 active:scale-95">
               <Video className="w-5 h-5 text-[var(--text-primary)] group-hover:text-[var(--text-on-accent)]" />
             </div>
-            <span className="text-xs font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition">
+            <span className="text-xs font-medium text-center leading-tight max-w-full text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition">
               {t('common.video')}
             </span>
           </button>
@@ -706,14 +707,14 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
                 }
                 triggerToast(t('common.more'));
               }}
-              className="flex flex-col items-center gap-1.5 group cursor-pointer min-h-[76px] p-2"
+              className="flex flex-col items-center gap-1.5 group cursor-pointer min-h-[76px] min-w-0 px-1 py-2"
               aria-label={isOwnProfile ? t('settings.title') : t('common.more')}
               data-testid="profile-open-settings"
             >
               <div className="w-12 h-12 rounded-full bg-[var(--bg-surface)] group-hover:bg-[var(--bg-hover)] border border-[var(--border)] flex items-center justify-center transition duration-200 active:scale-95">
                 <Settings className="w-5 h-5 text-[var(--text-primary)]" />
               </div>
-              <span className="text-xs font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition">
+              <span className="text-xs font-medium text-center leading-tight max-w-full text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition">
                 {isOwnProfile ? t('settings.title') : t('common.more')}
               </span>
             </button>
@@ -1088,14 +1089,15 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
   }
 
   return (
-    <div className="flex h-full w-full flex-col bg-[var(--bg-app)]">
+    <div data-testid="profile-screen" className="flex h-full w-full flex-col bg-[var(--bg-app)]">
       {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] shrink-0 bg-[var(--bg-app)]/80 backdrop-blur-[10px] sticky top-0 z-20">
+      <header data-testid="profile-header" className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] shrink-0 bg-[var(--bg-app)]/80 backdrop-blur-[10px] sticky top-0 z-20">
         <button
           type="button"
           onClick={onBack}
           className="w-10 h-10 min-w-10 min-h-10 rounded-xl bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-hover)] border border-[var(--border)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
           aria-label={t('common.back')}
+          data-testid="profile-back-button"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>

@@ -27,7 +27,7 @@ export function MessageEditForm({
           }
           if (event.key === 'Escape') onCancel();
         }}
-        className="w-full min-w-0 resize-none break-words rounded-lg bg-black/25 px-2 py-1.5 text-[14px] leading-relaxed text-[var(--nova-text-primary)] outline-none focus:outline-none focus:ring-0"
+        className="w-full min-h-11 min-w-0 resize-none break-words rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 py-2.5 text-[14px] leading-relaxed text-[var(--nova-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2"
         autoFocus
       />
       <div className="flex items-center gap-2">
@@ -37,7 +37,7 @@ export function MessageEditForm({
             event.stopPropagation();
             onSave();
           }}
-          className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-strong)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] text-[11px] font-semibold transition active:scale-95"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center px-3 py-2 rounded-[8px] bg-[var(--nova-overlay-strong)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] text-[11px] font-semibold transition-colors motion-reduce:transition-none active:scale-95 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2"
         >
           {translate('common.save')}
         </button>
@@ -47,7 +47,7 @@ export function MessageEditForm({
             event.stopPropagation();
             onCancel();
           }}
-          className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] text-[11px] font-semibold transition active:scale-95"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center px-3 py-2 rounded-[8px] bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] text-[11px] font-semibold transition-colors motion-reduce:transition-none active:scale-95 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2"
         >
           {translate('common.cancel')}
         </button>

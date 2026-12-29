@@ -106,7 +106,7 @@ function ToastCard({
   return (
     <div
       role="status"
-      className={`pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border ${tone} bg-[var(--bg-surface)]/[0.96] px-3.5 py-2.5 text-[13px] text-[var(--text-primary)] shadow-[var(--shadow-2)] backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 duration-150`}
+      className={`pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-[10px] border ${tone} bg-[var(--bg-surface)]/[0.96] px-3.5 py-2.5 text-[13px] text-[var(--text-primary)] shadow-[var(--shadow-2)] backdrop-blur-[2px] animate-in fade-in slide-in-from-bottom-2 duration-150 motion-reduce:animate-none`}
     >
       <span className="flex-1 min-w-0 break-words">{toast.message}</span>
       {toast.undo && (
@@ -116,7 +116,7 @@ function ToastCard({
             onUndo(toast.id);
             toast.undo!.onUndo();
           }}
-          className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-[var(--nova-accent-color)] hover:bg-[var(--bg-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] cursor-pointer"
+          className="min-h-11 shrink-0 rounded-[8px] px-3 py-2 text-[11px] font-bold uppercase tracking-wide text-[var(--nova-accent-color)] hover:bg-[var(--bg-surface-2)] transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] cursor-pointer"
         >
           {toast.undo.label}
         </button>
@@ -125,7 +125,7 @@ function ToastCard({
         type="button"
         onClick={() => onDismiss(toast.id)}
         aria-label="Dismiss notification"
-        className="shrink-0 rounded-full p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
       >
         <X className="w-3.5 h-3.5" />
       </button>

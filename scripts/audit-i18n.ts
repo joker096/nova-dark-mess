@@ -53,12 +53,12 @@ function auditKeyUsage(locales: Record<string, Record<string, string>>): boolean
   const referenceKeys = new Set(Object.keys(locales.en));
   const missing: Map<string, { file: string; key: string; fallback: string }> = new Map();
   const cyrillicFallbacks: string[] = [];
-  const callPattern = /\bt\(\s*['"]([A-Za-z0-9_.-]+)['"]\s*,\s*(['"])(.*?)\2/g;
+  const callPattern = /\bt\(\s*(['"])([A-Za-z0-9_.-]+)\1(?:\s*,\s*(['"])(.*?)\3)?/g;
 
   for (const file of walk(SRC_DIR)) {
     const source = readFileSync(file, 'utf-8');
     for (const match of source.matchAll(callPattern)) {
-      const [, key, , fallback] = match;
+      const [, , key, , fallback = ''] = match;
       // Dynamic keys (`stickers.size.${value}`) never match this pattern.
       if (key.includes('${')) continue;
       if (!referenceKeys.has(key)) {
@@ -68,7 +68,7 @@ function auditKeyUsage(locales: Record<string, Record<string, string>>): boolean
           fallback,
         });
       }
-      if (CYRILLIC.test(fallback)) {
+      if (fallback && CYRILLIC.test(fallback)) {
         cyrillicFallbacks.push(`${relative(process.cwd(), file)}: t('${key}', '${fallback}')`);
       }
     }
@@ -87,6 +87,46 @@ function auditKeyUsage(locales: Record<string, Record<string, string>>): boolean
   }
 
   return missing.size === 0;
+}
+
+/**
+ * Interpolations are part of the runtime contract, not translatable prose.
+ * Losing a variable (for example {{count}}) in one locale silently removes
+ * information from the rendered message, even when every locale key exists.
+ */
+function interpolationTokens(value: string): string[] {
+  return Array.from(
+    value.matchAll(/{{\s*-?\s*([A-Za-z0-9_.-]+)(?:\s*,[^}]*)?}}/g),
+    (match) => match[1],
+  ).sort();
+}
+
+function auditInterpolationTokens(locales: Record<string, Record<string, string>>): boolean {
+  const reference = locales.en;
+  const mismatches: Array<{ lang: string; key: string; expected: string[]; actual: string[] }> = [];
+
+  for (const lang of LANGUAGES) {
+    if (lang === 'en') continue;
+    for (const [key, englishValue] of Object.entries(reference)) {
+      if (!(key in locales[lang])) continue;
+      const expected = interpolationTokens(englishValue);
+      const actual = interpolationTokens(locales[lang][key]);
+      if (JSON.stringify(expected) !== JSON.stringify(actual)) {
+        mismatches.push({ lang, key, expected, actual });
+      }
+    }
+  }
+
+  if (mismatches.length > 0) {
+    console.error(`i18n interpolation mismatches (${mismatches.length}):`);
+    for (const item of mismatches) {
+      console.error(`  - [${item.lang}] ${item.key}: expected [${item.expected.join(', ')}], received [${item.actual.join(', ')}]`);
+    }
+    return false;
+  }
+
+  console.log('i18n interpolation audit: all placeholders preserved');
+  return true;
 }
 
 function audit(): boolean {
@@ -135,6 +175,11 @@ function audit(): boolean {
       }
       hasErrors = true;
     }
+  }
+
+  // Runtime contract: every translated value must preserve the English interpolation variables.
+  if (!auditInterpolationTokens(locales)) {
+    hasErrors = true;
   }
 
   // Static check: every literal t() key must exist in en.json.

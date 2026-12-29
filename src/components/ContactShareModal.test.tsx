@@ -58,8 +58,12 @@ afterEach(() => {
 describe('ContactShareModal - privacy & consent', () => {
   it('renders contact ID only, not phone or email', () => {
     renderModal();
+    expect(screen.getAllByRole('button', { name: 'Copy' })[0].className).toContain('nova-contact-share-copy');
+    expect(screen.getByLabelText(/I agree to share only this contact ID/).className).toContain('nova-contact-share-checkbox');
     expect(screen.getByText(TEST_ID)).toBeInTheDocument();
     expect(screen.getByText('ID only')).toBeInTheDocument();
+    expect(document.querySelector('.nova-contact-share-note')?.className).toContain('rounded-[10px]');
+    expect(document.querySelector('.nova-contact-share-id-card')?.className).toContain('rounded-[10px]');
     expect(screen.queryByText(/^\+/)).toBeNull();
     expect(screen.queryByText(/@/)).toBeNull();
   });
@@ -77,6 +81,25 @@ describe('ContactShareModal - privacy & consent', () => {
     expect(screen.queryByText('App Link')).not.toBeInTheDocument();
     expect(screen.getByText('gettingStarted.inviteUnavailable')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Share/ })).toBeDisabled();
+  });
+
+  it('keeps copy and share controls at compact touch size with reduced-motion support', () => {
+    renderModal();
+    const copyButtons = screen.getAllByRole('button', { name: 'Copy' });
+    expect(copyButtons).toHaveLength(2);
+    for (const button of copyButtons) {
+      expect(button.className).toContain('w-11 h-11');
+      expect(button.className).toContain('rounded-[8px]');
+      expect(button.className).toContain('motion-reduce:transition-none');
+    }
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    const share = screen.getByRole('button', { name: 'Share' });
+    for (const button of [cancel, share]) {
+      expect(button.className).toContain('min-h-11');
+      expect(button.className).toContain('rounded-[8px]');
+      expect(button.className).toContain('motion-reduce:transition-none');
+    }
+    expect(share.className).toContain('motion-reduce:active:scale-100');
   });
 
   it('requires consent before sharing but always allows cancelling', () => {
@@ -117,7 +140,7 @@ describe('ContactShareModal - privacy & consent', () => {
           url: TEST_INVITE,
         }),
       );
-      expect(onShared).toHaveBeenCalledWith(TEST_ID);
+      expect(onShared).toHaveBeenCalledWith(TEST_ID, 'native');
       expect(onClose).toHaveBeenCalledTimes(1);
     });
     expect(navigator.clipboard.writeText).not.toHaveBeenCalledWith(
@@ -171,7 +194,7 @@ describe('ContactShareModal - privacy & consent', () => {
     fireEvent.click(screen.getByLabelText(/I agree to share/));
     fireEvent.click(screen.getByRole('button', { name: /Share/ }));
     await waitFor(() => {
-      expect(onShared).toHaveBeenCalledWith(TEST_ID);
+      expect(onShared).toHaveBeenCalledWith(TEST_ID, 'native');
     });
   });
 
@@ -189,14 +212,33 @@ describe('ContactShareModal - privacy & consent', () => {
           url: TEST_INVITE,
         }),
       );
-      expect(onShared).toHaveBeenCalledWith(TEST_ID);
+      expect(onShared).toHaveBeenCalledWith(TEST_ID, 'native');
       expect(onClose).toHaveBeenCalledTimes(1);
     });
   });
 
-  it('falls back to clipboard when native share is unavailable', async () => {
+  it('does not copy or report success when the user cancels the native share sheet', async () => {
     Object.defineProperty(navigator, 'share', {
-      value: vi.fn(async () => { throw new Error('Share cancelled'); }),
+      value: vi.fn(async () => { throw new DOMException('Share cancelled', 'AbortError'); }),
+      configurable: true,
+    });
+    const onClose = vi.fn();
+    const onShared = vi.fn();
+    renderModal({ onClose, onShared });
+
+    fireEvent.click(screen.getByLabelText(/I agree to share/));
+    fireEvent.click(screen.getByRole('button', { name: /Share/ }));
+
+    await waitFor(() => expect(navigator.share).toHaveBeenCalled());
+    expect(navigator.clipboard.writeText).not.toHaveBeenCalled();
+    expect(onShared).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /Share/ })).toBeInTheDocument();
+  });
+
+  it('falls back to clipboard only when native share is unavailable', async () => {
+    Object.defineProperty(navigator, 'share', {
+      value: undefined,
       configurable: true,
     });
     const onClose = vi.fn();
@@ -208,9 +250,30 @@ describe('ContactShareModal - privacy & consent', () => {
 
     await waitFor(() => {
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(TEST_INVITE);
-      expect(onShared).toHaveBeenCalledWith(TEST_ID);
+      expect(onShared).toHaveBeenCalledWith(TEST_ID, 'clipboard');
       expect(onClose).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('does not report a successful share when the clipboard fallback fails', async () => {
+    Object.defineProperty(navigator, 'share', {
+      value: undefined,
+      configurable: true,
+    });
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: vi.fn(async () => { throw new Error('Clipboard blocked'); }) },
+      configurable: true,
+    });
+    const onClose = vi.fn();
+    const onShared = vi.fn();
+    renderModal({ onClose, onShared });
+
+    fireEvent.click(screen.getByLabelText(/I agree to share/));
+    fireEvent.click(screen.getByRole('button', { name: /Share/ }));
+
+    await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledWith(TEST_INVITE));
+    expect(onShared).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('resets consent every time the modal is reopened', () => {

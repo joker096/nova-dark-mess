@@ -5,6 +5,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { NovaModal } from './NovaModal';
 
+vi.mock('../../context/LanguageContext', () => ({
+  useLanguage: () => ({ t: (key: string) => key }),
+}));
+
 describe('NovaModal', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -20,6 +24,20 @@ describe('NovaModal', () => {
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
     expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog.querySelector('.nova-modal-surface')).toBeTruthy();
+    expect(dialog.querySelector('.nova-modal-header')).toBeTruthy();
+    expect(dialog.querySelector('.nova-modal-body')).toBeTruthy();
+    expect(dialog.querySelector('.nova-modal-close')).toBeTruthy();
+  });
+
+  it('uses the compact modal geometry and lightweight entrance motion', () => {
+    render(<NovaModal isOpen onClose={vi.fn()} title="Compact">Content</NovaModal>);
+    const dialog = screen.getByRole('dialog');
+    const surface = dialog.querySelector('.nova-modal-surface');
+    const closeButton = dialog.querySelector('.nova-modal-close');
+    expect(surface).toHaveClass('rounded-[14px]', 'nova-modal-enter');
+    expect(surface).not.toHaveClass('backdrop-blur-xl', 'zoom-in-95');
+    expect(closeButton).toHaveClass('w-11', 'h-11', 'min-w-11', 'min-h-11');
   });
 
   it('renders title when provided', () => {
@@ -35,7 +53,7 @@ describe('NovaModal', () => {
   it('calls onClose when close button clicked', () => {
     const onClose = vi.fn();
     render(<NovaModal isOpen onClose={onClose} title="Test">Content</NovaModal>);
-    fireEvent.click(screen.getAllByLabelText('Close modal')[0]);
+    fireEvent.click(screen.getAllByLabelText('accessibility.closeButton')[0]);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

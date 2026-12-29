@@ -34,6 +34,7 @@ on:
       - 'landing-3d/landing/sitemap.xml'
       - 'scripts/deploy-3d-landing.js'
       - 'src/**'
+      - 'examples/bots/movie-catalog/**'
       - 'src-tauri/**'
       - 'package.json'
       - 'package-lock.json'
@@ -57,11 +58,19 @@ jobs:
         # The hosted runner could build the APK but went on to fail with
         # "Not enough space to create userdata partition" when launching the
         # emulator. Drop preinstalled toolchains this project never uses.
+        # Bound each best-effort cleanup command: a stalled Docker daemon or
+        # filesystem cleanup must not strand the entire Android workflow.
         run: |
           df -h /
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
-          sudo rm -rf "$ANDROID_HOME/ndk/2"[0-5].* "$ANDROID_HOME/sources" "$ANDROID_HOME/system-images/android-2"[0-9]
-          sudo docker image prune --all --force || true
+          if ! timeout --signal=TERM --kill-after=15s 4m sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost; then
+            echo "::warning::Timed out cleaning preinstalled toolchains; continuing with available disk space."
+          fi
+          if ! timeout --signal=TERM --kill-after=15s 3m sudo rm -rf "$ANDROID_HOME/ndk/2"[0-5].* "$ANDROID_HOME/sources" "$ANDROID_HOME/system-images/android-2"[0-9]; then
+            echo "::warning::Timed out cleaning unused Android SDK packages; continuing with available disk space."
+          fi
+          if ! timeout --signal=TERM --kill-after=15s 90s sudo docker image prune --all --force; then
+            echo "::warning::Docker image prune timed out or failed; continuing without pruning Docker images."
+          fi
           df -h /
 
       - name: Setup Java JDK 17
@@ -191,6 +200,8 @@ jobs:
           target: default
           arch: x86_64
           profile: pixel_6
+          # Fail explicitly if the AVD does not boot; this stage runs before the Node watchdog.
+          emulator-boot-timeout: 900
           # A pixel_6 AVD asks for a 7+ GB userdata partition, which the runner
           # cannot always provide next to the build outputs. 2 GB is ample for
           # installing one debug APK and running the checks.
@@ -203,7 +214,8 @@ jobs:
           emulator-options: >-
             -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim
             -camera-back emulated -camera-front emulated
-          script: node scripts/android-e2e.mjs
+          # Outer process-level limit also fires if the Node event loop itself stalls.
+          script: timeout --signal=TERM --kill-after=30s 42m node scripts/android-e2e.mjs
       - name: Build unified Android screenshot contact sheet
         if: always()
         run: node scripts/build-android-screenshot-gallery.mjs
@@ -217,3 +229,43 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+
+      # A separate arm64 build is needed for real Android phones. The emulator
+      # artifact above deliberately targets x86_64 and cannot be installed on
+      # most physical Android devices.
+      - name: Build Android debug APK (arm64)
+        if: always()
+        run: npx tauri android build --apk --debug --target aarch64
+
+      - name: Locate and verify physical-phone APK
+        id: locate-arm64
+        if: always()
+        run: |
+          APK_PATH=$(find src-tauri/gen/android/app/build/outputs/apk -path '*arm64*debug*' -name '*.apk' | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            APK_PATH=$(find src-tauri/gen/android/app/build/outputs/apk -name 'app-*-debug.apk' -type f | while read -r candidate; do
+              if unzip -Z1 "$candidate" | grep -q '^lib/arm64-v8a/'; then
+                echo "$candidate"
+                break
+              fi
+            done)
+          fi
+          if [ -z "$APK_PATH" ]; then
+            echo "ARM64 debug APK not found." >&2
+            find src-tauri/gen/android/app/build/outputs/apk -type f >&2 || true
+            exit 1
+          fi
+          if ! unzip -Z1 "$APK_PATH" | grep -q '^lib/arm64-v8a/'; then
+            echo "Selected APK does not contain arm64-v8a native libraries: $APK_PATH" >&2
+            exit 1
+          fi
+          echo "apk_path=$APK_PATH" >> "$GITHUB_OUTPUT"
+          echo "Verified physical-phone APK: $APK_PATH"
+
+      - name: Upload physical-phone debug APK
+        if: always() && steps.locate-arm64.outputs.apk_path != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-arm64-debug-apk
+          path: ${{ steps.locate-arm64.outputs.apk_path }}
+          retention-days: 7

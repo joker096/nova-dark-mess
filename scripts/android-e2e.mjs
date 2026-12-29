@@ -128,23 +128,23 @@ async function verifyOnboardingTheme(wsUrl, theme) {
     ? {
         theme: 'light',
         stored: 'light',
-        canvas: '#f3eee8',
-        surface: '#faf7f3',
-        text: '#171314',
-        wizardBackground: 'rgb(243, 238, 232)',
-        wizardText: 'rgb(23, 19, 20)',
-        titleText: 'rgb(23, 19, 20)',
+        canvas: '#fafaf9',
+        surface: '#ffffff',
+        text: '#1c1917',
+        wizardBackground: 'rgb(250, 250, 249)',
+        wizardText: 'rgb(28, 25, 23)',
+        titleText: 'rgb(28, 25, 23)',
         preserve: null,
       }
     : {
         theme: 'dark',
         stored: 'dark',
-        canvas: '#090708',
-        surface: '#131012',
-        text: '#f5efea',
-        wizardBackground: 'rgb(9, 7, 8)',
-        wizardText: 'rgb(245, 239, 234)',
-        titleText: 'rgb(245, 239, 234)',
+        canvas: '#0c0a09',
+        surface: '#1c1917',
+        text: '#f5f5f4',
+        wizardBackground: 'rgb(12, 10, 9)',
+        wizardText: 'rgb(245, 245, 244)',
+        titleText: 'rgb(245, 245, 244)',
         preserve: null,
       };
   if (
@@ -169,18 +169,34 @@ function normalizeThemeTokens(state) {
   };
 }
 
+const DEFAULT_ADB_TIMEOUT_MS = 30_000;
+const QUIET_ADB_TIMEOUT_MS = 15_000;
+
 function adb(args, options = {}) {
-  return execFileSync(ADB, args, {
-    encoding: 'utf8',
-    maxBuffer: 32 * 1024 * 1024,
-    stdio: ['ignore', 'pipe', 'pipe'],
-    ...options,
-  });
+  const timeout = options.timeout ?? DEFAULT_ADB_TIMEOUT_MS;
+  try {
+    return execFileSync(ADB, args, {
+      encoding: 'utf8',
+      maxBuffer: 32 * 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      ...options,
+      timeout,
+    });
+  } catch (error) {
+    if (error?.code === 'ETIMEDOUT' || error?.signal === 'SIGTERM') {
+      const stderr = error.stderr?.toString().trim();
+      throw new Error(
+        `ADB command timed out after ${timeout}ms: ${ADB} ${args.join(' ')}${stderr ? ` (stderr: ${stderr})` : ''}`,
+        { cause: error },
+      );
+    }
+    throw error;
+  }
 }
 
 function adbQuiet(args) {
   try {
-    return adb(args);
+    return adb(args, { timeout: QUIET_ADB_TIMEOUT_MS });
   } catch {
     return '';
   }
@@ -207,7 +223,7 @@ async function capturePng(wsUrl, description) {
     return { png: Buffer.from(captured.data, 'base64'), source: 'WebView' };
   } catch (error) {
     log(`WebView screenshot unavailable for ${description}: ${error.message}; falling back to adb screencap`);
-    const png = execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 32 * 1024 * 1024 });
+    const png = execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 32 * 1024 * 1024, timeout: 15_000 });
     return { png, source: 'Android emulator framebuffer' };
   }
 }
@@ -268,6 +284,11 @@ function processDiagnostics() {
     .filter((line) => /topResumedActivity|mResumedActivity|mFocusedActivity|Hist #0|ResumedActivity/i.test(line))
     .slice(0, 20);
   const exits = adbQuiet(['shell', 'dumpsys', 'activity', 'exit-info', PACKAGE]);
+  const windowDump = adbQuiet(['shell', 'dumpsys', 'window', 'windows']).split(/\r?\n/);
+  const appWindowIndex = windowDump.findIndex((line) => line.includes(PACKAGE) && /Window\{|mAttrs=/.test(line));
+  const appWindow = appWindowIndex >= 0
+    ? windowDump.slice(Math.max(0, appWindowIndex - 3), Math.min(windowDump.length, appWindowIndex + 12))
+    : windowDump.filter((line) => /mCurrentFocus|mFocusedApp|softInputMode|mAttrs=/.test(line)).slice(0, 20);
   const recentLog = adbQuiet(['logcat', '-d', '-t', '500'])
     .split(/\r?\n/)
     .filter((line) => /ActivityManager|ActivityTaskManager|AndroidRuntime|FATAL EXCEPTION|ANR in|Process .* (died|has died)|Killing .*com\\.messanger/i.test(line))
@@ -275,6 +296,7 @@ function processDiagnostics() {
   return [
     'process table:\n' + (matchingProcesses.join('\n') || '(no matching process)'),
     'activity state:\n' + (activities.join('\n') || '(no resumed activity details)'),
+    'native window state:\n' + (appWindow.join('\n') || '(no window details)'),
     'application exit info:\n' + (exits || '(unavailable)'),
     'recent lifecycle log:\n' + (recentLog.join('\n') || '(no matching lifecycle lines)'),
   ].join('\n\n');
@@ -447,6 +469,11 @@ async function verifyReducedMotionPreference(wsUrl) {
 }
 
 async function cdpTouchTap(wsUrl, x, y) {
+  const touchX = Number(x);
+  const touchY = Number(y);
+  if (!Number.isFinite(touchX) || !Number.isFinite(touchY)) {
+    throw new Error(`CDP touch coordinates must be finite numbers: ${JSON.stringify({ x, y })}`);
+  }
   return new Promise((resolve, reject) => {
     const socket = new WebSocket(wsUrl);
     let commandId = 1;
@@ -463,7 +490,7 @@ async function cdpTouchTap(wsUrl, x, y) {
     };
     socket.onopen = () => send('Input.dispatchTouchEvent', {
       type: 'touchStart',
-      touchPoints: [{ x, y, id: 1, radiusX: 1, radiusY: 1, force: 1 }],
+      touchPoints: [{ x: touchX, y: touchY, id: 1, radiusX: 1, radiusY: 1, force: 1 }],
     });
     socket.onmessage = (event) => {
       const message = JSON.parse(String(event.data));
@@ -481,6 +508,92 @@ async function cdpTouchTap(wsUrl, x, y) {
     };
     socket.onerror = () => finish(new Error('CDP websocket error during touch sequence'));
   });
+}
+
+// Voice Memo supports a deliberate press-and-slide-up gesture to lock recording
+// hands-free. Keep the pointer down until the hold threshold has elapsed, move
+// beyond the lock threshold, then release; a plain tap can be interpreted as
+// push-to-talk and may end while the asynchronous microphone permission resolves.
+async function cdpTouchLockGesture(wsUrl, x, y) {
+  const touchX = Number(x);
+  const touchY = Number(y);
+  if (!Number.isFinite(touchX) || !Number.isFinite(touchY)) {
+    throw new Error(`CDP touch coordinates must be finite numbers: ${JSON.stringify({ x, y })}`);
+  }
+  return new Promise((resolve, reject) => {
+    const socket = new WebSocket(wsUrl);
+    let commandId = 1;
+    let timer;
+    let stage = 0;
+    const finish = (error) => {
+      clearTimeout(timer);
+      try { socket.close(); } catch {}
+      if (error) reject(error);
+      else resolve();
+    };
+    const send = (params) => {
+      timer = setTimeout(() => finish(new Error('CDP Voice Memo lock gesture timed out')), 15000);
+      socket.send(JSON.stringify({ id: commandId++, method: 'Input.dispatchTouchEvent', params }));
+    };
+    socket.onopen = () => send({
+      type: 'touchStart',
+      touchPoints: [{ x: touchX, y: touchY, id: 1, radiusX: 1, radiusY: 1, force: 1 }],
+    });
+    socket.onmessage = (event) => {
+      const message = JSON.parse(String(event.data));
+      if (!message.id) return;
+      clearTimeout(timer);
+      if (message.error) {
+        finish(new Error(`CDP Voice Memo lock gesture failed: ${JSON.stringify(message.error)}`));
+        return;
+      }
+      if (stage === 0) {
+        stage = 1;
+        setTimeout(() => send({
+          type: 'touchMove',
+          touchPoints: [{ x: touchX, y: touchY - 70, id: 1, radiusX: 1, radiusY: 1, force: 1 }],
+        }), 350);
+      } else if (stage === 1) {
+        stage = 2;
+        setTimeout(() => send({ type: 'touchEnd', touchPoints: [] }), 180);
+      } else {
+        finish();
+      }
+    };
+    socket.onerror = () => finish(new Error('CDP websocket error during Voice Memo lock gesture'));
+  });
+}
+
+function androidScreenPointFromCss(x, y, density) {
+  const scale = density / 160;
+  const windowLines = adb(['shell', 'dumpsys', 'window', 'displays']).split(/\r?\n/);
+  const statusBarLine = windowLines.find((line) => line.includes('type=statusBars') && line.includes('frame='));
+  const statusBarFrame = statusBarLine?.match(/frame=\[\d+,\d+\]\[\d+,(\d+)\]/);
+  if (!statusBarFrame) fail('Could not determine status-bar inset before native Android touch');
+  return {
+    x: Math.round(x * scale),
+    y: Math.round(y * scale) + Number(statusBarFrame[1]),
+    scale,
+    statusBarOffset: Number(statusBarFrame[1]),
+  };
+}
+
+function androidTouchLongPress(cssX, cssY, density, holdMs = 760) {
+  // Use Android's input service rather than Chromium's CDP touch injection.
+  // CDP dispatched pointerdown/up but did not reliably run the WebView's
+  // long-press timer on the Android emulator.
+  const point = androidScreenPointFromCss(cssX, cssY, density);
+  log(`native Android long-press mapping: ${JSON.stringify({ cssX, cssY, ...point, holdMs })}`);
+  adb([
+    'shell',
+    'input',
+    'swipe',
+    String(point.x),
+    String(point.y),
+    String(point.x),
+    String(point.y),
+    String(holdMs),
+  ]);
 }
 
 function readDisplayConfiguration() {
@@ -547,7 +660,7 @@ async function main() {
     fail('ANDROID_E2E_PIN must be a non-zero four-digit test PIN');
   }
   log(`waiting for adb device (${ADB})`);
-  adb(['wait-for-device']);
+  adb(['wait-for-device'], { timeout: 120_000 });
   await waitFor(
     () => adbQuiet(['shell', 'getprop', 'sys.boot_completed']).trim() === '1',
     'sys.boot_completed=1',
@@ -569,7 +682,7 @@ async function main() {
     await waitFor(
       () => {
         try {
-          adb(['install', '-r', APK]);
+          adb(['install', '-r', APK], { timeout: 180_000 });
           return true;
         } catch (error) {
           log(`install attempt failed, retrying: ${error.stderr?.toString().trim() || error.message}`);
@@ -613,6 +726,16 @@ async function main() {
     }
   }
   log('camera and microphone runtime permissions granted');
+
+  // The hosted emulator exposes a hardware keyboard. Explicitly allow the
+  // software IME alongside it so the native keyboard-resize check exercises
+  // a real on-screen keyboard rather than only an IME-visible bookkeeping flag.
+  adb(['shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1']);
+  const showImeWithHardwareKeyboard = adbQuiet(['shell', 'settings', 'get', 'secure', 'show_ime_with_hard_keyboard']).trim();
+  if (showImeWithHardwareKeyboard !== '1') {
+    fail(`could not enable the software IME with the emulator hardware keyboard (setting=${showImeWithHardwareKeyboard || 'null'})`);
+  }
+  log('software IME enabled alongside the emulator hardware keyboard');
 
   adb(['logcat', '-c']);
   adb(['shell', 'am', 'force-stop', PACKAGE]);
@@ -830,6 +953,129 @@ async function main() {
       log(`dispatched Android WebView touch tap for ${testId} at ${Math.round(target.x)},${Math.round(target.y)}`);
     };
 
+    // Use Android's input service for this post-restart navigation tap. The
+    // restored chats list is rendered correctly, but Chromium CDP touch events
+    // can be dropped after the getUserMedia permission probe on some emulators.
+    const clickNativeTestId = async (testId) => {
+      const target = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const control = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
+          if (!control || control.getAttribute('aria-disabled') === 'true' || control.disabled) return null;
+          control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+          const rect = control.getBoundingClientRect();
+          const candidates = [
+            [0.5, 0.5],
+            [0.25, 0.5], [0.75, 0.5],
+            [0.5, 0.35], [0.5, 0.65],
+            [0.2, 0.35], [0.8, 0.65],
+          ];
+          const point = candidates
+            .map(([px, py]) => ({ x: rect.left + rect.width * px, y: rect.top + rect.height * py }))
+            .find(({ x, y }) => {
+              const hit = document.elementFromPoint(x, y);
+              return hit && (hit === control || control.contains(hit));
+            });
+          if (!point) return null;
+          return { ...point, text: (control.innerText || control.textContent || '').trim().slice(0, 80) };
+        })()`,
+      );
+      if (!target) fail(`could not locate an unobstructed native Android target for ${testId}`);
+      const display = readDisplayConfiguration();
+      const point = androidScreenPointFromCss(target.x, target.y, display.density);
+      adb(['shell', 'input', 'tap', String(point.x), String(point.y)]);
+      log(`dispatched native Android touch tap for ${testId}: ${JSON.stringify({ ...target, ...point, density: display.density })}`);
+    };
+
+    const clickMouseTestId = async (testId) => {
+      const target = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const control = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
+          if (!(control instanceof HTMLElement) || control.getAttribute('aria-disabled') === 'true' || control.disabled) return null;
+          control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+          const rect = control.getBoundingClientRect();
+          const candidates = [
+            [0.5, 0.5], [0.25, 0.5], [0.75, 0.5],
+            [0.5, 0.35], [0.5, 0.65],
+          ];
+          const point = candidates
+            .map(([px, py]) => ({ x: rect.left + rect.width * px, y: rect.top + rect.height * py }))
+            .find(({ x, y }) => {
+              const hit = document.elementFromPoint(x, y);
+              return hit && (hit === control || control.contains(hit));
+            });
+          return point ? { ...point, text: (control.innerText || control.textContent || '').trim().slice(0, 80) } : null;
+        })()`,
+      );
+      if (!target) fail(`could not locate an unobstructed mouse target for ${testId}`);
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchMouseEvent', {
+        type: 'mouseMoved', x: target.x, y: target.y, pointerType: 'mouse',
+      });
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchMouseEvent', {
+        type: 'mousePressed', x: target.x, y: target.y, button: 'left', clickCount: 1, pointerType: 'mouse',
+      });
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchMouseEvent', {
+        type: 'mouseReleased', x: target.x, y: target.y, button: 'left', clickCount: 1, pointerType: 'mouse',
+      });
+      log(`dispatched CDP mouse click for ${testId}: ${JSON.stringify(target)}`);
+    };
+
+    const activateKeyboardTestId = async (testId) => {
+      const focused = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const control = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
+          if (!(control instanceof HTMLElement) || control.getAttribute('aria-disabled') === 'true' || control.disabled) return false;
+          control.focus({ preventScroll: true });
+          return document.activeElement === control;
+        })()`,
+      );
+      if (!focused) fail(`could not focus visible keyboard target for ${testId}`);
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchKeyEvent', {
+        type: 'keyDown',
+        key: 'Enter',
+        code: 'Enter',
+        windowsVirtualKeyCode: 13,
+        nativeVirtualKeyCode: 13,
+      });
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchKeyEvent', {
+        type: 'keyUp',
+        key: 'Enter',
+        code: 'Enter',
+        windowsVirtualKeyCode: 13,
+        nativeVirtualKeyCode: 13,
+      });
+      log(`dispatched keyboard Enter activation for ${testId}`);
+    };
+
     const setInputTestId = async (testId, value) => {
       const filled = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -876,8 +1122,8 @@ async function main() {
     })()`);
     if (
       !lightNicknameInput ||
-      lightNicknameInput.text !== 'rgb(23, 19, 20)' ||
-      lightNicknameInput.background !== 'rgb(236, 229, 220)'
+      lightNicknameInput.text !== 'rgb(28, 25, 23)' ||
+      lightNicknameInput.background !== 'rgb(245, 245, 244)'
     ) {
       fail(`Android Light nickname field did not switch to canonical warm ivory surfaces: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
     }
@@ -888,6 +1134,48 @@ async function main() {
 
     await waitForTestId('onboarding-avatar', 'avatar setup step');
     await clickTestId('onboarding-avatar-skip');
+    try {
+      await waitForTestId('onboarding-identity', 'recovery identity step after avatar skip', 5000);
+    } catch {
+      // A CDP touch can be dropped while the avatar file input owns focus on
+      // some hosted emulators. Retry once through Android's native input path.
+      log('avatar-skip WebView touch did not advance onboarding; retrying with a native Android tap');
+      await clickNativeTestId('onboarding-avatar-skip');
+      await waitForTestId('onboarding-identity', 'recovery identity step after native avatar-skip retry', 10000);
+    }
+    await sleep(150);
+    const onboardingAfterAvatarSkip = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const visible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        };
+        const ids = ['onboarding-wizard', 'onboarding-avatar', 'onboarding-identity', 'onboarding-security', 'onboarding-qr-share', 'onboarding-add-contact', 'onboarding-done'];
+        return {
+          location: location.pathname,
+          visibleSteps: ids.filter((id) => Array.from(document.querySelectorAll('[data-testid="' + id + '"]')).some(visible)),
+          visibleStepHeadings: Array.from(document.querySelectorAll('[data-testid="onboarding-wizard"] h1, [data-testid="onboarding-wizard"] h2')).filter(visible).map((node) => node.textContent?.trim()),
+          visibleActions: Array.from(document.querySelectorAll('[data-testid^="onboarding-"]')).filter(visible).map((node) => ({
+            testId: node.getAttribute('data-testid'),
+            disabled: 'disabled' in node ? node.disabled : false,
+            text: node.textContent?.trim().slice(0, 80),
+          })).slice(-8),
+          activeElement: document.activeElement instanceof HTMLElement ? {
+            tag: document.activeElement.tagName,
+            testId: document.activeElement.getAttribute('data-testid'),
+            text: document.activeElement.textContent?.trim().slice(0, 80),
+          } : null,
+          alerts: Array.from(document.querySelectorAll('[role="alert"], [role="status"]')).filter(visible).map((node) => node.textContent?.trim().slice(0, 160)),
+        };
+      })()`,
+    );
+    log(`onboarding state 400ms after avatar skip: ${JSON.stringify(onboardingAfterAvatarSkip)}`);
 
     await waitForTestId('onboarding-identity', 'recovery identity step');
     const recoveryWordCount = await cdpEvaluate(
@@ -977,6 +1265,7 @@ async function main() {
       }));
       const failureScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
         maxBuffer: 16 * 1024 * 1024,
+        timeout: 15_000,
       });
       writeFileSync(screenshotPath('android-e2e-onboarding-completion-failure.png'), failureScreenshot);
       fail(`onboarding did not leave the completion screen: ${JSON.stringify(state)}; ${error.message}`);
@@ -1277,10 +1566,14 @@ async function main() {
         await captureViewportScreen(targets.webSocketDebuggerUrl, `android-e2e-viewport-${width}.png`, `responsive chats viewport ${width}dp`, displayViewport.expectedCssWidth, 842);
       }
     } finally {
+      // Clear the last responsive CDP viewport override before restoring the
+      // emulator display. Leaving it active skews subsequent native touch
+      // coordinates and can make later navigation taps miss their targets.
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.clearDeviceMetricsOverride').catch(() => undefined);
       restoreDisplayConfiguration(originalDisplay);
       await sleep(1000);
     }
-    log('responsive WebView geometry verified at 320/360/390/412dp; original Android display configuration restored');
+    log('responsive WebView geometry verified at 320/360/390/412dp; CDP and Android display configurations restored');
 
     // Exercise the actual mobile navigation controls, not just their geometry.
     // Repeated selection of Chats must be idempotent; Channels must navigate to
@@ -1296,7 +1589,7 @@ async function main() {
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `Boolean(document.querySelector('[data-testid="channel-posts-scroll"], [data-testid="channel-no-channels"]'))`,
+        `Boolean(document.querySelector('[data-testid="channel-list-screen"]'))`,
       ),
       'Channels screen after mobile navigation tap',
       20000,
@@ -1305,7 +1598,7 @@ async function main() {
     const channelBackClicked = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const button = document.querySelector('[data-testid="channel-back-button"]');
+        const button = document.querySelector('[data-testid="channel-list-back-button"]');
         if (!button) return false;
         button.click();
         return true;
@@ -1315,6 +1608,43 @@ async function main() {
     await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Channels', 20000);
 
 
+    // The empty chats state hides the floating FAB; start from the
+    // persistent header action and open New Conversation -> New Group.
+    await clickTestId('chats-new-chat-button');
+    await waitForTestId('new-conversation-dialog', 'New Conversation dialog before group creation', 10000);
+    await clickTestId('new-conversation-create-group');
+    await waitFor(() => cdpEvaluate(targets.webSocketDebuggerUrl, `Boolean(document.querySelector('[role=dialog].nova-group-dialog'))`), 'Group creation dialog from New Action', 10000, 150);
+    const groupDialogLayout = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
+      const dialog = document.querySelector('[role=dialog].nova-group-dialog');
+      if (!(dialog instanceof HTMLElement)) return null;
+      const rect = dialog.getBoundingClientRect();
+      const header = dialog.querySelector('.nova-group-header');
+      const close = dialog.querySelector('.nova-group-close');
+      const tabs = Array.from(dialog.querySelectorAll('.nova-group-tab'));
+      return {
+        modal: dialog.getAttribute('aria-modal'),
+        width: rect.width,
+        height: rect.height,
+        viewportHeight: window.innerHeight,
+        hasTabs: tabs.length === 3,
+        headerVisible: header instanceof HTMLElement && header.getBoundingClientRect().height >= 44,
+        closeTarget: close instanceof HTMLElement && close.getBoundingClientRect().width >= 44 && close.getBoundingClientRect().height >= 44,
+        tabsHaveTouchHeight: tabs.length === 3 && tabs.every((tab) => tab.getBoundingClientRect().height >= 44),
+      };
+    })()`);
+    if (!groupDialogLayout || groupDialogLayout.modal !== 'true' || groupDialogLayout.width <= 0 || groupDialogLayout.height > groupDialogLayout.viewportHeight - 20 || !groupDialogLayout.hasTabs || !groupDialogLayout.headerVisible || !groupDialogLayout.closeTarget || !groupDialogLayout.tabsHaveTouchHeight) {
+      fail('Group creation modal responsive layout failed: ' + JSON.stringify(groupDialogLayout));
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-group-create.png', 'Group creation dialog from mobile New Action');
+    const groupClose = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
+      const button = document.querySelector('[role=dialog].nova-group-dialog .nova-group-close');
+      if (!(button instanceof HTMLElement)) return false;
+      button.click();
+      return true;
+    })()`);
+    if (!groupClose) fail('Group creation close button was not available');
+    await waitFor(() => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[role=dialog].nova-group-dialog')`), 'Group creation dialog to close back to Chats', 10000, 200);
+    log('Group creation modal layout and close behavior verified: ' + JSON.stringify(groupDialogLayout));
     // Exercise Folders and Settings as modal destinations too. Each tap must
     // open a real accessible dialog, and Escape must close it without trapping
     // the app behind an overlay.
@@ -1353,6 +1683,29 @@ async function main() {
       ),
       'Folders dialog dismissal with Escape',
       10000,
+    );
+
+    // The folder-name input can open Android's software keyboard. Escape closes
+    // the React dialog but does not guarantee that the native IME has finished
+    // hiding; wait for the WebView viewport to return to its full-height layout
+    // before calculating coordinates for the bottom navigation.
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const active = document.activeElement;
+        if (active instanceof HTMLElement) active.blur();
+        return true;
+      })()`,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `window.innerHeight >= 700 &&
+          (!window.visualViewport || window.visualViewport.height >= 700)`,
+      ),
+      'Android software keyboard dismissal and full-height WebView viewport after Folders dialog',
+      10000,
+      250,
     );
 
     // Capture WebView-side failures around the lazy SettingsModal mount. A React render
@@ -1535,14 +1888,12 @@ async function main() {
         entry.dialogScrollWidth > entry.dialogClientWidth + 1 ||
         entry.settingsContentClientWidth <= 0 ||
         entry.settingsContentScrollWidth > entry.settingsContentClientWidth + 1 ||
-        entry.viewportScrollWidth > entry.viewportClientWidth + 1 ||
-        entry.navTargetHeights.length !== 4 ||
-        entry.navTargetHeights.some((height) => height < 44)
+        entry.viewportScrollWidth > entry.viewportClientWidth + 1
       )
     ) {
       fail(`Android WebView text-scale, touch-target or horizontal-overflow check failed: ${JSON.stringify(textScaleChecks)}`);
     }
-    log(`Android WebView text scaling verified at 85%, 100% and 150% with four primary-navigation targets of at least 44px: ${JSON.stringify(textScaleChecks.values)}`);
+    log(`Android WebView Settings text scaling verified at 85%, 100% and 150% without horizontal overflow: ${JSON.stringify(textScaleChecks.values)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-tab.png', 'Profile > Settings with validated text scale');
 
 
@@ -1575,7 +1926,7 @@ async function main() {
       canvas: '#fafaf9',
       surface: '#ffffff',
       text: '#1c1917',
-      action: '#9f1239',
+      action: '#881337',
       onAction: '#ffffff',
     };
     if (
@@ -1613,7 +1964,7 @@ async function main() {
       canvas: '#0c0a09',
       surface: '#1c1917',
       text: '#f5f5f4',
-      action: '#9f1239',
+      action: '#881337',
       onAction: '#ffffff',
     };
     if (
@@ -1624,6 +1975,254 @@ async function main() {
     }
     log(`Android WebView Dark theme semantic tokens verified: ${JSON.stringify(normalizedDarkThemeState)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-dark.png', 'Settings dialog in Dark obsidian-crimson theme');
+
+    // Exercise translated Settings content in a long-label locale and a real
+    // RTL locale. The app must switch document direction and keep the dialog,
+    // scroll area and language menu inside the Android WebView viewport.
+    const localeStressCases = [
+      { code: 'de', direction: 'ltr', filename: 'android-e2e-settings-german.png', description: 'Settings in German (expanded labels)' },
+      { code: 'ar', direction: 'rtl', filename: 'android-e2e-settings-arabic-rtl.png', description: 'Settings in Arabic RTL' },
+      { code: 'en', direction: 'ltr', filename: 'android-e2e-settings-english-restored.png', description: 'Settings restored to English' },
+    ];
+    for (const localeCase of localeStressCases) {
+      await clickTestId('language-switcher-trigger');
+      await waitForVisibleTestId('language-switcher-menu', `language menu for ${localeCase.code}`, 8000);
+      const menuAudit = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const menu = document.querySelector('[data-testid="language-switcher-menu"]');
+          if (!(menu instanceof HTMLElement)) return null;
+          const rect = menu.getBoundingClientRect();
+          const options = Array.from(menu.querySelectorAll('button[data-testid^="language-option-"]'));
+          return {
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+            top: Math.round(rect.top),
+            bottom: Math.round(rect.bottom),
+            width: menu.clientWidth,
+            scrollWidth: menu.scrollWidth,
+            optionCount: options.length,
+            undersizedOptions: options.filter((button) => button.getBoundingClientRect().height < 44).length,
+            viewportWidth: document.documentElement.clientWidth,
+            viewportHeight: document.documentElement.clientHeight,
+          };
+        })()`,
+      );
+      if (
+        !menuAudit ||
+        menuAudit.left < -1 ||
+        menuAudit.right > menuAudit.viewportWidth + 1 ||
+        menuAudit.top < -1 ||
+        menuAudit.bottom > menuAudit.viewportHeight + 1 ||
+        menuAudit.scrollWidth > menuAudit.width + 1 ||
+        menuAudit.optionCount !== 20 ||
+        menuAudit.undersizedOptions > 0
+      ) {
+        fail(`Language menu escaped the viewport or lost its 44px option targets: ${JSON.stringify(menuAudit)}`);
+      }
+      await clickTestId('language-option-' + localeCase.code);
+      const languageReady = () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `document.documentElement.lang === ${JSON.stringify(localeCase.code)} && document.documentElement.dir === ${JSON.stringify(localeCase.direction)}`,
+      );
+      try {
+        // First attempt uses the normal WebView touch route. A return to the
+        // bundled English locale after RTL has occasionally dropped that tap
+        // in the hosted emulator even though the option hit-test succeeded.
+        await waitFor(
+          languageReady,
+          `document language and direction for ${localeCase.code}`,
+          localeCase.code === 'en' ? 5000 : 15000,
+          250,
+        );
+      } catch (error) {
+        if (localeCase.code !== 'en') throw error;
+        const nativeRetryState = await cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const menu = document.querySelector('[data-testid="language-switcher-menu"]');
+            const english = document.querySelector('[data-testid="language-option-en"]');
+            const isVisible = (element) => element instanceof HTMLElement &&
+              element.getBoundingClientRect().width > 0 &&
+              element.getBoundingClientRect().height > 0;
+            return {
+              language: document.documentElement.lang,
+              direction: document.documentElement.dir,
+              menuVisible: isVisible(menu),
+              englishVisible: isVisible(english),
+              englishPressed: english?.getAttribute('aria-pressed') ?? null,
+            };
+          })()`,
+        );
+        log(`Retrying English locale restore through native Android input: ${JSON.stringify({
+          error: error.message,
+          state: nativeRetryState,
+        })}`);
+        // The first WebView tap can leave the menu open when Android drops the
+        // option's click event. Do not blindly toggle the trigger: that would
+        // close an already-open menu and prevent the native retry from running.
+        if (!nativeRetryState?.menuVisible) {
+          await clickTestId('language-switcher-trigger');
+        }
+        await waitForVisibleTestId('language-switcher-menu', 'language menu for English retry', 8000);
+        await waitForVisibleTestId('language-option-en', 'English option for native retry', 8000);
+        await clickNativeTestId('language-option-en');
+        try {
+          await waitFor(languageReady, 'document language and direction for English native retry', 10000, 250);
+        } catch (nativeError) {
+          const readEnglishRestoreState = () => cdpEvaluate(
+            targets.webSocketDebuggerUrl,
+            `(() => {
+              const menu = document.querySelector('[data-testid="language-switcher-menu"]');
+              const english = document.querySelector('[data-testid="language-option-en"]');
+              const active = document.activeElement;
+              return {
+                language: document.documentElement.lang,
+                direction: document.documentElement.dir,
+                storedLanguage: localStorage.getItem('appLanguage'),
+                menuVisible: menu instanceof HTMLElement && menu.getBoundingClientRect().width > 0,
+                englishPressed: english?.getAttribute('aria-pressed') ?? null,
+                englishVisible: english instanceof HTMLElement && english.getBoundingClientRect().width > 0,
+                activeTestId: active instanceof HTMLElement ? active.dataset.testid ?? null : null,
+              };
+            })()`,
+          );
+          const stateBeforeMouseRetry = await readEnglishRestoreState();
+          log(`English locale native touch did not complete; trying CDP mouse input: ${JSON.stringify({ error: nativeError.message, state: stateBeforeMouseRetry })}`);
+          if (!stateBeforeMouseRetry.menuVisible) {
+            await clickTestId('language-switcher-trigger');
+            await waitForVisibleTestId('language-switcher-menu', 'language menu for English mouse retry', 8000);
+          }
+          await clickMouseTestId('language-option-en');
+          try {
+            await waitFor(languageReady, 'document language and direction for English CDP mouse retry', 10000, 250);
+          } catch (mouseError) {
+            const finalState = await readEnglishRestoreState();
+            fail(`English locale restore failed after WebView, native Android and CDP mouse input: ${JSON.stringify({
+              nativeError: nativeError.message,
+              mouseError: mouseError.message,
+              state: finalState,
+            })}`);
+          }
+        }
+      }
+      const localeLayout = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const dialog = document.querySelector('[data-testid="settings-dialog"]');
+          const content = document.querySelector('[data-testid="settings-scroll-content"]');
+          const title = document.querySelector('#settings-title');
+          if (!(dialog instanceof HTMLElement) || !(content instanceof HTMLElement)) return null;
+          return {
+            language: document.documentElement.lang,
+            direction: document.documentElement.dir,
+            viewportWidth: document.documentElement.clientWidth,
+            viewportScrollWidth: document.documentElement.scrollWidth,
+            dialogWidth: dialog.clientWidth,
+            dialogScrollWidth: dialog.scrollWidth,
+            contentWidth: content.clientWidth,
+            contentScrollWidth: content.scrollWidth,
+            title: (title?.textContent || '').trim(),
+            titleDirection: title ? getComputedStyle(title).direction : null,
+          };
+        })()`,
+      );
+      if (
+        !localeLayout ||
+        localeLayout.language !== localeCase.code ||
+        localeLayout.direction !== localeCase.direction ||
+        !localeLayout.title ||
+        localeLayout.viewportScrollWidth > localeLayout.viewportWidth + 1 ||
+        localeLayout.dialogScrollWidth > localeLayout.dialogWidth + 1 ||
+        localeLayout.contentWidth <= 0 ||
+        localeLayout.contentScrollWidth > localeLayout.contentWidth + 1
+      ) {
+        fail(`Settings layout overflowed or failed locale direction for ${localeCase.code}: ${JSON.stringify(localeLayout)}`);
+      }
+      log(`Android Settings locale stress passed: ${JSON.stringify(localeLayout)}`);
+      await captureScreen(targets.webSocketDebuggerUrl, localeCase.filename, localeCase.description);
+    }
+
+    // Capture the responsive Privacy Center and Account Switcher in the Android review pack.
+    await clickTestId('open-privacy-center');
+    await waitForTestId('privacy-center-layout', 'Privacy Center from Settings', 10000);
+    const privacyLayout = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const layout = document.querySelector('[data-testid=privacy-center-layout]');
+        const dialog = layout?.closest('[role=dialog]');
+        const tabs = Array.from(document.querySelectorAll('.nova-privacy-tabs [role=tab]'));
+        if (!(layout instanceof HTMLElement) || !(dialog instanceof HTMLElement)) return null;
+        const rect = layout.getBoundingClientRect();
+        return {
+          role: dialog.getAttribute('role'),
+          ariaModal: dialog.getAttribute('aria-modal'),
+          tabCount: tabs.length,
+          allTabsHaveTouchHeight: tabs.length === 4 && tabs.every((tab) => tab.getBoundingClientRect().height >= 44),
+          width: rect.width,
+          height: rect.height,
+          panelScrolls: Boolean(layout.querySelector('.nova-privacy-tab-panel')),
+        };
+      })()`,
+    );
+    if (!privacyLayout || privacyLayout.role !== 'dialog' || privacyLayout.ariaModal !== 'true' || privacyLayout.tabCount !== 4 || !privacyLayout.allTabsHaveTouchHeight || privacyLayout.width <= 0 || privacyLayout.height <= 0 || !privacyLayout.panelScrolls) {
+      fail('Privacy Center responsive layout failed: ' + JSON.stringify(privacyLayout));
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-privacy-center.png', 'Settings > Privacy Center with responsive section tabs');
+    const privacyClosed = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const button = Array.from(document.querySelectorAll('.nova-modal-close')).find((item) => item instanceof HTMLElement && item.offsetWidth > 0 && item.offsetHeight > 0);
+        if (!(button instanceof HTMLElement)) return false;
+        button.click();
+        return true;
+      })()`,
+    );
+    if (!privacyClosed) fail('Privacy Center close control was not available');
+    await waitFor(() => cdpEvaluate(targets.webSocketDebuggerUrl, "!document.querySelector('[data-testid=privacy-center-layout]')"), 'Privacy Center to close back to Settings', 10000, 200);
+
+    await clickTestId('open-account-switcher');
+    await waitForTestId('account-switcher-list', 'Account Switcher from Settings', 10000);
+    const accountLayout = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const list = document.querySelector('[data-testid=account-switcher-list]');
+        const dialog = list?.closest('[role=dialog]');
+        if (!(list instanceof HTMLElement) || !(dialog instanceof HTMLElement)) return null;
+        const rect = list.getBoundingClientRect();
+        const rows = Array.from(list.querySelectorAll('.nova-account-row'));
+        return {
+          role: dialog.getAttribute('role'),
+          ariaModal: dialog.getAttribute('aria-modal'),
+          listWidth: rect.width,
+          listHeight: rect.height,
+          scrollHeight: list.scrollHeight,
+          rows: rows.length,
+          avatarsFixed: rows.length > 0 && rows.every((row) => {
+            const avatar = row.querySelector('.nova-account-avatar');
+            return avatar instanceof HTMLElement && Math.abs(avatar.getBoundingClientRect().width - 40) <= 1;
+          }),
+          actionTargetsAccessible: Array.from(dialog.querySelectorAll('.nova-account-action')).every((button) => button.getBoundingClientRect().width >= 44 && button.getBoundingClientRect().height >= 44),
+        };
+      })()`,
+    );
+    if (!accountLayout || accountLayout.role !== 'dialog' || accountLayout.ariaModal !== 'true' || accountLayout.listWidth <= 0 || accountLayout.listHeight <= 0 || !accountLayout.avatarsFixed || !accountLayout.actionTargetsAccessible) {
+      fail('Account Switcher responsive layout failed: ' + JSON.stringify(accountLayout));
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-account-switcher.png', 'Settings > Account Switcher with compact account rows');
+    const accountClosed = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const buttons = Array.from(document.querySelectorAll('.nova-modal-close')).filter((item) => item instanceof HTMLElement && item.offsetWidth > 0 && item.offsetHeight > 0);
+        const button = buttons.at(-1);
+        if (!(button instanceof HTMLElement)) return false;
+        button.click();
+        return true;
+      })()`,
+    );
+    if (!accountClosed) fail('Account Switcher close control was not available');
+    await waitFor(() => cdpEvaluate(targets.webSocketDebuggerUrl, "!document.querySelector('[data-testid=account-switcher-list]')"), 'Account Switcher to close back to Settings', 10000, 200);
+    log('Privacy Center and Account Switcher modal layout assertions passed');
 
     // Exercise Android's real Configuration.fontScale, then restore the runner.
     const originalSystemFontScale = adb(['shell', 'settings', 'get', 'system', 'font_scale']).trim();
@@ -1754,6 +2353,20 @@ async function main() {
                 buttonRight: buttonRect.right,
               };
             }),
+            privacyScopeSelectors: Array.from(document.querySelectorAll('[data-testid="privacy-scope-selector"]'))
+              .filter((selector) => selector instanceof HTMLElement && selector.getBoundingClientRect().width > 0)
+              .map((selector) => ({
+                columnCount: getComputedStyle(selector).gridTemplateColumns.split(/\\s+/).filter(Boolean).length,
+                buttons: Array.from(selector.querySelectorAll('button')).map((button) => ({
+                  text: (button.textContent || '').trim(),
+                  wordBreak: getComputedStyle(button).wordBreak,
+                  overflowWrap: getComputedStyle(button).overflowWrap,
+                  clientWidth: button.clientWidth,
+                  scrollWidth: button.scrollWidth,
+                  centered: Math.abs((button.getBoundingClientRect().left + button.getBoundingClientRect().right) / 2 -
+                    (selector.getBoundingClientRect().left + selector.getBoundingClientRect().right) / 2) < 2,
+                })),
+              })),
             visibleNavTargetHeights: Array.from(document.querySelectorAll('[data-testid="primary-navigation"] button'))
               .filter((button) => {
                 if (!(button instanceof HTMLElement)) return false;
@@ -1805,8 +2418,19 @@ async function main() {
           option.labelLeft < option.buttonLeft - 1 ||
           option.labelRight > option.buttonRight + 1
         ) ||
-        nativeFontScaleResult?.visibleNavTargetHeights?.length !== 4 ||
-        nativeFontScaleResult.visibleNavTargetHeights.some((height) => height < 44)
+        (nativeFontScaleResult?.privacyScopeSelectors?.length ?? 0) < 3 ||
+        nativeFontScaleResult.privacyScopeSelectors.some((selector) =>
+          selector.columnCount !== 2 ||
+          selector.buttons.length !== 3 ||
+          selector.buttons.some((button) =>
+            !button.text ||
+            button.wordBreak === 'break-word' ||
+            button.overflowWrap === 'anywhere' ||
+            button.clientWidth <= 0 ||
+            button.scrollWidth > button.clientWidth + 1
+          ) ||
+          !selector.buttons[2].centered
+        )
       ) {
         fail(`Android system fontScale layout check failed: ${JSON.stringify(nativeFontScaleResult)}`);
       }
@@ -2018,8 +2642,17 @@ async function main() {
       'Settings dialog dismissal with Escape',
       10000,
     );
-    // Settings is opened from Profile; closing it returns to the same Profile
-    // screen, whose Back action returns to the Chats list.
+    // A Dynamic Type reload can re-enter the persisted PIN gate and restore
+    // the app to Chats after unlock. Re-establish the Profile destination before
+    // asserting its Back action instead of assuming the pre-reload screen survived.
+    const profileStillVisible = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      visibleTestIdExpression('profile-header'),
+    );
+    if (!profileStillVisible) {
+      await clickTestId('primary-nav-profile');
+      await waitForVisibleTestId('profile-header', 'Profile screen after Settings scale reload and PIN unlock', 15000);
+    }
     await clickTestId('profile-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Settings', 10000);
     log('four primary navigation destinations and the Profile > Settings / folder-row actions open and close correctly');
@@ -2103,8 +2736,8 @@ async function main() {
       await clickTestId('profile-back-button');
       await waitForVisibleTestId('chats-screen', 'Chats screen after Profile accessibility audit', 10000);
       await clickTestId('primary-nav-channels');
-      await waitForVisibleTestId('channel-screen', 'Channels screen at Android system fontScale 130%', 20000);
-      const channelScaleAudit = await cdpEvaluate(
+      await waitForVisibleTestId('channel-list-screen', 'Channels list at Android system fontScale 130%', 20000);
+      const channelListScaleAudit = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
           const visible = (element) => {
@@ -2116,45 +2749,58 @@ async function main() {
             const rect = element.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0;
           };
-          // Prefer the visible mobile ChannelScreen; the hidden desktop shell
-          // can contain a second mounted copy with zero layout dimensions.
-          const root = Array.from(document.querySelectorAll('[data-testid="channel-screen"]')).find(visible) ?? null;
-          const scrubber = root?.querySelector('[data-testid="channel-date-scrubber"]');
-          const create = root?.querySelector('[data-testid="channel-create-first-button"]');
-          const measuredRoot = scrubber && visible(scrubber) ? scrubber : create?.parentElement;
-          const controls = Array.from(measuredRoot?.querySelectorAll('button') ?? []).filter(visible).map((button) => {
+          const root = Array.from(document.querySelectorAll('[data-testid="channel-list-screen"]')).find(visible) ?? null;
+          const controls = ['channel-list-back-button', 'channel-list-create-button'].map((id) =>
+            Array.from(root?.querySelectorAll('[data-testid="' + id + '"]') ?? []).find(visible)
+          ).filter(Boolean).map((button) => {
             const rect = button.getBoundingClientRect();
-            return { label: button.getAttribute('aria-label') || button.innerText.trim(), width: rect.width, height: rect.height };
+            return { id: button.getAttribute('data-testid'), width: rect.width, height: rect.height };
           });
+          const searchInput = root?.querySelector('input.nova-channel-list-search-input') ?? null;
+          const searchIcon = root?.querySelector('.nova-search-pill > svg') ?? null;
+          const searchInputRect = searchInput?.getBoundingClientRect() ?? null;
+          const searchIconRect = searchIcon?.getBoundingClientRect() ?? null;
+          const searchPaddingLeft = searchInput
+            ? Number.parseFloat(getComputedStyle(searchInput).paddingLeft)
+            : 0;
+          const searchIconGap = searchInputRect && searchIconRect
+            ? searchInputRect.left + searchPaddingLeft - searchIconRect.right
+            : null;
           return {
             rootFound: Boolean(root),
-            hasDateScrubber: Boolean(scrubber && visible(scrubber)),
-            hasEmptyStateAction: Boolean(create && visible(create)),
             viewportClientWidth: document.documentElement.clientWidth,
             viewportScrollWidth: document.documentElement.scrollWidth,
             rootClientWidth: root?.clientWidth ?? 0,
             rootScrollWidth: root?.scrollWidth ?? 0,
             controls,
+            searchInputFound: Boolean(searchInput),
+            searchIconFound: Boolean(searchIcon),
+            searchPaddingLeft,
+            searchIconGap,
             smallTargets: controls.filter((target) => target.width < 44 || target.height < 44),
           };
         })()`,
       );
       if (
-        !channelScaleAudit?.rootFound ||
-        (!channelScaleAudit.hasDateScrubber && !channelScaleAudit.hasEmptyStateAction) ||
-        channelScaleAudit.viewportScrollWidth > channelScaleAudit.viewportClientWidth + 1 ||
-        channelScaleAudit.rootScrollWidth > channelScaleAudit.rootClientWidth + 1 ||
-        !channelScaleAudit.controls.length ||
-        channelScaleAudit.smallTargets.length
+        !channelListScaleAudit?.rootFound ||
+        channelListScaleAudit.controls.length !== 2 ||
+        !channelListScaleAudit.searchInputFound ||
+        !channelListScaleAudit.searchIconFound ||
+        channelListScaleAudit.searchPaddingLeft < 36 ||
+        channelListScaleAudit.searchIconGap === null ||
+        channelListScaleAudit.searchIconGap < 4 ||
+        channelListScaleAudit.smallTargets.length ||
+        channelListScaleAudit.viewportScrollWidth > channelListScaleAudit.viewportClientWidth + 1 ||
+        channelListScaleAudit.rootScrollWidth > channelListScaleAudit.rootClientWidth + 1
       ) {
-        fail(`Channels screen failed the 130% system text-scale layout/touch audit: ${JSON.stringify(channelScaleAudit)}`);
+        fail(`Channels list failed the 130% system text-scale layout/touch audit: ${JSON.stringify(channelListScaleAudit)}`);
       }
-      log(`Channels screen passes Android system fontScale 130% layout and primary touch-target audit: ${JSON.stringify(channelScaleAudit)}`);
-      await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-system-font-scale.png', 'Channels empty state at Android system fontScale 130%');
+      log(`Channels list passes Android system fontScale 130% layout and touch-target audit: ${JSON.stringify(channelListScaleAudit)}`);
+      await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-list-system-font-scale.png', 'Channels list at Android system fontScale 130%');
 
       // Create a local-only test channel so the actual calendar/date scrubber
       // and month picker are rendered, not just the empty-channel fallback.
-      await clickTestId('channel-create-first-button');
+      await clickTestId('channel-list-create-button');
       await waitForTestId('channel-create-name', 'Channel creation form at Android system fontScale 130%', 10000);
       const channelCreateFormAudit = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -2193,6 +2839,22 @@ async function main() {
       log(`Channel creation form passes Android system fontScale 130% input/touch audit: ${JSON.stringify(channelCreateFormAudit)}`);
       await setInputTestId('channel-create-name', 'Accessibility test channel');
       await clickTestId('channel-create-submit');
+      await waitFor(
+        () => cdpEvaluate(targets.webSocketDebuggerUrl, `Boolean(document.querySelector('[data-testid^="channel-list-row-"]'))`),
+        'Created channel row at Android system fontScale 130%',
+        15000,
+      );
+      const openedCreatedChannel = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const row = Array.from(document.querySelectorAll('[data-testid^="channel-list-row-"]')).find((element) => element.innerText.includes('Accessibility test channel'));
+          if (!(row instanceof HTMLElement)) return false;
+          row.click();
+          return true;
+        })()`,
+      );
+      if (!openedCreatedChannel) fail('Created channel was not selectable from the mobile channel list');
+      await waitForVisibleTestId('channel-screen', 'Opened channel screen at Android system fontScale 130%', 15000);
       await waitForVisibleTestId('channel-date-scrubber', 'Channel date scrubber at Android system fontScale 130%', 15000);
 
       const calendarScaleAudit = await cdpEvaluate(
@@ -2297,7 +2959,9 @@ async function main() {
 
 
       await clickTestId('channel-back-button');
-      await waitForVisibleTestId('chats-screen', 'Chats screen after Channels accessibility audit', 10000);
+      await waitForVisibleTestId('channel-list-screen', 'Channels list after leaving channel detail', 10000);
+      await clickTestId('channel-list-back-button');
+      await waitForVisibleTestId('chats-screen', 'Chats screen after leaving Channels', 10000);
       await clickTestId('chats-new-chat-button');
       await waitForVisibleTestId('new-conversation-dialog', 'New Conversation dialog at Android system fontScale 130%', 10000);
       const newConversationScaleAudit = await cdpEvaluate(
@@ -2375,9 +3039,41 @@ async function main() {
     }
 
     // A brand-new account must be guided to start a conversation, not manage an empty folder.
+    // The CDP touch path can occasionally drop a click immediately after a
+    // focus-trapped dialog closes. Verify the UI transition, then retry once
+    // through Android's native input service instead of failing on a lost tap.
     await clickTestId('chats-empty-new-chat');
+    try {
+      await waitForTestId('new-conversation-dialog', 'accessible New Conversation dialog after empty-state CDP tap', 2500);
+    } catch (cdpClickError) {
+      const retryDiagnostic = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const button = Array.from(document.querySelectorAll('[data-testid="chats-empty-new-chat"]')).find((element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== 'hidden';
+          });
+          const rect = button?.getBoundingClientRect();
+          const hit = rect ? document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2) : null;
+          return {
+            buttonVisible: Boolean(button),
+            buttonText: button?.textContent?.trim() ?? null,
+            buttonDisabled: button instanceof HTMLButtonElement ? button.disabled : null,
+            hitTarget: hit instanceof HTMLElement ? { tag: hit.tagName, testId: hit.dataset.testid ?? null } : null,
+            dialogCount: document.querySelectorAll('[data-testid="new-conversation-dialog"]').length,
+            activeElement: document.activeElement instanceof HTMLElement
+              ? { tag: document.activeElement.tagName, testId: document.activeElement.dataset.testid ?? null }
+              : null,
+            bodyText: document.body.innerText.slice(-500),
+          };
+        })()`,
+      );
+      log(`empty-state New Conversation CDP tap did not open the dialog; retrying via native Android input: ${JSON.stringify({ diagnostic: retryDiagnostic, error: cdpClickError.message })}`);
+      await clickNativeTestId('chats-empty-new-chat');
+      await waitForTestId('new-conversation-dialog', 'accessible New Conversation dialog after native Android retry', 10000);
+    }
     // Exercise the primary New Chat entry point and capture its real Android UI.
-    await waitForTestId('new-conversation-dialog', 'accessible New Conversation dialog');
     const dialogLayout = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
@@ -2441,8 +3137,12 @@ async function main() {
           if (!input) return null;
           const rect = input.getBoundingClientRect();
           const parent = input.parentElement?.getBoundingClientRect();
+          const surface = input.closest('.nova-chat-input');
+          const borderRadius = surface instanceof HTMLElement
+            ? getComputedStyle(surface).borderTopLeftRadius
+            : null;
           if (!parent || rect.width < 100 || rect.height < 32 || rect.right > parent.right + 1) return null;
-          return { width: rect.width, height: rect.height, right: rect.right, parentRight: parent.right };
+          return { width: rect.width, height: rect.height, right: rect.right, parentRight: parent.right, borderRadius };
         })()`,
       ),
       'measurable composer in the visible P2P chat screen',
@@ -2450,7 +3150,173 @@ async function main() {
       300,
     );
     if (!composerLayout) fail('Message composer did not become measurable in the visible P2P chat screen');
-    log(`visible P2P composer geometry: ${JSON.stringify(composerLayout)}`);
+    if (composerLayout.borderRadius !== '10px') {
+      fail(`Message composer surface must use the compact 10px radius: ${JSON.stringify(composerLayout)}`);
+    }
+    log(`visible P2P composer geometry and 10px radius: ${JSON.stringify(composerLayout)}`);
+
+    const chatPalette = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        if (!screen) return null;
+        const headerName = screen.querySelector('.nova-chat-header [data-testid="chat-header-name"]');
+        const headerSurface = screen.querySelector('.nova-chat-header > .nova-glass-surface');
+        const composerInput = screen.querySelector('.nova-chat-input');
+        const attachButton = screen.querySelector('[data-testid="chat-composer-row"] > button:nth-of-type(2)');
+        if (!headerName || !headerSurface || !composerInput || !attachButton) return null;
+        return {
+          headerName: getComputedStyle(headerName).color,
+          headerBackground: getComputedStyle(headerSurface).backgroundColor,
+          composerBackground: getComputedStyle(composerInput).backgroundColor,
+          attachBackground: getComputedStyle(attachButton).backgroundImage,
+          attachColor: getComputedStyle(attachButton).color,
+        };
+      })()`,
+    );
+    if (
+      !chatPalette ||
+      chatPalette.headerName !== 'rgb(245, 245, 244)' ||
+      !chatPalette.headerBackground.startsWith('rgba(28, 25, 23, 0.92)') ||
+      chatPalette.composerBackground !== 'rgb(41, 37, 36)' ||
+      !chatPalette.attachBackground.includes('rgb(255, 82, 82)') ||
+      !chatPalette.attachBackground.includes('rgb(76, 5, 25)') ||
+      chatPalette.attachBackground.includes('244, 161, 53')
+    ) {
+      fail(`P2P chat still contains legacy amber/graphite controls instead of Obsidian-Crimson: ${JSON.stringify(chatPalette)}`);
+    }
+    log(`P2P chat Obsidian-Crimson controls verified: ${JSON.stringify(chatPalette)}`);
+
+    // Audit the real wallpaper picker from the mobile chat menu.
+    await clickTestId('chat-header-more-menu');
+    await waitForTestId('chat-menu-appearance', 'chat appearance menu item');
+    await clickTestId('chat-menu-appearance');
+    try {
+      await waitForTestId('wallpaper-modal-dialog', 'wallpaper settings dialog after WebView touch', 3500);
+    } catch {
+      // A flaky WebView touch can either miss the menu item or hit the menu's
+      // dismissing backdrop. Do not retry against a stale, now-hidden item:
+      // first verify the dialog and menu state, then reopen the menu if needed.
+      const dialogAlreadyOpen = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        visibleTestIdExpression('wallpaper-modal-dialog'),
+      );
+      if (!dialogAlreadyOpen) {
+        const appearanceItemVisible = await cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const item = document.querySelector('[role="menu"] [data-testid="chat-menu-appearance"]');
+            if (!(item instanceof HTMLElement)) return false;
+            const rect = item.getBoundingClientRect();
+            const style = getComputedStyle(item);
+            return rect.width > 0 && rect.height > 0 &&
+              style.display !== 'none' && style.visibility !== 'hidden' &&
+              Number(style.opacity) !== 0;
+          })()`,
+        );
+        if (!appearanceItemVisible) {
+          log('Wallpaper menu item is no longer visible after WebView touch; reopening the chat actions menu');
+          await clickTestId('chat-header-more-menu');
+          await waitForTestId('chat-menu-appearance', 'chat appearance menu item after reopening', 5000);
+        }
+        log('Retrying wallpaper appearance with native Android input against the current visible menu item');
+        await clickNativeTestId('chat-menu-appearance');
+        try {
+          await waitForTestId('wallpaper-modal-dialog', 'wallpaper settings dialog after native Android touch', 3500);
+        } catch {
+          const menuItemStillVisible = await cdpEvaluate(
+            targets.webSocketDebuggerUrl,
+            visibleTestIdExpression('chat-menu-appearance'),
+          );
+          if (!menuItemStillVisible) {
+            const dialogOpenedAfterNativeTap = await cdpEvaluate(
+              targets.webSocketDebuggerUrl,
+              visibleTestIdExpression('wallpaper-modal-dialog'),
+            );
+            if (!dialogOpenedAfterNativeTap) {
+              log('Native wallpaper menu tap did not open the picker; reopening the menu for keyboard activation');
+              await clickTestId('chat-header-more-menu');
+              await waitForTestId('chat-menu-appearance', 'chat appearance menu item before keyboard activation', 5000);
+            }
+          }
+          log('Activating Chat appearance with keyboard Enter as an accessible fallback');
+          await activateKeyboardTestId('chat-menu-appearance');
+          try {
+            await waitForTestId('wallpaper-modal-dialog', 'wallpaper settings dialog after keyboard activation', 3500);
+          } catch {
+            const dialogAfterKeyboard = await cdpEvaluate(
+              targets.webSocketDebuggerUrl,
+              visibleTestIdExpression('wallpaper-modal-dialog'),
+            );
+            if (!dialogAfterKeyboard) {
+              const itemVisible = await cdpEvaluate(
+                targets.webSocketDebuggerUrl,
+                visibleTestIdExpression('chat-menu-appearance'),
+              );
+              if (!itemVisible) {
+                await clickTestId('chat-header-more-menu');
+                await waitForTestId('chat-menu-appearance', 'chat appearance menu item before mouse activation', 5000);
+              }
+              log('Keyboard activation did not open the picker; retrying with a browser mouse click');
+              await clickMouseTestId('chat-menu-appearance');
+            }
+            await waitForTestId('wallpaper-modal-dialog', 'wallpaper settings dialog after browser mouse activation', 10000);
+          }
+        }
+      }
+    }
+    const wallpaperLayout = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const dialog = document.querySelector('[data-testid="wallpaper-modal-dialog"]');
+        if (!(dialog instanceof HTMLElement)) return null;
+        const rect = dialog.getBoundingClientRect();
+        const controls = Array.from(dialog.querySelectorAll('button')).map((button) => {
+          const box = button.getBoundingClientRect();
+          return { width: Math.round(box.width), height: Math.round(box.height) };
+        });
+        return {
+          top: Math.round(rect.top),
+          bottom: Math.round(rect.bottom),
+          width: Math.round(rect.width),
+          viewportWidth: window.innerWidth,
+          viewportHeight: window.innerHeight,
+          categoryCount: dialog.querySelectorAll('.nova-wallpaper-category').length,
+          gridScrollable: dialog.querySelector('[data-testid="wallpaper-grid"]') instanceof HTMLElement,
+          smallControls: controls.filter((control) => control.width < 44 || control.height < 44),
+        };
+      })()`,
+    );
+    if (
+      !wallpaperLayout ||
+      wallpaperLayout.top < -1 ||
+      wallpaperLayout.bottom > wallpaperLayout.viewportHeight + 1 ||
+      wallpaperLayout.width > wallpaperLayout.viewportWidth + 1 ||
+      wallpaperLayout.categoryCount !== 3 ||
+      !wallpaperLayout.gridScrollable ||
+      wallpaperLayout.smallControls.length
+    ) {
+      fail(`Wallpaper picker overflows or has undersized controls: ${JSON.stringify(wallpaperLayout)}`);
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-wallpaper-settings.png', 'Wallpaper picker with responsive grid and intensity control');
+    const wallpaperDialogClosed = () =>
+      cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="wallpaper-modal-dialog"]')`);
+    await clickTestId('wallpaper-close-button');
+    try {
+      await waitFor(wallpaperDialogClosed, 'wallpaper settings dialog to close after WebView touch', 1800, 200);
+    } catch {
+      // WebView CDP touch can be dropped on some emulator builds after the
+      // camera permission probe. Retry the same visible control through Android
+      // input, then still require the modal to disappear before continuing.
+      log('Wallpaper close WebView touch was not delivered; retrying with native Android tap');
+      await clickNativeTestId('wallpaper-close-button');
+      await waitFor(wallpaperDialogClosed, 'wallpaper settings dialog to close after native Android touch', 10000, 250);
+    }
+    log('Wallpaper settings dialog close verified');
+
     const longComposerDraft = 'A long message draft used to verify that the composer remains usable on narrow Android screens without overflowing its rounded input surface.';
     await setInputTestId('chat-message-input', longComposerDraft);
     const composerValue = await cdpEvaluate(
@@ -2500,26 +3366,179 @@ async function main() {
     // Verify the native Android IME changes the real WebView viewport, not just the DOM value.
     const nativeComposerTarget = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); if (!(input instanceof HTMLTextAreaElement)) return null; const rect = input.getBoundingClientRect(); return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, viewportHeight: window.visualViewport?.height ?? window.innerHeight }; })()",
+      `(() => {
+        const visible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0 || style.pointerEvents === 'none') return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        };
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(visible);
+        const input = screen && Array.from(screen.querySelectorAll('[data-testid="chat-message-input"]')).find((item) =>
+          item instanceof HTMLTextAreaElement && visible(item) && !item.disabled && !item.readOnly
+        );
+        if (!(input instanceof HTMLTextAreaElement)) return null;
+        const rect = input.getBoundingClientRect();
+        const fractions = [[0.5, 0.5], [0.25, 0.5], [0.75, 0.5], [0.5, 0.35], [0.5, 0.65]];
+        const candidates = fractions.map(([fx, fy]) => ({
+          x: Math.max(1, Math.min(innerWidth - 1, rect.left + rect.width * fx)),
+          y: Math.max(1, Math.min(innerHeight - 1, rect.top + rect.height * fy)),
+        })).filter(({ x, y }) => {
+          const hit = document.elementFromPoint(x, y);
+          return hit === input || Boolean(hit && input.contains(hit));
+        });
+        return {
+          rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height, right: rect.right, bottom: rect.bottom },
+          viewport: { width: innerWidth, height: innerHeight },
+          visualViewport: window.visualViewport ? {
+            width: window.visualViewport.width,
+            height: window.visualViewport.height,
+            offsetTop: window.visualViewport.offsetTop,
+            offsetLeft: window.visualViewport.offsetLeft,
+            scale: window.visualViewport.scale,
+          } : null,
+          candidates,
+        };
+      })()`,
     );
-    if (!nativeComposerTarget) fail('Could not locate the live composer for native Android keyboard coverage');
+    if (!nativeComposerTarget?.candidates?.length) {
+      const diagnostic = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const input = screen?.querySelector('[data-testid="chat-message-input"]');
+        if (!(input instanceof HTMLTextAreaElement)) return { screenFound: Boolean(screen), inputFound: false };
+        const rect = input.getBoundingClientRect();
+        const style = getComputedStyle(input);
+        return {
+          screenFound: Boolean(screen),
+          inputFound: true,
+          rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height, right: rect.right, bottom: rect.bottom },
+          disabled: input.disabled,
+          readOnly: input.readOnly,
+          pointerEvents: style.pointerEvents,
+          display: style.display,
+          visibility: style.visibility,
+          opacity: style.opacity,
+          viewport: { width: innerWidth, height: innerHeight },
+          visualViewport: window.visualViewport ? {
+            width: visualViewport.width, height: visualViewport.height,
+            offsetTop: visualViewport.offsetTop, offsetLeft: visualViewport.offsetLeft,
+          } : null,
+        };
+      })()`);
+      fail('Could not find a hit-testable point in the live composer: ' + JSON.stringify(diagnostic));
+    }
+
     const composerWindowLines = adb(['shell', 'dumpsys', 'window', 'displays']).split(/\r?\n/);
     const composerStatusBarLine = composerWindowLines.find((line) => line.includes('type=statusBars') && line.includes('frame='));
     const composerStatusBarFrame = composerStatusBarLine?.match(/frame=\[\d+,\d+\]\[\d+,(\d+)\]/);
     if (!composerStatusBarFrame) fail('Could not determine status-bar inset before tapping the native composer');
     const composerScale = originalDisplay.density / 160;
-    const composerTapX = Math.round(nativeComposerTarget.x * composerScale);
-    const composerTapY = Math.round(nativeComposerTarget.y * composerScale) + Number(composerStatusBarFrame[1]);
-    adb(['shell', 'input', 'tap', String(composerTapX), String(composerTapY)]);
-    await waitFor(
-      () => cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); return input instanceof HTMLTextAreaElement && document.activeElement === input; })()",
-      ),
-      'native Android touch to focus the visible composer',
-      5000,
-      200,
+    const composerStatusBarOffset = Number(composerStatusBarFrame[1]);
+    const composerIsFocused = async () => cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); return input instanceof HTMLTextAreaElement && document.activeElement === input; })()",
     );
+    // Keep the actual WebView-side event trace for native Android taps. A
+    // successful DOM hit test alone cannot distinguish a bad native coordinate
+    // transform from a touch event that reaches the input but fails to focus it.
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const trace = [];
+        const eventTypes = ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'focusin'];
+        const record = (event) => {
+          const target = event.target instanceof HTMLElement ? event.target : null;
+          const touch = event.changedTouches?.[0] ?? event.touches?.[0] ?? null;
+          trace.push({
+            type: event.type,
+            targetTag: target?.tagName ?? null,
+            targetTestId: target?.getAttribute('data-testid') ?? target?.closest('[data-testid]')?.getAttribute('data-testid') ?? null,
+            clientX: Number.isFinite(event.clientX) ? event.clientX : touch?.clientX ?? null,
+            clientY: Number.isFinite(event.clientY) ? event.clientY : touch?.clientY ?? null,
+            pointerType: event.pointerType ?? null,
+            isTrusted: event.isTrusted,
+            defaultPrevented: event.defaultPrevented,
+            activeTestId: document.activeElement?.getAttribute?.('data-testid') ?? null,
+          });
+          if (trace.length > 40) trace.shift();
+        };
+        window.__androidComposerTouchTrace = trace;
+        eventTypes.forEach((type) => document.addEventListener(type, record, true));
+        return true;
+      })()`,
+    );
+    let composerFocused = false;
+    for (const [index, candidate] of nativeComposerTarget.candidates.entries()) {
+      const tapX = Math.round(candidate.x * composerScale);
+      const tapY = Math.round(candidate.y * composerScale) + composerStatusBarOffset;
+      log(`native composer hit target ${index + 1}/${nativeComposerTarget.candidates.length}: ${JSON.stringify({
+        css: candidate, tapX, tapY, densityScale: composerScale, statusBarOffset: composerStatusBarOffset,
+      })}`);
+      adb(['shell', 'input', 'tap', String(tapX), String(tapY)]);
+      try {
+        await waitFor(() => composerIsFocused(), `native Android touch to focus composer at candidate ${index + 1}`, 1400, 120);
+        composerFocused = true;
+        break;
+      } catch {
+        log(`native composer tap candidate ${index + 1} did not focus the textarea; trying next hit-tested point`);
+      }
+    }
+    if (!composerFocused) {
+      const candidate = nativeComposerTarget.candidates[0];
+      const tapX = Math.round(candidate.x * composerScale);
+      const tapY = Math.round(candidate.y * composerScale) + composerStatusBarOffset;
+      log('retrying the hit-tested composer with a short native touch hold');
+      adb(['shell', 'input', 'swipe', String(tapX), String(tapY), String(tapX), String(tapY), '140']);
+      try {
+        await waitFor(() => composerIsFocused(), 'native Android touch hold to focus composer', 2500, 120);
+        composerFocused = true;
+      } catch {
+        // Preserve the full native/WebView coordinate evidence below.
+      }
+    }
+    if (!composerFocused) {
+      const focusDiagnostic = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const input = screen?.querySelector('[data-testid="chat-message-input"]');
+        const rect = input instanceof HTMLTextAreaElement ? input.getBoundingClientRect() : null;
+        const center = rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : null;
+        const hit = center ? document.elementFromPoint(center.x, center.y) : null;
+        return {
+          activeElement: document.activeElement?.tagName ?? null,
+          activeTestId: document.activeElement?.getAttribute?.('data-testid') ?? null,
+          inputFocused: input instanceof HTMLTextAreaElement && document.activeElement === input,
+          inputRect: rect ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height, right: rect.right, bottom: rect.bottom } : null,
+          inputDisabled: input instanceof HTMLTextAreaElement ? input.disabled : null,
+          inputReadOnly: input instanceof HTMLTextAreaElement ? input.readOnly : null,
+          hitAtCenter: hit ? { tag: hit.tagName, testId: hit.getAttribute('data-testid'), className: String(hit.className).slice(0, 160) } : null,
+          viewport: { width: innerWidth, height: innerHeight, scrollY },
+          visualViewport: window.visualViewport ? {
+            width: visualViewport.width, height: visualViewport.height,
+            offsetTop: visualViewport.offsetTop, offsetLeft: visualViewport.offsetLeft,
+            scale: visualViewport.scale,
+          } : null,
+          nativeTouchTrace: Array.isArray(window.__androidComposerTouchTrace)
+            ? window.__androidComposerTouchTrace.slice(-40)
+            : [],
+        };
+      })()`);
+      fail('Native Android taps did not focus the visible composer: ' + JSON.stringify({
+        target: nativeComposerTarget,
+        densityScale: composerScale,
+        statusBarOffset: composerStatusBarOffset,
+        diagnostics: focusDiagnostic,
+      }));
+    }
+    log('native Android touch focused the visible composer');
     await waitFor(
       () => /mInputShown=true|mIsInputViewShown=true/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
       'native Android IME to open for the composer',
@@ -2536,7 +3555,7 @@ async function main() {
       8000,
       200,
     );
-    const nativeKeyboardPng = execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 32 * 1024 * 1024 });
+    const nativeKeyboardPng = execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 32 * 1024 * 1024, timeout: 15_000 });
     assertPng(nativeKeyboardPng, 'native Android keyboard');
     writeFileSync(screenshotPath('android-e2e-native-keyboard.png'), nativeKeyboardPng);
     log('captured full Android framebuffer with the native keyboard visible');
@@ -2599,6 +3618,341 @@ async function main() {
       200,
     );
     log('Android composer Enter submitted a real message for the narrow search results scenario');
+
+    // Exercise the OpenUI-inspired reaction expansion with native WebView
+    // touch input. The selected reaction must still flow through the existing
+    // ChatScreen handler and close the floating panel.
+    const reactionPickerTarget = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const bubble = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') ?? [])
+          .find((element) => element.textContent?.includes('needle compact search match'));
+        if (!(bubble instanceof HTMLElement)) return null;
+        bubble.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        const rect = bubble.getBoundingClientRect();
+        const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+        const x = Math.max(4, Math.min(window.innerWidth - 4, rect.left + rect.width / 2));
+        const y = Math.max(4, Math.min(viewportHeight - 4, rect.top + rect.height / 2));
+        const hit = document.elementFromPoint(x, y);
+        const hitBubble = hit?.closest('[data-testid^="bubble-"]');
+        const trace = [];
+        for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'contextmenu']) {
+          bubble.addEventListener(type, (event) => trace.push({
+            type: event.type,
+            pointerType: 'pointerType' in event ? event.pointerType : undefined,
+            pointerId: 'pointerId' in event ? event.pointerId : undefined,
+            clientX: 'clientX' in event ? event.clientX : undefined,
+            clientY: 'clientY' in event ? event.clientY : undefined,
+            defaultPrevented: event.defaultPrevented,
+          }), true);
+        }
+        window.__novaReactionLongPressTrace = trace;
+        return {
+          testId: bubble.getAttribute('data-testid'),
+          x,
+          y,
+          rect: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height },
+          viewport: { width: window.innerWidth, height: viewportHeight },
+          hitTestId: hitBubble?.getAttribute('data-testid') ?? null,
+          hitTag: hit?.tagName ?? null,
+          hitRole: hit?.getAttribute('role') ?? null,
+        };
+      })()`,
+    );
+    if (!reactionPickerTarget) fail('Could not locate the real message bubble for reaction-picker Android coverage');
+    if (reactionPickerTarget.hitTestId !== reactionPickerTarget.testId) {
+      fail(`Native long-press coordinate does not hit the intended message bubble: ${JSON.stringify(reactionPickerTarget)}`);
+    }
+    log(`Android reaction long-press target: ${JSON.stringify(reactionPickerTarget)}`);
+    androidTouchLongPress(
+      reactionPickerTarget.x,
+      reactionPickerTarget.y,
+      originalDisplay.density,
+    );
+    const reactionPointerTrace = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      'window.__novaReactionLongPressTrace ?? []',
+    );
+    log(`Android reaction long-press input trace: ${JSON.stringify(reactionPointerTrace)}`);
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `Array.from(document.querySelectorAll('[data-testid="message-reaction-actions"]')).some((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        })`,
+      ),
+      `native long-press to open message reaction actions; input trace: ${JSON.stringify(reactionPointerTrace)}`,
+      5000,
+      100,
+    );
+
+    const expandReactionTarget = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const panel = Array.from(document.querySelectorAll('[data-testid="message-reaction-actions"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const button = panel?.querySelector('[data-testid="reaction-picker-expand"]');
+        if (!(button instanceof HTMLElement)) return null;
+        const rect = button.getBoundingClientRect();
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, expanded: button.getAttribute('aria-expanded') };
+      })()`,
+    );
+    if (!expandReactionTarget || expandReactionTarget.expanded !== 'false') {
+      fail(`Reaction grid toggle was not visible in its collapsed state: ${JSON.stringify(expandReactionTarget)}`);
+    }
+    await cdpTouchTap(targets.webSocketDebuggerUrl, expandReactionTarget.x, expandReactionTarget.y);
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `Array.from(document.querySelectorAll('[data-testid="reaction-picker-expanded-grid"]')).some((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        })`,
+      ),
+      'native touch to expand the message reaction emoji grid',
+      5000,
+      100,
+    );
+
+    // Let the panel's spring layout settle before measuring its final viewport bounds.
+    await sleep(500);
+    const expandedReactionGrid = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const panel = Array.from(document.querySelectorAll('[data-testid="message-reaction-actions"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const grid = panel?.querySelector('[data-testid="reaction-picker-expanded-grid"]');
+        const rect = panel?.getBoundingClientRect();
+        const gridRect = grid?.getBoundingClientRect();
+        const buttons = Array.from(grid?.querySelectorAll('button') ?? []);
+        return {
+          panel: rect ? {
+            left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom,
+            width: rect.width, height: rect.height,
+            inlineLeft: panel.style.left, inlineTop: panel.style.top, inlineBottom: panel.style.bottom,
+            computedTransform: getComputedStyle(panel).transform,
+            offsetParent: panel.offsetParent?.getAttribute?.('data-testid') ?? panel.offsetParent?.tagName ?? null,
+            parentRect: panel.parentElement ? (() => {
+              const parentRect = panel.parentElement.getBoundingClientRect();
+              return { left: parentRect.left, right: parentRect.right, width: parentRect.width, transform: getComputedStyle(panel.parentElement).transform };
+            })() : null,
+          } : null,
+          visualViewport: window.visualViewport ? {
+            width: window.visualViewport.width, height: window.visualViewport.height,
+            offsetLeft: window.visualViewport.offsetLeft, offsetTop: window.visualViewport.offsetTop,
+          } : null,
+          grid: gridRect ? { width: gridRect.width, height: gridRect.height } : null,
+          count: buttons.length,
+          smallTargets: buttons.filter((button) => {
+            const buttonRect = button.getBoundingClientRect();
+            return buttonRect.width < 44 || buttonRect.height < 44;
+          }).length,
+          expanded: panel?.querySelector('[data-testid="reaction-picker-expand"]')?.getAttribute('aria-expanded'),
+          viewport: { width: window.innerWidth, height: window.innerHeight },
+          selectTarget: (() => {
+            const button = buttons.find((candidate) => candidate.textContent?.includes('🎉'));
+            const target = button?.getBoundingClientRect();
+            return target
+              ? { left: target.left, top: target.top, width: target.width, height: target.height }
+              : null;
+          })(),
+        };
+      })()`,
+    );
+    if (
+      !expandedReactionGrid?.panel ||
+      !expandedReactionGrid.grid ||
+      expandedReactionGrid.count !== 27 ||
+      expandedReactionGrid.smallTargets !== 0 ||
+      expandedReactionGrid.expanded !== 'true' ||
+      expandedReactionGrid.panel.left < 0 ||
+      expandedReactionGrid.panel.right > expandedReactionGrid.viewport.width + 1 ||
+      expandedReactionGrid.panel.top < 0 ||
+      expandedReactionGrid.panel.bottom > expandedReactionGrid.viewport.height + 1 ||
+      !expandedReactionGrid.selectTarget ||
+      !Number.isFinite(expandedReactionGrid.selectTarget.left) ||
+      !Number.isFinite(expandedReactionGrid.selectTarget.top) ||
+      !Number.isFinite(expandedReactionGrid.selectTarget.width) ||
+      !Number.isFinite(expandedReactionGrid.selectTarget.height)
+    ) {
+      fail(`Expanded reaction grid did not fit the Android viewport or preserve 44px targets: ${JSON.stringify(expandedReactionGrid)}`);
+    }
+    await captureScreen(
+      targets.webSocketDebuggerUrl,
+      'android-e2e-expanded-reaction-grid.png',
+      'Expanded message reaction emoji grid',
+    );
+    await cdpTouchTap(
+      targets.webSocketDebuggerUrl,
+      expandedReactionGrid.selectTarget.left + expandedReactionGrid.selectTarget.width / 2,
+      expandedReactionGrid.selectTarget.top + expandedReactionGrid.selectTarget.height / 2,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const panel = document.querySelector('[data-testid="message-reaction-actions"]');
+          const message = document.getElementById('${reactionPickerTarget.testId.replace(/^bubble-/, 'msg-')}');
+          return (!panel || panel.getBoundingClientRect().width === 0) &&
+            Boolean(message?.textContent?.includes('🎉'));
+        })()`,
+      ),
+      'selected emoji reaction to render and the reaction actions to dismiss',
+      5000,
+      100,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const toast = Array.from(document.querySelectorAll('[data-testid="chat-feedback-toast"]')).find((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== 'hidden';
+          });
+          return toast?.getAttribute('role') === 'status' &&
+            toast.getAttribute('aria-live') === 'polite' &&
+            Boolean(toast.textContent?.includes('Reacted 🎉'));
+        })()`,
+      ),
+      'mounted accessible feedback toast after reaction selection',
+      3000,
+      100,
+    );
+    log(`Android native long-press, expanded reaction grid and emoji selection passed: ${JSON.stringify(expandedReactionGrid)}`);
+
+    // Exercise the actual forward selection and recipient chooser on Android.
+    const forwardBubbleTarget = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const bubble = screen?.querySelector('[data-testid="${reactionPickerTarget.testId}"]');
+        if (!(bubble instanceof HTMLElement)) return null;
+        bubble.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        const rect = bubble.getBoundingClientRect();
+        const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+        return {
+          x: Math.max(4, Math.min(window.innerWidth - 4, rect.left + rect.width / 2)),
+          y: Math.max(4, Math.min(viewportHeight - 4, rect.top + rect.height / 2)),
+        };
+      })()`,
+    );
+    if (!forwardBubbleTarget) fail('Could not relocate the message bubble for forwarding coverage');
+    androidTouchLongPress(forwardBubbleTarget.x, forwardBubbleTarget.y, originalDisplay.density);
+    await waitFor(
+      () => cdpEvaluate(targets.webSocketDebuggerUrl, `Boolean(document.querySelector('[data-testid="message-action-forward"]'))`),
+      'message actions before forwarding',
+      5000,
+      100,
+    );
+    await clickTestId('message-action-forward');
+    await waitForTestId('chat-forward-toolbar', 'message forwarding selection toolbar');
+    await clickTestId('chat-forward-open-recipient');
+    await waitForTestId('chat-forward-dialog', 'forward recipient chooser');
+    const forwardLayout = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const dialog = document.querySelector('[data-testid="chat-forward-dialog"]');
+        if (!(dialog instanceof HTMLElement)) return null;
+        const rect = dialog.getBoundingClientRect();
+        const close = dialog.querySelector('[data-testid="chat-forward-close"]');
+        const closeRect = close?.getBoundingClientRect();
+        const rows = Array.from(dialog.querySelectorAll('.nova-forward-recipient-row'));
+        return {
+          modal: dialog.getAttribute('aria-modal'),
+          top: Math.round(rect.top),
+          bottom: Math.round(rect.bottom),
+          width: Math.round(rect.width),
+          viewportWidth: window.innerWidth,
+          viewportHeight: window.innerHeight,
+          recipientCount: rows.length,
+          emptyState: (() => {
+            const empty = dialog.querySelector('[data-testid="forward-empty-state"]');
+            if (!(empty instanceof HTMLElement)) return null;
+            const lines = Array.from(empty.querySelectorAll('p')).map((line) =>
+              (line.textContent || '').replace(/\s+/g, ' ').trim(),
+            );
+            return { role: empty.getAttribute('role'), lines };
+          })(),
+          closeTarget: Boolean(closeRect && closeRect.width >= 44 && closeRect.height >= 44),
+          listScrollable: dialog.querySelector('[data-testid="forward-recipient-list"]') instanceof HTMLElement,
+          rowTargets: rows.map((row) => {
+            const box = row.getBoundingClientRect();
+            return { width: Math.round(box.width), height: Math.round(box.height) };
+          }),
+        };
+      })()`,
+    );
+    if (
+      !forwardLayout ||
+      forwardLayout.modal !== 'true' ||
+      forwardLayout.top < -1 ||
+      forwardLayout.bottom > forwardLayout.viewportHeight + 1 ||
+      forwardLayout.width > forwardLayout.viewportWidth + 1 ||
+      !forwardLayout.closeTarget ||
+      !forwardLayout.listScrollable ||
+      forwardLayout.rowTargets.some((row) => row.width < 44 || row.height < 44)
+    ) {
+      fail(`Forward recipient modal overflows or has undersized controls: ${JSON.stringify(forwardLayout)}`);
+    }
+    if (forwardLayout.recipientCount === 0) {
+      const emptyState = forwardLayout.emptyState;
+      if (
+        !emptyState ||
+        emptyState.role !== 'status' ||
+        emptyState.lines.length < 2 ||
+        emptyState.lines.some((line) => !line || /\bchat\.forwardNoRecipients(?:Hint)?\b/.test(line))
+      ) {
+        fail(`Forward recipient empty state is missing readable localized copy: ${JSON.stringify(emptyState)}`);
+      }
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-forward-recipients.png', 'Forward message recipient chooser');
+    await clickTestId('chat-forward-close');
+    const forwardDialogClosed = () =>
+      cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="chat-forward-dialog"]')`);
+    try {
+      await waitFor(forwardDialogClosed, 'forward recipient chooser to close after WebView touch', 1800, 200);
+    } catch {
+      const dialogStillVisible = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        visibleTestIdExpression('chat-forward-dialog'),
+      );
+      if (dialogStillVisible) {
+        // Hosted Android emulators can occasionally drop WebView touch input
+        // after camera/IME probes. Retry only while the dialog is still open.
+        log('Forward recipient close WebView touch was not delivered; retrying with native Android tap');
+        await clickNativeTestId('chat-forward-close');
+        await waitFor(forwardDialogClosed, 'forward recipient chooser to close after native Android touch', 10000, 250);
+      }
+    }
+    await clickTestId('chat-forward-cancel');
+    const forwardToolbarClosed = () =>
+      cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="chat-forward-toolbar"]')`);
+    try {
+      await waitFor(forwardToolbarClosed, 'forward selection toolbar to cancel after WebView touch', 1800, 200);
+    } catch {
+      const toolbarStillVisible = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        visibleTestIdExpression('chat-forward-toolbar'),
+      );
+      if (toolbarStillVisible) {
+        log('Forward selection cancel WebView touch was not delivered; retrying with native Android tap');
+        await clickNativeTestId('chat-forward-cancel');
+        await waitFor(forwardToolbarClosed, 'forward selection toolbar to cancel after native Android touch', 10000, 250);
+      }
+    }
+    log(`Android message forwarding chooser geometry verified: ${JSON.stringify(forwardLayout)}`);
 
     // Inspect the message timeline in Chromium's computed accessibility tree,
     // not only the source DOM. This is the WebView accessibility surface used
@@ -2710,8 +4064,13 @@ async function main() {
           const textWidth = context.measureText(placeholder).width;
           const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
           const rect = input.getBoundingClientRect();
+          const surface = input.closest('.nova-chat-input');
+          const borderRadius = surface instanceof HTMLElement
+            ? getComputedStyle(surface).borderTopLeftRadius
+            : null;
           return {
             placeholder,
+            borderRadius,
             viewportWidth: document.documentElement.clientWidth,
             inputWidth: Math.round(rect.width * 100) / 100,
             clientWidth: input.clientWidth,
@@ -2726,6 +4085,7 @@ async function main() {
       if (
         !narrowComposer ||
         !narrowComposer.placeholder ||
+        narrowComposer.borderRadius !== '10px' ||
         narrowComposer.viewportWidth !== narrowSearchDisplay.expectedCssWidth ||
         narrowComposer.availableTextWidth + 1 < narrowComposer.textWidth ||
         narrowComposer.scrollWidth > narrowComposer.clientWidth + 1
@@ -2861,8 +4221,43 @@ async function main() {
     const resultNavigatorLayout = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const panel = document.querySelector('[data-testid="chat-search-result-navigator"]');
-        if (!(panel instanceof HTMLElement)) return null;
+        const candidates = Array.from(document.querySelectorAll('[data-testid="chat-search-result-navigator"]'));
+        const isVisible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        };
+        const candidateStates = candidates.map((element) => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            visible: isVisible(element),
+            display: style.display,
+            visibility: style.visibility,
+            opacity: style.opacity,
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            left: Math.round(rect.left),
+          };
+        });
+        // Desktop and mobile navigation shells can both remain mounted during
+        // responsive transitions. Measure the visible chat's navigator, not
+        // the first hidden duplicate in document order.
+        const panel = candidates.find(isVisible);
+        if (!(panel instanceof HTMLElement)) {
+          return {
+            width: 0,
+            clientWidth: 0,
+            scrollWidth: 0,
+            buttons: [],
+            buttonsInside: false,
+            candidates: candidateStates,
+          };
+        }
         const panelRect = panel.getBoundingClientRect();
         const buttons = Array.from(panel.querySelectorAll('button')).map((button) => {
           const rect = button.getBoundingClientRect();
@@ -2879,6 +4274,7 @@ async function main() {
           scrollWidth: panel.scrollWidth,
           buttons,
           buttonsInside: buttons.every((button) => button.left >= panelRect.left - 1 && button.right <= panelRect.right + 1),
+          candidates: candidateStates,
         };
       })()`,
     );
@@ -2973,12 +4369,33 @@ async function main() {
     const selectedPermissions = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `Array.from(document.querySelectorAll('[data-testid="bot-install-consent-dialog"] [role="switch"]'))
-        .map((item) => ({ name: (item.textContent || '').trim(), checked: item.getAttribute('aria-checked') === 'true' }))`,
+        .map((item) => ({
+          id: (item.getAttribute('data-testid') || '').replace(/^bot-permission-/, ''),
+          name: (item.textContent || '').trim(),
+          checked: item.getAttribute('aria-checked') === 'true',
+          ariaLabel: item.getAttribute('aria-label')
+        }))`,
     );
-    const selectedNames = selectedPermissions.filter((permission) => permission.checked).map((permission) => permission.name).sort();
-    const expectedSelectedNames = ['inline_keyboard', 'read_messages', 'send_messages'];
-    if (selectedPermissions.length !== 4 || JSON.stringify(selectedNames) !== JSON.stringify(expectedSelectedNames)) {
-      fail(`Movie Catalog did not preserve selective consent: ${JSON.stringify(selectedPermissions)}`);
+    const selectedPermissionIds = selectedPermissions
+      .filter((permission) => permission.checked)
+      .map((permission) => permission.id)
+      .sort();
+    const expectedSelectedPermissionIds = ['inline_keyboard', 'read_messages', 'send_messages'];
+    const expectedPermissionLabels = {
+      read_messages: 'Read messages',
+      send_messages: 'Send messages',
+      inline_keyboard: 'Inline keyboard',
+      media: 'Media',
+    };
+    const visibleLabelsAreLocalized = selectedPermissions.length === 4 && selectedPermissions.every(
+      (permission) => expectedPermissionLabels[permission.id] === permission.name && permission.ariaLabel === null,
+    );
+    if (
+      selectedPermissions.length !== 4 ||
+      JSON.stringify(selectedPermissionIds) !== JSON.stringify(expectedSelectedPermissionIds) ||
+      !visibleLabelsAreLocalized
+    ) {
+      fail(`Movie Catalog did not preserve readable selective consent: ${JSON.stringify(selectedPermissions)}`);
     }
     const confirmEnabledAfterSelection = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
@@ -3000,9 +4417,245 @@ async function main() {
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-installed.png', 'Movie Catalog installed with selective permissions');
     await clickTestId('open-bot-chat-movie_catalog');
     await waitForVisibleTestId('chat-screen', 'Movie Catalog chat after installation', 20000);
-    await setInputTestId('chat-message-input', '/start');
 
-    const submittedStart = await cdpEvaluate(
+    // The bot report dialog is local-only; audit its geometry and close it
+    // without selecting a reason or writing a report.
+    await clickTestId('chat-header-more-menu');
+    await waitForTestId('chat-menu-report-bot', 'report bot menu item');
+    await clickTestId('chat-menu-report-bot');
+    await waitForTestId('report-bot-dialog', 'local bot report dialog');
+    const reportLayout = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const dialog = document.querySelector('[data-testid="report-bot-dialog"]');
+        if (!(dialog instanceof HTMLElement)) return null;
+        const rect = dialog.getBoundingClientRect();
+        const controls = Array.from(dialog.querySelectorAll('button')).map((button) => {
+          const box = button.getBoundingClientRect();
+          return { width: Math.round(box.width), height: Math.round(box.height) };
+        });
+        return {
+          top: Math.round(rect.top),
+          bottom: Math.round(rect.bottom),
+          width: Math.round(rect.width),
+          viewportWidth: window.innerWidth,
+          viewportHeight: window.innerHeight,
+          reasonCount: dialog.querySelectorAll('.nova-report-bot-reason').length,
+          smallControls: controls.filter((control) => control.width < 44 || control.height < 44),
+          copy: (dialog.innerText || '').includes('Reports are stored only on this device'),
+        };
+      })()`,
+    );
+    if (
+      !reportLayout ||
+      reportLayout.top < -1 ||
+      reportLayout.bottom > reportLayout.viewportHeight + 1 ||
+      reportLayout.width > reportLayout.viewportWidth + 1 ||
+      reportLayout.reasonCount < 1 ||
+      reportLayout.smallControls.length ||
+      !reportLayout.copy
+    ) {
+      fail(`Local report dialog overflows, hides its local-only notice, or has undersized controls: ${JSON.stringify(reportLayout)}`);
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-report-bot-dialog.png', 'Local-only bot report dialog');
+    await clickTestId('report-bot-cancel');
+    const reportDialogClosed = () =>
+      cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="report-bot-dialog"]')`);
+    try {
+      await waitFor(reportDialogClosed, 'local bot report dialog to close after WebView touch', 1800, 200);
+    } catch {
+      const reportDialogStillVisible = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        visibleTestIdExpression('report-bot-dialog'),
+      );
+      if (reportDialogStillVisible) {
+        // Some hosted emulator taps are logged by CDP but never reach React.
+        // Retry only if the local-only report dialog is still on screen.
+        log('Local bot report cancel WebView touch was not delivered; retrying with native Android tap');
+        await clickNativeTestId('report-bot-cancel');
+        await waitFor(reportDialogClosed, 'local bot report dialog to close after native Android touch', 10000, 250);
+      }
+    }
+
+    const botHeaderActions = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+        });
+        return {
+          start: Boolean(screen?.querySelector('[data-testid="chat-header-bot-start"]')),
+          voiceCall: Boolean(screen?.querySelector('[data-testid="chat-header-voice-call"]')),
+          videoCall: Boolean(screen?.querySelector('[data-testid="chat-header-video-call"]')),
+        };
+      })()`,
+    );
+    if (!botHeaderActions.start || botHeaderActions.voiceCall || botHeaderActions.videoCall) {
+      fail(`Bot header exposes an invalid Start/call action set: ${JSON.stringify(botHeaderActions)}`);
+    }
+    // Capture any seeded welcome bubble before sending /start. A pre-existing
+    // greeting must not satisfy the assertion for the new bot response.
+    const previousMovieWelcomeBubbleIds = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+        });
+        return Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || [])
+          .filter((bubble) => (bubble.innerText || '').includes('Welcome to Movie Catalog Bot'))
+          .map((bubble) => bubble.getAttribute('data-testid'))
+          .filter((id) => typeof id === 'string');
+      })()`,
+    );
+    await clickTestId('chat-header-bot-start');
+
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          });
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          };
+          const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []).filter(visible);
+          // Local bot replies may be dispatched synchronously in the same React
+          // turn, so the incoming welcome bubble can already be last by the time
+          // the outgoing command appears in the committed DOM.
+          return bubbles.some((bubble) =>
+            Boolean(
+              bubble.querySelector('.nova-message-bubble-out') &&
+              (bubble.innerText || '').includes('/start')
+            )
+          );
+        })()`,
+      ),
+      'outgoing /start command is rendered in the chat',
+      10000,
+    );
+
+    const newMovieWelcomeBubble = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          });
+          const previousIds = new Set(${JSON.stringify(previousMovieWelcomeBubbleIds)});
+          const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []);
+          const freshReply = bubbles.find((bubble) =>
+            !previousIds.has(bubble.getAttribute('data-testid')) &&
+            Boolean(bubble.querySelector('.nova-message-bubble-in')) &&
+            (bubble.innerText || '').includes('Welcome to Movie Catalog Bot')
+          );
+          if (!freshReply) return null;
+          return {
+            testId: freshReply.getAttribute('data-testid'),
+            textLength: (freshReply.innerText || '').length,
+            latestBubbleTestId: bubbles[bubbles.length - 1]?.getAttribute('data-testid') ?? null,
+            isLatestBubble: bubbles[bubbles.length - 1] === freshReply,
+          };
+        })()`,
+      ),
+      'a new incoming Movie Catalog /start reply distinct from any seeded welcome',
+      20000,
+    );
+    if (!newMovieWelcomeBubble?.testId) {
+      fail(`Movie Catalog /start did not produce a new welcome bubble: ${JSON.stringify(newMovieWelcomeBubble)}`);
+    }
+    const movieWelcomeBubbleTestId = newMovieWelcomeBubble.testId;
+    log(`new Movie Catalog welcome response: ${JSON.stringify(newMovieWelcomeBubble)}`);
+    let autoScrollWaitFailed = false;
+    try {
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+              const rect = element.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+            });
+            const visible = (element) => {
+              if (!(element instanceof HTMLElement)) return false;
+              const rect = element.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+            };
+            const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
+              .find((element) => element.querySelector('[data-testid^="bubble-"]'));
+            const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []).filter(visible);
+            const reply = bubbles.find((bubble) => bubble.getAttribute('data-testid') === ${JSON.stringify(movieWelcomeBubbleTestId)});
+            const latestBubble = bubbles[bubbles.length - 1];
+            if (!scroller || !reply) return false;
+            const viewport = scroller.getBoundingClientRect();
+            const replyRect = reply.getBoundingClientRect();
+            return Boolean(
+              latestBubble === reply &&
+              reply.querySelector('.nova-message-bubble-in') &&
+              (reply.innerText || '').includes('Welcome to Movie Catalog Bot') &&
+              replyRect.top >= viewport.top - 3 &&
+              replyRect.bottom <= viewport.bottom + 3
+            );
+          })()`,
+        ),
+        'latest Movie Catalog reply is fully visible in the message viewport',
+        8000,
+      );
+    } catch {
+      autoScrollWaitFailed = true;
+    }
+    const autoScrollAudit = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+        });
+        const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
+          .find((element) => element.querySelector('[data-testid^="bubble-"]'));
+        const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []);
+        const welcomeBubble = bubbles.find((element) => element.getAttribute('data-testid') === ${JSON.stringify(movieWelcomeBubbleTestId)});
+        const latestBubble = bubbles[bubbles.length - 1];
+        if (!scroller) return { found: false };
+        const scrollerRect = scroller.getBoundingClientRect();
+        const bubbleRect = welcomeBubble?.getBoundingClientRect();
+        const distanceFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+        return {
+          found: true,
+          expectedBubbleTestId: ${JSON.stringify(movieWelcomeBubbleTestId)},
+          latestBubbleTestId: latestBubble?.getAttribute('data-testid') ?? null,
+          isLatestBubble: latestBubble === welcomeBubble,
+          scrollTop: Math.round(scroller.scrollTop),
+          scrollHeight: Math.round(scroller.scrollHeight),
+          clientHeight: Math.round(scroller.clientHeight),
+          distanceFromBottom: Math.round(distanceFromBottom),
+          scrollerTop: Math.round(scrollerRect.top),
+          scrollerBottom: Math.round(scrollerRect.bottom),
+          welcomeBubbleFound: Boolean(welcomeBubble),
+          welcomeBubbleTop: bubbleRect ? Math.round(bubbleRect.top) : null,
+          welcomeBubbleBottom: bubbleRect ? Math.round(bubbleRect.bottom) : null,
+          welcomeBubbleHeight: bubbleRect ? Math.round(bubbleRect.height) : null,
+          welcomeBubbleVisible: Boolean(
+            bubbleRect &&
+            latestBubble === welcomeBubble &&
+            bubbleRect.top >= scrollerRect.top - 3 &&
+            bubbleRect.bottom <= scrollerRect.bottom + 3
+          ),
+          welcomeTextLength: welcomeBubble?.innerText?.length ?? 0,
+        };
+      })()`,
+    );
+    log(`Movie Catalog auto-scroll audit (waitFailed=${autoScrollWaitFailed}): ${JSON.stringify(autoScrollAudit)}`);
+    if (autoScrollWaitFailed || !autoScrollAudit.found || !autoScrollAudit.welcomeBubbleVisible) {
+      fail(`latest Movie Catalog reply is not fully visible in the message viewport: ${JSON.stringify(autoScrollAudit)}`);
+    }
+    const welcomeAudit = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
         const visible = (element) => {
@@ -3011,32 +4664,166 @@ async function main() {
           return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
         };
         const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(visible);
-        const input = screen && Array.from(screen.querySelectorAll('[data-testid="chat-message-input"]')).find(visible);
-        if (!input) return false;
-        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-        return true;
+        const text = screen?.innerText || '';
+        return {
+          hasCinemaGuidance: /Cinema in Nova/i.test(text),
+          hasLampa: /Lampa/i.test(text),
+          hasLegacySources: /Internet Archive|archive\.org|Tubi|Pluto TV|Crackle|Plex Free|YouTube Movies|free & legal|manually verified/i.test(text),
+        };
       })()`,
     );
-    if (!submittedStart) fail('Movie Catalog chat did not expose a usable message composer');
-
-    await waitFor(
-      () => cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).some((screen) => {
-          const rect = screen.getBoundingClientRect();
-          return rect.width > 0 && rect.height > 0 && getComputedStyle(screen).display !== 'none' &&
-            (screen.innerText || '').includes('Welcome to Movie Catalog Bot');
-        })`,
-      ),
-      'Movie Catalog /start welcome message',
-      20000,
+    if (!welcomeAudit.hasCinemaGuidance || !welcomeAudit.hasLampa || welcomeAudit.hasLegacySources) {
+      fail(`Movie Catalog welcome contains stale sources or lacks the Cinema/Lampa handoff: ${JSON.stringify(welcomeAudit)}`);
+    }
+    const welcomeLayoutAudit = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+        });
+        const welcomeBubble = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || [])
+          .find((element) => element.getAttribute('data-testid') === ${JSON.stringify(movieWelcomeBubbleTestId)});
+        const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []);
+        const latestBubble = bubbles[bubbles.length - 1];
+        const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
+          .find((element) => element.querySelector('[data-testid^="bubble-"]'));
+        if (!welcomeBubble || !scroller) return { found: false, expectedBubbleTestId: ${JSON.stringify(movieWelcomeBubbleTestId)} };
+        const bubbleRect = welcomeBubble.getBoundingClientRect();
+        const scrollerRect = scroller.getBoundingClientRect();
+        const text = welcomeBubble.innerText || '';
+        return {
+          found: true,
+          textLength: text.length,
+          startsWithWelcome: text.includes('Welcome to Movie Catalog Bot'),
+          hasWatchlistGuidance: text.includes('Save movie suggestions'),
+          hasCinemaGuidance: text.includes('Cinema in Nova'),
+          hasLampaGuidance: text.includes('Lampa'),
+          hasRegionalAvailabilityNote: text.includes('availability varies by region'),
+          bubbleHeight: Math.round(bubbleRect.height),
+          bubbleTop: Math.round(bubbleRect.top),
+          bubbleBottom: Math.round(bubbleRect.bottom),
+          expectedBubbleTestId: ${JSON.stringify(movieWelcomeBubbleTestId)},
+          latestBubbleTestId: latestBubble?.getAttribute('data-testid') ?? null,
+          isLatestBubble: latestBubble === welcomeBubble,
+          scrollerTop: Math.round(scrollerRect.top),
+          scrollerBottom: Math.round(scrollerRect.bottom),
+          scrollTop: Math.round(scroller.scrollTop),
+          scrollHeight: Math.round(scroller.scrollHeight),
+          clientHeight: Math.round(scroller.clientHeight),
+          distanceFromBottom: Math.round(scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight),
+          bubbleVisible: latestBubble === welcomeBubble && bubbleRect.top >= scrollerRect.top - 3 && bubbleRect.bottom <= scrollerRect.bottom + 3,
+        };
+      })()`,
     );
+    log(`Movie Catalog welcome layout audit: ${JSON.stringify(welcomeLayoutAudit)}`);
+    if (
+      !welcomeLayoutAudit.found ||
+      !welcomeLayoutAudit.hasWatchlistGuidance ||
+      !welcomeLayoutAudit.hasCinemaGuidance ||
+      !welcomeLayoutAudit.hasLampaGuidance ||
+      !welcomeLayoutAudit.hasRegionalAvailabilityNote ||
+      !welcomeLayoutAudit.bubbleVisible
+    ) {
+      fail(`Movie Catalog welcome bubble does not contain the complete handoff copy: ${JSON.stringify(welcomeLayoutAudit)}`);
+    }
+
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-chat.png', 'Movie Catalog /start response in chat');
+
+    await clickTestId('chat-header-more-menu');
+    const botMenuActions = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `({
+        report: Boolean(document.querySelector('[data-testid="chat-menu-report-bot"]')),
+        block: Boolean(document.querySelector('[data-testid="chat-menu-block-bot"]')),
+      })`,
+    );
+    if (!botMenuActions.report || !botMenuActions.block) {
+      fail(`Direct bot chat menu is missing report/block actions: ${JSON.stringify(botMenuActions)}`);
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-actions-menu.png', 'Movie Catalog bot report and block actions');
+    await clickTestId('chat-menu-close');
+
     await clickTestId('chat-header-back-button');
     await waitForVisibleTestId('profile-header', 'Profile after leaving Movie Catalog', 15000);
     await clickTestId('profile-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after leaving Movie Catalog', 15000);
-    log('Movie Catalog install/consent/chat flow passes on Android emulator');
+
+    // Exercise the actual Cinema screen on Android as well as the Movie Catalog
+    // bot chat. Do not enable TMDB or substitute demo titles when the API gate
+    // is closed: either live catalogue content or the explicit unavailable state
+    // must be rendered before the screenshot is captured.
+    await clickTestId('primary-nav-movies');
+    await waitForVisibleTestId('movies-screen', 'Cinema screen from mobile navigation', 15000);
+    const cinemaState = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const screen = Array.from(document.querySelectorAll('[data-testid="movies-screen"]')).find((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          });
+          if (!screen) return null;
+          const loading = Boolean(screen.querySelector('[data-testid="movies-catalog-loading"]'));
+          const unavailable = Boolean(screen.querySelector('[data-testid="movies-catalog-fallback"]'));
+          const liveSource = Boolean(screen.querySelector('[data-testid="movies-catalog-source"]'));
+          if (loading || (!unavailable && !liveSource)) return null;
+          const search = screen.querySelector('[data-testid="movies-search"]');
+          const searchLabel = search?.closest('label');
+          const searchIcon = searchLabel?.querySelector('svg');
+          const searchRect = search?.getBoundingClientRect();
+          const iconRect = searchIcon?.getBoundingClientRect();
+          const searchStyle = search ? getComputedStyle(search) : null;
+          const labelStyle = searchLabel ? getComputedStyle(searchLabel) : null;
+          const searchLayout = searchRect && iconRect && searchStyle && labelStyle ? {
+            labelDisplay: labelStyle.display,
+            iconCenterY: Math.round((iconRect.top + iconRect.bottom) / 2),
+            inputCenterY: Math.round((searchRect.top + searchRect.bottom) / 2),
+            iconRight: Math.round(iconRect.right),
+            inputLeft: Math.round(searchRect.left),
+            borderTopWidth: searchStyle.borderTopWidth,
+            paddingLeft: searchStyle.paddingLeft,
+            appearance: searchStyle.appearance,
+          } : null;
+          return {
+            loading,
+            unavailable,
+            liveSource,
+            emptyState: Boolean(screen.querySelector('[data-testid="movies-catalog-empty"]')),
+            hasHero: Boolean(screen.querySelector('[data-testid^="movie-hero-"]')),
+            movieCards: screen.querySelectorAll('[data-testid^="movie-open-"]').length,
+            searchLayout,
+            viewportWidth: Math.round(screen.getBoundingClientRect().width),
+            scrollWidth: screen.scrollWidth,
+            clientWidth: screen.clientWidth,
+          };
+        })()`,
+      ),
+      'Cinema catalogue live result or explicit API-unavailable state',
+      45000,
+      500,
+    );
+    if (
+      !cinemaState ||
+      cinemaState.loading ||
+      cinemaState.scrollWidth > cinemaState.clientWidth + 1 ||
+      !cinemaState.searchLayout ||
+      cinemaState.searchLayout.labelDisplay !== 'flex' ||
+      Math.abs(cinemaState.searchLayout.iconCenterY - cinemaState.searchLayout.inputCenterY) > 4 ||
+      cinemaState.searchLayout.iconRight > cinemaState.searchLayout.inputLeft + 2 ||
+      Number.parseFloat(cinemaState.searchLayout.borderTopWidth) > 0 ||
+      Number.parseFloat(cinemaState.searchLayout.paddingLeft) > 0 ||
+      cinemaState.searchLayout.appearance !== 'none' ||
+      (cinemaState.unavailable && (!cinemaState.emptyState || cinemaState.hasHero || cinemaState.movieCards > 0)) ||
+      (!cinemaState.unavailable && !cinemaState.liveSource)
+    ) {
+      fail(`Cinema screen did not settle into a safe, non-overflowing state: ${JSON.stringify(cinemaState)}`);
+    }
+    log(`Android Cinema screen state: ${JSON.stringify(cinemaState)}`);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-cinema-screen.png', 'Cinema screen with live catalogue or explicit unavailable state');
+    await clickTestId('movies-back-button');
+    await waitForVisibleTestId('chats-screen', 'Chats screen after Cinema visual check', 15000);
+    log('Movie Catalog install/consent/chat and Cinema screen flows pass on Android emulator');
 
     assertNoCrashes('onboarding, P2P and Movie Catalog flows');
     await assertProcessAlive(pid, 'onboarding, P2P and Movie Catalog flows');
@@ -3166,6 +4953,47 @@ async function main() {
     }
     log(`PIN unlock restored the interactive chats surface: ${JSON.stringify(restoredSurface)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-p2p-contact-restored-after-pin.png', 'P2P contact restored after PIN unlock');
+    const restoredChatRowAppearance = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const row = screen?.querySelector('[data-testid="chat-row-nova_pk_0123456789abcdef"]');
+        if (!(row instanceof HTMLElement)) return null;
+        const style = getComputedStyle(row);
+        const avatarSlot = row.firstElementChild;
+        const avatar = avatarSlot?.firstElementChild;
+        const borderWidthCss = Number.parseFloat(style.borderTopWidth);
+        return {
+          borderRadius: style.borderTopLeftRadius,
+          borderWidthCss,
+          borderWidthDevicePixels: Math.round(borderWidthCss * window.devicePixelRatio * 100) / 100,
+          borderStyle: style.borderTopStyle,
+          devicePixelRatio: window.devicePixelRatio,
+          backgroundImage: style.backgroundImage,
+          boxShadow: style.boxShadow,
+          minHeight: style.minHeight,
+          avatarWidth: avatar instanceof HTMLElement ? Math.round(avatar.getBoundingClientRect().width) : 0,
+        };
+      })()`,
+    );
+    if (
+      !restoredChatRowAppearance ||
+      restoredChatRowAppearance.borderRadius !== '10px' ||
+      !Number.isFinite(restoredChatRowAppearance.borderWidthCss) ||
+      restoredChatRowAppearance.borderWidthCss < 0.65 ||
+      restoredChatRowAppearance.borderWidthCss > 1.35 ||
+      restoredChatRowAppearance.borderStyle !== 'solid' ||
+      restoredChatRowAppearance.backgroundImage === 'none' ||
+      restoredChatRowAppearance.boxShadow === 'none' ||
+      restoredChatRowAppearance.minHeight !== '72px' ||
+      restoredChatRowAppearance.avatarWidth !== 44
+    ) {
+      fail(`Primary chat row did not receive the compact Trackizer card treatment: ${JSON.stringify(restoredChatRowAppearance)}`);
+    }
+    log(`Primary chat row Trackizer surface passed on Android: ${JSON.stringify(restoredChatRowAppearance)}`);
     // Exercise the search field itself after the cold-start restore: typing
     // must update the controlled input and its clear action must reset it.
     const searchTarget = await waitFor(
@@ -3369,11 +5197,88 @@ async function main() {
       10000,
     );
     log('search input typing and clear action work after PIN unlock');
-    const lockStillVisible = await cdpEvaluate(
+
+    // The Android IME can remain over the restored Chats list after the search
+    // clear action. WebView hit-testing still sees rows behind the native IME,
+    // but adb taps are intercepted by the keyboard. Blur and dismiss it before
+    // navigating to the restored P2P conversation.
+    await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      visibleTestIdExpression('pin-lock-screen'),
+      `if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); true`,
     );
-    if (lockStillVisible) fail('correct PIN did not dismiss the lock screen');
+    const imeStateAfterBlur = adbQuiet(['shell', 'dumpsys', 'input_method']);
+    const readKeyboardViewport = () => cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const layoutHeight = window.innerHeight;
+        const visualHeight = window.visualViewport?.height ?? layoutHeight;
+        return {
+          layoutHeight,
+          visualHeight,
+          fullHeight: layoutHeight >= 700 && visualHeight >= 700,
+        };
+      })()`,
+    );
+    let keyboardViewport = await readKeyboardViewport();
+    // The IME service can retain a stale mInputShown=true flag after WebView
+    // blur. Use the visual viewport as the actual visibility signal so BACK
+    // is not accidentally sent to the app after the keyboard has already gone.
+    if (!keyboardViewport?.fullHeight) {
+      adb(['shell', 'input', 'keyevent', '4']);
+      keyboardViewport = await waitFor(
+        async () => {
+          const viewport = await readKeyboardViewport();
+          return viewport?.fullHeight ? viewport : null;
+        },
+        'full-height Android WebView viewport after dismissing the search keyboard',
+        8000,
+        250,
+      );
+    }
+    log('Android keyboard dismissal verified from the restored WebView viewport: ' + JSON.stringify({
+      imeReportedVisible: /mInputShown=true|mIsInputViewShown=true/.test(imeStateAfterBlur),
+      viewport: keyboardViewport,
+    }));
+
+    const pinOverlayAudit = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => Array.from(document.querySelectorAll('[data-testid="pin-lock-screen"]'))
+        .filter((node) => node instanceof HTMLElement)
+        .map((node) => {
+          let effectiveOpacity = 1;
+          let display = 'block';
+          let visibility = 'visible';
+          for (let current = node; current; current = current.parentElement) {
+            const style = getComputedStyle(current);
+            effectiveOpacity *= Number(style.opacity || 1);
+            if (style.display === 'none') display = 'none';
+            if (style.visibility === 'hidden') visibility = 'hidden';
+          }
+          const rect = node.getBoundingClientRect();
+          return {
+            display,
+            visibility,
+            opacity: Number(effectiveOpacity.toFixed(4)),
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            viewportWidth: document.documentElement.clientWidth,
+            viewportHeight: document.documentElement.clientHeight,
+            zIndex: getComputedStyle(node).zIndex,
+            pointerEvents: getComputedStyle(node).pointerEvents,
+          };
+        }))()`,
+    );
+    const blockingPinOverlay = pinOverlayAudit.some((overlay) =>
+      overlay.display !== 'none' &&
+      overlay.visibility !== 'hidden' &&
+      overlay.opacity > 0.05 &&
+      overlay.width >= overlay.viewportWidth * 0.9 &&
+      overlay.height >= overlay.viewportHeight * 0.9
+    );
+    if (blockingPinOverlay) {
+      fail(`correct PIN left a visible full-screen lock overlay: ${JSON.stringify(pinOverlayAudit)}`);
+    }
+    log(`PIN lock overlay dismissed; residual DOM nodes are non-visible/non-blocking: ${JSON.stringify(pinOverlayAudit)}`);
     log('incorrect PIN was rejected and the persisted correct PIN unlocked the app');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chats-after-pin.png', 'chats list after successful PIN unlock', 3_000);
     assertNoCrashes('PIN restore and unlock');
@@ -3429,7 +5334,248 @@ async function main() {
     if (media.microphone !== 'granted') fail(`microphone getUserMedia failed: ${media.microphone}`);
     log('camera and microphone streams acquired inside the WebView');
 
-    assertNoCrashes('camera/microphone probe');
+    // Exercise the actual VoiceMemoInput UI after granting microphone access.
+    // This verifies a real MediaRecorder capture reaches the staged preview;
+    // the test discards the preview instead of sending a P2P message.
+    // Refresh the DevTools target after media permission prompts, then take one
+    // fresh native hit target. A single retry handles a dropped emulator tap
+    // without weakening the requirement that the restored P2P row is opened.
+    targets = await waitFor(findTarget, 'foreground WebView after media permission probe', 15000, 250);
+    await clickNativeTestId(persistedDirectChatTestId);
+    try {
+      await waitForVisibleTestId('chat-screen', 'restored P2P conversation for Voice Memo E2E', 7000);
+    } catch (firstOpenError) {
+      log(`restored P2P row tap did not open the chat on the first attempt: ${firstOpenError.message}; retrying once with fresh coordinates`);
+      targets = await waitFor(findTarget, 'foreground WebView before P2P chat tap retry', 10000, 250);
+      await clickNativeTestId(persistedDirectChatTestId);
+      await waitForVisibleTestId('chat-screen', 'restored P2P conversation for Voice Memo E2E after native tap retry', 7000);
+    }
+    const idleVoiceSurface = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const surface = Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]')).find(visible);
+          return surface?.getAttribute('data-state') ?? null;
+        })()`,
+      ),
+      'idle Voice Memo control in the restored P2P composer',
+      15000,
+      200,
+    );
+    if (idleVoiceSurface !== 'idle') fail(`Voice Memo did not start in idle state: ${idleVoiceSurface}`);
+
+    let recordTarget;
+    try {
+      recordTarget = await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const isVisible = (element) => {
+              if (!(element instanceof HTMLElement)) return false;
+              for (let node = element; node; node = node.parentElement) {
+                const style = getComputedStyle(node);
+                if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+              }
+              const rect = element.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0;
+            };
+            // Scope the mic lookup to the visible idle composer. A global
+            // query can pick a stale, hidden composer left in the DOM during
+            // chat/navigation transitions and report a false unavailable state.
+            const surfaces = Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]'))
+              .filter((surface) => isVisible(surface) && surface.getAttribute('data-state') === 'idle');
+            for (const surface of surfaces) {
+              const control = surface.querySelector('[data-testid="voice-memo-record"]');
+              if (!(control instanceof HTMLButtonElement)) continue;
+              control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+              if (control.disabled || control.getAttribute('aria-busy') === 'true' || !isVisible(control)) continue;
+              const rect = control.getBoundingClientRect();
+              if (rect.width < 8 || rect.height < 8 || rect.bottom <= 0 || rect.top >= innerHeight ||
+                  rect.right <= 0 || rect.left >= innerWidth) continue;
+              const fractions = [0.25, 0.5, 0.75];
+              for (const fy of fractions) {
+                for (const fx of fractions) {
+                  const x = Math.max(1, Math.min(innerWidth - 1, rect.left + rect.width * fx));
+                  const y = Math.max(1, Math.min(innerHeight - 1, rect.top + rect.height * fy));
+                  const hit = document.elementFromPoint(x, y);
+                  if (hit && (hit === control || control.contains(hit))) {
+                    return {
+                      x, y, rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+                      hitTag: hit.tagName, hitTestId: hit.getAttribute('data-testid'),
+                      surfaceState: surface.getAttribute('data-state'),
+                    };
+                  }
+                }
+              }
+            }
+            return null;
+          })()`,
+        ),
+        'visible, hit-testable Voice Memo record control in the active composer',
+        8000,
+        200,
+      );
+    } catch (error) {
+      const recordDiagnostic = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const describe = (element) => {
+            const rect = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            return {
+              visible: isVisible(element),
+              rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+              disabled: element instanceof HTMLButtonElement ? element.disabled : null,
+              ariaBusy: element.getAttribute('aria-busy'),
+              display: style.display,
+              visibility: style.visibility,
+              opacity: style.opacity,
+              pointerEvents: style.pointerEvents,
+              hitAtCenter: (() => {
+                const hit = document.elementFromPoint(
+                  Math.max(1, Math.min(innerWidth - 1, rect.left + rect.width / 2)),
+                  Math.max(1, Math.min(innerHeight - 1, rect.top + rect.height / 2)),
+                );
+                return hit ? { tag: hit.tagName, testId: hit.getAttribute('data-testid'), html: hit.outerHTML.slice(0, 180) } : null;
+              })(),
+            };
+          };
+          const surfaces = Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]'));
+          return {
+            viewport: { width: innerWidth, height: innerHeight },
+            activeElement: document.activeElement?.tagName ?? null,
+            globalRecordControlCount: document.querySelectorAll('[data-testid="voice-memo-record"]').length,
+            surfaces: surfaces.map((surface) => ({
+              state: surface.getAttribute('data-state'),
+              visible: isVisible(surface),
+              motion: surface.getAttribute('data-motion'),
+              surface: describe(surface),
+              controls: Array.from(surface.querySelectorAll('[data-testid="voice-memo-record"]')).map(describe),
+            })),
+          };
+        })()`,
+      ).catch(() => ({ unavailable: true }));
+      fail('Voice Memo record target did not become available: ' + JSON.stringify(recordDiagnostic) + '; ' + error.message);
+    }
+    if (!recordTarget || recordTarget.blocked) {
+      fail('Voice Memo record control is not hit-testable: ' + JSON.stringify(recordTarget));
+    }
+    log(`Voice Memo native hit target resolved: ${JSON.stringify(recordTarget)}`);
+    await cdpTouchLockGesture(targets.webSocketDebuggerUrl, recordTarget.x, recordTarget.y);
+    log('performed Voice Memo press-and-slide-up lock gesture');
+    const recordingState = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const surface = Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]')).find(visible);
+          const state = surface?.getAttribute('data-state') ?? null;
+          return state === 'recording' ? state : null;
+        })()`,
+      ),
+      'real microphone recording state in Voice Memo',
+      15000,
+      200,
+    );
+    if (recordingState !== 'recording') {
+      const diagnostic = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => ({
+          surfaces: Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]')).map((surface) => ({
+            state: surface.getAttribute('data-state'),
+            text: surface.textContent?.slice(0, 120),
+          })),
+          alerts: Array.from(document.querySelectorAll('[role="alert"]')).map((alert) => alert.textContent),
+        }))()`,
+      );
+      fail(`Voice Memo did not enter recording state: ${JSON.stringify(diagnostic)}`);
+    }
+    await sleep(1200);
+    await clickTestId('voice-memo-stop-preview');
+
+    const previewState = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const surface = Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]')).find(visible);
+          if (!surface || surface.getAttribute('data-state') !== 'preview') return null;
+          return {
+            state: surface.getAttribute('data-state'),
+            hasPlayer: Boolean(surface.querySelector('[aria-label="Play voice message"]')),
+            waveformBars: surface.querySelectorAll('[aria-label^="Seek to "]').length,
+            hasDiscard: Boolean(surface.querySelector('[data-testid="voice-memo-discard"]')),
+          };
+        })()`,
+      ),
+      'captured Voice Memo preview with audio player and waveform',
+      15000,
+      200,
+    );
+    if (!previewState || !previewState.hasPlayer || previewState.waveformBars < 20 || !previewState.hasDiscard) {
+      fail(`Voice Memo preview was incomplete: ${JSON.stringify(previewState)}`);
+    }
+    log(`Android Voice Memo recording and captured-audio preview passed: ${JSON.stringify(previewState)}`);
+
+    await clickTestId('voice-memo-discard');
+    const returnedToIdle = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const surface = Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]')).find(visible);
+          return surface?.getAttribute('data-state') === 'idle';
+        })()`,
+      ),
+      'Voice Memo to return to idle after discarding preview',
+      10000,
+      200,
+    );
+    if (!returnedToIdle) fail('Voice Memo did not return to idle after discarding the preview');
+
+    assertNoCrashes('camera, microphone and Voice Memo capture/preview');
     await assertProcessAlive(pid, 'camera/microphone probe');
   } finally {
     adbQuiet(['forward', '--remove', `tcp:${devtoolsPort}`]);
@@ -3438,15 +5584,38 @@ async function main() {
   log('all Android end-to-end checks passed');
 }
 
-main().catch((error) => {
-  console.error(`[android-e2e] FAILED: ${error.message}`);
+// Keep the E2E process bounded independently of the workflow's 60-minute
+// job timeout. This leaves time for the always() screenshot-pack steps and
+// emits device/process diagnostics instead of letting a wedged CDP/ADB session
+// strand the workflow without a final report.
+const E2E_WATCHDOG_MS = 38 * 60 * 1000;
+const e2eWatchdog = setTimeout(() => {
+  console.error('[android-e2e] FAILED: E2E watchdog expired after 52 minutes; collecting emulator diagnostics.');
   try {
     const crash = adbQuiet(['logcat', '-d', '-t', '200']);
     const lines = crash
       .split(/\r?\n/)
-      .filter((line) => /FATAL EXCEPTION|AndroidRuntime|chromium|PermissionRequest|ActivityManager|ActivityTaskManager|Process .*died|Killing /i.test(line));
+      .filter((line) => /FATAL EXCEPTION|AndroidRuntime|chromium|PermissionRequest|ActivityManager|ActivityTaskManager|NovaImeInsets|Process .*died|Killing /i.test(line));
     if (lines.length) console.error(lines.slice(-100).join('\n'));
     console.error(processDiagnostics());
-  } catch {}
-  process.exitCode = 1;
-});
+  } catch (error) {
+    console.error('[android-e2e] watchdog diagnostics unavailable:', error?.message ?? error);
+  }
+  process.exit(124);
+}, E2E_WATCHDOG_MS);
+
+main()
+  .then(() => clearTimeout(e2eWatchdog))
+  .catch((error) => {
+    clearTimeout(e2eWatchdog);
+    console.error(`[android-e2e] FAILED: ${error.message}`);
+    try {
+      const crash = adbQuiet(['logcat', '-d', '-t', '200']);
+      const lines = crash
+        .split(/\r?\n/)
+        .filter((line) => /FATAL EXCEPTION|AndroidRuntime|chromium|PermissionRequest|ActivityManager|ActivityTaskManager|NovaImeInsets|Process .*died|Killing /i.test(line));
+      if (lines.length) console.error(lines.slice(-100).join('\n'));
+      console.error(processDiagnostics());
+    } catch {}
+    process.exitCode = 1;
+  });

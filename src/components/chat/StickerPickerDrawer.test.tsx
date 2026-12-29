@@ -2,7 +2,7 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { StickerPickerDrawer } from './StickerPickerDrawer';
 import { STICKER_PACKS, MOCK_GIFS } from '../../data/stickers';
 
@@ -116,6 +116,35 @@ describe('StickerPickerDrawer', () => {
     expect(onSendSticker).not.toHaveBeenCalled();
   });
 
+  it('keeps picker navigation and settings controls touch-friendly', () => {
+    render(<StickerPickerDrawer {...defaultProps} />);
+
+    const drawer = screen.getByTestId('sticker-drawer');
+    expect(drawer.className).toContain('rounded-[14px]');
+    expect(drawer.className).toContain('backdrop-blur-[2px]');
+
+    const controls = [
+      screen.getByRole('button', { name: 'Stickers' }),
+      screen.getByRole('button', { name: 'Emojis' }),
+      screen.getByRole('button', { name: 'GIFs' }),
+      screen.getByRole('button', { name: 'Import local sticker pack' }),
+      screen.getByRole('button', { name: 'Close' }),
+      screen.getByRole('button', { name: 'All' }),
+      screen.getByTitle('Sticker size L'),
+      screen.getByTitle('Large stickers, fewer per row'),
+      screen.getByTitle('Tap a sticker to put it in the text field instead of sending it'),
+    ];
+
+    for (const control of controls) {
+      expect(control.className).toContain('min-h-11');
+      expect(control.className).toContain('focus-visible:ring-2');
+    }
+    expect(screen.getByRole('button', { name: 'Stickers' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Emojis' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'GIFs' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('shows the view settings and notifies the parent about size changes', () => {
     const onPreferencesChange = vi.fn();
     render(<StickerPickerDrawer {...defaultProps} onPreferencesChange={onPreferencesChange} />);
@@ -164,6 +193,23 @@ describe('StickerPickerDrawer', () => {
       const index = STICKER_PACKS.findIndex((pack) => pack.id === paidTestPack.id);
       if (index >= 0) STICKER_PACKS.splice(index, 1);
     }
+  });
+
+  it('keeps GIF results as list items containing accessible action buttons', async () => {
+    const onSendGif = vi.fn();
+    render(<StickerPickerDrawer {...defaultProps} onSendGif={onSendGif} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'GIFs' }));
+    expect(screen.getByRole('button', { name: 'GIFs' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Stickers' })).toHaveAttribute('aria-pressed', 'false');
+    const list = await screen.findByRole('list', { name: 'GIF search results' });
+    const items = await waitFor(() => within(list).getAllByRole('listitem'));
+    expect(items.length).toBeGreaterThan(0);
+
+    const firstResult = within(items[0]).getByRole('button', { name: MOCK_GIFS[0].title });
+    expect(firstResult.className).toContain('focus-visible:ring-2');
+    fireEvent.click(firstResult);
+    expect(onSendGif).toHaveBeenCalledWith(MOCK_GIFS[0].url, MOCK_GIFS[0].title);
   });
 
   it('filters GIFs by search query', async () => {
