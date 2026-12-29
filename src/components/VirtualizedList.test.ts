@@ -56,6 +56,76 @@ describe('VirtualizedList offset lookup', () => {
     expect(completeRows[2]).toHaveClass('pb-0');
   });
 
+  it('uses the latest DOM scrollTop when scroll events are coalesced into one frame', () => {
+    const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
+    const originalCancelAnimationFrame = globalThis.cancelAnimationFrame;
+    const frames = new Map<number, FrameRequestCallback>();
+    let nextFrameId = 1;
+    globalThis.requestAnimationFrame = ((callback: FrameRequestCallback) => {
+      const id = nextFrameId++;
+      frames.set(id, callback);
+      return id;
+    }) as typeof globalThis.requestAnimationFrame;
+    globalThis.cancelAnimationFrame = ((id: number) => {
+      frames.delete(id);
+    }) as typeof globalThis.cancelAnimationFrame;
+    const flushFrames = () => {
+      let turns = 0;
+      while (frames.size > 0 && turns < 10) {
+        const pending = [...frames.values()];
+        frames.clear();
+        pending.forEach((callback) => callback(16));
+        turns += 1;
+      }
+      expect(frames.size).toBe(0);
+    };
+    const items = Array.from({ length: 40 }, (_, index) => ({
+      id: 'coalesced-' + (index + 1),
+      text: 'Message ' + (index + 1),
+    }));
+    const rendered = render(
+      React.createElement(VirtualizedList<{ id: string; text: string }>, {
+        items,
+        itemHeight: 40,
+        height: 100,
+        ariaLabel: 'Coalesced scroll list',
+        getItemKey: (item) => item.id,
+        followBottom: false,
+        renderItem: (item) => React.createElement('p', null, item.text),
+      }),
+    );
+
+    try {
+      const scroller = screen.getByRole('list', { name: 'Coalesced scroll list' });
+      let scrollTop = 0;
+      Object.defineProperty(scroller, 'clientHeight', { configurable: true, get: () => 100 });
+      Object.defineProperty(scroller, 'scrollHeight', { configurable: true, get: () => 1600 });
+      Object.defineProperty(scroller, 'scrollTop', {
+        configurable: true,
+        get: () => scrollTop,
+        set: (value: number) => { scrollTop = value; },
+      });
+
+      act(() => {
+        // Two native scroll events arrive before the single scheduled RAF.
+        // The virtual window must use the latest DOM position, not the first.
+        scrollTop = 400;
+        fireEvent.scroll(scroller);
+        scrollTop = 600;
+        fireEvent.scroll(scroller);
+        flushFrames();
+      });
+
+      const firstRenderedRow = within(scroller).getAllByRole('listitem')[0];
+      expect(scrollTop).toBe(600);
+      expect(firstRenderedRow).toHaveAttribute('aria-posinset', '16');
+    } finally {
+      rendered.unmount();
+      globalThis.requestAnimationFrame = originalRequestAnimationFrame;
+      globalThis.cancelAnimationFrame = originalCancelAnimationFrame;
+    }
+  });
+
   it('remeasures asynchronous row resizes without overriding reader scroll intent', () => {
     const originalResizeObserver = globalThis.ResizeObserver;
     const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
