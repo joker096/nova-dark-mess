@@ -9,20 +9,23 @@ Nova Dark Messenger · обновлено 2026-12-16
 
 Перед загрузкой отдельно сравните `versionCode` внутри AAB с максимальным уже загруженным кодом в Play Console. Release script проверяет рост версии относительно package.json, но не может прочитать историю загрузок Play Console.
 
-**Граница проверки и публикации:** PR Android E2E собирает debug APK и проверяет UI в эмуляторе. Это не проверка подписанного release AAB и не проверка публикации в магазине. Для публикации в Google Play нужен ручной `workflow_dispatch` в `.github/workflows/android.yml` с `channel=release`, `publishToPlay=true` и `sourceSha`, совпадающим с текущим `main`. Workflow разрешает публикацию только владельцу репозитория и проверяет успешные CI (включая iOS Simulator) и Android E2E на этом точном SHA. Не запускайте release-публикацию как часть обычной проверки PR.
+**Граница проверки и публикации:** PR Android E2E собирает debug APK и проверяет UI в эмуляторе; это не проверка подписанного release AAB и не публикация в магазине. Для первого магазинного этапа используйте `.github/workflows/android.yml` через ручной `workflow_dispatch`: `channel=release`, `track=internal`, `publishToPlay=true`, а `sourceSha` должен точно совпадать с текущим `main`. Workflow проверяет, что на этом SHA успешно завершились CI и Android E2E, а также что `main` не продвинулся после проверки. По умолчанию выбран безопасный трек `internal`; Production требует отдельного явного выбора `track=production`. Не запускайте загрузку в Play до интеграции кандидата в `main` и зелёных проверок на итоговом SHA.
 
 ---
 
 ## Способ 1 — GitHub Actions вручную (без тега, из браузера)
 
 Workflow `.github/workflows/android.yml` принимает `workflow_dispatch` с полями
-`version`, `channel`, `sourceSha` и `publishToPlay`. Оставьте `publishToPlay=false` для сборки артефакта; публикация требует `true` и пройдённых Production gates.
+`version`, `channel`, `sourceSha`, `track` и `publishToPlay`. При `publishToPlay=false` он только собирает и прикладывает артефакты. Для Internal Testing укажите `channel=release`, `track=internal`, `publishToPlay=true`. Production выбирается отдельно через `track=production`; оба варианта требуют проверки точного SHA в `main`.
 
 1. Откройте: <https://github.com/joker096/nova-dark-mess/actions/workflows/android.yml>
 2. Кнопка **«Run workflow»** (справа сверху).
 3. Поля:
-   - **version** — `1.0.88` (рабочая версия `1.0.87` / versionCode `1000087` уже на проверке; package.json сейчас `1.0.58`);
-   - **channel** — `release` (подписанный AAB + APK) или `debug` (быстрый APK).
+   - **version** — `1.0.88` (выше `1.0.87`, уже загруженной версии; package.json на текущем main — `1.0.87`);
+   - **channel** — `release` (подписанный AAB + APK);
+   - **sourceSha** — точный SHA текущего `main`, на котором успешно прошли CI и Android E2E;
+   - **track** — `internal` для закрытого теста; `production` использовать только для отдельного публичного релиза;
+   - **publishToPlay** — `true` только для загрузки в выбранный трек. Для сборки без загрузки оставить `false`.
 4. **Run workflow** → ждите ~15–20 минут.
 5. На странице запуска, внизу, появится артефакт **`android-artifacts`** —
    внутри `NovaDarkMessenger-<версия>.aab` (и `.apk`).
@@ -148,11 +151,13 @@ npm run audit:i18n   # паритет 20 локалей — PASSED
 
 Полный чеклист релиза: `docs/release-checklist.md`.
 
-## Одноразовая настройка Play Console
+## Настройка Internal Testing в Play Console
 
-Это отложенный этап, сейчас он не активирован. До будущего включения публикации нужно создать приложение и заполнить обязательные сведения в Play Console. Первый AAB требуется загрузить через интерфейс Play Console вручную и дождаться принятия подписи и package ID. Только после отдельного одобрения автоматизации можно подключать Google Play Developer API. Текущие CI/E2E workflow не выполняют эти действия.
+В Play Console заранее настройте трек **Internal testing** и добавьте адреса тестировщиков или Google Group, которой разрешён доступ к сборкам. Workflow загружает подписанный AAB в выбранный трек, но не создаёт список тестировщиков и не меняет настройки доступа в Play Console. После загрузки проверьте статус релиза и доступность opt-in-ссылки для тестовой группы.
 
-Tauri формирует Android `versionCode` из версии приложения: `major × 1,000,000 + minor × 1,000 + patch`. Скрипт релизной сборки проверяет версию относительно `package.json`; перед любой будущей загрузкой отдельно убедитесь, что `versionCode` больше максимального уже принятого Google Play. Автоматическое увеличение номера по release-gate сейчас не используется.
+Для автоматической загрузки нужен GitHub Actions Secret `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, а у соответствующего service account должны быть права Google Play Developer API на приложение `com.messanger.e2e`. Ключ подписи берётся из Actions Secrets и проверяется перед сборкой. Не храните JKS, пароли или JSON service account в репозитории.
+
+Tauri формирует Android `versionCode` из версии приложения: `major × 1,000,000 + minor × 1,000 + patch`. Скрипт релизной сборки проверяет версию относительно `package.json` и максимальной уже загруженной версии Play; перед загрузкой всё равно сверьте `versionCode` с Play Console.
 
 ## Требования CI (один раз проверить)
 
