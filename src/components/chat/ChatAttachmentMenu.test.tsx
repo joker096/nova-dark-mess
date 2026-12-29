@@ -38,7 +38,6 @@ describe('ChatAttachmentMenu', () => {
 
     for (const [label, kind] of [
       ['Photo', 'photo'],
-      ['Location', 'location'],
       ['Document', 'document'],
       ['Poll', 'poll'],
       ['Stickers', 'stickers'],
@@ -48,7 +47,9 @@ describe('ChatAttachmentMenu', () => {
       expect(onAttach).toHaveBeenLastCalledWith(kind);
     }
 
-    for (const label of ['Photo', 'Location', 'Document', 'Poll', 'Stickers', 'Voice Memo']) {
+    expect(screen.queryByRole('button', { name: 'Location' })).not.toBeInTheDocument();
+
+    for (const label of ['Photo', 'Document', 'Poll', 'Stickers', 'Voice Memo']) {
       const action = screen.getByRole('button', { name: label });
       expect(action.className).toContain('min-h-[76px]');
       expect(action.className).toContain('focus-visible:ring-2');
