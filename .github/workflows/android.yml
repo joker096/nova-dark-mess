@@ -33,6 +33,9 @@ on:
 
 jobs:
   build-android:
+    # workflow_dispatch must use the trusted workflow definition on main.
+    # Tag pushes remain supported for the existing release flow.
+    if: ${{ github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main' }}
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
