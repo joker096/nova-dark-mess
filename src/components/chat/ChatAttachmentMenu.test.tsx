@@ -52,3 +52,21 @@ describe('ChatAttachmentMenu', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
+
+
+describe('ChatAttachmentMenu theme accent', () => {
+  it('uses the active accent token for all attachment action icons', () => {
+    render(
+      <ChatAttachmentMenu
+        isOpen
+        menuRef={{ current: null }}
+        onAttach={vi.fn()}
+        onClose={vi.fn()}
+        t={translate}
+      />,
+    );
+    const menu = screen.getByTestId('chat-attachment-menu');
+    expect(menu.querySelectorAll('[class*="bg-[var(--nova-accent-color)]/15"]')).toHaveLength(6);
+    expect(menu.innerHTML).not.toMatch(/(?:emerald|blue|purple|pink|amber)-500/);
+  });
+});
