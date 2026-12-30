@@ -52,89 +52,6 @@ interface SimulatedDoc {
   file?: File;
 }
 
-const SIMULATED_IMAGES: SimulatedImage[] = [
-  {
-    id: 'img1',
-    title: 'Harry\'s Bar Patio',
-    url: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80',
-    size: '2.1 MB',
-    dimensions: '1920 × 1080',
-  },
-  {
-    id: 'img2',
-    title: 'Summer Reunion Memories',
-    url: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=800&q=80',
-    size: '1.8 MB',
-    dimensions: '1440 × 960',
-  },
-  {
-    id: 'img3',
-    title: 'Sunset Beach Gathering',
-    url: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80',
-    size: '3.4 MB',
-    dimensions: '2048 × 1365',
-  },
-  {
-    id: 'img4',
-    title: 'Kyiv Downtown Evening',
-    url: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=800&q=80',
-    size: '2.7 MB',
-    dimensions: '1920 × 1280',
-  },
-  {
-    id: 'img5',
-    title: 'Coffee & Desserts',
-    url: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80',
-    size: '1.5 MB',
-    dimensions: '1280 × 850',
-  },
-  {
-    id: 'img6',
-    title: 'Nightclub & Cocktails',
-    url: 'https://images.unsplash.com/photo-1543007630-9710e4a00a20?auto=format&fit=crop&w=800&q=80',
-    size: '2.9 MB',
-    dimensions: '1920 × 1200',
-  },
-];
-
-const SIMULATED_DOCS: SimulatedDoc[] = [
-  {
-    id: 'doc1',
-    name: 'Harrys_Bar_Reservation_Sunday.pdf',
-    size: '1.2 MB',
-    type: 'pdf',
-    date: 'Today, 14:20',
-  },
-  {
-    id: 'doc2',
-    name: 'Summer_Trip_Schedule.pdf',
-    size: '2.4 MB',
-    type: 'pdf',
-    date: 'Yesterday, 19:45',
-  },
-  {
-    id: 'doc3',
-    name: 'Kyiv_Sightseeing_Guide.docx',
-    size: '860 KB',
-    type: 'doc',
-    date: 'Oct 28',
-  },
-  {
-    id: 'doc4',
-    name: 'Friends_Reunion_Budget.xlsx',
-    size: '420 KB',
-    type: 'sheet',
-    date: 'Oct 24',
-  },
-  {
-    id: 'doc5',
-    name: 'Party_Playlist_Archive.zip',
-    size: '18.5 MB',
-    type: 'zip',
-    date: 'Oct 20',
-  },
-];
-
 export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   isOpen,
   onClose,
@@ -142,8 +59,11 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   onStageAttachment,
 }) => {
   const [activeTab, setActiveTab] = useState<'images' | 'documents'>('images');
-  const [selectedImageIds, setSelectedImageIds] = useState<string[]>(['img1']);
+  const [selectedImageIds, setSelectedImageIds] = useState<string[]>([]);
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
+  const [availableImages, setAvailableImages] = useState<SimulatedImage[]>([]);
+  const [availableDocs, setAvailableDocs] = useState<SimulatedDoc[]>([]);
+  const nextFileIdRef = useRef(0);
   const [caption, setCaption] = useState('');
   const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -170,45 +90,63 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
 
   // Handle uploading real file from client filesystem
   const handleDeviceFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const selectedFiles = Array.from(e.target.files ?? []);
+    if (selectedFiles.length === 0) return;
 
     setUploadError(null);
-    let fileToUpload: File;
-    try {
-      // Compress video before it enters the chat so large camera recordings
-      // actually finish uploading over slow P2P links. Other file types pass
-      // through unchanged.
-      fileToUpload = file.type.startsWith('video/') ? await compressVideo(file) : file;
-    } catch {
-      setUploadError('Не удалось подготовить видео. Попробуйте другой файл.');
+    const imageFiles = selectedFiles.filter((file) => file.type.startsWith('image/'));
+    const nonImageFiles = selectedFiles.filter((file) => !file.type.startsWith('image/'));
+
+    // Keep the existing document/video transfer contract single-file until
+    // message metadata supports a collection of non-image attachments.
+    if (imageFiles.length > 0 && nonImageFiles.length > 0) {
+      setUploadError('Выберите изображения отдельно от документов и видео.');
+      e.target.value = '';
+      return;
+    }
+    if (nonImageFiles.length > 1) {
+      setUploadError('Пока можно выбрать только один документ или видеофайл.');
       e.target.value = '';
       return;
     }
 
-    if (fileToUpload.type.startsWith('image/')) {
-      let blobUrl: string;
+    if (imageFiles.length > 0) {
+      const newImages: SimulatedImage[] = [];
       try {
-        blobUrl = await readImageFile(fileToUpload);
+        for (const file of imageFiles) {
+          const blobUrl = await readImageFile(file);
+          const customId = 'custom-' + Date.now() + '-' + (++nextFileIdRef.current);
+          newImages.push({
+            id: customId,
+            title: file.name,
+            url: blobUrl,
+            size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
+            dimensions: 'Uploaded Image',
+            file,
+          });
+        }
       } catch {
-        setUploadError('Не удалось прочитать изображение. Попробуйте другой файл.');
+        newImages.forEach((image) => URL.revokeObjectURL(image.url));
+        setUploadError('Не удалось прочитать одно из изображений. Попробуйте выбрать файлы снова.');
         e.target.value = '';
         return;
       }
-      const customId = 'custom-' + Date.now();
-      SIMULATED_IMAGES.unshift({
-        id: customId,
-        title: file.name,
-        url: blobUrl,
-        size: `${(fileToUpload.size / (1024 * 1024)).toFixed(1)} MB`,
-        dimensions: 'Uploaded Image',
-        file: fileToUpload,
-      });
+      setAvailableImages((current) => [...newImages, ...current]);
       setActiveTab('images');
       setSelectedDocId(null);
-      setSelectedImageIds([customId]);
+      setSelectedImageIds(newImages.map((image) => image.id));
     } else {
-      const customId = 'custom-doc-' + Date.now();
+      const file = nonImageFiles[0];
+      let fileToUpload: File;
+      try {
+        fileToUpload = file.type.startsWith('video/') ? await compressVideo(file) : file;
+      } catch {
+        setUploadError('Не удалось подготовить видео. Попробуйте другой файл.');
+        e.target.value = '';
+        return;
+      }
+
+      const customId = 'custom-doc-' + Date.now() + '-' + (++nextFileIdRef.current);
       const ext = file.name.split('.').pop()?.toLowerCase();
       let docType: 'pdf' | 'doc' | 'sheet' | 'zip' | 'other' = 'other';
       if (ext === 'pdf') docType = 'pdf';
@@ -216,14 +154,15 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
       else if (ext === 'xls' || ext === 'xlsx') docType = 'sheet';
       else if (ext === 'zip' || ext === 'rar') docType = 'zip';
 
-      SIMULATED_DOCS.unshift({
+      const newDoc: SimulatedDoc = {
         id: customId,
         name: file.name,
-        size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
+        size: `${(fileToUpload.size / (1024 * 1024)).toFixed(1)} MB`,
         type: docType,
         date: 'Just now',
         file: fileToUpload,
-      });
+      };
+      setAvailableDocs((current) => [newDoc, ...current]);
       setActiveTab('documents');
       setSelectedImageIds([]);
       setSelectedDocId(customId);
@@ -237,7 +176,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   useEffect(() => {
     let cancelled = false;
     const pending: Promise<void>[] = [];
-    for (const img of SIMULATED_IMAGES) {
+    for (const img of availableImages) {
       if (cancelled) break;
       const cached = mediaCache.get(img.url);
       if (cached) {
@@ -278,7 +217,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
       }
       previewObjectUrlsRef.current.clear();
     };
-  }, []);
+  }, [availableImages]);
 
   const getThumbnailUrl = useCallback((url: string) => {
     const thumb = thumbnailsRef.current.get(url);
@@ -289,10 +228,11 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   const hasSelected = selectedImageIds.length > 0 || selectedDocId !== null;
 
   const releasePickerFileReferences = () => {
-    // The module-level demo collections outlive this modal. Do not let them
-    // retain user-selected File objects after the callback has taken ownership.
-    SIMULATED_IMAGES.forEach((image) => { image.file = undefined; });
-    SIMULATED_DOCS.forEach((doc) => { doc.file = undefined; });
+    // Release this modal's selected files after the callback takes ownership.
+    setAvailableImages([]);
+    setAvailableDocs([]);
+    setSelectedImageIds([]);
+    setSelectedDocId(null);
   };
 
   const handleClose = () => {
@@ -305,22 +245,23 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
     if (!hasSelected) return;
 
     if (selectedImageIds.length > 0) {
-      const chosenImages = SIMULATED_IMAGES.filter((img) =>
+      const chosenImages = availableImages.filter((img) =>
         selectedImageIds.includes(img.id)
       ).map((img) => img.url);
 
       onStageAttachment({
         images: chosenImages,
-        files: SIMULATED_IMAGES.filter((img) => selectedImageIds.includes(img.id) && img.file).map((img) => img.file!),
+        files: availableImages.filter((img) => selectedImageIds.includes(img.id) && img.file).map((img) => img.file!),
       });
     } else if (selectedDocId) {
-      const chosenDoc = SIMULATED_DOCS.find((d) => d.id === selectedDocId);
+      const chosenDoc = availableDocs.find((d) => d.id === selectedDocId);
       if (chosenDoc) {
         onStageAttachment({
           document: {
             name: chosenDoc.name,
             size: chosenDoc.size,
             type: chosenDoc.type,
+            mimeType: chosenDoc.file?.type || undefined,
           },
           file: chosenDoc.file,
         });
@@ -334,17 +275,17 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
     if (!hasSelected) return;
 
     if (selectedImageIds.length > 0) {
-      const chosenImages = SIMULATED_IMAGES.filter((img) =>
+      const chosenImages = availableImages.filter((img) =>
         selectedImageIds.includes(img.id)
       ).map((img) => img.url);
 
       onSendAttachment({
         text: caption.trim() || undefined,
         images: chosenImages,
-        files: SIMULATED_IMAGES.filter((img) => selectedImageIds.includes(img.id) && img.file).map((img) => img.file!),
+        files: availableImages.filter((img) => selectedImageIds.includes(img.id) && img.file).map((img) => img.file!),
       });
     } else if (selectedDocId) {
-      const chosenDoc = SIMULATED_DOCS.find((d) => d.id === selectedDocId);
+      const chosenDoc = availableDocs.find((d) => d.id === selectedDocId);
       if (chosenDoc) {
         onSendAttachment({
           text: caption.trim() || undefined,
@@ -352,6 +293,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
             name: chosenDoc.name,
             size: chosenDoc.size,
             type: chosenDoc.type,
+            mimeType: chosenDoc.file?.type || undefined,
           },
           file: chosenDoc.file,
         });
@@ -413,7 +355,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
               }`}
             >
               <ImageIcon className="w-3.5 h-3.5" />
-              <span>Photos ({SIMULATED_IMAGES.length})</span>
+              <span>Photos ({availableImages.length})</span>
             </button>
             <button
               onClick={() => setActiveTab('documents')}
@@ -424,7 +366,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>Documents ({SIMULATED_DOCS.length})</span>
+              <span>Documents ({availableDocs.length})</span>
             </button>
           </div>
 
@@ -432,6 +374,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
           <input
             ref={fileInputRef}
             type="file"
+            multiple
             accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.zip"
             onChange={handleDeviceFileUpload}
             className="hidden"
@@ -457,7 +400,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
           )}
           {activeTab === 'images' ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              {SIMULATED_IMAGES.map((img) => {
+              {availableImages.map((img) => {
                 const isSelected = selectedImageIds.includes(img.id);
                 return (
                   <div
@@ -502,7 +445,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
             </div>
           ) : (
             <div className="space-y-2">
-              {SIMULATED_DOCS.map((doc) => {
+              {availableDocs.map((doc) => {
                 const isSelected = selectedDocId === doc.id;
                 return (
                   <div
