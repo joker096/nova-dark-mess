@@ -2483,91 +2483,86 @@ html[data-theme='dark'] body .nova-onboarding-wizard {
   border-radius: var(--nova-radius-md);
 }
 
-/* ==========================================================================
-   Messenger UI Kit (Community) — graphite & amber theme
-   Palette sampled from examples/mess_ui_kit_extracted:
-   dark  canvas #404040 · raised #474747 · sheet #595959 · dock #1a1a1a
-         accent #f4a135 · CTA #f15223 · text #cccccc / #959595 / #727272
-   light canvas #fafafa · raised #f5f5f5 · accent #f4a135 · CTA #f15223
-   ========================================================================== */
+/* Legacy Messenger UI Kit compatibility aliases. Keep its visual geometry, but map shared
+   surfaces and controls to the canonical Velvet Monolith palette in docs/road2.md. */
 
 html[data-theme='dark'] {
-  --nova-accent-color: #f4a135;
-  --nova-accent-text: #f4a135;
+  --nova-accent-color: #A81B33;
+  --nova-accent-text: #F5EFEA;
   --nova-on-accent: #ffffff;
-  --nova-accent-gradient-from: #f4a135;
-  --nova-accent-gradient-to: #f4a135;
-  --nova-action-color: #f15223;
-  --nova-action-color-hover: #f4673c;
+  --nova-accent-gradient-from: #6E1324;
+  --nova-accent-gradient-to: #440B16;
+  --nova-action-color: #A81B33;
+  --nova-action-color-hover: #BC2B45;
   --nova-on-action: #ffffff;
-  --nova-danger-gradient-from: #f15223;
-  --nova-danger-gradient-to: #d9431a;
+  --nova-danger-gradient-from: #C62839;
+  --nova-danger-gradient-to: #991B1B;
 
-  --nova-canvas: #3f3f3f;
-  --nova-surface: #404040;
-  --nova-surface-raised: #474747;
-  --nova-surface-high: #595959;
-  --nova-text-primary: #d9d9d9;
-  --nova-text-secondary: #a8a8a8;
-  --nova-text-subtle: #bdbdbd;
-  --nova-text-muted: #8c8c8c;
-  --nova-border-color: rgb(255 255 255 / 8%);
-  --nova-border-subtle: rgb(255 255 255 / 6%);
-  --nova-overlay-weak: rgb(255 255 255 / 4%);
-  --nova-overlay-medium: rgb(255 255 255 / 7%);
-  --nova-overlay-strong: rgb(255 255 255 / 12%);
+  --nova-canvas: #090708;
+  --nova-surface: #131012;
+  --nova-surface-raised: #1B1719;
+  --nova-surface-high: #2A2023;
+  --nova-text-primary: #F5EFEA;
+  --nova-text-secondary: #C4B9B4;
+  --nova-text-subtle: #D8CCC7;
+  --nova-text-muted: #928581;
+  --nova-border-color: rgb(245 239 234 / 12%);
+  --nova-border-subtle: rgb(245 239 234 / 8%);
+  --nova-overlay-weak: rgb(245 239 234 / 4.5%);
+  --nova-overlay-medium: rgb(245 239 234 / 7.5%);
+  --nova-overlay-strong: rgb(245 239 234 / 12%);
 
-  --nova-field-bg: #474747;
-  --nova-field-bg-hover: #4f4f4f;
-  --nova-field-border: rgb(255 255 255 / 7%);
-  --nova-field-border-focus: #f4a135;
-  --nova-field-placeholder: #8c8c8c;
-  --nova-field-focus-ring: rgb(244 161 53 / 20%);
+  --nova-field-bg: #1B1719;
+  --nova-field-bg-hover: #261E21;
+  --nova-field-border: rgb(245 239 234 / 10%);
+  --nova-field-border-focus: #A81B33;
+  --nova-field-placeholder: #928581;
+  --nova-field-focus-ring: rgb(168 27 51 / 24%);
 
-  --nova-glass-nav-bg: #1a1a1a;
-  --nova-glass-nav-border: rgb(255 255 255 / 6%);
-  --nova-glass-nav-highlight: rgb(255 255 255 / 4%);
+  --nova-glass-nav-bg: rgba(19, 16, 18, 0.86);
+  --nova-glass-nav-border: rgb(245 239 234 / 11%);
+  --nova-glass-nav-highlight: rgb(255 255 255 / 6%);
 
-  --nova-chat-shell-bg: #404040;
-  --nova-chat-sidebar-bg: #3a3a3a;
-  --nova-chat-header-bg: #404040;
-  --nova-chat-subbar-bg: #3a3a3a;
-  --nova-chat-canvas-bg: #404040;
-  --nova-chat-footer-bg: #404040;
-  --nova-chat-sender-shadow: 0 0 0 transparent;
+  --nova-chat-shell-bg: #131012;
+  --nova-chat-sidebar-bg: #090708;
+  --nova-chat-header-bg: rgba(19, 16, 18, 0.9);
+  --nova-chat-subbar-bg: #1B1719;
+  --nova-chat-canvas-bg: #090708;
+  --nova-chat-footer-bg: rgba(19, 16, 18, 0.92);
+  --nova-chat-sender-shadow: 0 6px 18px rgb(168 27 51 / 14%);
 
-  --color-primary: #f4a135;
-  --color-accent: #f4a135;
-  --color-info: #f4a135;
-  --color-info-dark: #e08a1f;
+  --color-primary: #A81B33;
+  --color-accent: #A81B33;
+  --color-info: #A81B33;
+  --color-info-dark: #6E1324;
 
-  --text-strong: #e0e0e0;
-  --text-soft: #a8a8a8;
-  --text-control-primary: #e0e0e0;
-  --text-control-secondary: #a8a8a8;
-  --bg-white: #404040;
-  --bg-weak: #474747;
-  --bg-soft: #595959;
-  --bg-screen: #3f3f3f;
-  --stroke-soft: rgb(255 255 255 / 8%);
-  --static-black: #1a1a1a;
+  --text-strong: #F5EFEA;
+  --text-soft: #C4B9B4;
+  --text-control-primary: #F5EFEA;
+  --text-control-secondary: #C4B9B4;
+  --bg-white: #131012;
+  --bg-weak: #1B1719;
+  --bg-soft: #2A2023;
+  --bg-screen: #090708;
+  --stroke-soft: rgb(245 239 234 / 10%);
+  --static-black: #090708;
 
-  --c-primary: #f4a135;
-  --c-primary-soft: rgb(244 161 53 / 16%);
+  --c-primary: #A81B33;
+  --c-primary-soft: rgb(168 27 51 / 16%);
   --c-on-primary: #ffffff;
-  --bg-card: #404040;
-  --bg-field: #474747;
-  --bg-quote: #3a3a3a;
-  --text-primary: #e0e0e0;
-  --text-secondary: #a8a8a8;
-  --text-control: #e0e0e0;
-  --border-divider: rgb(255 255 255 / 6%);
+  --bg-card: #131012;
+  --bg-field: #1B1719;
+  --bg-quote: #171315;
+  --text-primary: #F5EFEA;
+  --text-secondary: #C4B9B4;
+  --text-control: #F5EFEA;
+  --border-divider: rgb(245 239 234 / 8%);
   --c-forward: #f4a135;
   --c-online: #4ade80;
-  --c-badge: #f4a135;
-  --c-badge-muted: #8c8c8c;
-  --c-bubble-own: #f4a135;
-  --c-danger: #ff6b4a;
+  --c-badge: #A81B33;
+  --c-badge-muted: #928581;
+  --c-bubble-own: #A81B33;
+  --c-danger: #C62839;
 
   --c-name-1: #f4a135;
   --c-name-2: #fbbf24;
@@ -2578,46 +2573,46 @@ html[data-theme='dark'] {
   --c-name-7: #cbd5e1;
   --c-name-8: #a8a29e;
 
-  --c-icon-1: #f4a135;
-  --c-icon-2: #fbbf24;
-  --c-icon-3: #86efac;
-  --c-icon-4: #c4b5fd;
+  --c-icon-1: #A81B33;
+  --c-icon-2: #C7923E;
+  --c-icon-3: #3BA572;
+  --c-icon-4: #7A4BB8;
 
-  --bg-app: #3f3f3f;
-  --bg-surface: #404040;
-  --bg-surface-2: #474747;
-  --bg-hover: #4f4f4f;
-  --bg-pressed: #595959;
-  --bg-overlay: rgb(0 0 0 / 58%);
-  --text-tertiary: #8c8c8c;
-  --text-disabled: #6f6f6f;
-  --text-on-accent: #ffffff;
-  --text-link: #f4a135;
-  --border: rgb(255 255 255 / 8%);
-  --border-strong: rgb(255 255 255 / 16%);
-  --focus-ring: #f4a135;
-  --accent: #f4a135;
-  --accent-hover: #f6ad4b;
-  --accent-soft: rgb(244 161 53 / 16%);
-  --danger: #ff6b4a;
-  --danger-soft: #4a2418;
-  --success: #4ade80;
-  --success-soft: #1f3a2a;
-  --warning: #f4a135;
-  --warning-soft: #45351c;
+  --bg-app: #090708;
+  --bg-surface: #131012;
+  --bg-surface-2: #1B1719;
+  --bg-hover: #261E21;
+  --bg-pressed: #2A2023;
+  --bg-overlay: rgb(0 0 0 / 68%);
+  --text-tertiary: #928581;
+  --text-disabled: #6E625F;
+  --text-on-accent: #FFFFFF;
+  --text-link: #D96A7D;
+  --border: rgb(245 239 234 / 10%);
+  --border-strong: rgb(245 239 234 / 16%);
+  --focus-ring: #A81B33;
+  --accent: #A81B33;
+  --accent-hover: #BC2B45;
+  --accent-soft: rgb(168 27 51 / 16%);
+  --danger: #C62839;
+  --danger-soft: #3D171E;
+  --success: #3BA572;
+  --success-soft: #17382A;
+  --warning: #C7923E;
+  --warning-soft: #3C2D19;
 
-  --bubble-in-bg: #474747;
-  --bubble-in-text: #cccccc;
-  --bubble-out-bg: #f4a135;
-  --bubble-out-text: #ffffff;
-  --bubble-out-border: #f4a135;
-  --bubble-meta: #ffe9c7;
-  --unread-badge-bg: #f4a135;
-  --unread-badge-text: #ffffff;
+  --bubble-in-bg: #171315;
+  --bubble-in-text: #F5EFEA;
+  --bubble-out-bg: #6E1324;
+  --bubble-out-text: #FFFFFF;
+  --bubble-out-border: #A81B33;
+  --bubble-meta: #E8D7D2;
+  --unread-badge-bg: #A81B33;
+  --unread-badge-text: #FFFFFF;
   --online: #4ade80;
 
-  --chat-theme-default-from: #f4a135;
-  --chat-theme-default-to: #e8942a;
+  --chat-theme-default-from: #6E1324;
+  --chat-theme-default-to: #440B16;
 
   --shadow-1: 0 1px 2px rgb(0 0 0 / 22%);
   --shadow-2: 0 4px 12px rgb(0 0 0 / 28%);
@@ -2628,76 +2623,76 @@ html[data-theme='dark'] {
   --nova-elev-2: 0 6px 18px rgb(0 0 0 / 28%);
   --nova-elev-3: 0 12px 34px rgb(0 0 0 / 40%);
   --nova-design-shadow-card: 0 8px 24px -18px rgb(0 0 0 / 45%);
-  --nova-design-shadow-accent: 0 8px 20px -12px rgb(241 82 35 / 40%);
+  --nova-design-shadow-accent: 0 8px 20px -12px rgb(168 27 51 / 40%);
 }
 
 html[data-theme='light'] {
-  --nova-accent-color: #f15223;
-  --nova-accent-text: #d96a12;
-  --nova-accent-gradient-from: #f4a135;
-  --nova-accent-gradient-to: #f4a135;
-  --nova-action-color: #f15223;
-  --nova-action-color-hover: #f4673c;
-  --nova-canvas: #fafafa;
-  --nova-surface: #ffffff;
-  --nova-surface-raised: #f5f5f5;
-  --nova-surface-high: #ebebeb;
-  --nova-text-primary: #2b2b2b;
-  --nova-text-secondary: #5c5c5c;
-  --nova-text-muted: #8a8a8a;
-  --nova-border-color: rgb(0 0 0 / 8%);
-  --nova-border-subtle: rgb(0 0 0 / 6%);
-  --nova-field-bg: #ffffff;
-  --nova-field-bg-hover: #ffffff;
-  --nova-field-border: rgb(0 0 0 / 7%);
-  --nova-field-border-focus: #f4a135;
-  --nova-field-focus-ring: rgb(244 161 53 / 18%);
-  --nova-glass-nav-bg: #ffffff;
-  --nova-glass-nav-border: rgb(0 0 0 / 6%);
-  --nova-chat-footer-bg: #fafafa;
+  --nova-accent-color: #93162B;
+  --nova-accent-text: #93162B;
+  --nova-accent-gradient-from: #98182E;
+  --nova-accent-gradient-to: #6B0E1E;
+  --nova-action-color: #93162B;
+  --nova-action-color-hover: #A82036;
+  --nova-canvas: #F3EEE8;
+  --nova-surface: #FAF7F3;
+  --nova-surface-raised: #ECE5DC;
+  --nova-surface-high: #E3DAD0;
+  --nova-text-primary: #171314;
+  --nova-text-secondary: #433A3B;
+  --nova-text-muted: #75696A;
+  --nova-border-color: rgb(23 19 20 / 12%);
+  --nova-border-subtle: rgb(23 19 20 / 8%);
+  --nova-field-bg: #FAF7F3;
+  --nova-field-bg-hover: #FFFFFF;
+  --nova-field-border: rgb(23 19 20 / 10%);
+  --nova-field-border-focus: #93162B;
+  --nova-field-focus-ring: rgb(147 22 43 / 18%);
+  --nova-glass-nav-bg: rgba(250, 247, 243, 0.88);
+  --nova-glass-nav-border: rgb(23 19 20 / 10%);
+  --nova-chat-footer-bg: rgba(250, 247, 243, 0.92);
   --nova-chat-sender-shadow: 0 0 0 transparent;
-  --color-primary: #f4a135;
-  --color-accent: #f15223;
-  --color-info: #f4a135;
-  --c-primary: #f4a135;
-  --c-primary-soft: rgb(244 161 53 / 16%);
-  --c-badge: #f4a135;
-  --c-bubble-own: #f4a135;
-  --bg-app: #fafafa;
-  --bg-screen: #fafafa;
-  --bg-surface: #ffffff;
-  --bg-surface-2: #f5f5f5;
-  --bg-hover: #ebebeb;
-  --bg-pressed: #e0e0e0;
-  --bg-card: #ffffff;
-  --bg-field: #f5f5f5;
-  --bg-quote: #f5f5f5;
-  --text-primary: #2b2b2b;
-  --text-secondary: #5c5c5c;
-  --text-tertiary: #8a8a8a;
-  --text-link: #d96a12;
-  --focus-ring: #f4a135;
-  --accent: #f15223;
-  --accent-hover: #e0461a;
-  --accent-soft: rgb(244 161 53 / 16%);
-  --bubble-in-bg: #f0f0f0;
-  --bubble-in-text: #2b2b2b;
-  --bubble-out-bg: #f4a135;
-  --bubble-out-text: #ffffff;
-  --bubble-meta: #fff3e0;
-  --unread-badge-bg: #f4a135;
-  --unread-badge-text: #ffffff;
-  --chat-theme-default-from: #f4a135;
-  --chat-theme-default-to: #e8942a;
-  --nova-chat-shell-bg: #fafafa;
-  --nova-chat-sidebar-bg: #f5f5f5;
-  --nova-chat-header-bg: #fafafa;
-  --nova-chat-subbar-bg: #f5f5f5;
-  --nova-chat-canvas-bg: #fafafa;
+  --color-primary: #93162B;
+  --color-accent: #93162B;
+  --color-info: #93162B;
+  --c-primary: #93162B;
+  --c-primary-soft: rgb(147 22 43 / 12%);
+  --c-badge: #93162B;
+  --c-bubble-own: #93162B;
+  --bg-app: #F3EEE8;
+  --bg-screen: #F3EEE8;
+  --bg-surface: #FAF7F3;
+  --bg-surface-2: #ECE5DC;
+  --bg-hover: #E9DED6;
+  --bg-pressed: #E3DAD0;
+  --bg-card: #FAF7F3;
+  --bg-field: #FAF7F3;
+  --bg-quote: #ECE5DC;
+  --text-primary: #171314;
+  --text-secondary: #433A3B;
+  --text-tertiary: #75696A;
+  --text-link: #93162B;
+  --focus-ring: #93162B;
+  --accent: #93162B;
+  --accent-hover: #A82036;
+  --accent-soft: rgb(147 22 43 / 12%);
+  --bubble-in-bg: #FFFFFF;
+  --bubble-in-text: #171314;
+  --bubble-out-bg: #98182E;
+  --bubble-out-text: #FFFFFF;
+  --bubble-meta: #FBEAEC;
+  --unread-badge-bg: #93162B;
+  --unread-badge-text: #FFFFFF;
+  --chat-theme-default-from: #98182E;
+  --chat-theme-default-to: #6B0E1E;
+  --nova-chat-shell-bg: #FAF7F3;
+  --nova-chat-sidebar-bg: #F3EEE8;
+  --nova-chat-header-bg: #FAF7F3;
+  --nova-chat-subbar-bg: #ECE5DC;
+  --nova-chat-canvas-bg: #F3EEE8;
 }
 /* Flat graphite canvas instead of the old obsidian gradient. */
 html[data-theme='dark'] body {
-  background-color: #3f3f3f;
+  background-color: var(--nova-canvas);
   background-image: none;
 }
 
@@ -2929,27 +2924,25 @@ html[data-theme='light'] .nova-primary-nav button:not([aria-current="page"]) {
   color: #8a8a8a !important;
 }
 
-/* Onboarding wizard follows the graphite canvas. */
+/* Onboarding inherits the active semantic palette; do not hard-code a second theme. */
 html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
-  background: #3f3f3f !important;
-  background-color: #3f3f3f !important;
-  color: #d9d9d9 !important;
+  background: var(--nova-canvas) !important;
+  background-color: var(--nova-canvas) !important;
+  color: var(--nova-text-primary) !important;
 }
 
 html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
-  color: #e6e6e6 !important;
+  color: var(--nova-text-primary) !important;
 }
 
-/* Keep the onboarding root paint in the UI Kit palette (same layer as above,
-   declared later so it wins). */
 @layer onboarding-important {
   html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
-    background: #3f3f3f !important;
-    background-color: #3f3f3f !important;
-    color: #d9d9d9 !important;
+    background: var(--nova-canvas) !important;
+    background-color: var(--nova-canvas) !important;
+    color: var(--nova-text-primary) !important;
   }
   html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
-    color: #e6e6e6 !important;
+    color: var(--nova-text-primary) !important;
   }
 }
 
@@ -3292,9 +3285,9 @@ html[data-theme='light'] .nova-round-back { background: #e6e6e6; color: #2b2b2b;
 
 /* Call picker full-screen sheet (Call_Create from the kit). */
 .nova-call-picker { background: var(--bg-app); }
-html[data-theme='dark'] .nova-call-picker { background: #3f3f3f; }
+html[data-theme='dark'] .nova-call-picker { background: var(--nova-surface); }
 .nova-call-picker-search { background: var(--nova-surface-raised); }
-html[data-theme='dark'] .nova-call-picker-search { background: #595959; }
+html[data-theme='dark'] .nova-call-picker-search { background: var(--nova-surface-raised); }
 .nova-call-new-icon {
   background: var(--nova-accent-color);
   color: #1a1a1a;
