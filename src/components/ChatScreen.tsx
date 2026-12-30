@@ -496,7 +496,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   // File payloads must use the authenticated, encrypted P2P transport.
   // Never loop a failed send back into this device: that can look like a
   // successful delivery even though the recipient never received the file.
-  const persistOutgoingAttachmentStatus = async (
+  const persistOutgoingAttachmentStatus = useCallback(async (
     transferId: string,
     deliveryStatus: NonNullable<ChatMessage['deliveryStatus']>,
   ): Promise<void> => {
@@ -529,7 +529,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         message.id === messageId ? { ...message, deliveryStatus } : message,
       ));
     }
-  };
+  }, [chatId]);
 
   const fileTransferManager = useMemo(() => {
     const manager: FileTransferManager = new FileTransferManager({
@@ -680,7 +680,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       },
     });
     return manager;
-  }, [chatId, p2pManager, t]);
+  }, [chatId, p2pManager, t, persistOutgoingAttachmentStatus]);
   fileManagerRef.current = fileTransferManager;
   useEffect(() => {
     const handleDirectChatDeleting = (event: Event) => {
