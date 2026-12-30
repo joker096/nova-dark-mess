@@ -2690,6 +2690,7 @@ html[data-theme='light'] {
   --nova-chat-subbar-bg: #ECE5DC;
   --nova-chat-canvas-bg: #F3EEE8;
 }
+
 /* Flat graphite canvas instead of the old obsidian gradient. */
 html[data-theme='dark'] body {
   background-color: var(--nova-canvas);
