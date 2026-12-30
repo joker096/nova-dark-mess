@@ -1005,6 +1005,25 @@ describe('FileTransferManager', () => {
     expect(manager.getOutgoing(id)).toBeUndefined();
   });
 
+  it('reports a trusted peer abort after clearing transient outgoing state', async () => {
+    const send = vi.fn();
+    const onError = vi.fn();
+    const manager = new FileTransferManager({ sendToPeer: send, onError });
+    const id = await manager.startTransfer('trusted-peer', 'cancelled.bin', encoder.encode('payload'));
+
+    await manager.handleIncoming('trusted-peer', {
+      type: 'file_abort',
+      transferId: id,
+      reason: 'receiver cancelled',
+    });
+
+    expect(manager.getOutgoing(id)).toBeUndefined();
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'receiver cancelled' }),
+      id,
+    );
+  });
+
   it('rejects malformed SHA-256 metadata before allocating incoming state', async () => {
     const send = vi.fn();
     const onError = vi.fn();
