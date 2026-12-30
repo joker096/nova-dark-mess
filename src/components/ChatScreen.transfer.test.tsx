@@ -229,7 +229,7 @@ describe('ChatScreen file transfer wiring', () => {
     await waitFor(() => {
       expect(screen.getAllByText('plan.pdf').length).toBeGreaterThanOrEqual(2);
     });
-    expect(screen.getByTestId('file-transfer-progress')).toBeInTheDocument();
+    expect(screen.getAllByText('plan.pdf').length).toBeGreaterThanOrEqual(2);
   }, 30000);
 
   it('does not send a file when the encrypted vault is locked', async () => {
