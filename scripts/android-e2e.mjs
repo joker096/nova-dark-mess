@@ -566,15 +566,15 @@ async function cdpTouchLockGesture(wsUrl, x, y) {
 
 function androidScreenPointFromCss(x, y, density) {
   const scale = density / 160;
-  const windowLines = adb(['shell', 'dumpsys', 'window', 'displays']).split(/\r?\n/);
-  const statusBarLine = windowLines.find((line) => line.includes('type=statusBars') && line.includes('frame='));
-  const statusBarFrame = statusBarLine?.match(/frame=\[\d+,\d+\]\[\d+,(\d+)\]/);
-  if (!statusBarFrame) fail('Could not determine status-bar inset before native Android touch');
+  // Nova's Android activity is edge-to-edge: the WebView viewport starts at
+  // the physical window origin and the status bar overlays that content.
+  // Adding the status-bar frame here double-counts the inset and sends taps
+  // below the WebView (especially near the bottom composer).
   return {
     x: Math.round(x * scale),
-    y: Math.round(y * scale) + Number(statusBarFrame[1]),
+    y: Math.round(y * scale),
     scale,
-    statusBarOffset: Number(statusBarFrame[1]),
+    statusBarOffset: 0,
   };
 }
 
@@ -3434,12 +3434,10 @@ async function main() {
       fail('Could not find a hit-testable point in the live composer: ' + JSON.stringify(diagnostic));
     }
 
-    const composerWindowLines = adb(['shell', 'dumpsys', 'window', 'displays']).split(/\r?\n/);
-    const composerStatusBarLine = composerWindowLines.find((line) => line.includes('type=statusBars') && line.includes('frame='));
-    const composerStatusBarFrame = composerStatusBarLine?.match(/frame=\[\d+,\d+\]\[\d+,(\d+)\]/);
-    if (!composerStatusBarFrame) fail('Could not determine status-bar inset before tapping the native composer');
     const composerScale = originalDisplay.density / 160;
-    const composerStatusBarOffset = Number(composerStatusBarFrame[1]);
+    // The Android WebView is edge-to-edge; status-bar pixels overlap the
+    // viewport rather than shifting its native touch coordinate origin.
+    const composerStatusBarOffset = 0;
     const composerIsFocused = async () => cdpEvaluate(
       targets.webSocketDebuggerUrl,
       "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); return input instanceof HTMLTextAreaElement && document.activeElement === input; })()",
