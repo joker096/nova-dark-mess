@@ -3840,77 +3840,6 @@ const longPressTimerRef = useRef<number | null>(null);
     link.remove();
   };
 
-  const handleSendAttachmentFromModal = (payload: {
-    text?: string;
-    images?: string[];
-    document?: DocumentAttachment;
-    files?: File[];
-    file?: File;
-  }) => {
-    if (payload.file) void startLocalFileTransfer(payload.file);
-    payload.files?.forEach((file) => void startLocalFileTransfer(file));
-    const messageId = 'm-' + Date.now();
-    const newMessage: ChatMessage = {
-      id: messageId,
-      senderId: 'me',
-      text: payload.text,
-      images: payload.images,
-      document: payload.document,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      isRead: false,
-      expiresAt: disappearAfter ? Date.now() + disappearAfter * 1000 : viewOnceMode ? Date.now() + 5000 : undefined,
-            viewOnce: viewOnceMode || undefined,
-      replyTo: replyingTo
-        ? {
-            id: replyingTo.id,
-            text: replyingTo.text || (replyingTo.voiceNote ? t('chat.voiceMessage') : t('chat.photoAttachment')),
-            senderName: replyingTo.senderId === 'me' ? t('common.you') : profile.name,
-          }
-        : undefined,
-    };
-
-    setMessages((prev) => [...prev, newMessage]);
-    setReplyingTo(null);
-    setStagedAttachment(null);
-    const outgoingFiles = [
-      ...(payload.file ? [payload.file] : []),
-      ...(payload.files ?? []),
-    ];
-    const outgoingNames = Array.from(new Set(outgoingFiles.map((file) => file.name)));
-    if (outgoingFiles.length > 0 || payload.images?.length || payload.document) {
-      triggerPinnedToast(
-        `${t('chat.fileSending')}${outgoingNames.length > 0 ? `: ${outgoingNames.join(', ')}` : ''}`,
-      );
-    } else {
-      triggerPinnedToast('Attachment sent');
-    }
-
-    if (isGroupChat) {
-      scheduleTimeout(() => {
-        setMessages((prev) =>
-          prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
-        );
-      }, 500);
-      chatRepository.appendMessages(chatId, [newMessage]);
-      return;
-    }
-
-    // Transition read status after 500ms
-    scheduleTimeout(() => {
-      setMessages((prev) =>
-        prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
-      );
-    }, 500);
-
-    // Katie begins real-time typing after 750ms
-    scheduleTimeout(() => {
-      setTypingActivity('typing');
-      setIsTyping(true);
-    }, 750);
-
-    // Ответы собеседника приходят по реальному P2P-каналу (nova:p2p:message),
-    // а не симулируются через setTimeout.
-  };
 
   const wrapSelection = (open: string, close: string) => {
     setInputText((prev) => {
@@ -3934,12 +3863,43 @@ const longPressTimerRef = useRef<number | null>(null);
     const messageId = 'm-' + Date.now();
     const activeReply = forcedReplyTo !== undefined ? forcedReplyTo : replyingTo;
     const currentAttachment = stagedAttachment;
+    const attachmentFiles = currentAttachment
+      ? Array.from(new Set([
+          ...(currentAttachment.file ? [currentAttachment.file] : []),
+          ...(currentAttachment.files ?? []),
+        ]))
+      : [];
+    const attachmentOptions = {
+      expiresAt: disappearAfter ? Date.now() + disappearAfter * 1000 : viewOnceMode ? Date.now() + 5000 : undefined,
+      viewOnce: viewOnceMode || undefined,
+      replyTo: activeReply
+        ? {
+            id: activeReply.id,
+            text: activeReply.text || (activeReply.voiceNote ? t('chat.voiceMessage') : t('chat.photoAttachment')),
+            senderName: activeReply.senderId === 'me' ? t('common.you') : profile.name,
+          }
+        : undefined,
+    };
+
+    // File-only composer sends create their own durable attachment messages.
+    // Do not insert an empty optimistic text row into the chat history.
+    if (!text && attachmentFiles.length > 0) {
+      attachmentFiles.forEach((file) => {
+        void startLocalFileTransfer(file, attachmentOptions);
+      });
+      setStagedAttachment(null);
+      setReplyingTo(null);
+      clearDraft(chatId);
+      setInputText('');
+      return;
+    }
+
     const newMessage: ChatMessage = {
       id: messageId,
       senderId: 'me',
       text: text || undefined,
-      images: currentAttachment?.images,
-      document: currentAttachment?.document,
+      images: attachmentFiles.length > 0 ? undefined : currentAttachment?.images,
+      document: attachmentFiles.length > 0 ? undefined : currentAttachment?.document,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       createdAt: Date.now(),
       isRead: false,
@@ -4025,8 +3985,9 @@ const longPressTimerRef = useRef<number | null>(null);
         }
       });
     }
-    if (currentAttachment?.file) void startLocalFileTransfer(currentAttachment.file);
-    currentAttachment?.files?.forEach((file) => void startLocalFileTransfer(file));
+    attachmentFiles.forEach((file) => {
+      void startLocalFileTransfer(file, attachmentOptions);
+    });
     // Bot typing indicator: when chatting with a bot, show "typing" briefly
     // to simulate the bot composing a reply (receipts path reused per B2).
     if (botId) {
@@ -4044,6 +4005,57 @@ const longPressTimerRef = useRef<number | null>(null);
     if (sendSilently) {
       chatRepository.appendMessages(chatId, [newMessage]);
       return;
+    }
+  };
+
+  const handleSendAttachmentFromModal = (payload: {
+    text?: string;
+    images?: string[];
+    document?: DocumentAttachment;
+    files?: File[];
+    file?: File;
+  }) => {
+    const files = Array.from(new Set([
+      ...(payload.file ? [payload.file] : []),
+      ...(payload.files ?? []),
+    ]));
+    if (files.length > 0) {
+      if (isGroupChat) {
+        triggerPinnedToast(t('chat.fileTransferFailed') + ': File transfer is currently available in direct chats only');
+        return;
+      }
+      const replyTo = replyingTo
+        ? {
+            id: replyingTo.id,
+            text: replyingTo.text || (replyingTo.voiceNote ? t('chat.voiceMessage') : t('chat.photoAttachment')),
+            senderName: replyingTo.senderId === 'me' ? t('common.you') : profile.name,
+          }
+        : undefined;
+      if (payload.text?.trim()) handleSendMessage(payload.text);
+      const expiresAt = disappearAfter
+        ? Date.now() + disappearAfter * 1000
+        : viewOnceMode ? Date.now() + 5000 : undefined;
+      files.forEach((file) => {
+        void startLocalFileTransfer(file, {
+          expiresAt,
+          viewOnce: viewOnceMode || undefined,
+          replyTo,
+        });
+      });
+      setReplyingTo(null);
+      setStagedAttachment(null);
+      triggerPinnedToast(t('chat.fileSending') + ': ' + files.map((file) => file.name).join(', '));
+      return;
+    }
+
+    if (payload.text?.trim()) {
+      handleSendMessage(payload.text);
+      return;
+    }
+    if (payload.document || payload.images?.length) {
+      triggerPinnedToast(t('chat.fileUnavailableOnDevice', {
+        defaultValue: 'Original file data is unavailable on this device',
+      }));
     }
   };
 
