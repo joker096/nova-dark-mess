@@ -2105,7 +2105,27 @@ async function main() {
       await clickTestId('profile-back-button');
       await waitForVisibleTestId('chats-screen', 'Chats screen after Profile accessibility audit', 10000);
       await clickTestId('primary-nav-channels');
-      await waitForVisibleTestId('channel-screen', 'Channels screen at Android system fontScale 130%', 20000);
+      // Assert actual visible content instead of the outer shell: desktop and
+      // mobile shells may both remain mounted while system font scale changes.
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const visible = (element) => {
+              if (!(element instanceof HTMLElement)) return false;
+              for (let node = element; node; node = node.parentElement) {
+                const style = getComputedStyle(node);
+                if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+              }
+              const rect = element.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0;
+            };
+            return Array.from(document.querySelectorAll('[data-testid="channel-posts-scroll"], [data-testid="channel-no-channels"]')).some(visible);
+          })()`,
+        ),
+        'visible Channels content at Android system fontScale 130%',
+        20000,
+      );
       const channelScaleAudit = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
