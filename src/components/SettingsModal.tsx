@@ -1794,7 +1794,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-[13px] font-semibold text-[var(--nova-text-primary)]">{t('meshMap.title')}</p>
-                <p className="text-[10.5px] text-[var(--nova-text-muted)] truncate">{t('meshMap.subtitle', { defaultValue: 'Visual radar of nearby relay nodes' })}</p>
+                <p className="text-[10.5px] leading-snug text-[var(--nova-text-muted)] whitespace-normal break-words">{t('meshMap.subtitle', { defaultValue: 'Visual radar of nearby relay nodes' })}</p>
               </div>
               <ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" />
             </button>
@@ -2450,7 +2450,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
               <div className="min-w-0">
                 <p className="min-w-0 whitespace-normal break-words leading-tight text-[13px] font-semibold text-[var(--nova-text-primary)]">{t('settings.accounts.manage')}</p>
-                <p className="text-[10.5px] text-[var(--nova-text-muted)] truncate">{t('settings.accounts.manageDesc')}</p>
+                <p className="text-[10.5px] leading-snug text-[var(--nova-text-muted)] whitespace-normal break-words">{t('settings.accounts.manageDesc')}</p>
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" />
@@ -2738,7 +2738,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[13px] font-semibold text-[var(--nova-text-primary)]">{t('analytics.usageTitle')}</p>
-              <p className="text-[10.5px] text-[var(--nova-text-muted)] truncate">{t('analytics.usageSubtitle')}</p>
+              <p className="text-[10.5px] leading-snug text-[var(--nova-text-muted)] whitespace-normal break-words">{t('analytics.usageSubtitle')}</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 <span className="px-2 py-0.5 rounded-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[10px] text-[var(--nova-text-secondary)]">
                   {analyticsMessageCount} · {t('analytics.totalMessages')}
@@ -2765,7 +2765,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[13px] font-semibold text-[var(--nova-text-primary)]">{t('sites.manageWidgets')}</p>
-              <p className="text-[10.5px] text-[var(--nova-text-muted)] truncate">{t('sites.manageWidgetsDesc')}</p>
+              <p className="text-[10.5px] leading-snug text-[var(--nova-text-muted)] whitespace-normal break-words">{t('sites.manageWidgetsDesc')}</p>
             </div>
             <ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" />
           </button>
