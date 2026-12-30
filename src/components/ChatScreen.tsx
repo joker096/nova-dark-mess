@@ -146,7 +146,7 @@ import { loadPrivacyPrefs } from '../lib/network/privacyMode';
 import { GroupChatManager, type GroupPayload } from '../lib/p2p/groupManager';
 import { wrapGroupPayload } from '../lib/p2p/groupWire';
 import { RoomDataChannel, isRoomChannelSupported } from '../lib/p2p/roomChannel';
-import type { FileTransferMessage } from '../lib/p2p/fileTransfer';
+import type { FileTransferMessage, FileTransferMeta } from '../lib/p2p/fileTransfer';
 import { getOrCreateGroupInvite, regenerateGroupInviteToken, buildGroupInviteLink } from '../lib/social/groupInvites';
 import {
   getGroupMembership,
@@ -496,6 +496,41 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   // File payloads must use the authenticated, encrypted P2P transport.
   // Never loop a failed send back into this device: that can look like a
   // successful delivery even though the recipient never received the file.
+  const persistOutgoingAttachmentStatus = async (
+    transferId: string,
+    deliveryStatus: NonNullable<ChatMessage['deliveryStatus']>,
+  ): Promise<void> => {
+    if (!dbInstance.isReady()) return;
+    const messageId = await createReceivedAttachmentMessageId(chatId, transferId);
+    const persisted = await dbInstance.getEncryptedMessages(chatId);
+    const existing = persisted
+      .map(parsePersistedChatMessage)
+      .find((message) => message?.id === messageId);
+    if (!existing?.document?.storageKey) return;
+
+    const updatedMessage: ChatMessage = { ...existing, deliveryStatus };
+    await dbInstance.saveEncryptedMessage(
+      chatId,
+      messageId,
+      JSON.stringify({ kind: 'chat-message-v1', message: updatedMessage }),
+      updatedMessage.expiresAt,
+    );
+    const history = chatRepository.getMessages(chatId);
+    if (history.some((message) => message.id === messageId)) {
+      chatRepository.setMessages(
+        chatId,
+        history.map((message) => message.id === messageId ? updatedMessage : message),
+      );
+    } else {
+      chatRepository.appendMessages(chatId, [updatedMessage]);
+    }
+    if (isChatMountedRef.current && activeChatIdRef.current === chatId) {
+      setMessages((current) => current.map((message) =>
+        message.id === messageId ? { ...message, deliveryStatus } : message,
+      ));
+    }
+  };
+
   const fileTransferManager = useMemo(() => {
     const manager: FileTransferManager = new FileTransferManager({
       persistence: new EncryptedFileTransferPersistence(chatId),
@@ -518,6 +553,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         });
       },
       onOutgoingComplete: (transferId) => {
+        void persistOutgoingAttachmentStatus(transferId, 'sent').catch((error: unknown) => {
+          console.warn('Outgoing attachment receipt persistence failed:', error);
+        });
         if (!isChatMountedRef.current || activeChatIdRef.current !== chatId) return;
         setFileTransfer((current) => current?.id === transferId ? null : current);
       },
@@ -3665,13 +3703,24 @@ const longPressTimerRef = useRef<number | null>(null);
     }, 600);
   };
 
-  const startLocalFileTransfer = async (file: File) => {
+  const startLocalFileTransfer = async (
+    file: File,
+    attachmentOptions?: {
+      expiresAt?: number;
+      viewOnce?: boolean;
+      replyTo?: ChatMessage['replyTo'];
+    },
+  ) => {
+    let preparedTransferId: string | null = null;
     try {
       if (isGroupChat) {
         throw new Error('File transfer is currently available in direct chats only');
       }
       if (!peerFingerprint || isDemo) {
         throw new Error('Secure peer identity is not established; file was not sent');
+      }
+      if (!dbInstance.isReady()) {
+        throw new Error('Secure storage is locked; file was not sent');
       }
       const buffer = typeof file.arrayBuffer === 'function'
         ? await file.arrayBuffer()
@@ -3684,15 +3733,99 @@ const longPressTimerRef = useRef<number | null>(null);
             reader.onerror = () => reject(reader.error ?? new Error('Unable to read selected file'));
             reader.readAsArrayBuffer(file);
           });
-      await fileTransferManager.startTransfer(peerFingerprint, file.name, new Uint8Array(buffer), file.type);
-    } catch (error) {
-      setFileTransfer((current) => current?.fileName === file.name ? null : current);
-      triggerPinnedToast(
-        `${t('chat.fileTransferFailed')}: ${error instanceof Error ? error.message : file.name}`,
+      const bytes = new Uint8Array(buffer);
+      await fileTransferManager.startTransfer(
+        peerFingerprint,
+        file.name,
+        bytes,
+        file.type,
+        async (meta: FileTransferMeta) => {
+          preparedTransferId = meta.transferId;
+          const mimeType = meta.mimeType || 'application/octet-stream';
+          const storageKey = attachmentStorageKey(meta.transferId, chatId);
+          const messageId = await createReceivedAttachmentMessageId(chatId, meta.transferId);
+          const extension = file.name.split('.').pop()?.toLowerCase();
+          const documentType: DocumentAttachment['type'] =
+            extension === 'pdf' ? 'pdf'
+            : extension === 'doc' || extension === 'docx' ? 'doc'
+            : extension === 'xls' || extension === 'xlsx' ? 'sheet'
+            : extension === 'zip' || extension === 'rar' ? 'zip'
+            : 'other';
+          let outgoingMessage: ChatMessage = {
+            id: messageId,
+            senderId: 'me',
+            document: {
+              name: file.name,
+              size: (bytes.byteLength / (1024 * 1024)).toFixed(1) + ' MB',
+              type: documentType,
+              mimeType,
+              storageKey,
+            },
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            createdAt: Date.now(),
+            isRead: false,
+            deliveryStatus: 'queued',
+            expiresAt: attachmentOptions?.expiresAt,
+            viewOnce: attachmentOptions?.viewOnce,
+            replyTo: attachmentOptions?.replyTo,
+          };
+
+          // Commit encrypted bytes and their message as one cleanup-intent
+          // operation before FileTransferManager sends file_meta to the peer.
+          await withReceivedAttachmentCleanupIntent(chatId, storageKey, async () => {
+            await persistReceivedAttachmentChunks(
+              meta.transferId,
+              file.name,
+              mimeType,
+              [bytes],
+              bytes.byteLength,
+              dbInstance,
+              chatId,
+            );
+            await dbInstance.saveEncryptedMessage(
+              chatId,
+              outgoingMessage.id,
+              JSON.stringify({ kind: 'chat-message-v1', message: outgoingMessage }),
+              outgoingMessage.expiresAt,
+            );
+          });
+
+          try {
+            const restored = await createReceivedAttachmentObjectUrl(storageKey);
+            if (restored) {
+              outgoingMessage = {
+                ...outgoingMessage,
+                document: { ...outgoingMessage.document!, url: restored.url },
+              };
+              receivedFileUrlsRef.current.add(restored.url);
+            }
+          } catch (error) {
+            // The encrypted file and message are already durable. A later chat
+            // open can recreate the Blob URL from the persisted storageKey.
+            console.warn('Unable to create local outgoing attachment preview:', error);
+          }
+
+          chatRepository.appendMessages(chatId, [outgoingMessage]);
+          if (isChatMountedRef.current && activeChatIdRef.current === chatId) {
+            setMessages((current) => current.some((message) => message.id === outgoingMessage.id)
+              ? current
+              : [...current, outgoingMessage]);
+          }
+        },
       );
+    } catch (error) {
+      if (preparedTransferId) {
+        void persistOutgoingAttachmentStatus(preparedTransferId, 'error').catch((persistError: unknown) => {
+          console.warn('Unable to persist failed outgoing attachment state:', persistError);
+        });
+        void processPendingChatDeletionCleanups().catch((cleanupError: unknown) => {
+          console.warn('Outgoing attachment cleanup remains queued:', cleanupError);
+        });
+      }
+      setFileTransfer((current) => current?.fileName === file.name ? null : current);
+      triggerPinnedToast(t('chat.fileTransferFailed') + ': ' + (error instanceof Error ? error.message : file.name));
     }
   };
-
   const handleDownloadDocument = (attachment: DocumentAttachment) => {
     if (!attachment.url) {
       triggerPinnedToast(t('chat.fileUnavailableOnDevice', { defaultValue: 'File is not available on this device' }));
