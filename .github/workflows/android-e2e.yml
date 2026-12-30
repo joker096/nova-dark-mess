@@ -203,7 +203,14 @@ jobs:
           emulator-options: >-
             -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim
             -camera-back emulated -camera-front emulated
-          script: node scripts/android-e2e.mjs
+          # The hosted AVD exposes a hardware keyboard. Keep the software IME enabled too,
+          # otherwise input_method can report a focused editor while no keyboard is drawn.
+          script: |
+            adb shell settings put secure show_ime_with_hard_keyboard 1
+            IME_SETTING=$(adb shell settings get secure show_ime_with_hard_keyboard | tr -d '\\r')
+            echo "show_ime_with_hard_keyboard=$IME_SETTING"
+            test "$IME_SETTING" = "1"
+            node scripts/android-e2e.mjs
       - name: Build unified Android screenshot contact sheet
         if: always()
         run: node scripts/build-android-screenshot-gallery.mjs
