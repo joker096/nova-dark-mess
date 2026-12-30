@@ -206,10 +206,35 @@ jobs:
           # The hosted AVD exposes a hardware keyboard. Keep the software IME enabled too,
           # otherwise input_method can report a focused editor while no keyboard is drawn.
           script: |
+            # The emulator action can return before the guest ADB service is fully ready.
+            adb wait-for-device
+            for attempt in $(seq 1 60); do
+              BOOT_COMPLETED=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r' || true)
+              if [ "$BOOT_COMPLETED" = "1" ]; then
+                break
+              fi
+              sleep 2
+            done
+            if [ "$BOOT_COMPLETED" != "1" ]; then
+              echo "Android emulator did not finish booting." >&2
+              adb devices -l || true
+              exit 1
+            fi
             adb shell settings put secure show_ime_with_hard_keyboard 1
-            IME_SETTING=$(adb shell settings get secure show_ime_with_hard_keyboard | tr -d '\\r')
+            IME_SETTING=""
+            for attempt in $(seq 1 10); do
+              IME_SETTING=$(adb shell settings get secure show_ime_with_hard_keyboard 2>/dev/null | tr -d '\\r' || true)
+              if [ "$IME_SETTING" = "1" ]; then
+                break
+              fi
+              sleep 1
+            done
             echo "show_ime_with_hard_keyboard=$IME_SETTING"
-            test "$IME_SETTING" = "1"
+            if [ "$IME_SETTING" != "1" ]; then
+              echo "Could not enable the software keyboard alongside the hardware keyboard." >&2
+              adb logcat -d -t 300 || true
+              exit 1
+            fi
             node scripts/android-e2e.mjs
       - name: Build unified Android screenshot contact sheet
         if: always()
