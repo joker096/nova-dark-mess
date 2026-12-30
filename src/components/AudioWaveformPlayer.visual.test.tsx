@@ -36,7 +36,7 @@ describe('AudioWaveformPlayer visual snapshot', () => {
     const btn = container.querySelector('button')!;
     expect(btn.className).toContain('w-9 h-9 rounded-full');
     expect(btn.className).toContain('bg-[var(--nova-accent-color)]');
-    expect(btn.className).toContain('text-[#1a1a1a]');
+    expect(btn.className).toContain('text-[var(--nova-on-accent)]');
     expect(btn).toHaveAttribute('aria-label', 'Play voice message');
   });
 
@@ -46,11 +46,11 @@ describe('AudioWaveformPlayer visual snapshot', () => {
     expect(btn.getAttribute('aria-label')).toBe('Pause voice message');
   });
 
-  it('renders isMe variant with dark button and amber icon', () => {
+  it('renders isMe variant with a dark button and theme-aware crimson icon', () => {
     const { container } = render(<AudioWaveformPlayer voiceNote={voiceNote} isMe />);
     const btn = container.querySelector('button')!;
     expect(btn.className).toContain('bg-[#1a1a1a]');
-    expect(btn.className).toContain('text-[#f4a135]');
+    expect(btn.className).toContain('text-[var(--nova-accent-text)]');
   });
 
   it('renders 20 waveform bars', () => {
