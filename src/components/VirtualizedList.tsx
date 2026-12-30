@@ -122,8 +122,13 @@ export function VirtualizedList<T>({
         const bottom = Math.max(0, current.scrollHeight - current.clientHeight);
         if (Math.abs(current.scrollTop - bottom) > 1) {
           current.scrollTop = bottom;
-          setScrollTop(current.scrollTop);
         }
+        // The browser may already have moved scrollTop through scroll anchoring
+        // while a row or the content spacer was resized. Even when the DOM is
+        // already at the bottom, React's virtual window can still hold the old
+        // scrollTop. Always synchronize the virtual position with the live DOM.
+        const synchronizedScrollTop = current.scrollTop;
+        setScrollTop((previous) => previous === synchronizedScrollTop ? previous : synchronizedScrollTop);
       });
     });
   }, [followBottom]);
