@@ -57,7 +57,7 @@ export const ChatSearchNavigator: React.FC<ChatSearchNavigatorProps> = ({
             <button
               type="button"
               onClick={handleNextMatch}
-              className="flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-[8px] border border-[var(--nova-accent-color,#881337)]/40 bg-[var(--nova-accent-color,#881337)]/20 px-2 text-xs font-medium text-[var(--nova-accent-color,#881337)] transition-colors motion-reduce:transition-none hover:bg-[var(--nova-accent-color,#881337)]/30 cursor-pointer active:scale-95 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-inset sm:px-3"
+              className="flex min-h-11 w-full min-w-0 items-center justify-center gap-1 rounded-[8px] border border-[var(--nova-accent-color,#881337)]/40 bg-[var(--nova-accent-color,#881337)]/20 px-2 text-xs font-medium text-[var(--nova-accent-color,#881337)] transition-colors motion-reduce:transition-none hover:bg-[var(--nova-accent-color,#881337)]/30 cursor-pointer active:scale-95 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-inset sm:px-3"
               title={t('common.next')}
             >
               <span className="truncate text-[12px] font-semibold">{t('common.next')}</span>
