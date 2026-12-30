@@ -6,7 +6,7 @@ on:
   pull_request:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.head.sha || github.sha }}
@@ -113,6 +113,21 @@ jobs:
 
       - name: Scan all tracked files for secrets
         run: npm run check:secrets -- --all
+
+      - name: Commit resolved dependency lockfile to PR branch
+        if: ${{ success() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "Dependency lockfile is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "fix(deps): refresh lockfile for minimatch security patch"
+          git push origin "HEAD:${PR_BRANCH}"
 
   android-release-script-syntax:
     runs-on: windows-latest
