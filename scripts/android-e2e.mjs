@@ -2355,6 +2355,10 @@ async function main() {
 
 
       await clickTestId('channel-back-button');
+      // Back from a channel detail returns to the Channels list in the navigation
+      // history. Switch to the Chats tab explicitly before continuing this audit.
+      await waitForVisibleTestId('channel-list-screen', 'Channels list after channel detail accessibility audit', 10000);
+      await clickTestId('primary-nav-chats');
       await waitForVisibleTestId('chats-screen', 'Chats screen after Channels accessibility audit', 10000);
       await clickTestId('chats-new-chat-button');
       await waitForVisibleTestId('new-conversation-dialog', 'New Conversation dialog at Android system fontScale 130%', 10000);
