@@ -1251,6 +1251,7 @@
     "liveActive": "GPS مباشر",
     "liveEnded": "انتهت المشاركة",
     "openInMaps": "فتح في الخرائط",
+    "temporarilyUnavailable": "مشاركة الموقع غير متاحة مؤقتًا",
     "broadcastDuration": "تتم المشاركة لمدة {{duration}}"
   },
   "channel": {

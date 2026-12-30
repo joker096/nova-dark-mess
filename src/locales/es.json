@@ -1248,6 +1248,7 @@
     "liveActive": "GPS EN VIVO",
     "liveEnded": "EN VIVO FINALIZADO",
     "openInMaps": "Abrir en Mapas",
+    "temporarilyUnavailable": "Compartir la ubicación no está disponible temporalmente",
     "broadcastDuration": "Compartiendo durante {{duration}}"
   },
   "channel": {

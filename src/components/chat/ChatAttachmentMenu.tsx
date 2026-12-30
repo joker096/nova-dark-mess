@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { RefObject } from 'react';
 import type { TFunction } from 'i18next';
-import { BarChart2, FileText, MapPin, Mic, Smile, X, Image } from 'lucide-react';
+import { BarChart2, FileText, Mic, Smile, X, Image } from 'lucide-react';
 import { LazyMedia } from '../LazyMedia';
 
 export type ChatAttachmentKind = 'photo' | 'location' | 'document' | 'poll' | 'stickers' | 'voice';
@@ -131,17 +131,6 @@ export function ChatAttachmentMenu({
             <Image className="w-5 h-5 text-[var(--nova-accent-color)]" />
           </div>
           <span>{t('chat.attachMenu.photo', 'Photo')}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onAttach('location')}
-          className={actionClassName}
-        >
-          <div className="w-10 h-10 rounded-[8px] bg-emerald-500/15 flex items-center justify-center mb-1">
-            <MapPin className="w-5 h-5 text-emerald-400" />
-          </div>
-          <span>{t('chat.attachMenu.location', 'Location')}</span>
         </button>
 
         <button

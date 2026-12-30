@@ -448,6 +448,7 @@
     "liveActive": "ЖИВОЙ GPS",
     "liveEnded": "ТРАНСЛЯЦИЯ ЗАВЕРШЕНА",
     "openInMaps": "Открыть на картах",
+    "temporarilyUnavailable": "Отправка геопозиции временно недоступна",
     "broadcastDuration": "Трансляция на {{duration}}"
   },
   "channel": {

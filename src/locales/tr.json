@@ -1247,6 +1247,7 @@
     "liveActive": "CANLI GPS",
     "liveEnded": "CANLI BİTTİ",
     "openInMaps": "Haritalarda Aç",
+    "temporarilyUnavailable": "Konum paylaşımı geçici olarak kullanılamıyor",
     "broadcastDuration": "{{duration}} boyunca paylaşılıyor"
   },
   "channel": {

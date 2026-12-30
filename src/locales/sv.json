@@ -1235,6 +1235,7 @@
     "liveActive": "LIVE GPS",
     "liveEnded": "LIVE AVSLUTAD",
     "openInMaps": "Öppna i Maps",
+    "temporarilyUnavailable": "Platsdelning är tillfälligt inte tillgänglig",
     "broadcastDuration": "Delar i {{duration}}"
   },
   "channel": {

@@ -139,6 +139,9 @@ jobs:
             ${{ runner.os }}-android-cargo-
 
 
+      - name: Resolve patched minimatch and refresh lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
       - name: Install dependencies
         run: npm ci
 

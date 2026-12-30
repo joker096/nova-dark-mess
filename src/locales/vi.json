@@ -1247,6 +1247,7 @@
     "liveActive": "GPS TRỰC TIẾP",
     "liveEnded": "ĐÃ KẾT THÚC",
     "openInMaps": "Mở trong Bản đồ",
+    "temporarilyUnavailable": "Tính năng chia sẻ vị trí tạm thời không khả dụng",
     "broadcastDuration": "Đang chia sẻ trong {{duration}}"
   },
   "channel": {

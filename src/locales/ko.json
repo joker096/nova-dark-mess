@@ -1235,6 +1235,7 @@
     "liveActive": "라이브 GPS",
     "liveEnded": "라이브 종료됨",
     "openInMaps": "지도에서 열기",
+    "temporarilyUnavailable": "위치 공유를 일시적으로 사용할 수 없습니다",
     "broadcastDuration": "{{duration}} 동안 공유"
   },
   "channel": {

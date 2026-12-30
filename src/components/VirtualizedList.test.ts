@@ -418,4 +418,94 @@ describe('VirtualizedList offset lookup', () => {
       globalThis.cancelAnimationFrame = originalCancelAnimationFrame;
     }
   });
+
+  it('synchronizes the virtual window when browser scroll anchoring already reached the resized bottom', () => {
+    const originalResizeObserver = globalThis.ResizeObserver;
+    const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
+    const originalCancelAnimationFrame = globalThis.cancelAnimationFrame;
+    const observers: Array<{ callback: ResizeObserverCallback; targets: Set<Element> }> = [];
+    class ControlledResizeObserver {
+      targets = new Set<Element>();
+      constructor(public callback: ResizeObserverCallback) { observers.push(this); }
+      observe(target: Element) { this.targets.add(target); }
+      unobserve(target: Element) { this.targets.delete(target); }
+      disconnect() { this.targets.clear(); }
+      takeRecords(): ResizeObserverEntry[] { return []; }
+    }
+    const frames = new Map<number, FrameRequestCallback>();
+    let nextFrameId = 1;
+    globalThis.ResizeObserver = ControlledResizeObserver as unknown as typeof ResizeObserver;
+    globalThis.requestAnimationFrame = ((callback: FrameRequestCallback) => {
+      const id = nextFrameId++;
+      frames.set(id, callback);
+      return id;
+    }) as typeof globalThis.requestAnimationFrame;
+    globalThis.cancelAnimationFrame = ((id: number) => { frames.delete(id); }) as typeof globalThis.cancelAnimationFrame;
+    const flushFrames = () => {
+      let turns = 0;
+      while (frames.size > 0 && turns < 10) {
+        const pending = [...frames.values()];
+        frames.clear();
+        pending.forEach((callback) => callback(16));
+        turns += 1;
+      }
+      expect(frames.size).toBe(0);
+    };
+    const items = Array.from({ length: 20 }, (_, index) => ({ id: 'anchored-' + (index + 1) }));
+    const rendered = render(
+      React.createElement(VirtualizedList<{ id: string }>, {
+        items,
+        itemHeight: 40,
+        height: 100,
+        ariaLabel: 'Browser-anchored follow-bottom list',
+        getItemKey: (item) => item.id,
+        followBottom: true,
+        renderItem: (item) => React.createElement('p', null, item.id),
+      }),
+    );
+
+    try {
+      const scroller = screen.getByRole('list', { name: 'Browser-anchored follow-bottom list' });
+      let scrollHeight = 800;
+      let scrollTop = 0;
+      Object.defineProperty(scroller, 'clientHeight', { configurable: true, get: () => 100 });
+      Object.defineProperty(scroller, 'scrollHeight', { configurable: true, get: () => scrollHeight });
+      Object.defineProperty(scroller, 'scrollTop', {
+        configurable: true,
+        get: () => scrollTop,
+        set: (value: number) => { scrollTop = value; },
+      });
+
+      act(() => flushFrames());
+      expect(scroller.scrollTop).toBe(700);
+      expect(within(scroller).getAllByRole('listitem')[0]).toHaveAttribute('aria-posinset', '18');
+
+      const lastRow = scroller.querySelector('[aria-posinset="20"]') as HTMLDivElement | null;
+      if (!lastRow) throw new Error('Expected the final virtual row to be mounted');
+      Object.defineProperty(lastRow, 'offsetHeight', { configurable: true, get: () => 140 });
+      const rowObserver = observers.find((observer) => observer.targets.has(lastRow));
+      expect(rowObserver).toBeDefined();
+
+      act(() => {
+        // The final row really grows by 100 px. The browser has already
+        // applied native scroll anchoring, but React has not received a scroll
+        // event; the row observer must update measured offsets and sync state.
+        scrollHeight = 900;
+        scrollTop = 800;
+        rowObserver?.callback(
+          [{ target: lastRow } as unknown as ResizeObserverEntry],
+          rowObserver as unknown as ResizeObserver,
+        );
+        flushFrames();
+      });
+
+      expect(scroller.scrollTop).toBe(800);
+      expect(within(scroller).getAllByRole('listitem')[0]).toHaveAttribute('aria-posinset', '20');
+    } finally {
+      rendered.unmount();
+      globalThis.ResizeObserver = originalResizeObserver;
+      globalThis.requestAnimationFrame = originalRequestAnimationFrame;
+      globalThis.cancelAnimationFrame = originalCancelAnimationFrame;
+    }
+  });
 });

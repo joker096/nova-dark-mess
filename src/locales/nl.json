@@ -1235,6 +1235,7 @@
     "liveActive": "LIVE-GPS",
     "liveEnded": "LIVE BEËINDIGD",
     "openInMaps": "Openen in Kaarten",
+    "temporarilyUnavailable": "Locatie delen is tijdelijk niet beschikbaar",
     "broadcastDuration": "Delen voor {{duration}}"
   },
   "channel": {

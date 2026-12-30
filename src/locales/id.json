@@ -1247,6 +1247,7 @@
     "liveActive": "GPS LANGSUNG",
     "liveEnded": "LANGSUNG BERAKHIR",
     "openInMaps": "Buka di Peta",
+    "temporarilyUnavailable": "Berbagi lokasi untuk sementara tidak tersedia",
     "broadcastDuration": "Berbagi selama {{duration}}"
   },
   "channel": {
