@@ -997,7 +997,7 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings...",
+    "searchPlaceholder": "Пошук у налаштуваннях…",
     "bots": "Bots",
     "calls": "Calls",
     "channels": "Channels",
@@ -1030,7 +1030,10 @@
     "notificationMentions": "Лише згадки",
     "notificationNone": "Немає",
     "unblock": "Unblock",
-    "unblockedUser": "{{name}} is unblocked"
+    "unblockedUser": "{{name}} is unblocked",
+    "fontSizeSmall": "Малий",
+    "fontSizeMedium": "Середній",
+    "fontSizeLarge": "Великий"
   },
   "profile": {
     "title": "Профіль",
