@@ -2564,7 +2564,7 @@ html[data-theme='dark'] {
   --c-bubble-own: #A81B33;
   --c-danger: #C62839;
 
-  --c-name-1: #f4a135;
+  --c-name-1: #A81B33;
   --c-name-2: #fbbf24;
   --c-name-3: #86efac;
   --c-name-4: #c4b5fd;
@@ -2741,8 +2741,8 @@ html[data-theme='dark'] .nova-chats-header {
 html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row {
   border-radius: 0;
   border: 0;
-  border-bottom: 1px solid rgb(255 255 255 / 5%);
-  background: transparent;
+  border-bottom: 1px solid var(--nova-border-subtle);
+  background: var(--nova-surface);
   box-shadow: none;
   padding: 12px 16px;
   transform: none !important;
@@ -2950,7 +2950,7 @@ html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-w
   }
 }
 
-/* Normal chat rows (data-testid chat-row-*) become flat kit list rows. */
+/* Normal chat rows remain opaque surfaces with quiet separators. */
 html[data-theme='dark'] .nova-chat-list-screen > div:has([data-testid^="chat-row-"]) {
   padding-left: 0;
   padding-right: 0;
@@ -2979,7 +2979,7 @@ html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([d
   background: color-mix(in srgb, var(--nova-accent-color) 10%, var(--nova-surface-raised)) !important;
 }
 
-/* Round chat-row avatars with an amber ring. */
+/* Round chat-row avatars with a theme-aware crimson ring. */
 html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]) > div:first-child > div {
   border-radius: 9999px !important;
   outline: 2px solid var(--nova-accent-color);
@@ -2988,7 +2988,7 @@ html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([d
   box-shadow: none !important;
 }
 
-/* Search input sits transparently inside the grey pill. */
+/* Search input stays transparent inside its theme-aware search surface. */
 html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar"] {
   background: transparent !important;
   border: 0 !important;
@@ -3003,7 +3003,7 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar"]
   box-shadow: none !important;
 }
 
-/* Dock buttons are borderless; only the active icon is amber. */
+/* Dock buttons stay visually quiet; only the active item receives the brand tint. */
 .nova-primary-nav button {
   border: 0 !important;
   background: transparent !important;
@@ -3142,12 +3142,12 @@ html[data-theme='light'] .nova-list-switch button[aria-selected='true'] {
 /* Chat list rows: plain flat rows with dividers (no stripes), chevron on the right. */
 html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]),
 html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):nth-child(even) {
-  background: #404040 !important;
-  border-bottom: 1px solid rgb(255 255 255 / 6%) !important;
+  background: var(--nova-surface) !important;
+  border-bottom: 1px solid var(--nova-border-subtle) !important;
   padding: 12px 16px !important;
 }
 html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]) {
-  background: #ffffff !important;
+  background: var(--nova-surface) !important;
   border: 0 !important;
   border-bottom: 1px solid rgb(0 0 0 / 7%) !important;
   border-radius: 0 !important;
@@ -3155,7 +3155,7 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
   padding: 12px 16px !important;
 }
 html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):nth-child(even) {
-  background: #ffffff !important;
+  background: var(--nova-surface) !important;
 }
 
 /* The inline archive/pin chips are replaced by the row chevron; actions stay on swipe. */
@@ -3257,7 +3257,7 @@ html[data-theme='light'] .nova-message-bubble-out .nova-link-preview {
   background: #d6d6d6;
   color: #2b2b2b;
 }
-html[data-theme='light'] .nova-round-back { background: #e6e6e6; color: #2b2b2b; }
+html[data-theme='light'] .nova-round-back { background: var(--nova-surface-raised); color: var(--nova-text-primary); }
 
 /* Profile edit screen shares the common form tokens. */
 .nova-profile-edit-header { background: var(--bg-app); }
