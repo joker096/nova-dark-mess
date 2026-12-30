@@ -41,6 +41,46 @@ describe('FileTransferManager', () => {
     expect(send.mock.calls.filter(([, msg]) => msg.type === 'file_chunk')).toHaveLength(3);
   });
 
+  it('runs local durability preparation before sending any network metadata', async () => {
+    const order: string[] = [];
+    const send = vi.fn(async (_peer: string, message: FileTransferMessage) => {
+      order.push(message.type);
+    });
+    const manager = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
+    let preparedTransferId = '';
+
+    const id = await manager.startTransfer(
+      'peer',
+      'durable-before-send.bin',
+      encoder.encode('payload'),
+      'application/octet-stream',
+      async (meta) => {
+        order.push('prepared');
+        preparedTransferId = meta.transferId;
+        expect(manager.getOutgoing(meta.transferId)).toBeUndefined();
+      },
+    );
+
+    expect(preparedTransferId).toBe(id);
+    expect(order[0]).toBe('prepared');
+    expect(order.slice(1)).toEqual(['file_meta', 'file_chunk', 'file_chunk']);
+  });
+
+  it('does not send metadata or chunks when local durability preparation fails', async () => {
+    const send = vi.fn();
+    const manager = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
+
+    await expect(manager.startTransfer(
+      'peer',
+      'not-durable.bin',
+      encoder.encode('payload'),
+      'application/octet-stream',
+      async () => { throw new Error('secure storage locked'); },
+    )).rejects.toThrow('secure storage locked');
+
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it('reports outgoing progress from durable ACKs and completes only on file_complete', async () => {
     const onProgress = vi.fn();
     const onOutgoingComplete = vi.fn();
