@@ -211,8 +211,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   const hasSelected = selectedImageIds.length > 0 || selectedDocId !== null;
 
   const releasePickerFileReferences = () => {
-    // The module-level demo collections outlive this modal. Do not let them
-    // retain user-selected File objects after the callback has taken ownership.
+    // Release this modal's selected files after the callback takes ownership.
     setAvailableImages([]);
     setAvailableDocs([]);
     setSelectedImageIds([]);
