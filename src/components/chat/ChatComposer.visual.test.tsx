@@ -3,7 +3,7 @@
 
 import React, { createRef, type ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { ChatComposer } from './ChatComposer';
 
 vi.mock('../../context/LanguageContext', () => ({
@@ -110,6 +110,38 @@ describe('ChatComposer visual and accessibility controls', () => {
     expect(bold.className).toContain('focus-visible:ring-2');
     expect(bold).toHaveAttribute('aria-pressed', 'true');
     expect(italic).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('announces staged attachments and keeps removal keyboard-accessible', () => {
+    renderComposer({
+      stagedAttachment: {
+        document: { name: 'brief.pdf', size: '1 MB' },
+      } as unknown as ComposerProps['stagedAttachment'],
+    });
+
+    const preview = screen.getByTestId('staged-attachment-preview');
+    expect(preview).toHaveAttribute('aria-live', 'polite');
+    expect(preview).toHaveAttribute('aria-atomic', 'true');
+    expect(preview.className).toContain('motion-reduce:animate-none');
+    expect(screen.getByText('brief.pdf')).toBeInTheDocument();
+
+    const remove = screen.getByRole('button', { name: 'chat.removeAttachment' });
+    expect(remove.className).toContain('min-w-11 min-h-11');
+    expect(remove.className).toContain('focus-visible:ring-2');
+    expect(remove.className).toContain('motion-reduce:transition-none');
+  });
+
+  it('removes a staged attachment when its accessible action is activated', () => {
+    const setStagedAttachment = vi.fn();
+    renderComposer({
+      stagedAttachment: {
+        document: { name: 'brief.pdf', size: '1 MB' },
+      } as unknown as ComposerProps['stagedAttachment'],
+      setStagedAttachment,
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'chat.removeAttachment' }));
+    expect(setStagedAttachment).toHaveBeenCalledWith(null);
   });
 
   it('uses a labelled control group with 44px keyboard-visible send options', () => {

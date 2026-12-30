@@ -201,7 +201,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
         
         {/* STAGED ATTACHMENT PREVIEW CHIP */}
         {stagedAttachment && (
-          <div className="flex items-center justify-between gap-2.5 p-2 bg-[var(--nova-surface-raised)]/95 backdrop-blur-[2px] border border-[var(--nova-accent-color,#881337)]/40 rounded-[10px] shadow-md animate-in slide-in-from-bottom-2 duration-150">
+          <div data-testid="staged-attachment-preview" aria-live="polite" aria-atomic="true" className="flex items-center justify-between gap-2.5 p-2 bg-[var(--nova-surface-raised)]/95 backdrop-blur-[2px] border border-[var(--nova-accent-color,#881337)]/40 rounded-[10px] shadow-md animate-in slide-in-from-bottom-2 duration-150 motion-reduce:animate-none">
             {stagedAttachment.images && stagedAttachment.images.length > 0 && (
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="flex items-center -space-x-2.5 overflow-hidden py-0.5 pl-1 shrink-0">
@@ -241,7 +241,8 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             <button
               type="button"
               onClick={() => setStagedAttachment(null)}
-              className="min-w-11 min-h-11 p-2 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0 ml-auto"
+              className="min-w-11 min-h-11 p-2 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition motion-reduce:transition-none cursor-pointer shrink-0 ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-surface)]"
+              aria-label={t('chat.removeAttachment')}
               title={t('chat.removeAttachment')}
             >
               <X className="w-3.5 h-3.5" />
