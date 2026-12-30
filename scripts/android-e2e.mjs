@@ -3435,9 +3435,22 @@ async function main() {
     }
 
     const composerScale = originalDisplay.density / 160;
-    // The Android WebView is edge-to-edge; status-bar pixels overlap the
-    // viewport rather than shifting its native touch coordinate origin.
-    const composerStatusBarOffset = 0;
+    // adb input coordinates are display-relative, while WebView hit-test
+    // coordinates are relative to the app content window. Read the current
+    // status-bar frame instead of assuming that edge-to-edge always means a
+    // zero origin offset: Android can dispatch native touches through a
+    // content window whose origin is below the status-bar inset.
+    const composerWindowDump = adb(['shell', 'dumpsys', 'window', 'displays']);
+    const composerStatusBarLine = composerWindowDump.split(/\r?\n/).find((line) =>
+      line.includes('type=statusBars') && line.includes('frame='),
+    );
+    const composerStatusBarFrame = composerStatusBarLine?.match(/frame=\[\d+,\d+\]\[\d+,(\d+)\]/);
+    if (!composerStatusBarFrame) {
+      const statusBarDiagnostics = composerWindowDump.split(/\r?\n/).filter((line) => line.includes('statusBars')).slice(0, 6);
+      fail('could not determine Android status-bar inset for composer tap: ' + JSON.stringify(statusBarDiagnostics));
+    }
+    const composerStatusBarOffset = Number(composerStatusBarFrame[1]);
+    log('native composer coordinate origin: ' + JSON.stringify({ densityScale: composerScale, statusBarFrame: composerStatusBarLine.trim(), statusBarOffset: composerStatusBarOffset }));
     const composerIsFocused = async () => cdpEvaluate(
       targets.webSocketDebuggerUrl,
       "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); return input instanceof HTMLTextAreaElement && document.activeElement === input; })()",
