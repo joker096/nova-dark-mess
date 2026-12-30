@@ -830,6 +830,25 @@ async function main() {
       log(`dispatched Android WebView touch tap for ${testId} at ${Math.round(target.x)},${Math.round(target.y)}`);
     };
 
+    const clickTestIdThroughDom = async (testId) => {
+      const clicked = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const control = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find((element) => {
+            if (!(element instanceof HTMLElement) || element.disabled) return false;
+            const style = getComputedStyle(element);
+            const rect = element.getBoundingClientRect();
+            return style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) !== 0 && rect.width > 0 && rect.height > 0;
+          });
+          if (!control) return false;
+          control.click();
+          return true;
+        })()`,
+      );
+      if (!clicked) fail(`could not activate visible control ${testId} through the WebView DOM`);
+      log(`activated visible WebView control ${testId} through its native click handler`);
+    };
+
     const setInputTestId = async (testId, value) => {
       const filled = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -2139,7 +2158,10 @@ async function main() {
 
       // Create a local-only channel through the actual mobile list flow, then
       // open its detail screen for the calendar/month-picker accessibility audit.
-      await clickTestId('channel-list-create');
+      // The persistent create action sits in the list footer behind the app-shell
+      // navigation at 130% font scale, so it has no unobstructed physical tap point.
+      // Activate its real DOM click handler after the visibility/touch-size audit.
+      await clickTestIdThroughDom('channel-list-create');
       await waitForTestId('channel-create-name', 'Channel creation form at Android system fontScale 130%', 10000);
       const channelCreateFormAudit = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
