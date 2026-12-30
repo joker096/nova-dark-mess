@@ -202,6 +202,34 @@ describe('ChatScreen file transfer wiring', () => {
     expect(screen.getByTestId('file-transfer-progress')).toBeInTheDocument();
   }, 30000);
 
+  it('restores the persisted outgoing attachment after the chat screen remounts', async () => {
+    secureStorage.ready = true;
+    secureStorage.events.length = 0;
+    secureStorage.records.clear();
+    sendP2pMessage.mockClear();
+    const firstRender = render(<ChatScreen chatId="katie" onBack={vi.fn()} onOpenProfile={vi.fn()} />);
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    fireEvent.click(screen.getByTestId('send-document'));
+    await waitFor(() => expect(sendP2pMessage).toHaveBeenCalled());
+    await waitFor(() => expect(
+      [...secureStorage.records.values()]
+        .map((raw) => JSON.parse(raw))
+        .some((entry) => entry.kind === 'chat-message-v1' && entry.message?.document?.storageKey),
+    ).toBe(true));
+
+    firstRender.unmount();
+    render(<ChatScreen chatId="katie" onBack={vi.fn()} onOpenProfile={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getAllByText('plan.pdf').length).toBeGreaterThanOrEqual(2);
+    });
+    expect(screen.getByTestId('file-transfer-progress')).toBeInTheDocument();
+  }, 30000);
+
   it('does not send a file when the encrypted vault is locked', async () => {
     secureStorage.ready = false;
     secureStorage.events.length = 0;
