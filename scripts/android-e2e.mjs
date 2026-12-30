@@ -1293,25 +1293,9 @@ async function main() {
     );
     if (!chatsTabActive) fail('repeated Chats tab activation did not preserve the active state');
     await clickTestId('primary-nav-channels');
-    await waitFor(
-      () => cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `Boolean(document.querySelector('[data-testid="channel-posts-scroll"], [data-testid="channel-no-channels"]'))`,
-      ),
-      'Channels screen after mobile navigation tap',
-      20000,
-    );
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-tab.png', 'Channels screen from mobile navigation');
-    const channelBackClicked = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `(() => {
-        const button = document.querySelector('[data-testid="channel-back-button"]');
-        if (!button) return false;
-        button.click();
-        return true;
-      })()`,
-    );
-    if (!channelBackClicked) fail('Channels screen did not expose an accessible Back button');
+    await waitForVisibleTestId('channel-list-screen', 'Channels list after mobile navigation tap', 20000);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-tab.png', 'Channels list from mobile navigation');
+    await clickTestId('channel-list-back');
     await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Channels', 20000);
 
 
@@ -2107,25 +2091,96 @@ async function main() {
       await clickTestId('primary-nav-channels');
       // Assert actual visible content instead of the outer shell: desktop and
       // mobile shells may both remain mounted while system font scale changes.
-      await waitFor(
-        () => cdpEvaluate(
-          targets.webSocketDebuggerUrl,
-          `(() => {
-            const visible = (element) => {
-              if (!(element instanceof HTMLElement)) return false;
-              for (let node = element; node; node = node.parentElement) {
-                const style = getComputedStyle(node);
-                if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
-              }
-              const rect = element.getBoundingClientRect();
-              return rect.width > 0 && rect.height > 0;
-            };
-            return Array.from(document.querySelectorAll('[data-testid="channel-posts-scroll"], [data-testid="channel-no-channels"]')).some(visible);
-          })()`,
-        ),
-        'visible Channels content at Android system fontScale 130%',
-        20000,
+      await waitForVisibleTestId('channel-list-screen', 'Channels list at Android system fontScale 130%', 20000);
+      const channelListScaleAudit = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const root = Array.from(document.querySelectorAll('[data-testid="channel-list-screen"]')).find(visible);
+          const search = root?.querySelector('input[placeholder]');
+          const create = root?.querySelector('[data-testid="channel-list-create"]');
+          const buttons = Array.from(root?.querySelectorAll('button') ?? []).filter(visible).map((button) => {
+            const rect = button.getBoundingClientRect();
+            return { label: button.getAttribute('aria-label') || button.innerText.trim(), width: rect.width, height: rect.height };
+          });
+          return {
+            rootFound: Boolean(root),
+            hasSearch: Boolean(search && visible(search)),
+            hasCreate: Boolean(create && visible(create)),
+            viewportClientWidth: document.documentElement.clientWidth,
+            viewportScrollWidth: document.documentElement.scrollWidth,
+            rootClientWidth: root?.clientWidth ?? 0,
+            rootScrollWidth: root?.scrollWidth ?? 0,
+            buttons,
+            smallTargets: buttons.filter((button) => button.width < 44 || button.height < 44),
+          };
+        })()`,
       );
+      if (
+        !channelListScaleAudit?.rootFound ||
+        !channelListScaleAudit.hasSearch ||
+        !channelListScaleAudit.hasCreate ||
+        channelListScaleAudit.viewportScrollWidth > channelListScaleAudit.viewportClientWidth + 1 ||
+        channelListScaleAudit.rootScrollWidth > channelListScaleAudit.rootClientWidth + 1 ||
+        channelListScaleAudit.smallTargets.length
+      ) {
+        fail(`Channels list failed the 130% system text-scale layout/touch audit: ${JSON.stringify(channelListScaleAudit)}`);
+      }
+      log(`Channels list passes Android system fontScale 130% layout and touch-target audit: ${JSON.stringify(channelListScaleAudit)}`);
+      await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-list-system-font-scale.png', 'Channels list at Android system fontScale 130%');
+
+      // Create a local-only channel through the actual mobile list flow, then
+      // open its detail screen for the calendar/month-picker accessibility audit.
+      await clickTestId('channel-list-create');
+      await waitForTestId('channel-create-name', 'Channel creation form at Android system fontScale 130%', 10000);
+      const channelCreateFormAudit = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const ids = ['channel-create-name', 'channel-create-description', 'channel-create-public', 'channel-create-private', 'channel-create-submit', 'channel-create-cancel'];
+          const controls = ids.map((id) => Array.from(document.querySelectorAll('[data-testid="' + id + '"]')).find(visible)).filter(Boolean).map((element) => {
+            const rect = element.getBoundingClientRect();
+            return { id: element.getAttribute('data-testid'), width: rect.width, height: rect.height };
+          });
+          return {
+            controls,
+            missingCount: ids.length - controls.length,
+            smallTargets: controls.filter((target) => target.width < 44 || target.height < 44),
+            viewportClientWidth: document.documentElement.clientWidth,
+            viewportScrollWidth: document.documentElement.scrollWidth,
+          };
+        })()`,
+      );
+      if (
+        !channelCreateFormAudit ||
+        channelCreateFormAudit.missingCount ||
+        channelCreateFormAudit.smallTargets.length ||
+        channelCreateFormAudit.viewportScrollWidth > channelCreateFormAudit.viewportClientWidth + 1
+      ) {
+        fail(`Channel creation form failed the 130% system text-scale input/touch audit: ${JSON.stringify(channelCreateFormAudit)}`);
+      }
+      log(`Channel creation form passes Android system fontScale 130% input/touch audit: ${JSON.stringify(channelCreateFormAudit)}`);
+      await setInputTestId('channel-create-name', 'Accessibility test channel');
+      await clickTestId('channel-create-submit');
+      await waitForVisibleTestId('channel-list-item', 'Created channel in Channels list', 15000);
+      await clickTestId('channel-list-item');
+      await waitForVisibleTestId('channel-screen', 'Channel detail at Android system fontScale 130%', 15000);
       const channelScaleAudit = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
@@ -2174,47 +2229,6 @@ async function main() {
       log(`Channels screen passes Android system fontScale 130% layout and primary touch-target audit: ${JSON.stringify(channelScaleAudit)}`);
       await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-system-font-scale.png', 'Channels empty state at Android system fontScale 130%');
 
-      // Create a local-only test channel so the actual calendar/date scrubber
-      // and month picker are rendered, not just the empty-channel fallback.
-      await clickTestId('channel-create-first-button');
-      await waitForTestId('channel-create-name', 'Channel creation form at Android system fontScale 130%', 10000);
-      const channelCreateFormAudit = await cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `(() => {
-          const visible = (element) => {
-            if (!(element instanceof HTMLElement)) return false;
-            for (let node = element; node; node = node.parentElement) {
-              const style = getComputedStyle(node);
-              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
-            }
-            const rect = element.getBoundingClientRect();
-            return rect.width > 0 && rect.height > 0;
-          };
-          const ids = ['channel-create-name', 'channel-create-description', 'channel-create-public', 'channel-create-private', 'channel-create-submit', 'channel-create-cancel'];
-          const controls = ids.map((id) => Array.from(document.querySelectorAll('[data-testid="' + id + '"]')).find(visible)).filter(Boolean).map((element) => {
-            const rect = element.getBoundingClientRect();
-            return { id: element.getAttribute('data-testid'), width: rect.width, height: rect.height };
-          });
-          return {
-            controls,
-            missingCount: ids.length - controls.length,
-            smallTargets: controls.filter((target) => target.width < 44 || target.height < 44),
-            viewportClientWidth: document.documentElement.clientWidth,
-            viewportScrollWidth: document.documentElement.scrollWidth,
-          };
-        })()`,
-      );
-      if (
-        !channelCreateFormAudit ||
-        channelCreateFormAudit.missingCount ||
-        channelCreateFormAudit.smallTargets.length ||
-        channelCreateFormAudit.viewportScrollWidth > channelCreateFormAudit.viewportClientWidth + 1
-      ) {
-        fail(`Channel creation form failed the 130% system text-scale input/touch audit: ${JSON.stringify(channelCreateFormAudit)}`);
-      }
-      log(`Channel creation form passes Android system fontScale 130% input/touch audit: ${JSON.stringify(channelCreateFormAudit)}`);
-      await setInputTestId('channel-create-name', 'Accessibility test channel');
-      await clickTestId('channel-create-submit');
       await waitForVisibleTestId('channel-date-scrubber', 'Channel date scrubber at Android system fontScale 130%', 15000);
 
       const calendarScaleAudit = await cdpEvaluate(
