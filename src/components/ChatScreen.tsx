@@ -4901,6 +4901,17 @@ const longPressTimerRef = useRef<number | null>(null);
                         )}
                         {msg.replyTo && <MessageReplyPreview reply={msg.replyTo} variant="outgoing-with-icon" onJump={handleJumpToMessage} title={t("chat.replyingTo")} />}
                         <MessageMedia messageId={msg.id} urls={msg.images} onOpen={(urls, index) => setMediaLightbox({ urls: [...urls], index })} />
+                        {msg.document?.mimeType?.startsWith('image/') && msg.document.url && (
+                          <img
+                            src={msg.document.url}
+                            alt={msg.document.name}
+                            loading="lazy"
+                            decoding="async"
+                            draggable={false}
+                            data-testid={`chat-document-image-${msg.id}`}
+                            className="mb-2.5 max-h-72 max-w-full rounded-xl object-contain"
+                          />
+                        )}
                         {msg.document?.mimeType?.startsWith('video/') && msg.document.url && (
                           <video
                             src={msg.document.url}
@@ -5092,7 +5103,18 @@ const longPressTimerRef = useRef<number | null>(null);
                         </div>
                       )}
 
-                      {msg.document?.mimeType?.startsWith('video/') && msg.document.url && (
+                      {msg.document?.mimeType?.startsWith('image/') && msg.document.url && (
+                          <img
+                            src={msg.document.url}
+                            alt={msg.document.name}
+                            loading="lazy"
+                            decoding="async"
+                            draggable={false}
+                            data-testid={`chat-document-image-${msg.id}`}
+                            className="mb-2.5 max-h-72 max-w-full rounded-xl object-contain"
+                          />
+                        )}
+                        {msg.document?.mimeType?.startsWith('video/') && msg.document.url && (
                         <video
                           src={msg.document.url}
                           controls

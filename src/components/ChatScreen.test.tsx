@@ -3,6 +3,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, within, act, waitFor } from '@testing-library/react';
 import type { ComponentProps } from 'react';
+import type { ChatMessage } from '../types/messenger';
 import { ChatScreen } from './ChatScreen';
 import { CONTACT_PROFILES, CONVERSATION_HISTORIES } from '../data/mockMessengerData';
 
@@ -280,6 +281,53 @@ describe('ChatScreen - message rendering', () => {
     expect(within(viewer).getByRole('img', { name: 'Media 2' })).toBeTruthy();
     fireEvent.click(within(viewer).getByRole('button', { name: 'Close media viewer' }));
     expect(screen.queryByRole('dialog', { name: 'Media viewer' })).toBeNull();
+  });
+
+  it('renders received image file attachments inline for both chat participants', () => {
+    const originalHistory = CONVERSATION_HISTORIES.katie;
+    const receivedImage: ChatMessage = {
+      id: 'received-image-file-test',
+      senderId: 'other',
+      document: {
+        name: 'received-photo.jpg',
+        mimeType: 'image/jpeg',
+        size: '0.1 MB',
+        type: 'other' as const,
+        url: 'blob:received-image-file-test',
+      },
+      time: '10:00',
+      isRead: false,
+      createdAt: Date.now(),
+    };
+    const sentImage: ChatMessage = {
+      ...receivedImage,
+      id: 'sent-image-file-test',
+      senderId: 'me',
+      document: {
+        ...receivedImage.document,
+        name: 'sent-photo.png',
+        mimeType: 'image/png',
+        url: 'blob:sent-image-file-test',
+      },
+    };
+    CONVERSATION_HISTORIES.katie = [...originalHistory, receivedImage, sentImage];
+
+    try {
+      renderChat();
+
+      const receivedPreview = screen.getByTestId('chat-document-image-received-image-file-test');
+      expect(receivedPreview.tagName).toBe('IMG');
+      expect(receivedPreview).toHaveAttribute('src', 'blob:received-image-file-test');
+      expect(receivedPreview).toHaveAttribute('alt', 'received-photo.jpg');
+      expect(screen.getByText('received-photo.jpg')).toBeTruthy();
+
+      const sentPreview = screen.getByTestId('chat-document-image-sent-image-file-test');
+      expect(sentPreview.tagName).toBe('IMG');
+      expect(sentPreview).toHaveAttribute('src', 'blob:sent-image-file-test');
+      expect(sentPreview).toHaveAttribute('alt', 'sent-photo.png');
+    } finally {
+      CONVERSATION_HISTORIES.katie = originalHistory;
+    }
   });
 
   it('opens video attachments with native playback controls', () => {
