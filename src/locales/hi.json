@@ -678,7 +678,7 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings...",
+    "searchPlaceholder": "सेटिंग खोजें…",
     "bots": "Bots",
     "calls": "Calls",
     "channels": "Channels",
@@ -711,7 +711,10 @@
     "notificationMentions": "केवल उल्लेख",
     "notificationNone": "कोई नहीं",
     "unblock": "Unblock",
-    "unblockedUser": "{{name}} is unblocked"
+    "unblockedUser": "{{name}} is unblocked",
+    "fontSizeSmall": "छोटा",
+    "fontSizeMedium": "मध्यम",
+    "fontSizeLarge": "बड़ा"
   },
   "profile": {
     "title": "प्रोफाइल",
