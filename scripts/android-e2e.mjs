@@ -1427,7 +1427,7 @@ async function main() {
     // touch only when the first tap did not change navigation state.
     const profileTabActive = () => cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      `document.querySelector('[data-testid="primary-nav-profile"]')?.getAttribute('aria-current') === 'page'`,
+      `document.querySelector('[data-testid="primary-nav-profile"]')?.getAttribute('aria-current') === 'page' || Boolean(document.querySelector('[data-testid="profile-header"]')?.getBoundingClientRect().height)`,
     );
     let profileActivated = await waitFor(
       () => profileTabActive(),
