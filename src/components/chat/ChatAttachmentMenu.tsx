@@ -36,11 +36,7 @@ export function ChatAttachmentMenu({
   recentMedia = [],
   onOpenGallery,
 }: ChatAttachmentMenuProps) {
-  const recentImages = useMemo(() =>
-    recentMedia
-      .filter(m => m.type === 'image')
-      .slice(0, 6)
-  , [recentMedia]);
+  const recentItems = useMemo(() => recentMedia.slice(0, 6), [recentMedia]);
 
   if (!isOpen) return null;
 
@@ -51,7 +47,7 @@ export function ChatAttachmentMenu({
       data-testid="chat-attachment-menu"
     >
       {/* Recent Media Section */}
-      {recentImages.length > 0 && (
+      {recentItems.length > 0 && (
         <div className="flex items-center justify-between px-1">
           <span className="text-[11px] font-semibold text-[var(--text-tertiary)] uppercase tracking-wider">
             {t('chat.attachMenu.recent', 'Recent')}
@@ -69,9 +65,9 @@ export function ChatAttachmentMenu({
       )}
 
       {/* Recent Media Grid */}
-      {recentImages.length > 0 && (
+      {recentItems.length > 0 && (
         <div className="flex gap-2 overflow-x-auto overscroll-x-contain no-scrollbar pb-1 px-1" role="list" aria-label={t('chat.attachMenu.recentMedia', 'Recent media')}>
-          {recentImages.map((media) => (
+          {recentItems.map((media) => (
             <button
               key={media.id}
               type="button"
@@ -79,7 +75,7 @@ export function ChatAttachmentMenu({
                 onAttach('photo');
               }}
               className={mediaThumbClassName}
-              aria-label={`${t('chat.attachMenu.recent')} ${media.date}`}
+              aria-label={`${t('chat.attachMenu.recent', 'Recent')} ${media.type} ${media.date}`}
               role="listitem"
             >
               <LazyMedia
@@ -127,8 +123,8 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('location')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center mb-1">
-            <MapPin className="w-5 h-5 text-emerald-400" />
+          <div className="w-10 h-10 rounded-xl bg-[var(--nova-accent-color)]/15 flex items-center justify-center mb-1">
+            <MapPin className="w-5 h-5 text-[var(--nova-accent-color)]" />
           </div>
           <span>{t('chat.attachMenu.location', 'Location')}</span>
         </button>
@@ -138,8 +134,8 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('document')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-xl bg-blue-500/15 flex items-center justify-center mb-1">
-            <FileText className="w-5 h-5 text-blue-400" />
+          <div className="w-10 h-10 rounded-xl bg-[var(--nova-accent-color)]/15 flex items-center justify-center mb-1">
+            <FileText className="w-5 h-5 text-[var(--nova-accent-color)]" />
           </div>
           <span>{t('chat.attachMenu.document', 'Document')}</span>
         </button>
@@ -149,8 +145,8 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('poll')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center mb-1">
-            <BarChart2 className="w-5 h-5 text-purple-400" />
+          <div className="w-10 h-10 rounded-xl bg-[var(--nova-accent-color)]/15 flex items-center justify-center mb-1">
+            <BarChart2 className="w-5 h-5 text-[var(--nova-accent-color)]" />
           </div>
           <span>{t('chat.attachMenu.poll', 'Poll')}</span>
         </button>
@@ -160,8 +156,8 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('stickers')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-xl bg-pink-500/15 flex items-center justify-center mb-1">
-            <Smile className="w-5 h-5 text-pink-400" />
+          <div className="w-10 h-10 rounded-xl bg-[var(--nova-accent-color)]/15 flex items-center justify-center mb-1">
+            <Smile className="w-5 h-5 text-[var(--nova-accent-color)]" />
           </div>
           <span>{t('chat.attachMenu.stickers', 'Stickers')}</span>
         </button>
@@ -171,8 +167,8 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('voice')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center mb-1">
-            <Mic className="w-5 h-5 text-amber-400" />
+          <div className="w-10 h-10 rounded-xl bg-[var(--nova-accent-color)]/15 flex items-center justify-center mb-1">
+            <Mic className="w-5 h-5 text-[var(--nova-accent-color)]" />
           </div>
           <span>{t('chat.attachMenu.voice', 'Voice Memo')}</span>
         </button>
