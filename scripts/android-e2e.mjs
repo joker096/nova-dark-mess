@@ -803,7 +803,7 @@ async function main() {
     const clickTestId = async (testId) => {
       const target = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        \`(() => {
+        `(() => {
           const isVisible = (element) => {
             if (!(element instanceof HTMLElement)) return false;
             for (let node = element; node; node = node.parentElement) {
@@ -813,7 +813,7 @@ async function main() {
             const rect = element.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0;
           };
-          const matches = Array.from(document.querySelectorAll('[data-testid="\${testId}"]'));
+          const matches = Array.from(document.querySelectorAll('[data-testid="${testId}"]'));
           const control = matches.find(isVisible);
           if (!control || control.disabled) return { error: 'missing-or-disabled', matchCount: matches.length };
           // Mobile dialogs may place primary actions below the fold. Scroll the
@@ -851,11 +851,11 @@ async function main() {
             } : null,
             matchCount: matches.length,
           };
-        })()\`,
+        })()`,
       );
-      if (!target || target.error) fail(\`could not locate an unobstructed touch target for \${testId}: \${JSON.stringify(target)}\`);
+      if (!target || target.error) fail(`could not locate an unobstructed touch target for ${testId}: ${JSON.stringify(target)}`);
       await cdpTouchTap(targets.webSocketDebuggerUrl, target.x, target.y);
-      log(\`dispatched Android WebView touch tap for \${testId} at \${Math.round(target.x)},\${Math.round(target.y)}\`);
+      log(`dispatched Android WebView touch tap for ${testId} at ${Math.round(target.x)},${Math.round(target.y)}`);
     };
 
     const clickTestIdThroughDom = async (testId) => {
