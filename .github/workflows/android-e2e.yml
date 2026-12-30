@@ -206,10 +206,13 @@ jobs:
           # The hosted AVD exposes a hardware keyboard. Keep the software IME enabled too,
           # otherwise input_method can report a focused editor while no keyboard is drawn.
           script: |
-            # android-emulator-runner starts this script after the AVD reports boot complete.
-            # Avoid shell loops here: the action executes this script through /usr/bin/sh.
+            # Explicitly start the host adb daemon before waiting for the new emulator.
+            # The runner log showed adb's first boot probe racing daemon startup.
+            adb start-server
             adb wait-for-device
-            sleep 2
+            DEVICE_BOOTED=$(adb shell getprop sys.boot_completed | tr -d '\\r')
+            echo "sys.boot_completed=$DEVICE_BOOTED"
+            test "$DEVICE_BOOTED" = "1"
             adb shell settings put secure show_ime_with_hard_keyboard 1
             IME_SETTING=$(adb shell settings get secure show_ime_with_hard_keyboard | tr -d '\\r')
             echo "show_ime_with_hard_keyboard=$IME_SETTING"
