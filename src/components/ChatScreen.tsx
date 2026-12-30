@@ -672,7 +672,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         }
       },
       onError: (error, transferId) => {
-        if (transferId && manager.getOutgoing(transferId)) {
+        if (transferId) {
+          // The manager may already have removed outgoing state (for example,
+          // after a valid peer file_abort). Resolve ownership from the durable
+          // local attachment message instead of transient transfer state.
           void persistOutgoingAttachmentStatus(transferId, 'error').catch((persistError: unknown) => {
             console.warn('Failed to persist asynchronous outgoing attachment failure:', persistError);
           });
