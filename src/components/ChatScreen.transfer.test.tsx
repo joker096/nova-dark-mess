@@ -198,7 +198,8 @@ describe('ChatScreen file transfer wiring', () => {
     expect(attachmentMessage.document.storageKey).toContain('received_attachment_v3:');
     expect(attachmentMessage.deliveryStatus).toBe('queued');
     expect(attachmentMessage.document.url).toBeUndefined();
-    expect(screen.getByText('plan.pdf')).toBeInTheDocument();
+    expect(screen.getAllByText('plan.pdf').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByTestId('file-transfer-progress')).toBeInTheDocument();
   }, 30000);
 
   it('does not send a file when the encrypted vault is locked', async () => {
