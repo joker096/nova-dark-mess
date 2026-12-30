@@ -1097,6 +1097,7 @@ export default function App() {
             onTogglePopular={handleToggleChannelPopular}
             onDeleteChannels={handleDeleteChannels}
             onBack={goBack}
+            reserveBottomNavigation
           />
         );
       case 'channel-kyiv':
