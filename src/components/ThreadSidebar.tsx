@@ -128,7 +128,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
               }}
               role="button"
               tabIndex={0}
-              aria-label={`Thread message from ${senderInfo.name}`}
+              aria-label={[senderInfo.name, getMessageContent(msg)].filter(Boolean).join(': ')}
             >
               {/* Avatar */}
               <div className="relative shrink-0">
