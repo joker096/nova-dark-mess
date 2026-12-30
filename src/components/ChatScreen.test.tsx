@@ -3,6 +3,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, within, act, waitFor } from '@testing-library/react';
 import type { ComponentProps } from 'react';
+import type { ChatMessage } from '../types/messenger';
 import { ChatScreen } from './ChatScreen';
 import { CONTACT_PROFILES, CONVERSATION_HISTORIES } from '../data/mockMessengerData';
 
@@ -284,7 +285,7 @@ describe('ChatScreen - message rendering', () => {
 
   it('renders received image file attachments inline for both chat participants', () => {
     const originalHistory = CONVERSATION_HISTORIES.katie;
-    const receivedImage = {
+    const receivedImage: ChatMessage = {
       id: 'received-image-file-test',
       senderId: 'other',
       document: {
@@ -298,7 +299,7 @@ describe('ChatScreen - message rendering', () => {
       isRead: false,
       createdAt: Date.now(),
     };
-    const sentImage = {
+    const sentImage: ChatMessage = {
       ...receivedImage,
       id: 'sent-image-file-test',
       senderId: 'me',
@@ -318,6 +319,7 @@ describe('ChatScreen - message rendering', () => {
       expect(receivedPreview.tagName).toBe('IMG');
       expect(receivedPreview).toHaveAttribute('src', 'blob:received-image-file-test');
       expect(receivedPreview).toHaveAttribute('alt', 'received-photo.jpg');
+      expect(screen.getByText('received-photo.jpg')).toBeTruthy();
 
       const sentPreview = screen.getByTestId('chat-document-image-sent-image-file-test');
       expect(sentPreview.tagName).toBe('IMG');
