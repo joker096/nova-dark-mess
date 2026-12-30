@@ -1235,6 +1235,7 @@
     "liveActive": "GPS NA ŻYWO",
     "liveEnded": "NA ŻYWO ZAKOŃCZONO",
     "openInMaps": "Otwórz w Mapach",
+    "temporarilyUnavailable": "Udostępnianie lokalizacji jest tymczasowo niedostępne",
     "broadcastDuration": "Udostępnianie przez {{duration}}"
   },
   "channel": {

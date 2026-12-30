@@ -1235,6 +1235,7 @@
     "liveActive": "GPS EN DIRECT",
     "liveEnded": "LIVE TERMINÉ",
     "openInMaps": "Ouvrir dans Maps",
+    "temporarilyUnavailable": "Le partage de position est temporairement indisponible",
     "broadcastDuration": "Partage pendant {{duration}}"
   },
   "channel": {

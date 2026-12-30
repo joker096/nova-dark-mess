@@ -1235,6 +1235,7 @@
     "liveActive": "实时全球定位系统",
     "liveEnded": "直播结束",
     "openInMaps": "在地图中打开",
+    "temporarilyUnavailable": "位置共享暂时不可用",
     "broadcastDuration": "分享时间为 {{duration}}"
   },
   "channel": {

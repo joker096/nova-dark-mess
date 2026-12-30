@@ -396,6 +396,7 @@
     "liveActive": "LIVE GPS",
     "liveEnded": "LIVE ENDED",
     "openInMaps": "Open in Maps",
+    "temporarilyUnavailable": "Location sharing is temporarily unavailable",
     "broadcastDuration": "Sharing for {{duration}}"
   },
   "poll": {

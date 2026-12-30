@@ -1235,6 +1235,7 @@
     "liveActive": "लाइव जीपीएस",
     "liveEnded": "लाइव ख़त्म",
     "openInMaps": "मानचित्र में खोलें",
+    "temporarilyUnavailable": "लोकेशन साझा करना अस्थायी रूप से अनुपलब्ध है",
     "broadcastDuration": "{{duration}} के लिए साझा करना"
   },
   "channel": {

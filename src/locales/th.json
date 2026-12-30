@@ -1247,6 +1247,7 @@
     "liveActive": "GPS สด",
     "liveEnded": "สิ้นสุดแล้ว",
     "openInMaps": "เปิดในแผนที่",
+    "temporarilyUnavailable": "การแชร์ตำแหน่งไม่สามารถใช้งานได้ชั่วคราว",
     "broadcastDuration": "แชร์เป็นเวลา {{duration}}"
   },
   "channel": {

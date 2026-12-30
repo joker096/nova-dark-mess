@@ -1247,6 +1247,7 @@
     "liveActive": "LIVE-GPS",
     "liveEnded": "LIVE BEENDET",
     "openInMaps": "In Karten öffnen",
+    "temporarilyUnavailable": "Standortfreigabe ist vorübergehend nicht verfügbar",
     "broadcastDuration": "Wird für {{duration}} geteilt"
   },
   "channel": {
