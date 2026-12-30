@@ -25,7 +25,7 @@ describe('default app theme', () => {
   });
 
   it('uses the Velvet Monolith crimson identity on first launch', () => {
-    expect(ACCENT_COLORS.default).toBe(#A81B33);
+    expect(ACCENT_COLORS.default).toBe('#A81B33');
     expect(ACCENT_COLORS.sapphire).toBe('#2C5EA8');
     expect(ACCENT_COLORS.amethyst).toBe('#7A4BB8');
     expect(ACCENT_COLORS.emerald).toBe('#1E825E');
@@ -37,14 +37,14 @@ describe('default app theme', () => {
       applyAccentColor(retired);
       expect(document.documentElement.dataset.preset).toBe('crimson');
       expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('');
-      expect(localStorage.getItem('nova_accent_color')).toBe(#A81B33);
+      expect(localStorage.getItem('nova_accent_color')).toBe('#A81B33');
     }
 
     for (const retiredPink of ['#f472b6']) {
       applyAccentColor(retiredPink);
       expect(document.documentElement.dataset.preset).toBe('crimson');
       expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('');
-      expect(localStorage.getItem('nova_accent_color')).toBe(#A81B33);
+      expect(localStorage.getItem('nova_accent_color')).toBe('#A81B33');
     }
 
     for (const legacyOrange of ['#ff4e18', '#ff3b00', '#ff521a', '#e64a16', '#d98246']) {
@@ -68,7 +68,7 @@ describe('default app theme', () => {
   it('migrates saved legacy accents when the app theme is applied', () => {
     localStorage.setItem('nova_accent_color', '#318bb9');
     applyAppTheme('dark');
-    expect(localStorage.getItem('nova_accent_color')).toBe(#A81B33);
+    expect(localStorage.getItem('nova_accent_color')).toBe('#A81B33');
     expect(document.documentElement.dataset.preset).toBe('crimson');
     expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('');
 
