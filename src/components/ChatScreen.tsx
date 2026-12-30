@@ -4044,7 +4044,8 @@ const longPressTimerRef = useRef<number | null>(null);
       });
       setReplyingTo(null);
       setStagedAttachment(null);
-      triggerPinnedToast(t('chat.fileSending') + ': ' + files.map((file) => file.name).join(', '));
+      // The ACK-backed progress panel is the in-flight signal. Avoid an optimistic
+      // toast here because it can overwrite a synchronous vault/transport error.
       return;
     }
 
