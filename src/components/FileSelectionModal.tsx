@@ -262,7 +262,6 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
             size: chosenDoc.size,
             type: chosenDoc.type,
             mimeType: chosenDoc.file?.type || undefined,
-            mimeType: chosenDoc.file?.type || undefined,
           },
           file: chosenDoc.file,
         });
