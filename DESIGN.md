@@ -145,6 +145,15 @@ These patterns are present in the current CSS/component implementation; they are
 - **Composer:** `src/components/chat/ChatComposer.tsx` owns the input and action row. The message textarea must retain a minimum 44px touch area and a persistent accessible name; its placeholder is not the only label.
 - **Navigation and dialogs:** preserve the established mobile navigation structure, safe-area handling, focus visibility, modal focus management, and 44px-or-larger touch targets. Verify actual rendered dimensions when styles or font scaling change.
 
+### Material hierarchy: glass controls, opaque content
+
+- **Glass is reserved for persistent control/navigation layers** (for example, the bottom tab bar and a floating navigation/header control surface). Treat these as a distinct layer above the screen content, with a restrained translucent material, subtle edge/highlight, and a platform-appropriate blur.
+- **Content surfaces remain opaque:** chat-list rows, folder/list items, message bubbles, cards, media tiles, and other information-bearing content must use solid semantic surface tokens. They must not inherit the navigation layer's translucency or backdrop blur.
+- Do not apply `backdrop-filter` / `-webkit-backdrop-filter` to screen roots, scrolling containers, list wrappers, or content cards merely to create a global glass aesthetic. A glass control layer must not blur the list behind each row or make adjacent content bleed through.
+- Keep the control layer visually separate from scrolling content and respect safe-area insets, stacking order, touch targets, and scroll reachability. Content must not be obscured by a fixed tab/navigation layer.
+- **Android/WebView:** provide an opaque semantic fallback first; use a restrained blur only where supported and performant. Do not assume iOS material behavior or blur fidelity is available in Android WebView.
+- **Review gate:** inspect dark and light themes, populated and empty lists, scrolling beneath fixed navigation, and narrow Android viewports. Verify computed backgrounds and backdrop-filter on both the control layer and representative content rows/cards. Expected result: glass only on controls; opaque content throughout.
+
 Use semantic theme variables and existing component patterns before introducing a new bespoke style. Avoid wrapping simple related information into extra cards without a clear hierarchy benefit.
 
 ## 6. Required UX state coverage
