@@ -76,7 +76,6 @@ export function ChatAttachmentMenu({
               }}
               className={mediaThumbClassName}
               aria-label={`${t('chat.attachMenu.recent', 'Recent')} ${media.type} ${media.date}`}
-              role="listitem"
             >
               <LazyMedia
                 src={media.thumbnail || media.url}
