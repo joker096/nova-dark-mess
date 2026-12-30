@@ -678,7 +678,7 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings...",
+    "searchPlaceholder": "搜索设置…",
     "bots": "Bots",
     "calls": "Calls",
     "channels": "Channels",
@@ -711,7 +711,10 @@
     "notificationMentions": "仅提及",
     "notificationNone": "无",
     "unblock": "Unblock",
-    "unblockedUser": "{{name}} is unblocked"
+    "unblockedUser": "{{name}} is unblocked",
+    "fontSizeSmall": "小",
+    "fontSizeMedium": "中",
+    "fontSizeLarge": "大"
   },
   "profile": {
     "title": "公司简介",
