@@ -112,6 +112,8 @@ export interface VoiceNoteData {
 
 export interface DocumentAttachment {
   name: string;
+  /** Original media MIME type; used to render received videos safely. */
+  mimeType?: string;
   size: string;
   type: 'pdf' | 'doc' | 'sheet' | 'zip' | 'other';
   url?: string;
