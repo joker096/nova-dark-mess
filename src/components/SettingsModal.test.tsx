@@ -118,6 +118,7 @@ describe('SettingsModal', () => {
   it('uses localized labels for font-size presets', () => {
     renderSettings();
 
+    expect(screen.getByTestId('settings-search').getAttribute('placeholder')).toBe('settings.searchPlaceholder');
     const presets = screen.getByTestId('settings-font-size-presets');
     expect(presets.textContent).toContain('settings.fontSizeSmall');
     expect(presets.textContent).toContain('settings.fontSizeMedium');
