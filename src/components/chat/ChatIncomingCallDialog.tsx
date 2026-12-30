@@ -28,14 +28,14 @@ export const ChatIncomingCallDialog: React.FC<ChatIncomingCallDialogProps> = ({
   if (!incomingCall) return null;
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 backdrop-blur-sm p-6">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 backdrop-blur-[2px] p-6 motion-reduce:backdrop-blur-none">
       <div
         ref={dialogRef}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="chat-incoming-call-title"
         tabIndex={-1}
-        className="w-full max-w-sm rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] p-6 text-center shadow-2xl"
+        className="w-full max-w-sm rounded-[14px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] p-5 text-center shadow-2xl motion-reduce:animate-none"
       >
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--nova-accent-color,#881337)]/15 text-[var(--nova-accent-color,#881337)]">
           {incomingCall.mode === 'video' ? <Video className="h-7 w-7" /> : <Phone className="h-7 w-7" />}
@@ -51,14 +51,14 @@ export const ChatIncomingCallDialog: React.FC<ChatIncomingCallDialogProps> = ({
           <button
             type="button"
             onClick={onDecline}
-            className="flex-1 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] py-2.5 text-sm font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)]"
+            className="flex-1 min-h-11 rounded-[10px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 py-2.5 text-sm font-medium text-[var(--nova-text-secondary)] transition-colors motion-reduce:transition-none hover:bg-[var(--nova-overlay-medium)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-surface)]"
           >
             {t('videoCall.decline')}
           </button>
           <button
             type="button"
             onClick={onAccept}
-            className="flex-1 rounded-xl bg-emerald-500 py-2.5 text-sm font-semibold text-[var(--nova-on-accent)] transition hover:bg-emerald-400"
+            className="flex-1 min-h-11 rounded-[10px] bg-emerald-500 px-3 py-2.5 text-sm font-semibold text-[var(--nova-on-accent)] transition-colors motion-reduce:transition-none hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-surface)]"
           >
             {t('videoCall.accept')}
           </button>
