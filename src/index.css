@@ -2799,7 +2799,7 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-c
 html[data-theme='dark'] .nova-message-bubble-in {
   background: var(--bubble-in-bg, var(--nova-surface-raised));
   border: 1px solid var(--nova-border-subtle);
-  border-radius: 16px;
+  border-radius: var(--nova-radius-lg);
   border-end-start-radius: 4px;
   box-shadow: none;
   color: var(--bubble-in-text, var(--nova-text-primary));
@@ -2808,7 +2808,7 @@ html[data-theme='dark'] .nova-message-bubble-in {
 html[data-theme='dark'] .nova-message-bubble-out {
   background: linear-gradient(135deg, var(--nova-accent-gradient-from), var(--nova-accent-gradient-to));
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--nova-radius-lg);
   border-end-end-radius: 4px;
   box-shadow: none;
   color: var(--bubble-out-text, #ffffff);
@@ -2898,7 +2898,7 @@ html[data-theme='dark'] .nova-chat-header [data-testid="chat-header-name"] {
 .nova-primary-nav {
   background: var(--nova-glass-nav-bg);
   border: 1px solid var(--nova-glass-nav-border);
-  border-radius: 20px;
+  border-radius: var(--nova-radius-xl);
   padding: 6px;
   box-shadow: 0 12px 30px rgb(0 0 0 / 35%);
 }
@@ -2962,7 +2962,7 @@ html[data-theme='dark'] .nova-chat-list-screen > div:has([data-testid^="chat-row
 }
 
 html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]) {
-  border-radius: 0 !important;
+  border-radius: var(--nova-radius-md) !important;
   border: 0 !important;
   border-bottom: 1px solid var(--nova-border-subtle) !important;
   background: var(--nova-surface) !important;
@@ -3294,7 +3294,7 @@ html[data-theme='dark'] .nova-call-picker { background: var(--nova-surface); }
 html[data-theme='dark'] .nova-call-picker-search { background: var(--nova-surface-raised); }
 .nova-call-new-icon {
   background: var(--nova-accent-color);
-  color: #1a1a1a;
+  color: var(--nova-on-accent, #ffffff);
 }
 .nova-contact-dot.is-online { background: #4ade80; }
 .nova-contact-dot.is-busy { background: #ff6b4a; }
