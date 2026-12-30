@@ -28,7 +28,7 @@ export const ChatSearchNavigator: React.FC<ChatSearchNavigatorProps> = ({
     <>
       {/* FLOATING IN-CHAT SEARCH MATCH NAVIGATOR */}
       {isSearchOpen && searchQuery.trim() && matchingMessages.length > 0 && (
-        <div role="status" aria-live="polite" aria-atomic="true" data-testid="chat-search-result-navigator" className="mx-4 mb-2 w-[calc(100%-2rem)] min-w-0 z-20 flex shrink-0 flex-col items-stretch gap-2 rounded-[14px] border border-[var(--nova-accent-color,#881337)]/40 bg-[var(--nova-surface)]/95 px-3 py-2 shadow-2xl shadow-black/40 backdrop-blur-[2px] animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none sm:flex-row sm:items-center sm:justify-between">
+        <div role="status" aria-live="polite" aria-atomic="true" data-testid="chat-search-result-navigator" className="mx-4 mb-2 w-auto min-w-0 self-stretch z-20 flex shrink-0 flex-col items-stretch gap-2 rounded-[14px] border border-[var(--nova-accent-color,#881337)]/40 bg-[var(--nova-surface)]/95 px-3 py-2 shadow-2xl shadow-black/40 backdrop-blur-[2px] animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-2">
             <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color,#881337)]/20 text-[var(--nova-accent-color,#881337)]">
               <Search className="h-3.5 w-3.5" />

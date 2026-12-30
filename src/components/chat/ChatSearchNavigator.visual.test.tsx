@@ -43,7 +43,9 @@ describe('ChatSearchNavigator visual and accessibility', () => {
     expect(navigator).toHaveAttribute('aria-live', 'polite');
     expect(navigator).toHaveAttribute('aria-atomic', 'true');
     expect(navigator).toHaveAttribute('data-testid', 'chat-search-result-navigator');
-    expect(navigator.className).toContain('w-[calc(100%-2rem)]');
+    expect(navigator.className).toContain('w-auto');
+    expect(navigator.className).toContain('self-stretch');
+    expect(navigator.className).not.toContain('w-[calc(100%-2rem)]');
     expect(navigator.className).toContain('min-w-0');
     expect(navigator.className).toContain('rounded-[14px]');
     expect(navigator.className).toContain('backdrop-blur-[2px]');
