@@ -564,17 +564,13 @@ async function cdpTouchLockGesture(wsUrl, x, y) {
   });
 }
 
-function androidScreenPointFromCss(x, y, density) {
+function androidScreenPointFromCss(x, y, density, statusBarOffset = 0) {
   const scale = density / 160;
-  // Nova's Android activity is edge-to-edge: the WebView viewport starts at
-  // the physical window origin and the status bar overlays that content.
-  // Adding the status-bar frame here double-counts the inset and sends taps
-  // below the WebView (especially near the bottom composer).
   return {
     x: Math.round(x * scale),
-    y: Math.round(y * scale),
+    y: Math.round(y * scale) + statusBarOffset,
     scale,
-    statusBarOffset: 0,
+    statusBarOffset,
   };
 }
 
@@ -615,6 +611,19 @@ function readDisplayConfiguration() {
     density: Number(overrideDensity?.[1] ?? physicalDensity[1]),
     overrideDensity: overrideDensity?.[1] ?? null,
   };
+}
+
+function readAndroidStatusBarInsetPx() {
+  const windowDump = adb(['shell', 'dumpsys', 'window', 'displays']);
+  const statusBarLine = windowDump.split(/\r?\n/).find((line) =>
+    line.includes('type=statusBars') && line.includes('frame='),
+  );
+  const statusBarFrame = statusBarLine?.match(/frame=\[\d+,\d+\]\[\d+,(\d+)\]/);
+  if (!statusBarFrame) {
+    const diagnostics = windowDump.split(/\r?\n/).filter((line) => line.includes('statusBars')).slice(0, 6);
+    fail('could not determine Android status-bar inset from WindowManager: ' + JSON.stringify(diagnostics));
+  }
+  return Number(statusBarFrame[1]);
 }
 
 function setDisplayViewport(widthDp, heightDp, density) {
@@ -956,7 +965,7 @@ async function main() {
     // Use Android's input service for this post-restart navigation tap. The
     // restored chats list is rendered correctly, but Chromium CDP touch events
     // can be dropped after the getUserMedia permission probe on some emulators.
-    const clickNativeTestId = async (testId) => {
+    const clickNativeTestId = async (testId, { includeStatusBarInset = false } = {}) => {
       const target = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
@@ -991,9 +1000,13 @@ async function main() {
       );
       if (!target) fail(`could not locate an unobstructed native Android target for ${testId}`);
       const display = readDisplayConfiguration();
-      const point = androidScreenPointFromCss(target.x, target.y, display.density);
+      // The post-PIN restored WebView is laid out below the measured status-bar
+      // inset on this Android window. Keep the default edge-to-edge mapping for
+      // other controls, and opt in only for the restored chat-row navigation.
+      const statusBarOffset = includeStatusBarInset ? readAndroidStatusBarInsetPx() : 0;
+      const point = androidScreenPointFromCss(target.x, target.y, display.density, statusBarOffset);
       adb(['shell', 'input', 'tap', String(point.x), String(point.y)]);
-      log(`dispatched native Android touch tap for ${testId}: ${JSON.stringify({ ...target, ...point, density: display.density })}`);
+      log(`dispatched native Android touch tap for ${testId}: ${JSON.stringify({ ...target, ...point, density: display.density, includeStatusBarInset })}`);
     };
 
     const clickMouseTestId = async (testId) => {
@@ -5316,13 +5329,13 @@ async function main() {
     // fresh native hit target. A single retry handles a dropped emulator tap
     // without weakening the requirement that the restored P2P row is opened.
     targets = await waitFor(findTarget, 'foreground WebView after media permission probe', 15000, 250);
-    await clickNativeTestId(persistedDirectChatTestId);
+    await clickNativeTestId(persistedDirectChatTestId, { includeStatusBarInset: true });
     try {
       await waitForVisibleTestId('chat-screen', 'restored P2P conversation for Voice Memo E2E', 7000);
     } catch (firstOpenError) {
       log(`restored P2P row tap did not open the chat on the first attempt: ${firstOpenError.message}; retrying once with fresh coordinates`);
       targets = await waitFor(findTarget, 'foreground WebView before P2P chat tap retry', 10000, 250);
-      await clickNativeTestId(persistedDirectChatTestId);
+      await clickNativeTestId(persistedDirectChatTestId, { includeStatusBarInset: true });
       await waitForVisibleTestId('chat-screen', 'restored P2P conversation for Voice Memo E2E after native tap retry', 7000);
     }
     const idleVoiceSurface = await waitFor(
