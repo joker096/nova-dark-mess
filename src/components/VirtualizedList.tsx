@@ -336,7 +336,9 @@ export function VirtualizedList<T>({
       role="list"
       aria-label={ariaLabel}
       tabIndex={0}
-      style={{ overflow: 'auto' }}
+      // VirtualizedList owns scroll anchoring; native anchoring can shift scrollTop
+      // after a row/spacer resize without updating the virtual window.
+      style={{ overflow: 'auto', overflowAnchor: 'none' }}
       onScroll={handleScroll}
       onWheelCapture={markUserScrollIntent}
       onTouchMoveCapture={markUserScrollIntent}
