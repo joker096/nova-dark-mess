@@ -1425,10 +1425,11 @@ async function main() {
     // dismissed modal on slower Android emulators. Confirm the tab actually
     // became active before waiting for its lazy screen, and retry one real
     // touch only when the first tap did not change navigation state.
-    const profileTabActive = () => cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `document.querySelector('[data-testid="primary-nav-profile"]')?.getAttribute('aria-current') === 'page' || Boolean(document.querySelector('[data-testid="profile-header"]')?.getBoundingClientRect().height)`,
-    );
+    // The app's mobile navigation intentionally hides the desktop tab button
+    // while rendering the selected screen. Detect the mounted, visible screen
+    // root instead of relying on aria-current or the sticky header's geometry.
+    const profileTabActive = () =>
+      cdpEvaluate(targets.webSocketDebuggerUrl, visibleTestIdExpression('profile-screen'));
     let profileActivated = await waitFor(
       () => profileTabActive(),
       'Profile tab to become active after native touch',
