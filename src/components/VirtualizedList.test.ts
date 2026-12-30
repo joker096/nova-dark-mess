@@ -332,6 +332,7 @@ describe('VirtualizedList offset lookup', () => {
     );
     try {
       const scroller = screen.getByRole('list', { name: 'Initial follow-bottom list' });
+      expect(scroller).toHaveStyle({ overflowAnchor: 'none' });
       let scrollTop = 0;
       Object.defineProperty(scroller, 'clientHeight', { configurable: true, get: () => 100 });
       Object.defineProperty(scroller, 'scrollHeight', { configurable: true, get: () => 800 });
