@@ -2,7 +2,7 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { FileSelectionModal } from './FileSelectionModal';
 
@@ -34,4 +34,25 @@ describe('FileSelectionModal', () => {
     expect(screen.getByRole('button', { name: /Send/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Attach' })).toBeDisabled();
   });
+
+  it('keeps selected files isolated between modal instances', async () => {
+    const first = render(
+      <FileSelectionModal isOpen onClose={vi.fn()} onSendAttachment={vi.fn()} onStageAttachment={vi.fn()} />,
+    );
+    const second = render(
+      <FileSelectionModal isOpen onClose={vi.fn()} onSendAttachment={vi.fn()} onStageAttachment={vi.fn()} />,
+    );
+    const firstPicker = first.container.querySelector('input[type="file"]');
+    expect(firstPicker).not.toBeNull();
+
+    const file = new File(['sample'], 'report.pdf', { type: 'application/pdf' });
+    fireEvent.change(firstPicker!, { target: { files: [file] } });
+
+    await waitFor(() => {
+      expect(first.container.textContent).toContain('Documents (1)');
+    });
+    expect(second.container.textContent).toContain('Documents (0)');
+    expect(second.container.textContent).not.toContain('report.pdf');
+  });
+
 });
