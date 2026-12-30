@@ -23,6 +23,10 @@ vi.mock('../lib/media/imageThumbnail', () => ({
   createThumbnail: async () => 'data:image/png;base64,AA==',
 }));
 
+vi.mock('../lib/media/videoCompress', () => ({
+  compressVideo: async (file: File) => file,
+}));
+
 describe('FileSelectionModal', () => {
   it('does not present fabricated media or preselect a sample attachment', () => {
     render(
@@ -104,6 +108,25 @@ describe('FileSelectionModal', () => {
     expect(container.textContent).toContain('Photos (0)');
     expect(container.textContent).toContain('Documents (0)');
     expect(onSendAttachment).not.toHaveBeenCalled();
+  });
+
+
+  it('preserves the video MIME type in the attachment message metadata', async () => {
+    const onSendAttachment = vi.fn();
+    const { container } = render(
+      <FileSelectionModal isOpen onClose={vi.fn()} onSendAttachment={onSendAttachment} onStageAttachment={vi.fn()} />,
+    );
+    const picker = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const video = new File(['video'], 'clip.mp4', { type: 'video/mp4' });
+    fireEvent.change(picker, { target: { files: [video] } });
+
+    await waitFor(() => expect(container.textContent).toContain('clip.mp4'));
+    fireEvent.click(screen.getByRole('button', { name: /Send/ }));
+
+    expect(onSendAttachment).toHaveBeenCalledWith(expect.objectContaining({
+      document: expect.objectContaining({ name: 'clip.mp4', mimeType: 'video/mp4' }),
+      file: video,
+    }));
   });
 
 });
