@@ -3450,7 +3450,7 @@ async function main() {
       fail('could not determine Android status-bar inset for composer tap: ' + JSON.stringify(statusBarDiagnostics));
     }
     const composerStatusBarOffset = Number(composerStatusBarFrame[1]);
-    log(\`native composer coordinate origin: \${JSON.stringify({ densityScale: composerScale, statusBarFrame: composerStatusBarLine.trim(), statusBarOffset: composerStatusBarOffset })}\`);
+    log('native composer coordinate origin: ' + JSON.stringify({ densityScale: composerScale, statusBarFrame: composerStatusBarLine.trim(), statusBarOffset: composerStatusBarOffset }));
     const composerIsFocused = async () => cdpEvaluate(
       targets.webSocketDebuggerUrl,
       "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); return input instanceof HTMLTextAreaElement && document.activeElement === input; })()",
