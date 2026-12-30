@@ -2488,7 +2488,7 @@ html[data-theme='dark'] body .nova-onboarding-wizard {
 
 html[data-theme='dark'] {
   --nova-accent-color: #A81B33;
-  --nova-accent-text: #F5EFEA;
+  --nova-accent-text: #D96A7D;
   --nova-on-accent: #ffffff;
   --nova-accent-gradient-from: #6E1324;
   --nova-accent-gradient-to: #440B16;
@@ -2749,38 +2749,40 @@ html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row {
 }
 
 html[data-theme='dark'] .nova-chat-list-screen :where(div):has(> .nova-chat-list-row):nth-child(even) > .nova-chat-list-row {
-  background: #454545;
+  background: var(--nova-surface-raised);
 }
 
 html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row:hover,
 html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row[aria-selected='true'],
 html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row[data-active='true'] {
-  background: #4d4d4d;
-  border-color: rgb(255 255 255 / 5%);
+  background: color-mix(in srgb, var(--nova-accent-color) 10%, var(--nova-surface-raised));
+  border-color: var(--nova-border-color);
   box-shadow: none;
 }
 
-/* Search pill from the kit: grey capsule with a trailing magnifier. */
+/* Search field uses an opaque semantic surface; controls remain distinct from rows. */
 html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div {
-  background: #595959;
-  border-radius: 999px;
+  background: var(--nova-field-bg);
+  border: 1px solid var(--nova-field-border);
+  border-radius: var(--nova-radius-md);
   padding: 4px 14px;
   gap: 8px;
 }
 
 html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div > span:first-child {
   background: transparent !important;
-  color: #d9d9d9 !important;
+  color: var(--nova-text-secondary) !important;
   width: 28px;
   height: 28px;
 }
 
 html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] input::placeholder {
-  color: #b5b5b5;
+  color: var(--nova-field-placeholder);
 }
 
 html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div {
-  background: #ffffff;
+  background: var(--nova-field-bg);
+  border: 1px solid var(--nova-field-border);
   border-radius: 999px;
   padding: 4px 14px;
   gap: 8px;
@@ -2789,55 +2791,56 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-c
 
 html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div > span:first-child {
   background: transparent !important;
-  color: #8a8a8a !important;
+  color: var(--nova-text-muted) !important;
   width: 28px;
   height: 28px;
 }
-/* Message bubbles: flat #474747 incoming, amber outgoing. */
+/* Message bubbles use the active theme's opaque surfaces and crimson accent. */
 html[data-theme='dark'] .nova-message-bubble-in {
-  background: #474747;
-  border: 0;
+  background: var(--bubble-in-bg, var(--nova-surface-raised));
+  border: 1px solid var(--nova-border-subtle);
   border-radius: 16px;
   border-end-start-radius: 4px;
   box-shadow: none;
-  color: #cccccc;
+  color: var(--bubble-in-text, var(--nova-text-primary));
 }
 
 html[data-theme='dark'] .nova-message-bubble-out {
-  background: #f4a135;
+  background: linear-gradient(135deg, var(--nova-accent-gradient-from), var(--nova-accent-gradient-to));
   border: 0;
   border-radius: 16px;
   border-end-end-radius: 4px;
   box-shadow: none;
-  color: #1a1a1a;
+  color: var(--bubble-out-text, #ffffff);
 }
 
 html[data-theme='light'] .nova-message-bubble-in {
-  background: #f0f0f0;
-  border: 0;
-  border-radius: 16px;
+  background: var(--bubble-in-bg, var(--nova-surface));
+  border: 1px solid var(--nova-border-subtle);
+  border-radius: var(--nova-radius-lg);
   border-end-start-radius: 4px;
   box-shadow: none;
+  color: var(--bubble-in-text, var(--nova-text-primary));
 }
 
 html[data-theme='light'] .nova-message-bubble-out {
-  background: #f4a135;
-  border: 0;
-  border-radius: 16px;
+  background: linear-gradient(135deg, var(--nova-accent-gradient-from), var(--nova-accent-gradient-to));
+  border: 1px solid var(--nova-border-subtle);
+  border-radius: var(--nova-radius-lg);
   border-end-end-radius: 4px;
-  box-shadow: none;
-  color: #1a1a1a;
+  box-shadow: var(--nova-chat-sender-shadow);
+  color: var(--bubble-out-text, #ffffff);
 }
 
-/* Composer: flat bar with a pill input. */
+/* Composer and header are separate control layers; message/list content stays opaque. */
 html[data-theme='dark'] .nova-chat-composer,
 html[data-theme='dark'] .chat-composer,
 html[data-theme='dark'] .nova-composer-shell,
 html[data-theme='dark'] .nova-chat-surface .nova-chat-composer,
 html[data-theme='dark'] .nova-chat-surface .chat-composer,
 html[data-theme='dark'] .nova-chat-surface .nova-composer-shell {
-  background: #404040;
-  border-top-color: transparent;
+  background: var(--nova-chat-footer-bg);
+  border-top-color: var(--nova-border-subtle);
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -2845,56 +2848,56 @@ html[data-theme='dark'] .nova-chat-surface .nova-composer-shell {
 
 html[data-theme='dark'] .nova-chat-input,
 html[data-theme='dark'] .nova-chat-surface .nova-chat-input {
-  background: #474747 !important;
-  border: 0 !important;
-  border-radius: 999px !important;
+  background: var(--nova-field-bg) !important;
+  border: 1px solid var(--nova-field-border) !important;
+  border-radius: var(--nova-radius-md) !important;
   box-shadow: none !important;
 }
 
 html[data-theme='dark'] .nova-chat-input:focus-within {
   border-color: transparent !important;
-  box-shadow: 0 0 0 2px rgb(244 161 53 / 45%) !important;
+  box-shadow: 0 0 0 2px var(--nova-field-focus-ring) !important;
 }
 
-/* Chat header: flat bar with amber contact name. */
+/* Chat header uses the separate theme-aware control surface. */
 html[data-theme='dark'] .nova-chat-header > .nova-glass-surface {
-  background: #404040;
-  border-color: transparent;
+  background: var(--nova-chat-header-bg);
+  border-color: var(--nova-border-subtle);
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
 html[data-theme='dark'] .nova-chat-header [data-testid="chat-header-name"] {
-  color: #f4a135;
+  color: var(--nova-accent-text);
 }
 
-/* Primary CTA: solid orange-red rounded rectangle from the kit. */
+/* Primary CTA uses the canonical crimson action token. */
 .nova-action-cta {
-  background: #f15223 !important;
+  background: var(--nova-action-color) !important;
   background-image: none !important;
   border: 0 !important;
   border-radius: 14px !important;
   color: #ffffff !important;
-  box-shadow: 0 8px 20px -12px rgb(241 82 35 / 55%) !important;
+  box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--nova-action-color) 55%, transparent) !important;
 }
 
 .nova-action-cta:hover:not(:disabled) {
-  background: #f4673c !important;
+  background: var(--nova-action-color-hover) !important;
   filter: none;
 }
 
-/* Amber ring around avatars, as in the kit. */
+/* Avatar ring follows the current brand accent. */
 .nova-avatar-ring {
-  outline: 2px solid #f4a135;
+  outline: 2px solid var(--nova-accent-color);
   outline-offset: 2px;
   border-radius: 9999px;
 }
 
-/* Mobile dock: dark #1a1a1a bar, amber active icon. */
+/* Navigation is a distinct floating control layer above opaque content. */
 .nova-primary-nav {
-  background: #1a1a1a;
-  border: 1px solid rgb(255 255 255 / 6%);
+  background: var(--nova-glass-nav-bg);
+  border: 1px solid var(--nova-glass-nav-border);
   border-radius: 20px;
   padding: 6px;
   box-shadow: 0 12px 30px rgb(0 0 0 / 35%);
@@ -2904,7 +2907,7 @@ html[data-theme='dark'] .nova-chat-header [data-testid="chat-header-name"] {
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
-  color: #f4a135 !important;
+  color: var(--nova-accent-text) !important;
 }
 
 .nova-primary-nav button[aria-current="page"] svg {
@@ -2912,17 +2915,17 @@ html[data-theme='dark'] .nova-chat-header [data-testid="chat-header-name"] {
 }
 
 .nova-primary-nav button:not([aria-current="page"]) {
-  color: #8a8a8a !important;
+  color: var(--nova-text-muted) !important;
 }
 
 html[data-theme='light'] .nova-primary-nav {
-  background: #ffffff;
-  border-color: rgb(0 0 0 / 6%);
+  background: var(--nova-glass-nav-bg);
+  border-color: var(--nova-glass-nav-border);
   box-shadow: 0 12px 30px rgb(0 0 0 / 12%);
 }
 
 html[data-theme='light'] .nova-primary-nav button:not([aria-current="page"]) {
-  color: #8a8a8a !important;
+  color: var(--nova-text-muted) !important;
 }
 
 /* Onboarding inherits the active semantic palette; do not hard-code a second theme. */
@@ -2961,25 +2964,25 @@ html[data-theme='dark'] .nova-chat-list-screen > div:has([data-testid^="chat-row
 html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]) {
   border-radius: 0 !important;
   border: 0 !important;
-  border-bottom: 1px solid rgb(255 255 255 / 5%) !important;
-  background: #404040 !important;
+  border-bottom: 1px solid var(--nova-border-subtle) !important;
+  background: var(--nova-surface) !important;
   box-shadow: none !important;
   padding: 12px 16px !important;
 }
 
 html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):nth-child(even) {
-  background: #454545 !important;
+  background: var(--nova-surface-raised) !important;
 }
 
 html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):hover,
 html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):focus-visible {
-  background: #4d4d4d !important;
+  background: color-mix(in srgb, var(--nova-accent-color) 10%, var(--nova-surface-raised)) !important;
 }
 
 /* Round chat-row avatars with an amber ring. */
 html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]) > div:first-child > div {
   border-radius: 9999px !important;
-  outline: 2px solid #f4a135;
+  outline: 2px solid var(--nova-accent-color);
   outline-offset: 2px;
   border: 0 !important;
   box-shadow: none !important;
@@ -3007,28 +3010,28 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar"]
   box-shadow: none !important;
 }
 
-/* FAB is the round light button with a dark plus, as in the kit. */
+/* FAB is a compact crimson action in both themes. */
 html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-mobile-fab"] {
-  background: #d9d9d9 !important;
-  color: #1a1a1a !important;
+  background: var(--nova-accent-color) !important;
+  color: var(--nova-on-accent, #ffffff) !important;
   border-radius: 9999px !important;
   box-shadow: 0 10px 24px rgb(0 0 0 / 35%) !important;
 }
 
 html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-mobile-fab"] {
-  background: #ffffff !important;
-  color: #2b2b2b !important;
+  background: var(--nova-accent-color) !important;
+  color: var(--nova-on-accent, #ffffff) !important;
   border-radius: 9999px !important;
   box-shadow: 0 10px 24px rgb(0 0 0 / 14%) !important;
 }
 
-/* The chats search input is borderless inside the grey pill. */
+/* The chats search input is transparent inside its semantic surface. */
 html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] input {
   background: transparent !important;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  color: #e6e6e6 !important;
+  color: var(--nova-text-primary) !important;
 }
 
 html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] input {
@@ -3039,19 +3042,19 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-c
   color: var(--nova-text-primary) !important;
 }
 
-/* Chat canvas: the kit uses a flat graphite canvas without ambient wallpaper. */
+/* Chat canvas follows the theme; wallpaper is hidden only for the explicit flat-canvas layout. */
 html[data-theme='dark'] .nova-chat-surface [data-wallpaper-root] {
   display: none;
 }
 
 html[data-theme='dark'] .nova-chat-surface {
-  background: #404040;
+  background: var(--nova-chat-canvas-bg);
 }
 
 html[data-theme='light'] .nova-chat-input {
-  background: #f0f0f0 !important;
-  border: 0 !important;
-  border-radius: 999px !important;
+  background: var(--nova-field-bg) !important;
+  border: 1px solid var(--nova-field-border) !important;
+  border-radius: var(--nova-radius-md) !important;
   box-shadow: none !important;
 }
 
@@ -3064,7 +3067,7 @@ html[data-theme='dark'] .nova-chat-surface .nova-chat-composer button:not(.nova-
 /* ==========================================================================
    Second pass — screens from the full Messenger UI Kit (Chat / Call tabs,
    calls log, call overlay, chat rows, composer, profile tabs).
-   Same graphite & amber palette as above.
+   Same Velvet Monolith semantic palette as the rest of the app.
    ========================================================================== */
 
 /* Segmented Chat | Call switch from the kit. */
@@ -3079,8 +3082,8 @@ html[data-theme='dark'] .nova-chat-surface .nova-chat-composer button:not(.nova-
   flex-shrink: 0;
   flex: 0 0 auto;
 }
-html[data-theme='dark'] .nova-list-switch { background: #474747; }
-html[data-theme='light'] .nova-list-switch { background: #f0f0f0; }
+html[data-theme='dark'] .nova-list-switch { background: var(--nova-surface-raised); }
+html[data-theme='light'] .nova-list-switch { background: var(--nova-surface-raised); }
 .nova-list-switch button {
   min-height: 40px;
   border: 0;
@@ -3093,13 +3096,13 @@ html[data-theme='light'] .nova-list-switch { background: #f0f0f0; }
   transition: background 0.15s ease, color 0.15s ease;
 }
 html[data-theme='dark'] .nova-list-switch button[aria-selected='true'] {
-  background: #595959;
-  color: #f2f2f2;
+  background: var(--nova-accent-soft);
+  color: var(--nova-accent-text);
   box-shadow: 0 1px 3px rgb(0 0 0 / 28%);
 }
 html[data-theme='light'] .nova-list-switch button[aria-selected='true'] {
-  background: #ffffff;
-  color: #2b2b2b;
+  background: var(--nova-accent-soft);
+  color: var(--nova-accent-color);
   box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
 }
 
@@ -3162,7 +3165,7 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
 /* Hide the one-time swipe hint banner: the kit rows stay clean. */
 .nova-chat-list-screen [data-testid="folder-tabs"] + div { display: none !important; }
 
-/* Profile tabs: underlined segments like Chat | Call | Files in the kit. */
+/* Profile tabs use the same restrained crimson active state. */
 [data-testid="profile-tabs"] button {
   flex: 0 0 auto !important;
   flex-direction: row !important;
@@ -3178,15 +3181,15 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
   font-size: 13px !important;
 }
 [data-testid="profile-tabs"] button[aria-pressed="true"] {
-  border-bottom-color: #f4a135 !important;
-  color: #f4a135 !important;
+  border-bottom-color: var(--nova-accent-color) !important;
+  color: var(--nova-accent-text) !important;
 }
 [data-testid="profile-tabs"] button span {
   background: transparent !important;
   color: inherit !important;
 }
 
-/* Composer on phones: pill input + round send + round amber attach button. */
+/* Composer on phones: compact input with a distinct crimson attach action. */
 @media (max-width: 1023px) {
   .nova-chat-composer { padding: 8px 12px 10px !important; }
   [data-testid="chat-composer-row"] { gap: 8px; align-items: center; }
@@ -3195,41 +3198,41 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
   [data-testid="chat-composer-row"] > div.relative { order: 2; }
   [data-testid="chat-composer-row"] > button:nth-of-type(2) {
     order: 3;
-    background: #f4a135 !important;
-    color: #1a1a1a !important;
+    background: var(--nova-accent-color) !important;
+    color: var(--nova-on-accent, #ffffff) !important;
     border: 0 !important;
-    box-shadow: 0 6px 16px -8px rgb(244 161 53 / 65%) !important;
+    box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--nova-accent-color) 65%, transparent) !important;
   }
   [data-testid="chat-composer-row"] .nova-chat-input textarea { font-size: 15px; }
   [data-testid="chat-composer-row"] .nova-chat-input button { color: #b5b5b5; }
   .nova-chat-composer .nova-action-cta { width: 44px !important; height: 44px !important; border-radius: 9999px !important; }
 }
 
-/* Outgoing amber bubble: dark ink for every nested label, graphite link card. */
+/* Outgoing crimson bubble: keep nested link-preview text readable on the accent surface. */
 .nova-message-bubble-out {
-  --nova-text-primary: #1a1a1a;
-  --nova-text-secondary: #2b2114;
-  --nova-text-tertiary: #3a2c18;
-  --nova-text-muted: #3a2c18;
-  --text-primary: #1a1a1a;
-  --text-secondary: #2b2114;
-  --text-tertiary: #3a2c18;
-  --text-disabled: #3a2c18;
-  --bubble-meta: #2b2114;
+  --nova-text-primary: #FFFFFF;
+  --nova-text-secondary: rgb(255 255 255 / 88%);
+  --nova-text-tertiary: rgb(255 255 255 / 80%);
+  --nova-text-muted: rgb(255 255 255 / 72%);
+  --text-primary: #FFFFFF;
+  --text-secondary: rgb(255 255 255 / 88%);
+  --text-tertiary: rgb(255 255 255 / 80%);
+  --text-disabled: rgb(255 255 255 / 68%);
+  --bubble-meta: rgb(255 255 255 / 82%);
 }
 html[data-theme='dark'] .nova-message-bubble-out .nova-link-preview {
-  --nova-text-primary: #e6e6e6;
-  --nova-text-secondary: #b5b5b5;
-  --nova-text-muted: #9a9a9a;
-  --nova-border: #5a5a5a;
-  --nova-surface-raised: #3a3a3a;
+  --nova-text-primary: #FFFFFF;
+  --nova-text-secondary: rgb(255 255 255 / 88%);
+  --nova-text-muted: rgb(255 255 255 / 72%);
+  --nova-border: rgb(255 255 255 / 16%);
+  --nova-surface-raised: rgb(255 255 255 / 8%);
 }
 html[data-theme='light'] .nova-message-bubble-out .nova-link-preview {
-  --nova-text-primary: #2b2b2b;
-  --nova-text-secondary: #5c5c5c;
-  --nova-text-muted: #8a8a8a;
-  --nova-border: #d9d9d9;
-  --nova-surface-raised: #f5f5f5;
+  --nova-text-primary: #FFFFFF;
+  --nova-text-secondary: rgb(255 255 255 / 88%);
+  --nova-text-muted: rgb(255 255 255 / 72%);
+  --nova-border: rgb(255 255 255 / 16%);
+  --nova-surface-raised: rgb(255 255 255 / 8%);
 }
 
 /* One clean input focus: no inner/outer double ring. */
@@ -3256,7 +3259,7 @@ html[data-theme='light'] .nova-message-bubble-out .nova-link-preview {
 }
 html[data-theme='light'] .nova-round-back { background: #e6e6e6; color: #2b2b2b; }
 
-/* Profile edit screen (Profile.png from the kit). */
+/* Profile edit screen shares the common form tokens. */
 .nova-profile-edit-header { background: var(--bg-app); }
 .nova-profile-edit-label {
   color: var(--text-tertiary);
@@ -3273,15 +3276,15 @@ html[data-theme='light'] .nova-round-back { background: #e6e6e6; color: #2b2b2b;
 }
 .nova-profile-edit-input:focus,
 .nova-profile-edit-input:focus-visible {
-  border-bottom-color: #f4a135;
+  border-bottom-color: var(--nova-field-border-focus);
   outline: none;
   box-shadow: none;
 }
 .nova-profile-edit-input::placeholder { color: var(--text-tertiary); }
 .nova-avatar-pencil {
   border: 0;
-  background: #f4a135;
-  box-shadow: 0 6px 16px -8px rgb(244 161 53 / 70%);
+  background: var(--nova-accent-color);
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--nova-accent-color) 70%, transparent);
 }
 
 /* Call picker full-screen sheet (Call_Create from the kit). */
@@ -3372,7 +3375,7 @@ body [data-testid='onboarding-wizard'] .nova-action-cta {
   outline: none !important;
   box-shadow: none !important;
   border: 0 !important;
-  border-bottom: 1px solid #f4a135 !important;
+  border-bottom: 1px solid var(--nova-accent-color) !important;
   border-radius: 0 !important;
 }
 .nova-profile-edit .nova-profile-edit-input::placeholder { color: var(--text-tertiary) !important; }
@@ -3401,8 +3404,8 @@ body [data-testid='onboarding-wizard'] :where(input, textarea):focus-visible {
   outline: none !important;
 }
 body [data-testid='onboarding-wizard'] :where(input, textarea):focus {
-  border-color: #f4a135 !important;
-  box-shadow: 0 0 0 1px #f4a135 !important;
+  border-color: var(--nova-field-border-focus) !important;
+  box-shadow: 0 0 0 1px var(--nova-field-focus-ring) !important;
 }
 
 /* Outgoing amber bubble: keep small labels fully opaque so they stay readable. */
@@ -3425,11 +3428,11 @@ body [data-testid='onboarding-wizard'] :where(input, textarea):focus {
   font-size: 14px !important;
   font-weight: 400 !important;
   line-height: 1.4 !important;
-  background: #595959 !important;
+  background: var(--nova-field-bg) !important;
   box-shadow: none !important;
 }
 html[data-theme='light'] .nova-search-pill {
-  background: #ffffff !important;
+  background: var(--nova-field-bg) !important;
   box-shadow: 0 4px 14px rgb(0 0 0 / 6%) !important;
 }
 .nova-search-pill:focus-within {
@@ -3448,7 +3451,7 @@ html[data-theme='light'] .nova-search-pill {
   height: auto !important;
   padding: 0 !important;
   font-size: 14px !important;
-  color: #e6e6e6 !important;
+  color: var(--nova-text-primary) !important;
 }
 html[data-theme='light'] .nova-search-pill input { color: var(--nova-text-primary) !important; }
 .nova-search-pill input::placeholder { color: #b5b5b5 !important; opacity: 1 !important; }
