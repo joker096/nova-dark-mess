@@ -501,6 +501,7 @@ function readDisplayConfiguration() {
     overrideSize: overrideSize?.[1] ?? null,
     density: Number(overrideDensity?.[1] ?? physicalDensity[1]),
     overrideDensity: overrideDensity?.[1] ?? null,
+    expectedCssWidth: Math.ceil(Number(physicalSize[1].split('x')[0]) / (Number(overrideDensity?.[1] ?? physicalDensity[1]) / 160) - Number.EPSILON),
   };
 }
 
@@ -812,20 +813,47 @@ async function main() {
             const rect = element.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0;
           };
-          const control = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
-          if (!control || control.disabled) return null;
+          const matches = Array.from(document.querySelectorAll('[data-testid="${testId}"]'));
+          const control = matches.find(isVisible);
+          if (!control || control.disabled) return { error: 'missing-or-disabled', matchCount: matches.length };
           // Mobile dialogs may place primary actions below the fold. Scroll the
           // nearest scrollable ancestor before checking the actual touch point.
           control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
           const rect = control.getBoundingClientRect();
+          // A child icon or decorative layer can make the geometric center a
+          // poor tap point. Probe a small deterministic grid and dispatch a
+          // real WebView touch only at a point that resolves to this control.
+          const fractions = [0.5, 0.35, 0.65, 0.2, 0.8];
+          for (const fy of fractions) {
+            for (const fx of fractions) {
+              const x = rect.left + rect.width * fx;
+              const y = rect.top + rect.height * fy;
+              const hit = document.elementFromPoint(x, y);
+              if (hit && (hit === control || control.contains(hit))) return { x, y };
+            }
+          }
           const x = rect.left + rect.width / 2;
           const y = rect.top + rect.height / 2;
           const hit = document.elementFromPoint(x, y);
-          if (!hit || !(hit === control || control.contains(hit))) return null;
-          return { x, y };
+          const hitStyle = hit ? getComputedStyle(hit) : null;
+          return {
+            error: 'fully-obstructed',
+            bounds: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height },
+            viewport: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
+            centerHit: hit ? {
+              tag: hit.tagName,
+              testId: hit.getAttribute('data-testid'),
+              id: hit.id,
+              className: String(hit.className || '').slice(0, 160),
+              pointerEvents: hitStyle?.pointerEvents,
+              position: hitStyle?.position,
+              zIndex: hitStyle?.zIndex,
+            } : null,
+            matchCount: matches.length,
+          };
         })()`,
       );
-      if (!target) fail(`could not locate an unobstructed touch target for ${testId}`);
+      if (!target || target.error) fail(`could not locate an unobstructed touch target for ${testId}: ${JSON.stringify(target)}`);
       await cdpTouchTap(targets.webSocketDebuggerUrl, target.x, target.y);
       log(`dispatched Android WebView touch tap for ${testId} at ${Math.round(target.x)},${Math.round(target.y)}`);
     };
@@ -1298,6 +1326,16 @@ async function main() {
     } finally {
       restoreDisplayConfiguration(originalDisplay);
       await sleep(1000);
+      // Clear CDP responsive emulation before subsequent native-coordinate taps.
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.clearDeviceMetricsOverride');
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.setTouchEmulationEnabled', { enabled: false });
+      const restoredViewport = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        '({ width: document.documentElement.clientWidth, innerWidth })',
+      );
+      if (restoredViewport.width !== originalDisplay.expectedCssWidth || restoredViewport.innerWidth !== originalDisplay.expectedCssWidth) {
+        fail(`restored WebView viewport does not match the original Android display width: expected ${originalDisplay.expectedCssWidth}px, got ${JSON.stringify(restoredViewport)}`);
+      }
     }
     log('responsive WebView geometry verified at 320/360/390/412dp; original Android display configuration restored');
 
