@@ -466,8 +466,6 @@ describe('VirtualizedList offset lookup', () => {
 
     try {
       const scroller = screen.getByRole('list', { name: 'Browser-anchored follow-bottom list' });
-      const content = scroller.firstElementChild;
-      if (!content) throw new Error('Expected the virtual content spacer');
       let scrollHeight = 800;
       let scrollTop = 0;
       Object.defineProperty(scroller, 'clientHeight', { configurable: true, get: () => 100 });
@@ -477,21 +475,26 @@ describe('VirtualizedList offset lookup', () => {
         get: () => scrollTop,
         set: (value: number) => { scrollTop = value; },
       });
-      const contentObserver = observers.find((observer) => observer.targets.has(content));
-      expect(contentObserver).toBeDefined();
 
       act(() => flushFrames());
       expect(scroller.scrollTop).toBe(700);
       expect(within(scroller).getAllByRole('listitem')[0]).toHaveAttribute('aria-posinset', '18');
 
+      const lastRow = scroller.querySelector('[aria-posinset="20"]') as HTMLDivElement | null;
+      if (!lastRow) throw new Error('Expected the final virtual row to be mounted');
+      Object.defineProperty(lastRow, 'offsetHeight', { configurable: true, get: () => 140 });
+      const rowObserver = observers.find((observer) => observer.targets.has(lastRow));
+      expect(rowObserver).toBeDefined();
+
       act(() => {
-        // Native scroll anchoring has already advanced the DOM to the new
-        // bottom after content grew, but no scroll event updated React state.
+        // The final row really grows by 100 px. The browser has already
+        // applied native scroll anchoring, but React has not received a scroll
+        // event; the row observer must update measured offsets and sync state.
         scrollHeight = 900;
         scrollTop = 800;
-        contentObserver?.callback(
-          [{ target: content } as unknown as ResizeObserverEntry],
-          contentObserver as unknown as ResizeObserver,
+        rowObserver?.callback(
+          [{ target: lastRow } as unknown as ResizeObserverEntry],
+          rowObserver as unknown as ResizeObserver,
         );
         flushFrames();
       });
