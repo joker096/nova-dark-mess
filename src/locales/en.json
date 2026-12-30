@@ -1111,7 +1111,7 @@
     "removeTurnServer": "Remove TURN server",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings...",
+    "searchPlaceholder": "Search settings…",
     "bots": "Bots",
     "calls": "Calls",
     "channels": "Channels",
@@ -1145,7 +1145,10 @@
     "twoFactorEnabled": "Two-factor authentication activated",
     "pinResetRemainingDaysHours": "{{days}} days {{hours}} hours",
     "pinResetRemainingHoursMinutes": "{{hours}} hours {{minutes}} minutes",
-    "pinResetRemainingMinutesSeconds": "{{minutes}} minutes {{seconds}} seconds"
+    "pinResetRemainingMinutesSeconds": "{{minutes}} minutes {{seconds}} seconds",
+    "fontSizeSmall": "Small",
+    "fontSizeMedium": "Medium",
+    "fontSizeLarge": "Large"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",

@@ -763,7 +763,7 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings...",
+    "searchPlaceholder": "Cari pengaturan…",
     "bots": "Bots",
     "calls": "Calls",
     "channels": "Channels",
@@ -796,7 +796,10 @@
     "notificationMentions": "Hanya sebutan",
     "notificationNone": "Tidak ada",
     "unblock": "Unblock",
-    "unblockedUser": "{{name}} is unblocked"
+    "unblockedUser": "{{name}} is unblocked",
+    "fontSizeSmall": "Kecil",
+    "fontSizeMedium": "Sedang",
+    "fontSizeLarge": "Besar"
   },
   "profile": {
     "title": "Profil",

@@ -678,7 +678,7 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings...",
+    "searchPlaceholder": "Sök inställningar…",
     "bots": "Bots",
     "calls": "Calls",
     "channels": "Channels",
@@ -711,7 +711,10 @@
     "notificationMentions": "Endast omnämnanden",
     "notificationNone": "Inga",
     "unblock": "Unblock",
-    "unblockedUser": "{{name}} is unblocked"
+    "unblockedUser": "{{name}} is unblocked",
+    "fontSizeSmall": "Liten",
+    "fontSizeMedium": "Mellan",
+    "fontSizeLarge": "Stor"
   },
   "profile": {
     "title": "Profil",

@@ -115,6 +115,16 @@ describe('SettingsModal', () => {
     localStorage.clear();
   });
 
+  it('uses localized labels for font-size presets', () => {
+    renderSettings();
+
+    expect(screen.getByTestId('settings-search').getAttribute('placeholder')).toBe('settings.searchPlaceholder');
+    const presets = screen.getByTestId('settings-font-size-presets');
+    expect(presets.textContent).toContain('settings.fontSizeSmall');
+    expect(presets.textContent).toContain('settings.fontSizeMedium');
+    expect(presets.textContent).toContain('settings.fontSizeLarge');
+  });
+
   it('renders an accessible dialog', () => {
     renderSettings();
     const dialog = screen.getByRole('dialog');

@@ -767,7 +767,7 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings...",
+    "searchPlaceholder": "ابحث في الإعدادات…",
     "bots": "Bots",
     "calls": "Calls",
     "channels": "Channels",
@@ -800,7 +800,10 @@
     "notificationMentions": "الإشارات فقط",
     "notificationNone": "لا شيء",
     "unblock": "Unblock",
-    "unblockedUser": "{{name}} is unblocked"
+    "unblockedUser": "{{name}} is unblocked",
+    "fontSizeSmall": "صغير",
+    "fontSizeMedium": "متوسط",
+    "fontSizeLarge": "كبير"
   },
   "profile": {
     "title": "الملف الشخصي",

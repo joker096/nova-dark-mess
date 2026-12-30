@@ -1040,7 +1040,7 @@
     "turnServerInvalid": "Invalid TURN server URL format",
     "privacyCenter": "Открыть центр приватности",
     "privacyCenterDesc": "Блокировка, биометрия, видимость, шифрованные копии и локальные данные",
-    "searchPlaceholder": "Поиск в настройках...",
+    "searchPlaceholder": "Поиск в настройках…",
     "bots": "Боты",
     "calls": "Звонки",
     "channels": "Каналы",
@@ -1073,7 +1073,10 @@
     "notificationMentions": "Только упоминания",
     "notificationNone": "Нет",
     "unblock": "Разблокировать",
-    "unblockedUser": "Пользователь {{name}} разблокирован"
+    "unblockedUser": "Пользователь {{name}} разблокирован",
+    "fontSizeSmall": "Маленький",
+    "fontSizeMedium": "Средний",
+    "fontSizeLarge": "Большой"
   },
   "profile": {
     "title": "Профиль",
