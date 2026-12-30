@@ -90,45 +90,62 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
 
   // Handle uploading real file from client filesystem
   const handleDeviceFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const selectedFiles = Array.from(e.target.files ?? []);
+    if (selectedFiles.length === 0) return;
 
     setUploadError(null);
-    let fileToUpload: File;
-    try {
-      // Compress video before it enters the chat so large camera recordings
-      // actually finish uploading over slow P2P links. Other file types pass
-      // through unchanged.
-      fileToUpload = file.type.startsWith('video/') ? await compressVideo(file) : file;
-    } catch {
-      setUploadError('Не удалось подготовить видео. Попробуйте другой файл.');
+    const imageFiles = selectedFiles.filter((file) => file.type.startsWith('image/'));
+    const nonImageFiles = selectedFiles.filter((file) => !file.type.startsWith('image/'));
+
+    // Keep the existing document/video transfer contract single-file until
+    // message metadata supports a collection of non-image attachments.
+    if (imageFiles.length > 0 && nonImageFiles.length > 0) {
+      setUploadError('Выберите изображения отдельно от документов и видео.');
+      e.target.value = '';
+      return;
+    }
+    if (nonImageFiles.length > 1) {
+      setUploadError('Пока можно выбрать только один документ или видеофайл.');
       e.target.value = '';
       return;
     }
 
-    if (fileToUpload.type.startsWith('image/')) {
-      let blobUrl: string;
+    if (imageFiles.length > 0) {
+      const newImages: SimulatedImage[] = [];
       try {
-        blobUrl = await readImageFile(fileToUpload);
+        for (const file of imageFiles) {
+          const blobUrl = await readImageFile(file);
+          const customId = 'custom-' + Date.now() + '-' + (++nextFileIdRef.current);
+          newImages.push({
+            id: customId,
+            title: file.name,
+            url: blobUrl,
+            size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
+            dimensions: 'Uploaded Image',
+            file,
+          });
+        }
       } catch {
-        setUploadError('Не удалось прочитать изображение. Попробуйте другой файл.');
+        newImages.forEach((image) => URL.revokeObjectURL(image.url));
+        setUploadError('Не удалось прочитать одно из изображений. Попробуйте выбрать файлы снова.');
         e.target.value = '';
         return;
       }
-      const customId = 'custom-' + Date.now() + '-' + (++nextFileIdRef.current);
-      const newImage: SimulatedImage = {
-        id: customId,
-        title: file.name,
-        url: blobUrl,
-        size: `${(fileToUpload.size / (1024 * 1024)).toFixed(1)} MB`,
-        dimensions: 'Uploaded Image',
-        file: fileToUpload,
-      };
-      setAvailableImages((current) => [newImage, ...current]);
+      setAvailableImages((current) => [...newImages, ...current]);
       setActiveTab('images');
       setSelectedDocId(null);
-      setSelectedImageIds([customId]);
+      setSelectedImageIds(newImages.map((image) => image.id));
     } else {
+      const file = nonImageFiles[0];
+      let fileToUpload: File;
+      try {
+        fileToUpload = file.type.startsWith('video/') ? await compressVideo(file) : file;
+      } catch {
+        setUploadError('Не удалось подготовить видео. Попробуйте другой файл.');
+        e.target.value = '';
+        return;
+      }
+
       const customId = 'custom-doc-' + Date.now() + '-' + (++nextFileIdRef.current);
       const ext = file.name.split('.').pop()?.toLowerCase();
       let docType: 'pdf' | 'doc' | 'sheet' | 'zip' | 'other' = 'other';
@@ -140,7 +157,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
       const newDoc: SimulatedDoc = {
         id: customId,
         name: file.name,
-        size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
+        size: `${(fileToUpload.size / (1024 * 1024)).toFixed(1)} MB`,
         type: docType,
         date: 'Just now',
         file: fileToUpload,
@@ -355,6 +372,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
           <input
             ref={fileInputRef}
             type="file"
+            multiple
             accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.zip"
             onChange={handleDeviceFileUpload}
             className="hidden"
