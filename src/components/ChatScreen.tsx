@@ -3686,6 +3686,7 @@ const longPressTimerRef = useRef<number | null>(null);
           });
       await fileTransferManager.startTransfer(peerFingerprint, file.name, new Uint8Array(buffer), file.type);
     } catch (error) {
+      setFileTransfer((current) => current?.fileName === file.name ? null : current);
       triggerPinnedToast(
         `${t('chat.fileTransferFailed')}: ${error instanceof Error ? error.message : file.name}`,
       );
