@@ -52,10 +52,6 @@ interface SimulatedDoc {
   file?: File;
 }
 
-const SIMULATED_IMAGES: SimulatedImage[] = [];
-
-const SIMULATED_DOCS: SimulatedDoc[] = [];
-
 export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   isOpen,
   onClose,
@@ -65,6 +61,9 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   const [activeTab, setActiveTab] = useState<'images' | 'documents'>('images');
   const [selectedImageIds, setSelectedImageIds] = useState<string[]>([]);
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
+  const [availableImages, setAvailableImages] = useState<SimulatedImage[]>([]);
+  const [availableDocs, setAvailableDocs] = useState<SimulatedDoc[]>([]);
+  const nextFileIdRef = useRef(0);
   const [caption, setCaption] = useState('');
   const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -116,20 +115,21 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
         e.target.value = '';
         return;
       }
-      const customId = 'custom-' + Date.now();
-      SIMULATED_IMAGES.unshift({
+      const customId = 'custom-' + Date.now() + '-' + (++nextFileIdRef.current);
+      const newImage: SimulatedImage = {
         id: customId,
         title: file.name,
         url: blobUrl,
         size: `${(fileToUpload.size / (1024 * 1024)).toFixed(1)} MB`,
         dimensions: 'Uploaded Image',
         file: fileToUpload,
-      });
+      };
+      setAvailableImages((current) => [newImage, ...current]);
       setActiveTab('images');
       setSelectedDocId(null);
       setSelectedImageIds([customId]);
     } else {
-      const customId = 'custom-doc-' + Date.now();
+      const customId = 'custom-doc-' + Date.now() + '-' + (++nextFileIdRef.current);
       const ext = file.name.split('.').pop()?.toLowerCase();
       let docType: 'pdf' | 'doc' | 'sheet' | 'zip' | 'other' = 'other';
       if (ext === 'pdf') docType = 'pdf';
@@ -137,14 +137,15 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
       else if (ext === 'xls' || ext === 'xlsx') docType = 'sheet';
       else if (ext === 'zip' || ext === 'rar') docType = 'zip';
 
-      SIMULATED_DOCS.unshift({
+      const newDoc: SimulatedDoc = {
         id: customId,
         name: file.name,
         size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
         type: docType,
         date: 'Just now',
         file: fileToUpload,
-      });
+      };
+      setAvailableDocs((current) => [newDoc, ...current]);
       setActiveTab('documents');
       setSelectedImageIds([]);
       setSelectedDocId(customId);
@@ -158,7 +159,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   useEffect(() => {
     let cancelled = false;
     const pending: Promise<void>[] = [];
-    for (const img of SIMULATED_IMAGES) {
+    for (const img of availableImages) {
       if (cancelled) break;
       const cached = mediaCache.get(img.url);
       if (cached) {
@@ -199,7 +200,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
       }
       previewObjectUrlsRef.current.clear();
     };
-  }, []);
+  }, [availableImages]);
 
   const getThumbnailUrl = useCallback((url: string) => {
     const thumb = thumbnailsRef.current.get(url);
@@ -212,8 +213,10 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   const releasePickerFileReferences = () => {
     // The module-level demo collections outlive this modal. Do not let them
     // retain user-selected File objects after the callback has taken ownership.
-    SIMULATED_IMAGES.forEach((image) => { image.file = undefined; });
-    SIMULATED_DOCS.forEach((doc) => { doc.file = undefined; });
+    setAvailableImages([]);
+    setAvailableDocs([]);
+    setSelectedImageIds([]);
+    setSelectedDocId(null);
   };
 
   const handleClose = () => {
@@ -226,16 +229,16 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
     if (!hasSelected) return;
 
     if (selectedImageIds.length > 0) {
-      const chosenImages = SIMULATED_IMAGES.filter((img) =>
+      const chosenImages = availableImages.filter((img) =>
         selectedImageIds.includes(img.id)
       ).map((img) => img.url);
 
       onStageAttachment({
         images: chosenImages,
-        files: SIMULATED_IMAGES.filter((img) => selectedImageIds.includes(img.id) && img.file).map((img) => img.file!),
+        files: availableImages.filter((img) => selectedImageIds.includes(img.id) && img.file).map((img) => img.file!),
       });
     } else if (selectedDocId) {
-      const chosenDoc = SIMULATED_DOCS.find((d) => d.id === selectedDocId);
+      const chosenDoc = availableDocs.find((d) => d.id === selectedDocId);
       if (chosenDoc) {
         onStageAttachment({
           document: {
@@ -255,17 +258,17 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
     if (!hasSelected) return;
 
     if (selectedImageIds.length > 0) {
-      const chosenImages = SIMULATED_IMAGES.filter((img) =>
+      const chosenImages = availableImages.filter((img) =>
         selectedImageIds.includes(img.id)
       ).map((img) => img.url);
 
       onSendAttachment({
         text: caption.trim() || undefined,
         images: chosenImages,
-        files: SIMULATED_IMAGES.filter((img) => selectedImageIds.includes(img.id) && img.file).map((img) => img.file!),
+        files: availableImages.filter((img) => selectedImageIds.includes(img.id) && img.file).map((img) => img.file!),
       });
     } else if (selectedDocId) {
-      const chosenDoc = SIMULATED_DOCS.find((d) => d.id === selectedDocId);
+      const chosenDoc = availableDocs.find((d) => d.id === selectedDocId);
       if (chosenDoc) {
         onSendAttachment({
           text: caption.trim() || undefined,
@@ -334,7 +337,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
               }`}
             >
               <ImageIcon className="w-3.5 h-3.5" />
-              <span>Photos ({SIMULATED_IMAGES.length})</span>
+              <span>Photos ({availableImages.length})</span>
             </button>
             <button
               onClick={() => setActiveTab('documents')}
@@ -345,7 +348,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>Documents ({SIMULATED_DOCS.length})</span>
+              <span>Documents ({availableDocs.length})</span>
             </button>
           </div>
 
@@ -378,7 +381,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
           )}
           {activeTab === 'images' ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              {SIMULATED_IMAGES.map((img) => {
+              {availableImages.map((img) => {
                 const isSelected = selectedImageIds.includes(img.id);
                 return (
                   <div
@@ -423,7 +426,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
             </div>
           ) : (
             <div className="space-y-2">
-              {SIMULATED_DOCS.map((doc) => {
+              {availableDocs.map((doc) => {
                 const isSelected = selectedDocId === doc.id;
                 return (
                   <div
