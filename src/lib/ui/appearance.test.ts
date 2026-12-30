@@ -40,6 +40,11 @@ describe('default app theme', () => {
       expect(localStorage.getItem('nova_accent_color')).toBe('#A81B33');
     }
 
+    // Existing installs may have the former amber default stored as a custom preset.
+    applyAccentColor('#f4a135');
+    expect(document.documentElement.dataset.preset).toBe('crimson');
+    expect(localStorage.getItem('nova_accent_color')).toBe('#A81B33');
+
     for (const retiredPink of ['#f472b6']) {
       applyAccentColor(retiredPink);
       expect(document.documentElement.dataset.preset).toBe('crimson');
