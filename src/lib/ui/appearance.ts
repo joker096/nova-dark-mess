@@ -49,7 +49,7 @@ export function saveFabSide(side: FabSide): void {
  * JavaScript only selects the preset so inline styles cannot override it.
  */
 export const ACCENT_COLORS: Record<'default' | 'sapphire' | 'amethyst' | 'emerald', string> = {
-  default: '#f4a135',
+  default: '#A81B33',
   sapphire: '#2C5EA8',
   amethyst: '#7A4BB8',
   emerald: '#1E825E',
@@ -80,7 +80,7 @@ const ACCENT_PRESET_BY_COLOR: Record<string, keyof typeof ACCENT_COLORS> = {
 };
 
 // Migrate retired blue, teal and pink defaults to Mess&Anger's obsidian-crimson identity.
-// Named Sapphire, Amethyst and Emerald presets remain available; legacy orange maps to warm Amethyst.
+// Named Sapphire, Amethyst and Emerald presets remain available; retired orange presets migrate to Amethyst.
 const LEGACY_ACCENT_COLORS: Record<string, string> = {
   '#318bb9': ACCENT_COLORS.default,
   '#205b7d': ACCENT_COLORS.sapphire,
@@ -216,7 +216,7 @@ export function applyAppTheme(theme: AppTheme): void {
   root.setAttribute('data-theme', effectiveTheme);
   root.style.colorScheme = effectiveTheme;
   const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  themeColorMeta?.setAttribute('content', effectiveTheme === 'light' ? '#fafafa' : '#3f3f3f');
+  themeColorMeta?.setAttribute('content', effectiveTheme === 'light' ? '#F3EEE8' : '#090708');
   body.className =
     'antialiased selection:bg-[var(--nova-accent-color)]/30 selection:text-[var(--fixed-white-100)]';
   body.style.backgroundColor = 'var(--nova-canvas)';
