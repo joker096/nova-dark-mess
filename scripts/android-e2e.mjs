@@ -4613,19 +4613,70 @@ async function main() {
     const autoScrollAudit = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
+        const screenCandidates = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).map((element) => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            visible: rect.width > 0 && rect.height > 0 && style.display !== 'none',
+            display: style.display,
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            chatId: element.getAttribute('data-chat-id') || null,
+          };
+        });
         const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
           const rect = element.getBoundingClientRect();
           return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
         });
-        const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
-          .find((element) => element.querySelector('[data-testid^="bubble-"]'));
+        const scrollerCandidates = Array.from(screen?.querySelectorAll('[role="list"]') || []);
+        const scroller = scrollerCandidates.find((element) => element.querySelector('[data-testid^="bubble-"]'));
         const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []);
         const welcomeBubble = bubbles.find((element) => element.getAttribute('data-testid') === ${JSON.stringify(movieWelcomeBubbleTestId)});
         const latestBubble = bubbles[bubbles.length - 1];
-        if (!scroller) return { found: false };
+        if (!scroller) return { found: false, screenCandidates, scrollerCandidateCount: scrollerCandidates.length };
         const scrollerRect = scroller.getBoundingClientRect();
         const bubbleRect = welcomeBubble?.getBoundingClientRect();
         const distanceFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+        const content = scroller.firstElementChild;
+        const translatedLayer = content?.firstElementChild;
+        const bubbleRow = welcomeBubble?.closest('[role="listitem"]');
+        const rowRect = bubbleRow?.getBoundingClientRect();
+        const bubbleAncestors = [];
+        for (let node = welcomeBubble, depth = 0; node && node !== scroller && depth < 9; node = node.parentElement, depth += 1) {
+          const rect = node.getBoundingClientRect();
+          const style = getComputedStyle(node);
+          bubbleAncestors.push({
+            depth,
+            tag: node.tagName.toLowerCase(),
+            role: node.getAttribute('role'),
+            testId: node.getAttribute('data-testid'),
+            className: typeof node.className === 'string' ? node.className.slice(0, 180) : '',
+            top: Math.round(rect.top),
+            bottom: Math.round(rect.bottom),
+            height: Math.round(rect.height),
+            offsetTop: node.offsetTop,
+            offsetHeight: node.offsetHeight,
+            transform: style.transform,
+            marginTop: style.marginTop,
+            marginBottom: style.marginBottom,
+            paddingTop: style.paddingTop,
+            paddingBottom: style.paddingBottom,
+          });
+        }
+        const renderedRows = Array.from(scroller.querySelectorAll('[role="listitem"]')).map((row) => {
+          const rect = row.getBoundingClientRect();
+          const rowBubble = row.querySelector('[data-testid^="bubble-"]');
+          return {
+            position: row.getAttribute('aria-posinset'),
+            setSize: row.getAttribute('aria-setsize'),
+            testId: rowBubble?.getAttribute('data-testid') || null,
+            top: Math.round(rect.top),
+            bottom: Math.round(rect.bottom),
+            height: Math.round(rect.height),
+            offsetTop: row.offsetTop,
+            offsetHeight: row.offsetHeight,
+          };
+        });
         return {
           found: true,
           expectedBubbleTestId: ${JSON.stringify(movieWelcomeBubbleTestId)},
@@ -4648,6 +4699,40 @@ async function main() {
             bubbleRect.bottom <= scrollerRect.bottom + 3
           ),
           welcomeTextLength: welcomeBubble?.innerText?.length ?? 0,
+          screenCandidates,
+          scrollerCandidates: scrollerCandidates.map((candidate) => {
+            const rect = candidate.getBoundingClientRect();
+            return {
+              width: Math.round(rect.width),
+              height: Math.round(rect.height),
+              scrollTop: Math.round(candidate.scrollTop),
+              scrollHeight: Math.round(candidate.scrollHeight),
+              clientHeight: Math.round(candidate.clientHeight),
+              bubbleCount: candidate.querySelectorAll('[data-testid^="bubble-"]').length,
+            };
+          }),
+          virtualContent: {
+            height: content ? Math.round(content.getBoundingClientRect().height) : null,
+            offsetHeight: content?.offsetHeight ?? null,
+            inlineHeight: content?.getAttribute('style') ?? null,
+            translatedLayerTransform: translatedLayer ? getComputedStyle(translatedLayer).transform : null,
+            translatedLayerTop: translatedLayer ? Math.round(translatedLayer.getBoundingClientRect().top) : null,
+            renderedRowCount: renderedRows.length,
+            firstRenderedPosition: renderedRows[0]?.position ?? null,
+            lastRenderedPosition: renderedRows[renderedRows.length - 1]?.position ?? null,
+            lastRenderedSetSize: renderedRows[renderedRows.length - 1]?.setSize ?? null,
+            renderedRowsTail: renderedRows.slice(-8),
+          },
+          welcomeBubbleRow: bubbleRow ? {
+            position: bubbleRow.getAttribute('aria-posinset'),
+            setSize: bubbleRow.getAttribute('aria-setsize'),
+            top: Math.round(rowRect.top),
+            bottom: Math.round(rowRect.bottom),
+            height: Math.round(rowRect.height),
+            offsetTop: bubbleRow.offsetTop,
+            offsetHeight: bubbleRow.offsetHeight,
+          } : null,
+          bubbleAncestors,
         };
       })()`,
     );
