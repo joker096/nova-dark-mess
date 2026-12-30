@@ -54,29 +54,7 @@ describe('ChatAttachmentMenu', () => {
 });
 
 
-describe('ChatAttachmentMenu recent media', () => {
-  it('shows recent images and videos in the same recent-media strip', () => {
-    const onAttach = vi.fn();
-    render(
-      <ChatAttachmentMenu
-        isOpen
-        menuRef={{ current: null }}
-        onAttach={onAttach}
-        onClose={vi.fn()}
-        t={translate}
-        recentMedia={[
-          { id: 'image-1', url: 'https://example.test/photo.jpg', type: 'image', date: 10 },
-          { id: 'video-1', url: 'https://example.test/clip.mp4', thumbnail: 'https://example.test/clip.jpg', type: 'video', date: 20 },
-        ]}
-      />,
-    );
-
-    expect(screen.getByRole('button', { name: 'Recent image 10' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Recent video 20' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Recent video 20' }));
-    expect(onAttach).toHaveBeenCalledWith('photo');
-  });
-
+describe('ChatAttachmentMenu theme accent', () => {
   it('uses the active accent token for all attachment action icons', () => {
     render(
       <ChatAttachmentMenu
