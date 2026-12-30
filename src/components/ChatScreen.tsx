@@ -517,6 +517,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           direction: manager.getOutgoing(progress.transferId) ? 'send' : 'receive',
         });
       },
+      onOutgoingComplete: (transferId) => {
+        if (!isChatMountedRef.current || activeChatIdRef.current !== chatId) return;
+        setFileTransfer((current) => current?.id === transferId ? null : current);
+      },
       onCompleteChunks: async (result) => {
         if (completedTransfersRef.current.has(result.transferId)) return;
         // Reserve the ID while durable writes and URL creation are in progress.
@@ -3734,13 +3738,18 @@ const longPressTimerRef = useRef<number | null>(null);
     setMessages((prev) => [...prev, newMessage]);
     setReplyingTo(null);
     setStagedAttachment(null);
-    triggerPinnedToast(
-      payload.images
-        ? `Sent ${payload.images.length} photo(s)`
-        : payload.document
-        ? `Sent ${payload.document.name}`
-        : 'Attachment sent'
-    );
+    const outgoingFiles = [
+      ...(payload.file ? [payload.file] : []),
+      ...(payload.files ?? []),
+    ];
+    const outgoingNames = Array.from(new Set(outgoingFiles.map((file) => file.name)));
+    if (outgoingFiles.length > 0 || payload.images?.length || payload.document) {
+      triggerPinnedToast(
+        `${t('chat.fileSending')}${outgoingNames.length > 0 ? `: ${outgoingNames.join(', ')}` : ''}`,
+      );
+    } else {
+      triggerPinnedToast('Attachment sent');
+    }
 
     if (isGroupChat) {
       scheduleTimeout(() => {
