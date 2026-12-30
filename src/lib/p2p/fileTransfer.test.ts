@@ -41,6 +41,65 @@ describe('FileTransferManager', () => {
     expect(send.mock.calls.filter(([, msg]) => msg.type === 'file_chunk')).toHaveLength(3);
   });
 
+  it('reports outgoing progress from durable ACKs and completes only on file_complete', async () => {
+    const onProgress = vi.fn();
+    const onOutgoingComplete = vi.fn();
+    const manager = new FileTransferManager({
+      chunkSize: 4,
+      sendToPeer: vi.fn(),
+      onProgress,
+      onOutgoingComplete,
+    });
+    const id = await manager.startTransfer('peer', 'progress.bin', encoder.encode('hello world'));
+
+    expect(onProgress).toHaveBeenLastCalledWith({
+      transferId: id,
+      fileName: 'progress.bin',
+      bytesTransferred: 0,
+      totalBytes: 11,
+      chunksReceived: 0,
+      totalChunks: 3,
+    });
+    expect(onOutgoingComplete).not.toHaveBeenCalled();
+
+    await manager.handleIncoming('peer', { type: 'file_ack', transferId: id, index: 0 });
+    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({
+      transferId: id,
+      bytesTransferred: 4,
+      totalBytes: 11,
+      chunksReceived: 1,
+      totalChunks: 3,
+    }));
+
+    // ACKs may arrive out of order; progress must count the actual byte
+    // length of acknowledged chunks, including the shorter final chunk.
+    await manager.handleIncoming('peer', { type: 'file_ack', transferId: id, index: 2 });
+    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({
+      transferId: id,
+      bytesTransferred: 7,
+      totalBytes: 11,
+      chunksReceived: 2,
+      totalChunks: 3,
+    }));
+
+    await manager.handleIncoming('peer', { type: 'file_ack', transferId: id, index: 1 });
+    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({
+      transferId: id,
+      bytesTransferred: 11,
+      totalBytes: 11,
+      chunksReceived: 3,
+      totalChunks: 3,
+    }));
+    expect(onOutgoingComplete).not.toHaveBeenCalled();
+    expect(manager.getOutgoing(id)).toBeDefined();
+
+    await manager.handleIncoming('peer', { type: 'file_complete', transferId: id });
+
+    expect(manager.getOutgoing(id)).toBeUndefined();
+    expect(onOutgoingComplete).toHaveBeenCalledOnce();
+    expect(onOutgoingComplete).toHaveBeenCalledWith(id, 'progress.bin');
+  });
+
   it('does not retain a duplicate whole-file buffer after chunking an outgoing file', async () => {
     const manager = new FileTransferManager({ chunkSize: 4, sendToPeer: vi.fn() });
     const id = await manager.startTransfer('peer', 'memory.bin', encoder.encode('abcdefgh'));

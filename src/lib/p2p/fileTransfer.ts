@@ -61,6 +61,8 @@ export interface FileTransferOptions {
   maxFileSize?: number;
   sendToPeer?: (peerFingerprint: string, message: FileTransferMessage) => void | Promise<void>;
   onProgress?: (progress: FileTransferProgress) => void;
+  /** Called after the receiver confirms durable completion of an outgoing transfer. */
+  onOutgoingComplete?: (transferId: string, fileName: string) => void;
   onComplete?: (result: FileTransferResult) => void | Promise<void>;
   /** Receives verified chunk views without allocating a contiguous whole-file buffer. */
   onCompleteChunks?: (result: FileTransferChunkResult) => void | Promise<void>;
@@ -179,6 +181,7 @@ export class FileTransferManager {
   private readonly maxFileSize: number;
   private readonly sendToPeer?: FileTransferOptions['sendToPeer'];
   private readonly onProgress?: FileTransferOptions['onProgress'];
+  private readonly onOutgoingComplete?: FileTransferOptions['onOutgoingComplete'];
   private readonly onComplete?: FileTransferOptions['onComplete'];
   private readonly onCompleteChunks?: FileTransferOptions['onCompleteChunks'];
   private readonly onError?: FileTransferOptions['onError'];
@@ -207,6 +210,7 @@ export class FileTransferManager {
     this.maxFileSize = Math.max(0, options.maxFileSize ?? DEFAULT_MAX_FILE_SIZE);
     this.sendToPeer = options.sendToPeer;
     this.onProgress = options.onProgress;
+    this.onOutgoingComplete = options.onOutgoingComplete;
     this.onComplete = options.onComplete;
     this.onCompleteChunks = options.onCompleteChunks;
     this.onError = options.onError;
@@ -267,6 +271,7 @@ export class FileTransferManager {
     if (outgoing) {
       // Re-send metadata first: the previous attempt may have failed before
       // the receiver created its incoming transfer record.
+      this.emitOutgoingProgress(outgoing);
       await this.sendToPeer?.(outgoing.recipient, { type: 'file_meta', meta: outgoing.meta });
       // Re-send any chunks that haven't been acked yet.
       for (let i = 0; i < outgoing.meta.totalChunks; i++) {
@@ -623,6 +628,7 @@ export class FileTransferManager {
     // first-chunk delivery can be resumed after restart.
     await this.markDirty();
     if (this.clearing) throw new Error('File transfer was cancelled because its chat is being removed.');
+    this.emitOutgoingProgress(this.outgoing.get(transferId)!);
     await this.sendToPeer?.(recipient, { type: 'file_meta', meta });
     await this.sendAllChunks(transferId);
     await this.markDirty();
@@ -883,8 +889,10 @@ export class FileTransferManager {
         const outgoing = this.outgoing.get(message.transferId);
         if (!outgoing || outgoing.recipient !== from) return;
         if (!Number.isInteger(message.index) || message.index < 0 || message.index >= outgoing.meta.totalChunks) return;
+        const wasAcknowledged = outgoing.acked.has(message.index);
         outgoing.acked.add(message.index);
         await this.markDirty();
+        if (!wasAcknowledged) this.emitOutgoingProgress(outgoing);
         break;
       }
       case 'file_resume': {
@@ -917,6 +925,7 @@ export class FileTransferManager {
         if (!outgoing || outgoing.recipient !== from) return;
         this.outgoing.delete(message.transferId);
         await this.markDirty();
+        this.onOutgoingComplete?.(message.transferId, outgoing.meta.fileName);
         break;
       }
       case 'file_abort': {
@@ -957,6 +966,26 @@ export class FileTransferManager {
       totalBytes: meta.fileSize,
       chunksReceived: this.incoming.get(transferId)?.received.size ?? 0,
       totalChunks: meta.totalChunks,
+    });
+  }
+
+  /** Outgoing progress is based only on receiver-acknowledged bytes, never queued bytes. */
+  private emitOutgoingProgress(transfer: OutgoingTransfer): void {
+    let bytesTransferred = 0;
+    for (const index of transfer.acked) {
+      const chunkStart = index * transfer.meta.chunkSize;
+      bytesTransferred += Math.max(
+        0,
+        Math.min(transfer.meta.chunkSize, transfer.meta.fileSize - chunkStart),
+      );
+    }
+    this.onProgress?.({
+      transferId: transfer.meta.transferId,
+      fileName: transfer.meta.fileName,
+      bytesTransferred,
+      totalBytes: transfer.meta.fileSize,
+      chunksReceived: transfer.acked.size,
+      totalChunks: transfer.meta.totalChunks,
     });
   }
 
