@@ -58,15 +58,15 @@ async function verifyOnboardingTheme(wsUrl, theme) {
   const wizardSelector = `html[data-theme="${theme}"] body [data-testid="onboarding-wizard"].nova-onboarding-wizard`;
   const state = await cdpEvaluate(wsUrl, `(async () => {
     localStorage.setItem('nova_app_theme', ${JSON.stringify(theme)});
-    localStorage.setItem('nova_accent_color', '#881337');
+    localStorage.setItem('nova_accent_color', '#a81b33');
     document.documentElement.dataset.theme = ${JSON.stringify(theme)};
     document.documentElement.style.colorScheme = ${JSON.stringify(theme)};
     document.documentElement.style.setProperty(
       '--nova-accent-color',
-      ${JSON.stringify(theme === 'light' ? '#9f1239' : '#881337')},
+      ${JSON.stringify(theme === 'light' ? '#93162b' : '#a81b33')},
     );
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#fafaf9' : '#0c0a09')});
+    if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#f3eee8' : '#090708')});
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const wizardInstances = Array.from(document.querySelectorAll('[data-testid="onboarding-wizard"]'));
     const isVisible = (element) => {
@@ -1572,10 +1572,10 @@ async function main() {
     const expectedLightTheme = {
       theme: 'light',
       stored: 'light',
-      canvas: '#fafaf9',
-      surface: '#ffffff',
-      text: '#1c1917',
-      action: '#9f1239',
+      canvas: '#f3eee8',
+      surface: '#faf7f3',
+      text: '#171314',
+      action: '#93162b',
       onAction: '#ffffff',
     };
     if (
@@ -1610,10 +1610,10 @@ async function main() {
     const expectedDarkTheme = {
       theme: 'dark',
       stored: 'dark',
-      canvas: '#0c0a09',
-      surface: '#1c1917',
-      text: '#f5f5f4',
-      action: '#9f1239',
+      canvas: '#090708',
+      surface: '#131012',
+      text: '#f5efea',
+      action: '#a81b33',
       onAction: '#ffffff',
     };
     if (
