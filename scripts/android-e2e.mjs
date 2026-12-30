@@ -501,6 +501,7 @@ function readDisplayConfiguration() {
     overrideSize: overrideSize?.[1] ?? null,
     density: Number(overrideDensity?.[1] ?? physicalDensity[1]),
     overrideDensity: overrideDensity?.[1] ?? null,
+    expectedCssWidth: Math.ceil(Number(physicalSize[1].split('x')[0]) / (Number(overrideDensity?.[1] ?? physicalDensity[1]) / 160) - Number.EPSILON),
   };
 }
 
