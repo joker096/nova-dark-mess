@@ -4601,7 +4601,8 @@ async function main() {
               (reply.innerText || '').includes('Welcome to Movie Catalog Bot') &&
               replyRect.bottom <= viewport.bottom + 3 &&
               (replyRect.height > viewport.height
-                ? replyRect.top < viewport.bottom
+                ? replyRect.top < viewport.top + 3 &&
+                  replyRect.bottom >= viewport.bottom - 3
                 : replyRect.top >= viewport.top - 3)
             );
           })()`,
@@ -4648,7 +4649,8 @@ async function main() {
             latestBubble === welcomeBubble &&
             bubbleRect.bottom <= scrollerRect.bottom + 3 &&
             (bubbleRect.height > scrollerRect.height
-              ? bubbleRect.top < scrollerRect.bottom
+              ? bubbleRect.top < scrollerRect.top + 3 &&
+                bubbleRect.bottom >= scrollerRect.bottom - 3
               : bubbleRect.top >= scrollerRect.top - 3)
           ),
           welcomeTextLength: welcomeBubble?.innerText?.length ?? 0,
