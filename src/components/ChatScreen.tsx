@@ -672,6 +672,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         }
       },
       onError: (error, transferId) => {
+        if (transferId && manager.getOutgoing(transferId)) {
+          void persistOutgoingAttachmentStatus(transferId, 'error').catch((persistError: unknown) => {
+            console.warn('Failed to persist asynchronous outgoing attachment failure:', persistError);
+          });
+        }
         if (!isChatMountedRef.current || activeChatIdRef.current !== chatId) return;
         setFileTransfer((current) =>
           !transferId || current?.id === transferId ? null : current,
