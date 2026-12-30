@@ -43,6 +43,8 @@ describe('ChatSearchNavigator visual and accessibility', () => {
     expect(navigator).toHaveAttribute('aria-live', 'polite');
     expect(navigator).toHaveAttribute('aria-atomic', 'true');
     expect(navigator).toHaveAttribute('data-testid', 'chat-search-result-navigator');
+    expect(navigator.className).toContain('w-[calc(100%-2rem)]');
+    expect(navigator.className).toContain('min-w-0');
     expect(navigator.className).toContain('rounded-[14px]');
     expect(navigator.className).toContain('backdrop-blur-[2px]');
     expect(navigator.className).toContain('motion-reduce:animate-none');
@@ -57,9 +59,12 @@ describe('ChatSearchNavigator visual and accessibility', () => {
 
     const previous = screen.getByRole('button', { name: 'common.previous' });
     const next = screen.getByRole('button', { name: 'common.next' });
+    expect(previous.parentElement?.className).toContain('grid-cols-[repeat(2,minmax(0,1fr))]');
+    expect(previous.parentElement?.className).toContain('w-full');
     [previous, next].forEach((button) => {
       expect(button).toHaveAttribute('type', 'button');
       expect(button.className).toContain('min-h-11');
+      expect(button.className).toContain('w-full');
       expect(button.className).toContain('focus-visible:ring-2');
       expect(button.className).toContain('motion-reduce:transition-none');
       expect(button.className).toContain('motion-reduce:active:scale-100');
