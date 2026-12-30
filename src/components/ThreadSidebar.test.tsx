@@ -65,7 +65,7 @@ describe('ThreadSidebar keyboard activation', () => {
       />,
     );
 
-    const reply = screen.getByRole('button', { name: 'Thread message from chat.you' });
+    const reply = screen.getAllByRole('button', { name: 'Thread message from chat.you' })[1];
     fireEvent.keyDown(reply, { key });
 
     expect(onScrollToMessage).toHaveBeenCalledWith('reply');
