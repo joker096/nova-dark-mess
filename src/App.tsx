@@ -794,10 +794,12 @@ export default function App() {
   };
 
   const openChannel = (channelId?: string) => {
+    setPendingCommentsPostId(null);
     if (typeof channelId === 'string' && channelId) {
       setActiveChannelId(channelId);
+      navigate(isDesktopLayout ? 'channels' : 'channel-kyiv', { channelId });
+      return;
     }
-    setPendingCommentsPostId(null);
     navigate('channels');
   };
 
