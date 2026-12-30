@@ -5265,6 +5265,19 @@ async function main() {
             viewportHeight: document.documentElement.clientHeight,
             zIndex: getComputedStyle(node).zIndex,
             pointerEvents: getComputedStyle(node).pointerEvents,
+            nodeConnected: node.isConnected,
+            parentTag: node.parentElement?.tagName ?? null,
+            parentTestId: node.parentElement?.getAttribute('data-testid') ?? null,
+            centerHit: (() => {
+              const x = Math.max(0, Math.min(document.documentElement.clientWidth - 1, rect.left + rect.width / 2));
+              const y = Math.max(0, Math.min(document.documentElement.clientHeight - 1, rect.top + rect.height / 2));
+              const hit = document.elementFromPoint(x, y);
+              return hit ? {
+                tag: hit.tagName,
+                testId: hit.getAttribute('data-testid'),
+                className: typeof hit.className === 'string' ? hit.className.slice(0, 120) : '',
+              } : null;
+            })(),
           };
         }))()`,
     );
