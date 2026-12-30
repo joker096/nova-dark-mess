@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ChatMessage } from '../../types/messenger';
 import { matchChatMessages } from './searchMessages';
 
@@ -19,11 +19,23 @@ interface UseChatSearchResult {
 }
 
 /** Owns in-chat search state and memoized message matching. */
-export function useChatSearch(messages: ChatMessage[]): UseChatSearchResult {
+export function useChatSearch(messages: ChatMessage[], conversationId?: string): UseChatSearchResult {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeMatchIndex, setActiveMatchIndexState] = useState(0);
   const [searchFilterMode, setSearchFilterMode] = useState<ChatSearchFilterMode>('context');
+  const previousConversationIdRef = useRef(conversationId);
+
+  // Search belongs to one conversation. Leaving a chat must not carry its
+  // active query into the next one or disable the new chat's bottom-following.
+  useLayoutEffect(() => {
+    if (previousConversationIdRef.current === conversationId) return;
+    previousConversationIdRef.current = conversationId;
+    setIsSearchOpen(false);
+    setSearchQuery('');
+    setActiveMatchIndexState(0);
+    setSearchFilterMode('context');
+  }, [conversationId]);
 
   const matchingMessages = useMemo(
     () => matchChatMessages(messages, searchQuery),
