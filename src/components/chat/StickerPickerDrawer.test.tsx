@@ -2,7 +2,7 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { StickerPickerDrawer } from './StickerPickerDrawer';
 import { STICKER_PACKS, MOCK_GIFS } from '../../data/stickers';
 
@@ -137,6 +137,58 @@ describe('StickerPickerDrawer', () => {
     fireEvent.click(screen.getByTitle('Tap a sticker to put it in the text field instead of sending it'));
 
     expect(onPreferencesChange).toHaveBeenCalledWith({ stickerSize: 'md', insertInsteadOfSend: true });
+  });
+
+  it('keeps tabs, filter chips and view settings at the 44px touch-target baseline', () => {
+    render(<StickerPickerDrawer {...defaultProps} />);
+
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs).toHaveLength(3);
+    tabs.forEach((tab) => {
+      expect(tab).toHaveClass('min-h-11', 'focus-visible:ring-2');
+    });
+    expect(screen.getByTestId('sticker-tab-stickers')).toHaveAttribute('aria-selected', 'true');
+
+    const sizeControls = screen.getByRole('group', { name: 'Sticker size' });
+    const densityControls = screen.getByRole('group', { name: 'Picker density' });
+    [...within(sizeControls).getAllByRole('button'), ...within(densityControls).getAllByRole('button')]
+      .forEach((button) => expect(button).toHaveClass('min-h-11', 'min-w-11'));
+
+    expect(screen.getByTestId('sticker-insert-mode')).toHaveClass('min-h-11');
+    expect(screen.getByRole('button', { name: 'All' })).toHaveClass('min-h-11', 'focus-visible:ring-2');
+    expect(screen.getByTestId('sticker-import')).toHaveClass('h-11', 'w-11', 'min-h-11', 'min-w-11');
+    expect(screen.getByTestId('sticker-close')).toHaveClass('h-11', 'w-11', 'min-h-11', 'min-w-11');
+  });
+
+  it('keeps sticker quick actions and emoji choices comfortably tappable', () => {
+    render(<StickerPickerDrawer {...defaultProps} />);
+
+    expect(screen.getByTestId(`sticker-item-${firstSticker.id}`))
+      .toHaveClass('min-h-11', 'focus-visible:ring-2');
+    expect(screen.getByTestId(`sticker-insert-${firstSticker.id}`))
+      .toHaveClass('h-11', 'w-11', 'min-h-11', 'min-w-11');
+    expect(screen.getByTestId(`sticker-favorite-${firstSticker.id}`))
+      .toHaveClass('h-11', 'w-11', 'min-h-11', 'min-w-11');
+
+    fireEvent.click(screen.getByTestId('sticker-tab-emoji'));
+    const emojiButtons = screen.getAllByTestId(/^sticker-emoji-/);
+    expect(emojiButtons.length).toBeGreaterThan(0);
+    emojiButtons.forEach((button) => expect(button).toHaveClass('h-11', 'w-11', 'min-h-11', 'min-w-11'));
+  });
+
+  it('keeps sticker and GIF search fields usable and clear controls touch-friendly', () => {
+    render(<StickerPickerDrawer {...defaultProps} />);
+
+    const stickerSearch = screen.getByTestId('sticker-search');
+    expect(stickerSearch).toHaveClass('min-h-11');
+    fireEvent.change(stickerSearch, { target: { value: 'hello' } });
+    expect(screen.getByTestId('sticker-search-clear')).toHaveClass('h-11', 'w-11', 'min-h-11', 'min-w-11');
+
+    fireEvent.click(screen.getByTestId('sticker-tab-gifs'));
+    const gifSearch = screen.getByTestId('gif-search');
+    expect(gifSearch).toHaveClass('min-h-11');
+    fireEvent.change(gifSearch, { target: { value: 'hello' } });
+    expect(screen.getByTestId('gif-search-clear')).toHaveClass('h-11', 'w-11', 'min-h-11', 'min-w-11');
   });
 
   it('keeps premium sticker filtering available without a purchase callout', () => {
