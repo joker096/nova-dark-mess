@@ -560,6 +560,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 name: result.fileName,
                 size: `${(result.size / (1024 * 1024)).toFixed(1)} MB`,
                 type: documentType,
+                mimeType,
                 storageKey: expectedStorageKey,
               },
               time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -4900,6 +4901,16 @@ const longPressTimerRef = useRef<number | null>(null);
                         )}
                         {msg.replyTo && <MessageReplyPreview reply={msg.replyTo} variant="outgoing-with-icon" onJump={handleJumpToMessage} title={t("chat.replyingTo")} />}
                         <MessageMedia messageId={msg.id} urls={msg.images} onOpen={(urls, index) => setMediaLightbox({ urls: [...urls], index })} />
+                        {msg.document?.mimeType?.startsWith('video/') && msg.document.url && (
+                          <video
+                            src={msg.document.url}
+                            controls
+                            playsInline
+                            preload="metadata"
+                            aria-label={msg.document.name}
+                            className="mb-2.5 max-h-72 w-full rounded-xl bg-black object-contain"
+                          />
+                        )}
                         {msg.document && (
                           <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
                             <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
@@ -5081,6 +5092,16 @@ const longPressTimerRef = useRef<number | null>(null);
                         </div>
                       )}
 
+                      {msg.document?.mimeType?.startsWith('video/') && msg.document.url && (
+                        <video
+                          src={msg.document.url}
+                          controls
+                          playsInline
+                          preload="metadata"
+                          aria-label={msg.document.name}
+                          className="mb-2.5 max-h-72 w-full rounded-xl bg-black object-contain"
+                        />
+                      )}
                       {msg.document && (
                         <div className="flex items-center gap-3 p-3 bg-[var(--nova-overlay-weak)] rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
                           <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
