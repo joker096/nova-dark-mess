@@ -237,8 +237,8 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
         onClick={togglePlay}
         className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 cursor-pointer shadow-md ${
           isMe
-            ? 'bg-[#1a1a1a] hover:bg-[#2b2b2b] text-[#f4a135]'
-            : 'bg-[var(--nova-accent-color)] hover:brightness-110 text-[#1a1a1a]'
+            ? 'bg-[#1a1a1a] hover:bg-[#2b2b2b] text-[var(--nova-accent-text)]'
+            : 'bg-[var(--nova-accent-color)] hover:brightness-110 text-[var(--nova-on-accent)]'
         }`}
         aria-label={isPlaying ? 'Pause voice message' : 'Play voice message'}
       >

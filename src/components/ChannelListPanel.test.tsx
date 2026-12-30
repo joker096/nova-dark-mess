@@ -73,6 +73,28 @@ describe('ChannelListPanel', () => {
     ).not.toHaveAttribute('aria-current');
   });
 
+  it('reserves space for the app-shell bottom navigation only when requested', () => {
+    const mobile = render(
+      <ChannelListPanel
+        channels={CHANNELS}
+        activeChannelId="my-channel"
+        onSelectChannel={vi.fn()}
+        reserveBottomNavigation
+      />,
+    );
+    expect(mobile.container.querySelector('.overflow-y-auto')?.className).toContain('pb-24');
+
+    mobile.unmount();
+    const desktop = render(
+      <ChannelListPanel
+        channels={CHANNELS}
+        activeChannelId="my-channel"
+        onSelectChannel={vi.fn()}
+      />,
+    );
+    expect(desktop.container.querySelector('.overflow-y-auto')?.className).toContain('pb-4');
+  });
+
   it('selects a channel from the list', () => {
     const onSelectChannel = vi.fn();
     render(

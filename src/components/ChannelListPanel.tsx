@@ -14,6 +14,8 @@ interface ChannelListPanelProps {
   onTogglePopular?: (channelId: string) => void;
   onDeleteChannels?: (channelIds: string[]) => void;
   onBack?: () => void;
+  /** Reserve room for the app-shell bottom navigation on mobile root screens. */
+  reserveBottomNavigation?: boolean;
 }
 
 export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
@@ -24,6 +26,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
   onTogglePopular,
   onDeleteChannels,
   onBack,
+  reserveBottomNavigation = false,
 }) => {
   const { t, language } = useLanguage();
   const [createOpen, setCreateOpen] = useState(false);
@@ -125,13 +128,14 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
   };
 
   return (
-    <div className="flex h-full flex-col bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none">
+    <div data-testid="channel-list-screen" className="flex h-full flex-col bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none">
       <div className="flex shrink-0 items-center gap-3 px-5 pb-2 pt-4">
         {onBack && (
           <button
             type="button"
             onClick={onBack}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/80 text-[var(--nova-text-secondary)] hover:bg-[var(--nova-surface-high)] hover:text-[var(--nova-text-primary)] transition active:scale-95"
+            data-testid="channel-list-back"
             aria-label={t('common.back', 'Back')}
           >
             <ArrowLeft className="h-4 w-4" />
@@ -173,7 +177,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
       </div>
 
       {selectionMode ? (
-        <div className="flex-1 space-y-1.5 overflow-y-auto px-3 pb-4 pt-2">
+        <div className={`flex-1 space-y-1.5 overflow-y-auto px-3 ${reserveBottomNavigation ? 'pb-24' : 'pb-4'} pt-2`}>
           <div className="mb-1 flex items-center justify-between rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface)] px-3 py-2">
             <span className="text-[11px] font-semibold text-[var(--nova-text-secondary)]">
               {selectedIds.length} / {ownedChannels.length}
@@ -255,7 +259,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
         </div>
       </div>
 
-      <div className="flex-1 space-y-1.5 overflow-y-auto px-3 pb-4 pt-2">
+      <div className={`flex-1 space-y-1.5 overflow-y-auto px-3 ${reserveBottomNavigation ? 'pb-24' : 'pb-4'} pt-2`}>
         {privateChannels.length > 0 && (
           <section className="mb-3">
             <h2 className="mb-1.5 flex items-center gap-1.5 px-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
@@ -266,7 +270,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
               {privateChannels.map((channel) => {
                 const isActive = channel.id === activeChannelId;
                 return (
-                  <button key={channel.id} type="button" onClick={() => onSelectChannel(channel.id)} aria-current={isActive ? 'page' : undefined} className={`flex w-full items-center gap-3 rounded-2xl border border-transparent p-2.5 text-left transition active:scale-[0.99] ${isActive ? 'bg-[var(--nova-overlay-weak)]' : 'bg-transparent hover:bg-[var(--nova-overlay-weak)]'}`}>
+                  <button key={channel.id} type="button" data-testid="channel-list-item" onClick={() => onSelectChannel(channel.id)} aria-current={isActive ? 'page' : undefined} className={`flex w-full items-center gap-3 rounded-2xl border border-transparent p-2.5 text-left transition active:scale-[0.99] ${isActive ? 'bg-[var(--nova-overlay-weak)]' : 'bg-transparent hover:bg-[var(--nova-overlay-weak)]'}`}>
                     <Avatar src={channel.avatar} name={channel.name} size="md" channelType="default" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
@@ -290,7 +294,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                 const isActive = channel.id === activeChannelId;
                 const previewTime = formatPreviewTime(channel.lastPostAt);
                 return (
-                  <button key={channel.id} type="button" onClick={() => onSelectChannel(channel.id)} aria-current={isActive ? 'page' : undefined} className={`flex w-full items-center gap-3 rounded-2xl border border-transparent p-2.5 text-left transition active:scale-[0.99] ${isActive ? 'bg-[var(--nova-overlay-weak)]' : 'bg-transparent hover:bg-[var(--nova-overlay-weak)]'}`}>
+                  <button key={channel.id} type="button" data-testid="channel-list-item" onClick={() => onSelectChannel(channel.id)} aria-current={isActive ? 'page' : undefined} className={`flex w-full items-center gap-3 rounded-2xl border border-transparent p-2.5 text-left transition active:scale-[0.99] ${isActive ? 'bg-[var(--nova-overlay-weak)]' : 'bg-transparent hover:bg-[var(--nova-overlay-weak)]'}`}>
                     <Avatar src={channel.avatar} name={channel.name} size="md" channelType="default" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
@@ -318,7 +322,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                 const isActive = channel.id === activeChannelId;
                 const previewTime = formatPreviewTime(channel.lastPostAt);
                 return (
-                  <button key={channel.id} type="button" onClick={() => onSelectChannel(channel.id)} aria-current={isActive ? 'page' : undefined} className={`flex w-full items-center gap-3 rounded-2xl border border-transparent p-2.5 text-left transition active:scale-[0.99] ${isActive ? 'bg-[var(--nova-overlay-weak)]' : 'bg-transparent hover:bg-[var(--nova-overlay-weak)]'}`}>
+                  <button key={channel.id} type="button" data-testid="channel-list-item" onClick={() => onSelectChannel(channel.id)} aria-current={isActive ? 'page' : undefined} className={`flex w-full items-center gap-3 rounded-2xl border border-transparent p-2.5 text-left transition active:scale-[0.99] ${isActive ? 'bg-[var(--nova-overlay-weak)]' : 'bg-transparent hover:bg-[var(--nova-overlay-weak)]'}`}>
                     <Avatar src={channel.avatar} name={channel.name} size="md" channelType="default" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
@@ -411,6 +415,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
         ) : (
           <button
             type="button"
+            data-testid="channel-list-create"
             onClick={() => setCreateOpen(true)}
             className="nova-call-row nova-call-new flex w-full items-center gap-3 px-3 py-3 text-left transition active:scale-[0.99] cursor-pointer"
           >
