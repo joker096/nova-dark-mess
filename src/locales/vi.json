@@ -763,7 +763,7 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings...",
+    "searchPlaceholder": "Tìm kiếm cài đặt…",
     "bots": "Bots",
     "calls": "Calls",
     "channels": "Channels",
@@ -796,7 +796,10 @@
     "notificationMentions": "Chỉ lượt nhắc tên",
     "notificationNone": "Không có",
     "unblock": "Unblock",
-    "unblockedUser": "{{name}} is unblocked"
+    "unblockedUser": "{{name}} is unblocked",
+    "fontSizeSmall": "Nhỏ",
+    "fontSizeMedium": "Vừa",
+    "fontSizeLarge": "Lớn"
   },
   "profile": {
     "title": "Hồ sơ",
