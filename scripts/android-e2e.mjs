@@ -4221,9 +4221,41 @@ async function main() {
     const resultNavigatorLayout = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const panel = document.querySelector('[data-testid="chat-search-result-navigator"]');
+        const allPanels = Array.from(document.querySelectorAll('[data-testid="chat-search-result-navigator"]'));
+        const panel = allPanels[0];
         if (!(panel instanceof HTMLElement)) return null;
         const panelRect = panel.getBoundingClientRect();
+        const describePanel = (candidate) => {
+          const rect = candidate.getBoundingClientRect();
+          const style = getComputedStyle(candidate);
+          const ancestors = [];
+          for (let node = candidate; node && ancestors.length < 5; node = node.parentElement) {
+            const nodeRect = node.getBoundingClientRect();
+            const nodeStyle = getComputedStyle(node);
+            ancestors.push({
+              tag: node.tagName,
+              testId: node.getAttribute('data-testid'),
+              className: typeof node.className === 'string' ? node.className.slice(0, 180) : '',
+              width: Math.round(nodeRect.width),
+              height: Math.round(nodeRect.height),
+              display: nodeStyle.display,
+              visibility: nodeStyle.visibility,
+              opacity: nodeStyle.opacity,
+              flexShrink: nodeStyle.flexShrink,
+              minWidth: nodeStyle.minWidth,
+            });
+          }
+          return {
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            clientWidth: candidate.clientWidth,
+            scrollWidth: candidate.scrollWidth,
+            display: style.display,
+            visibility: style.visibility,
+            opacity: style.opacity,
+            ancestors,
+          };
+        };
         const buttons = Array.from(panel.querySelectorAll('button')).map((button) => {
           const rect = button.getBoundingClientRect();
           return {
@@ -4237,6 +4269,8 @@ async function main() {
           width: Math.round(panelRect.width),
           clientWidth: panel.clientWidth,
           scrollWidth: panel.scrollWidth,
+          panelCount: allPanels.length,
+          panels: allPanels.map(describePanel),
           buttons,
           buttonsInside: buttons.every((button) => button.left >= panelRect.left - 1 && button.right <= panelRect.right + 1),
         };
