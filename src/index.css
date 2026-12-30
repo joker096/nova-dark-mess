@@ -7520,3 +7520,15 @@ html[data-theme='light'] .nova-chat-header [data-search-mode='active'] input[dat
   .nova-chat-list-screen .nova-primary-nav,
   .nova-chat-list-screen .nova-primary-nav button { transition: none !important; }
 }
+
+
+/* Opaque information surfaces: glass is reserved for navigation and control chrome. */
+.nova-content-surface {
+  background-color: var(--nova-surface-raised, var(--nova-surface));
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-theme='light'] .nova-content-surface {
+  background-color: var(--nova-surface-raised, var(--nova-surface));
+}
