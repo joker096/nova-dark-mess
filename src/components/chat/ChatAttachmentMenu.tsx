@@ -36,7 +36,7 @@ export function ChatAttachmentMenu({
   recentMedia = [],
   onOpenGallery,
 }: ChatAttachmentMenuProps) {
-  const recentItems = useMemo(() => recentMedia.slice(0, 6), [recentMedia]);
+  const recentImages = useMemo(() => recentMedia.filter((media) => media.type === 'image').slice(0, 6), [recentMedia]);
 
   if (!isOpen) return null;
 
@@ -47,7 +47,7 @@ export function ChatAttachmentMenu({
       data-testid="chat-attachment-menu"
     >
       {/* Recent Media Section */}
-      {recentItems.length > 0 && (
+      {recentImages.length > 0 && (
         <div className="flex items-center justify-between px-1">
           <span className="text-[11px] font-semibold text-[var(--text-tertiary)] uppercase tracking-wider">
             {t('chat.attachMenu.recent', 'Recent')}
@@ -65,9 +65,9 @@ export function ChatAttachmentMenu({
       )}
 
       {/* Recent Media Grid */}
-      {recentItems.length > 0 && (
+      {recentImages.length > 0 && (
         <div className="flex gap-2 overflow-x-auto overscroll-x-contain no-scrollbar pb-1 px-1" role="list" aria-label={t('chat.attachMenu.recentMedia', 'Recent media')}>
-          {recentItems.map((media) => (
+          {recentImages.map((media) => (
             <button
               key={media.id}
               type="button"
@@ -75,21 +75,13 @@ export function ChatAttachmentMenu({
                 onAttach('photo');
               }}
               className={mediaThumbClassName}
-              aria-label={`${t('chat.attachMenu.recent', 'Recent')} ${media.type} ${media.date}`}
+              aria-label={`${t('chat.attachMenu.recent')} ${media.date}`}
             >
               <LazyMedia
                 src={media.thumbnail || media.url}
                 alt=""
                 className="w-full h-full object-cover"
               />
-              {media.type === 'video' && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                  <svg className="w-6 h-6 text-[var(--fixed-white-100)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <polygon points="23 7 16 12 23 17 23 7" />
-                    <rect x="1" y="5" width="15" height="14" rx="2" />
-                  </svg>
-                </div>
-              )}
             </button>
           ))}
         </div>
