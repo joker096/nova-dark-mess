@@ -1236,9 +1236,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   const fontSizeOptions: { value: Prefs['fontSize']; label: string }[] = [
-    { value: 'small', label: 'Small' },
-    { value: 'medium', label: 'Medium' },
-    { value: 'large', label: 'Large' },
+    { value: 'small', label: t('settings.fontSizeSmall') },
+    { value: 'medium', label: t('settings.fontSizeMedium') },
+    { value: 'large', label: t('settings.fontSizeLarge') },
   ];
 
   const updateFontScale = (value: number) => {
