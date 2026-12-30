@@ -282,6 +282,52 @@ describe('ChatScreen - message rendering', () => {
     expect(screen.queryByRole('dialog', { name: 'Media viewer' })).toBeNull();
   });
 
+  it('renders received image file attachments inline for both chat participants', () => {
+    const originalHistory = CONVERSATION_HISTORIES.katie;
+    const receivedImage = {
+      id: 'received-image-file-test',
+      senderId: 'other',
+      document: {
+        name: 'received-photo.jpg',
+        mimeType: 'image/jpeg',
+        size: '0.1 MB',
+        type: 'other' as const,
+        url: 'blob:received-image-file-test',
+      },
+      time: '10:00',
+      isRead: false,
+      createdAt: Date.now(),
+    };
+    const sentImage = {
+      ...receivedImage,
+      id: 'sent-image-file-test',
+      senderId: 'me',
+      document: {
+        ...receivedImage.document,
+        name: 'sent-photo.png',
+        mimeType: 'image/png',
+        url: 'blob:sent-image-file-test',
+      },
+    };
+    CONVERSATION_HISTORIES.katie = [...originalHistory, receivedImage, sentImage];
+
+    try {
+      renderChat();
+
+      const receivedPreview = screen.getByTestId('chat-document-image-received-image-file-test');
+      expect(receivedPreview.tagName).toBe('IMG');
+      expect(receivedPreview).toHaveAttribute('src', 'blob:received-image-file-test');
+      expect(receivedPreview).toHaveAttribute('alt', 'received-photo.jpg');
+
+      const sentPreview = screen.getByTestId('chat-document-image-sent-image-file-test');
+      expect(sentPreview.tagName).toBe('IMG');
+      expect(sentPreview).toHaveAttribute('src', 'blob:sent-image-file-test');
+      expect(sentPreview).toHaveAttribute('alt', 'sent-photo.png');
+    } finally {
+      CONVERSATION_HISTORIES.katie = originalHistory;
+    }
+  });
+
   it('opens video attachments with native playback controls', () => {
     const imageMessage = CONVERSATION_HISTORIES.katie.find((message) => message.id === 'm2');
     if (!imageMessage?.images) throw new Error('Test fixture m2 has no media');
