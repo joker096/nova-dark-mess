@@ -77,6 +77,23 @@ vi.mock('./FileSelectionModal', () => ({
 }));
 
 describe('ChatScreen file transfer wiring', () => {
+  it('clears outgoing progress and reports the error when the P2P transport rejects', async () => {
+    sendP2pMessage.mockClear();
+    sendP2pMessage.mockRejectedValueOnce(new Error('offline'));
+    render(<ChatScreen chatId="katie" onBack={vi.fn()} onOpenProfile={vi.fn()} />);
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    fireEvent.click(screen.getByTestId('send-document'));
+
+    await waitFor(() => {
+      expect(screen.getByText(/chat\.fileTransferFailed: offline/)).toBeInTheDocument();
+    });
+    expect(screen.queryByTestId('file-transfer-progress')).not.toBeInTheDocument();
+  }, 30000);
+
   it('sends the actual selected file through the encrypted P2P transport', async () => {
     sendP2pMessage.mockClear();
     render(<ChatScreen chatId="katie" onBack={vi.fn()} onOpenProfile={vi.fn()} />);
