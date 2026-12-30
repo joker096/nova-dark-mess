@@ -3857,12 +3857,12 @@ const longPressTimerRef = useRef<number | null>(null);
     mainInputRef.current?.focus();
   };
 
-  const handleSendMessage = (customText?: string, forcedReplyTo?: ChatMessage | null) => {
+  const handleSendMessage = (customText?: string, forcedReplyTo?: ChatMessage | null, skipStagedAttachment = false) => {
     const text = (customText ?? inputText).trim();
 
     const messageId = 'm-' + Date.now();
     const activeReply = forcedReplyTo !== undefined ? forcedReplyTo : replyingTo;
-    const currentAttachment = stagedAttachment;
+    const currentAttachment = skipStagedAttachment ? null : stagedAttachment;
     const attachmentFiles = currentAttachment
       ? Array.from(new Set([
           ...(currentAttachment.file ? [currentAttachment.file] : []),
@@ -4031,7 +4031,7 @@ const longPressTimerRef = useRef<number | null>(null);
             senderName: replyingTo.senderId === 'me' ? t('common.you') : profile.name,
           }
         : undefined;
-      if (payload.text?.trim()) handleSendMessage(payload.text);
+      if (payload.text?.trim()) handleSendMessage(payload.text, replyingTo, true);
       const expiresAt = disappearAfter
         ? Date.now() + disappearAfter * 1000
         : viewOnceMode ? Date.now() + 5000 : undefined;
@@ -4049,7 +4049,7 @@ const longPressTimerRef = useRef<number | null>(null);
     }
 
     if (payload.text?.trim()) {
-      handleSendMessage(payload.text);
+      handleSendMessage(payload.text, replyingTo, true);
       return;
     }
     if (payload.document || payload.images?.length) {
