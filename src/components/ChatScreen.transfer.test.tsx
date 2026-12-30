@@ -4,9 +4,33 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import { ChatScreen } from './ChatScreen';
 
-const { sendP2pMessage } = vi.hoisted(() => ({
-  sendP2pMessage: vi.fn(async (_peerFingerprint: string, _payload: string) => true),
-}));
+const { sendP2pMessage, secureStorage } = vi.hoisted(() => {
+  const records = new Map<string, string>();
+  const settingRecords = new Map<string, unknown>();
+  const events: string[] = [];
+  return {
+    sendP2pMessage: vi.fn(async (_peerFingerprint: string, payload: string) => {
+      const message = JSON.parse(payload) as { type?: string };
+      events.push('network:' + message.type);
+      return true;
+    }),
+    secureStorage: {
+      ready: false,
+      records,
+      settingRecords,
+      events,
+      saveEncryptedMessage: vi.fn(async (chatId: string, messageId: string, payload: string) => {
+        events.push('history');
+        records.set(chatId + ':' + messageId, payload);
+      }),
+      getEncryptedMessages: vi.fn(async (chatId: string) =>
+        [...records.entries()]
+          .filter(([key]) => key.startsWith(chatId + ':'))
+          .map(([, value]) => value),
+      ),
+    },
+  };
+});
 
 // The real persistence encrypts into the secure DB, which is locked in this
 // test. The wiring under test is "selected file bytes reach the P2P transport",
@@ -18,6 +42,56 @@ vi.mock('../lib/storage/encryptedFileTransferPersistence', () => ({
     async saveState(state: unknown) { this.state = state; }
     async clearState() { this.state = null; }
   },
+}));
+
+
+vi.mock('../lib/storage/db', () => ({
+  dbInstance: {
+    isReady: () => secureStorage.ready,
+    saveEncryptedMessage: secureStorage.saveEncryptedMessage,
+    getEncryptedMessages: secureStorage.getEncryptedMessages,
+    saveSetting: vi.fn(async (key: string, value: unknown) => { secureStorage.settingRecords.set(key, value); }),
+    loadSetting: vi.fn(async (key: string) => secureStorage.settingRecords.get(key) ?? null),
+    deleteSetting: vi.fn(async (key: string) => { secureStorage.settingRecords.delete(key); }),
+    listSettingRecords: vi.fn(async (prefix: string) =>
+      [...secureStorage.settingRecords.keys()]
+        .filter((key) => key.startsWith(prefix))
+        .map((key) => ({ key, updatedAt: Date.now() })),
+    ),
+  },
+}));
+
+vi.mock('../lib/storage/chatDeletionCleanup', () => ({
+  processPendingChatDeletionCleanups: vi.fn(async () => 0),
+  withReceivedAttachmentCleanupIntent: async (_chatId: string, _storageKey: string, operation: () => Promise<void>) =>
+    operation(),
+}));
+
+vi.mock('./chat/attachmentPersistence', () => ({
+  attachmentStorageKey: (transferId: string, chatId: string) =>
+    'received_attachment_v3:' + encodeURIComponent(chatId) + ':' + encodeURIComponent(transferId),
+  createReceivedAttachmentMessageId: async (chatId: string, transferId: string) =>
+    'received-file-' + chatId + '-' + transferId,
+  persistReceivedAttachmentChunks: vi.fn(async (
+    _transferId: string,
+    _name: string,
+    _mimeType: string,
+    _chunks: readonly Uint8Array[],
+    _size: number,
+    _store: unknown,
+    _chatId: string,
+  ) => {
+    secureStorage.events.push('attachment');
+    return 'received_attachment_v3:katie:test-transfer';
+  }),
+  createReceivedAttachmentObjectUrl: vi.fn(async (storageKey: string) => ({
+    name: 'plan.pdf',
+    mimeType: 'application/pdf',
+    url: 'blob:' + storageKey,
+  })),
+  cleanupOrphanedAttachmentChunks: vi.fn(async () => 0),
+  createAttachmentObjectUrlFromChunks: vi.fn(() => 'blob:incoming'),
+  deleteReceivedAttachment: vi.fn(async () => undefined),
 }));
 
 vi.mock('../context/LanguageContext', () => ({
@@ -78,6 +152,9 @@ vi.mock('./FileSelectionModal', () => ({
 
 describe('ChatScreen file transfer wiring', () => {
   it('clears outgoing progress and reports the error when the P2P transport rejects', async () => {
+    secureStorage.ready = true;
+    secureStorage.events.length = 0;
+    secureStorage.records.clear();
     sendP2pMessage.mockClear();
     sendP2pMessage.mockRejectedValueOnce(new Error('offline'));
     render(<ChatScreen chatId="katie" onBack={vi.fn()} onOpenProfile={vi.fn()} />);
@@ -94,7 +171,60 @@ describe('ChatScreen file transfer wiring', () => {
     expect(screen.queryByTestId('file-transfer-progress')).not.toBeInTheDocument();
   }, 30000);
 
+  it('persists the encrypted local attachment and message before sending file metadata', async () => {
+    secureStorage.ready = true;
+    secureStorage.events.length = 0;
+    secureStorage.records.clear();
+    sendP2pMessage.mockClear();
+    render(<ChatScreen chatId="katie" onBack={vi.fn()} onOpenProfile={vi.fn()} />);
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    fireEvent.click(screen.getByTestId('send-document'));
+
+    await waitFor(() => expect(sendP2pMessage).toHaveBeenCalled());
+    const firstNetworkEvent = secureStorage.events.findIndex((event) => event.startsWith('network:'));
+    expect(secureStorage.events.indexOf('attachment')).toBeGreaterThanOrEqual(0);
+    expect(secureStorage.events.indexOf('history')).toBeGreaterThan(secureStorage.events.indexOf('attachment'));
+    expect(firstNetworkEvent).toBeGreaterThan(secureStorage.events.indexOf('history'));
+
+    const persisted = [...secureStorage.records.values()].map((raw) => JSON.parse(raw));
+    const attachmentMessage = persisted.find((entry) => entry.kind === 'chat-message-v1')?.message;
+    expect(attachmentMessage.senderId).toBe('me');
+    expect(attachmentMessage.document.name).toBe('plan.pdf');
+    expect(attachmentMessage.document.mimeType).toBe('application/pdf');
+    expect(attachmentMessage.document.storageKey).toContain('received_attachment_v3:');
+    expect(attachmentMessage.deliveryStatus).toBe('queued');
+    expect(attachmentMessage.document.url).toBeUndefined();
+    expect(screen.getByText('plan.pdf')).toBeInTheDocument();
+  }, 30000);
+
+  it('does not send a file when the encrypted vault is locked', async () => {
+    secureStorage.ready = false;
+    secureStorage.events.length = 0;
+    secureStorage.records.clear();
+    sendP2pMessage.mockClear();
+    render(<ChatScreen chatId="katie" onBack={vi.fn()} onOpenProfile={vi.fn()} />);
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    fireEvent.click(screen.getByTestId('send-document'));
+
+    await waitFor(() => {
+      expect(screen.getByText(/chat\.fileTransferFailed: Secure storage is locked/)).toBeInTheDocument();
+    });
+    expect(sendP2pMessage).not.toHaveBeenCalled();
+    expect(secureStorage.records.size).toBe(0);
+  }, 30000);
+
   it('sends the actual selected file through the encrypted P2P transport', async () => {
+    secureStorage.ready = true;
+    secureStorage.events.length = 0;
+    secureStorage.records.clear();
     sendP2pMessage.mockClear();
     render(<ChatScreen chatId="katie" onBack={vi.fn()} onOpenProfile={vi.fn()} />);
 
