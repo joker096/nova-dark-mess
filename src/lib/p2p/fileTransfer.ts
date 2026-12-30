@@ -571,9 +571,10 @@ export class FileTransferManager {
     fileName: string,
     data: Uint8Array,
     mimeType?: string,
+    onPrepared?: (meta: FileTransferMeta) => void | Promise<void>,
   ): Promise<string> {
     if (this.clearing) return Promise.reject(new Error('File transfers are being removed with this chat.'));
-    return this.trackOperation(() => this.startTransferInternal(recipient, fileName, data, mimeType));
+    return this.trackOperation(() => this.startTransferInternal(recipient, fileName, data, mimeType, onPrepared));
   }
 
   private async startTransferInternal(
@@ -581,6 +582,7 @@ export class FileTransferManager {
     fileName: string,
     data: Uint8Array,
     mimeType?: string,
+    onPrepared?: (meta: FileTransferMeta) => void | Promise<void>,
   ): Promise<string> {
     await this.stateReady;
     if (data.length > this.maxFileSize) {
@@ -607,6 +609,11 @@ export class FileTransferManager {
       sha256: hash,
       mimeType: typeof mimeType === 'string' ? mimeType.slice(0, 127) : undefined,
     };
+
+    // Prepare the local encrypted history/attachment before the transfer
+    // becomes visible to the network. If local durability fails, no remote
+    // peer should receive metadata for a file that this device cannot restore.
+    await onPrepared?.({ ...meta });
 
     // Pre-slice chunks as base64.
     const chunks: string[] = [];
