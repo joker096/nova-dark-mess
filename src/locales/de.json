@@ -763,7 +763,9 @@
     "socialPrivacy": "Social privacy",
     "socialPrivacyDesc": "Who can see your profile, status and last seen.",
     "unblock": "Unblock",
-    "unblockedUser": "{{name}} is unblocked"
+    "unblockedUser": "{{name}} is unblocked",
+    "accentColor": "Akzentfarbe",
+    "accentColorDesc": "Karmesinrot, Saphir, Amethyst, Smaragd"
   },
   "profile": {
     "title": "Profil",
