@@ -1105,7 +1105,22 @@
     "googleDriveBackupRestored": "Backup restored successfully",
     "googleDriveRestoreFailed": "Restore failed: {{error}}",
     "googleDriveBackupDeleted": "Backup deleted",
-    "googleDriveDeleteFailed": "Delete failed: {{error}}"
+    "googleDriveDeleteFailed": "Delete failed: {{error}}",
+    "relayUrlSchemeRequired": "Relay URL must start with http:// or https://",
+    "cloudBackupUrlSchemeRequired": "Cloud URL must start with http:// or https://",
+    "encryptedBackupUploaded": "Encrypted backup uploaded to cloud",
+    "backupExported": "Backup exported",
+    "backupExportFailed": "Export failed",
+    "cloudBackupUrlRequired": "Enter the cloud backup URL first",
+    "cloudBackupDownloaded": "Downloaded {{size}} KB from cloud",
+    "backupDownloadFailed": "Download failed",
+    "backupFileRequired": "Choose a .nova-backup file",
+    "backupFileInvalid": "This is not a .nova-backup file",
+    "backupImported": "Backup imported",
+    "backupImportFailed": "Import failed",
+    "twoFactorSecretMissing": "No TOTP secret available",
+    "twoFactorActivated": "2FA activated",
+    "twoFactorInvalidCode": "Invalid code"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",
@@ -1552,7 +1567,9 @@
     "savePermissions": "Save permissions",
     "username": "Username",
     "namePlaceholder": "My Bot",
-    "descriptionPlaceholder": "Optional description"
+    "descriptionPlaceholder": "Optional description",
+    "fileReadFailed": "Failed to read file",
+    "invalidManifestFile": "Invalid bot manifest file"
   },
   "sites": {
     "title": "Sites",
