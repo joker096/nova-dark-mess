@@ -111,7 +111,9 @@
     "savePermissions": "अनुमतियाँ सहेजें",
     "username": "उपयोगकर्ता नाम",
     "namePlaceholder": "बॉट का नाम",
-    "descriptionPlaceholder": "वैकल्पिक विवरण"
+    "descriptionPlaceholder": "वैकल्पिक विवरण",
+    "fileReadFailed": "फ़ाइल पढ़ी नहीं जा सकी",
+    "invalidManifestFile": "अमान्य बॉट मैनिफ़ेस्ट फ़ाइल"
   },
   "moderation": {
     "title": "मॉडरेशन और अपील",
@@ -734,7 +736,22 @@
     "googleDriveBackupRestored": "बैकअप सफलतापूर्वक पुनर्स्थापित हुआ",
     "googleDriveRestoreFailed": "पुनर्स्थापना विफल: {{error}}",
     "googleDriveBackupDeleted": "बैकअप हटाया गया",
-    "googleDriveDeleteFailed": "हटाना विफल: {{error}}"
+    "googleDriveDeleteFailed": "हटाना विफल: {{error}}",
+    "relayUrlSchemeRequired": "रिले URL की शुरुआत http:// या https:// से होनी चाहिए",
+    "cloudBackupUrlSchemeRequired": "क्लाउड URL की शुरुआत http:// या https:// से होनी चाहिए",
+    "encryptedBackupUploaded": "एन्क्रिप्टेड बैकअप क्लाउड पर अपलोड हुआ",
+    "backupExported": "बैकअप निर्यात किया गया",
+    "backupExportFailed": "निर्यात विफल",
+    "cloudBackupUrlRequired": "पहले क्लाउड बैकअप URL दर्ज करें",
+    "cloudBackupDownloaded": "क्लाउड से {{size}} KB डाउनलोड हुआ",
+    "backupDownloadFailed": "डाउनलोड विफल",
+    "backupFileRequired": "एक .nova-backup फ़ाइल चुनें",
+    "backupFileInvalid": "यह .nova-backup फ़ाइल नहीं है",
+    "backupImported": "बैकअप आयात किया गया",
+    "backupImportFailed": "आयात विफल",
+    "twoFactorSecretMissing": "कोई TOTP सीक्रेट उपलब्ध नहीं है",
+    "twoFactorActivated": "दो-चरणीय प्रमाणीकरण सक्रिय हुआ",
+    "twoFactorInvalidCode": "अमान्य कोड"
   },
   "profile": {
     "title": "प्रोफाइल",
