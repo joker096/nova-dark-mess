@@ -2557,7 +2557,7 @@ html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row[data-active='
 /* Search field uses the canonical surface and accent. */
 html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div {
   background: var(--nova-surface-high);
-  border-radius: 999px;
+  border-radius: var(--nova-radius-md);
   padding: 4px 14px;
   gap: 8px;
 }
@@ -2575,7 +2575,7 @@ html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-co
 
 html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div {
   background: var(--nova-surface);
-  border-radius: 999px;
+  border-radius: var(--nova-radius-md);
   padding: 4px 14px;
   gap: 8px;
   box-shadow: 0 4px 14px rgb(0 0 0 / 6%);
@@ -2591,7 +2591,7 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-c
 html[data-theme='dark'] .nova-message-bubble-in {
   background: var(--nova-bubble-in-bg);
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--nova-radius-xl);
   border-end-start-radius: 4px;
   box-shadow: none;
   color: var(--nova-text-primary);
@@ -2600,7 +2600,7 @@ html[data-theme='dark'] .nova-message-bubble-in {
 html[data-theme='dark'] .nova-message-bubble-out {
   background: var(--nova-bubble-out-bg);
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--nova-radius-xl);
   border-end-end-radius: 4px;
   box-shadow: none;
   color: var(--nova-text-on-accent);
@@ -2609,7 +2609,7 @@ html[data-theme='dark'] .nova-message-bubble-out {
 html[data-theme='light'] .nova-message-bubble-in {
   background: var(--nova-bubble-in-bg);
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--nova-radius-xl);
   border-end-start-radius: 4px;
   box-shadow: none;
 }
@@ -2617,7 +2617,7 @@ html[data-theme='light'] .nova-message-bubble-in {
 html[data-theme='light'] .nova-message-bubble-out {
   background: var(--nova-bubble-out-bg);
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--nova-radius-xl);
   border-end-end-radius: 4px;
   box-shadow: none;
   color: var(--nova-text-on-accent);
@@ -2641,7 +2641,7 @@ html[data-theme='dark'] .nova-chat-input,
 html[data-theme='dark'] .nova-chat-surface .nova-chat-input {
   background: var(--nova-surface-elevated) !important;
   border: 0 !important;
-  border-radius: 999px !important;
+  border-radius: var(--nova-radius-md) !important;
   box-shadow: none !important;
 }
 
@@ -2689,7 +2689,7 @@ html[data-theme='dark'] .nova-chat-header [data-testid="chat-header-name"] {
 .nova-primary-nav {
   background: var(--nova-glass-nav-bg);
   border: 1px solid rgb(255 255 255 / 6%);
-  border-radius: 20px;
+  border-radius: var(--nova-radius-lg);
   padding: 6px;
   box-shadow: 0 12px 30px rgb(0 0 0 / 35%);
 }
@@ -2825,7 +2825,7 @@ html[data-theme='dark'] .nova-chat-surface {
 html[data-theme='light'] .nova-chat-input {
   background: var(--nova-surface-elevated) !important;
   border: 0 !important;
-  border-radius: 999px !important;
+  border-radius: var(--nova-radius-md) !important;
   box-shadow: none !important;
 }
 
@@ -2848,7 +2848,7 @@ html[data-theme='dark'] .nova-chat-surface .nova-chat-composer button:not(.nova-
   gap: 4px;
   margin: 4px 16px 10px;
   padding: 4px;
-  border-radius: 16px;
+  border-radius: var(--nova-radius-xl);
   background: var(--nova-surface-raised);
   flex-shrink: 0;
   flex: 0 0 auto;
@@ -3194,7 +3194,7 @@ body [data-testid='onboarding-wizard'] :where(input, textarea):focus {
   height: 48px !important;
   min-height: 48px !important;
   border: 0 !important;
-  border-radius: 999px !important;
+  border-radius: var(--nova-radius-md) !important;
   padding: 4px 16px !important;
   font-size: 14px !important;
   font-weight: 400 !important;
