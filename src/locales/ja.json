@@ -626,9 +626,9 @@
     "unregisterPush": "プッシュ通知を無効にする",
     "exportMyData": "データをエクスポート",
     "exportMyDataDesc": "プロフィール、設定、保存済みメッセージのコピーをJSON形式でダウンロードします。",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "エクスポートを準備しています…",
+    "exportDone": "エクスポートを {fileName} として保存しました",
+    "exportFailed": "エクスポートに失敗しました",
     "accounts": {
       "title": "アカウント",
       "manage": "アカウントを管理",
@@ -1067,11 +1067,11 @@
     "consentHint": "Mess&Anger の改善に役立ちます。お客様のデバイスにローカルに保存されますのみ — 何もサーバーに送信されません。デフォルトはオフ。",
     "crashReports": "クラッシュレポートを送信",
     "crashReportsHint": "バグ修正に役立ちます。クラッシュレポートにメッセージコンテンツや個人データは含まれません。デフォルトはオフ。",
-    "crashReportsCount": "Local crash reports: {{count}}",
-    "exportCrashReports": "Export",
-    "clearCrashReports": "Clear",
-    "crashReportsExported": "Crash reports exported",
-    "crashReportsCleared": "Crash reports cleared"
+    "crashReportsCount": "ローカルクラッシュレポート：{{count}}",
+    "exportCrashReports": "エクスポート",
+    "clearCrashReports": "消去",
+    "crashReportsExported": "クラッシュレポートをエクスポートしました",
+    "crashReportsCleared": "クラッシュレポートを消去しました"
   },
   "contact": {
     "shareTitle": "連絡先を共有する",
