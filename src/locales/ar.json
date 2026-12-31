@@ -818,7 +818,12 @@
     "googleDriveBackupRestored": "تمت استعادة النسخة الاحتياطية بنجاح",
     "googleDriveRestoreFailed": "فشلت الاستعادة: {{error}}",
     "googleDriveBackupDeleted": "تم حذف النسخة الاحتياطية",
-    "googleDriveDeleteFailed": "فشل الحذف: {{error}}"
+    "googleDriveDeleteFailed": "فشل الحذف: {{error}}",
+    "otpSetupHint": "أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة لتفعيل المصادقة الثنائية.",
+    "otpActivate": "تفعيل",
+    "otpNoSecret": "لا يتوفر سر TOTP",
+    "otpActivated": "تم تفعيل المصادقة الثنائية",
+    "otpInvalidCode": "الرمز غير صالح"
   },
   "profile": {
     "title": "الملف الشخصي",
