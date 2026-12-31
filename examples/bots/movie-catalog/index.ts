@@ -1,7 +1,7 @@
 /**
  * Movie Catalog Bot — L1 local bot.
  * Free & legal movie catalog with verified streaming links.
- * Sources: YouTube Movies (free), Archive.org, Tubi, Pluto TV, Crackle, Plex Free, Public Domain.
+ * Sources: YouTube Movies (free), Tubi, Pluto TV, Crackle, Plex Free, Public Domain.
  */
 import type { BotContext, BotModule } from '../../../src/lib/bots/runtime';
 import { movieCatalogBotManifest } from './manifest';
@@ -71,7 +71,6 @@ const MOVIES: Movie[] = [
     actors: ['Tim Robbins', 'Morgan Freeman', 'Bob Gunton'],
     streamUrls: [
       { name: 'YouTube Movies (Free)', url: 'https://www.youtube.com/watch?v=6hB3S9bIaco', source: 'youtube', verified: true },
-      { name: 'Internet Archive', url: 'https://archive.org/details/TheShawshankRedemption', source: 'archive', verified: true },
     ],
   },
   {
@@ -86,7 +85,6 @@ const MOVIES: Movie[] = [
     actors: ['Marlon Brando', 'Al Pacino', 'James Caan'],
     streamUrls: [
       { name: 'YouTube Movies (Free)', url: 'https://www.youtube.com/watch?v=sY1S34973zA', source: 'youtube', verified: true },
-      { name: 'Internet Archive', url: 'https://archive.org/details/TheGodfather_202301', source: 'archive', verified: true },
     ],
   },
   {
@@ -100,7 +98,6 @@ const MOVIES: Movie[] = [
     director: 'George A. Romero',
     actors: ['Duane Jones', 'Judith O\'Dea', 'Karl Hardman'],
     streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/NightOfTheLivingDead', source: 'public_domain', verified: true },
       { name: 'YouTube Movies (Free)', url: 'https://www.youtube.com/watch?v=7QkC5r4nY8U', source: 'youtube', verified: true },
     ],
   },
@@ -115,7 +112,6 @@ const MOVIES: Movie[] = [
     director: 'Howard Hawks',
     actors: ['Cary Grant', 'Rosalind Russell', 'Ralph Bellamy'],
     streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/HisGirlFriday', source: 'public_domain', verified: true },
     ],
   },
   {
@@ -129,7 +125,6 @@ const MOVIES: Movie[] = [
     director: 'Charlie Chaplin',
     actors: ['Charlie Chaplin', 'Paulette Goddard', 'Jack Oakie'],
     streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/TheGreatDictator', source: 'public_domain', verified: true },
     ],
   },
   {
@@ -143,7 +138,6 @@ const MOVIES: Movie[] = [
     director: 'Fritz Lang',
     actors: ['Brigitte Helm', 'Alfred Abel', 'Gustav Fröhlich'],
     streamUrls: [
-      { name: 'Internet Archive', url: 'https://archive.org/details/Metropolis', source: 'archive', verified: true },
     ],
   },
   {
@@ -155,7 +149,6 @@ const MOVIES: Movie[] = [
     description: 'A vampire terrorizes the crew of a sailing vessel. Silent horror classic, public domain.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/Nosferatu', source: 'public_domain', verified: true },
     ],
   },
   {
@@ -167,7 +160,6 @@ const MOVIES: Movie[] = [
     description: 'A Civil War engineer pursues his stolen locomotive. Buster Keaton masterpiece, public domain.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/TheGeneral', source: 'public_domain', verified: true },
     ],
   },
   {
@@ -179,7 +171,6 @@ const MOVIES: Movie[] = [
     description: 'A country boy tries to make good in the city. Harold Lloyd silent comedy, public domain.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/SafetyLast', source: 'public_domain', verified: true },
     ],
   },
   {
@@ -191,7 +182,6 @@ const MOVIES: Movie[] = [
     description: 'The Tramp cares for an abandoned child. Charlie Chaplin masterpiece, public domain.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/TheKid', source: 'public_domain', verified: true },
     ],
   },
   {
@@ -203,7 +193,6 @@ const MOVIES: Movie[] = [
     description: 'A projectionist dreams he is a detective. Buster Keaton classic, public domain.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/SherlockJr', source: 'public_domain', verified: true },
     ],
   },
   {
@@ -215,7 +204,6 @@ const MOVIES: Movie[] = [
     description: 'A prospector goes to the Klondike during the gold rush. Charlie Chaplin classic.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
-      { name: 'Internet Archive', url: 'https://archive.org/details/TheGoldRush', source: 'archive', verified: true },
     ],
   },
   {
@@ -227,7 +215,6 @@ const MOVIES: Movie[] = [
     description: 'The Tramp struggles in modern industrial society. Charlie Chaplin.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
-      { name: 'Internet Archive', url: 'https://archive.org/details/ModernTimes', source: 'archive', verified: true },
     ],
   },
   {
@@ -239,7 +226,6 @@ const MOVIES: Movie[] = [
     description: 'The Tramp falls for a blind flower girl. Charlie Chaplin masterpiece.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
-      { name: 'Internet Archive', url: 'https://archive.org/details/CityLights', source: 'archive', verified: true },
     ],
   },
   {
@@ -251,7 +237,6 @@ const MOVIES: Movie[] = [
     description: 'Rufus T. Firefly is named president of Freedonia. Marx Brothers classic.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
-      { name: 'Internet Archive', url: 'https://archive.org/details/DuckSoup', source: 'archive', verified: true },
     ],
   },
 ];
@@ -271,7 +256,6 @@ const ALLOWED_DOMAINS = new Set([
   'youtube.com',
   'www.youtube.com',
   'youtu.be',
-  'archive.org',
   'tubi.tv',
   'www.tubi.tv',
   'pluto.tv',
@@ -488,12 +472,12 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'watching',
     question: 'How do I watch a movie?',
-    answer: '1. Find a movie via Popular, Genres, Search, or Random\n2. Tap the movie title to see details\n3. Click a source button (▶️ YouTube, 📚 Archive.org, 📺 Tubi, etc.)\n4. The link opens in your browser/app — no download needed.'
+    answer: '1. Find a movie via Popular, Genres, Search, or Random\n2. Tap the movie title to see details\n3. Click a source button (▶️ YouTube, 📺 Tubi, etc.)\n4. The link opens in your browser/app — no download needed.'
   },
   {
     category: 'watching',
     question: 'Why are there ads when I watch?',
-    answer: 'All sources are legal free services that are ad-supported (YouTube Movies, Tubi, Pluto TV, Crackle, Plex Free). Ads support the content creators and platforms. Public domain films on Archive.org have no ads.'
+    answer: 'All sources are legal free services that are ad-supported (YouTube Movies, Tubi, Pluto TV, Crackle, Plex Free). Ads support the content creators and platforms. Public domain films on  have no ads.'
   },
   {
     category: 'watching',
@@ -533,12 +517,12 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'legal_safety',
     question: 'Is this legal?',
-    answer: 'Yes. We only index links to authorized free sources: YouTube Movies (Free), Internet Archive (Public Domain), Tubi, Pluto TV, Crackle, Plex Free. No pirated, torrent, or unauthorized streams.'
+    answer: 'Yes. We only index links to authorized free sources: YouTube Movies (Free), , Tubi, Pluto TV, Crackle, Plex Free. No pirated, torrent, or unauthorized streams.'
   },
   {
     category: 'legal_safety',
     question: 'Do you host the movies?',
-    answer: 'No. We only provide curated links to the official platforms. All content is hosted by YouTube, Archive.org, Tubi, Pluto TV, Crackle, or Plex.'
+    answer: 'No. We only provide curated links to the official platforms. All content is hosted by YouTube, Tubi, Pluto TV, Crackle, or Plex.'
   },
   {
     category: 'legal_safety',
@@ -584,26 +568,26 @@ type SupportedLang = 'en' | 'ru' | 'uk' | 'de' | 'es' | 'tr' | 'id' | 'vi' | 'ar
 const TRANSLATIONS: Record<string, Record<SupportedLang, string>> = {
   // Main Menu
   'welcome': {
-    en: '🎬 <b>Welcome to Movie Catalog Bot!</b>\n\nBrowse <b>free & legal</b> movies from verified sources:\n• YouTube Movies (Free with ads)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAll links are manually verified for safety. No pirated content.',
-    ru: '🎬 <b>Добро пожаловать в Movie Catalog Bot!</b>\n\nСмотрите <b>бесплатные и законные</b> фильмы из проверенных источников:\n• YouTube Movies (Бесплатно с рекламой)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nВсе ссылки проверены вручную. Никакого пиратского контента.',
-    uk: '🎬 <b>Ласкаво просимо до Movie Catalog Bot!</b>\n\nПереглядайте <b>безкоштовні та легальні</b> фільми з перевірених джерел:\n• YouTube Movies (Безкоштовно з рекламою)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nУсі посилання перевірені вручну. Жодного піратського контенту.',
-    de: '🎬 <b>Willkommen beim Movie Catalog Bot!</b>\n\nDurchsuchen Sie <b>kostenlose & legale</b> Filme aus verifizierten Quellen:\n• YouTube Movies (Kostenlos mit Werbung)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlle Links sind manuell geprüft. Keine piratierten Inhalte.',
-    es: '🎬 <b>¡Bienvenido a Movie Catalog Bot!</b>\n\nExplora <b>películas gratis y legales</b> de fuentes verificadas:\n• YouTube Movies (Gratis con anuncios)\n• Internet Archive (Dominio público)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTodos los enlaces están verificados manualmente. Sin contenido pirateado.',
-    tr: '🎬 <b>Movie Catalog Bot\'a Hoş Geldiniz!</b>\n\nDoğrulanmış kaynaklardan <b>ücretsiz ve yasal</b> filmler göz atın:\n• YouTube Movies (Reklamlı Ücretsiz)\n• Internet Archive (Kamu Malı)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTüm linkler manuel olarak doğrulandı. Hızır içerik yok.',
-    id: '🎬 <b>Selamat Datang di Movie Catalog Bot!</b>\n\nJelajahi <b>film gratis & legal</b> dari sumber terverifikasi:\n• YouTube Movies (Gratis dengan iklan)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nSemua link diverifikasi manual. Tidak ada konten bajakan.',
-    vi: '🎬 <b>Chào mừng đến với Movie Catalog Bot!</b>\n\nDuyệt <b>phim miễn phí & hợp pháp</b> từ các nguồn đã xác minh:\n• YouTube Movies (Miễn phí có quảng cáo)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTất cả link được xác minh thủ công. Không có nội dung vi phạm bản quyền.',
-    ar: '🎬 <b>مرحباً بك في Movie Catalog Bot!</b>\n\nتصفح <b>أفلام مجانية وقانونية</b> من مصادر موثوقة:\n• YouTube Movies (مجاني مع إعلانات)\n• Internet Archive (الملكية العامة)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nتم التحقق من جميع الروابط يدوياً. لا يوجد محتوى مقرصن.',
-    th: '🎬 <b>ยินดีต้อนรับสู่ Movie Catalog Bot!</b>\n\nค้นหา <b>หนังฟรีและถูกกฎหมาย</b> จากแหล่งที่ตรวจสอบแล้ว:\n• YouTube Movies (ฟรีมีโฆษณา)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nลิงก์ทั้งหมดได้รับการตรวจสอบด้วยตนเอง ไม่มีเนื้อหาลักลอบ',
-    fr: '🎬 <b>Bienvenue sur Movie Catalog Bot!</b>\n\nParcourez des <b>films gratuits et légaux</b> depuis des sources vérifiées:\n• YouTube Movies (Gratuit avec pub)\n• Internet Archive (Domaine public)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTous les liens sont vérifiés manuellement. Aucun contenu piraté.',
-    pt: '🎬 <b>Bem-vindo ao Movie Catalog Bot!</b>\n\nNavegue por <b>filmes grátis e legais</b> de fontes verificadas:\n• YouTube Movies (Grátis com anúncios)\n• Internet Archive (Domínio Público)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTodos os links são verificados manualmente. Sem conteúdo pirata.',
-    it: '🎬 <b>Benvenuto in Movie Catalog Bot!</b>\n\nSfoglia <b>film gratis e legali</b> da fonti verificate:\n• YouTube Movies (Gratis con pubblicità)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTutti i link sono verificati manualmente. Nessun contenuto pirata.',
-    pl: '🎬 <b>Witaj w Movie Catalog Bot!</b>\n\nPrzeglądaj <b>darmowe i legalne</b> filmy ze zweryfikowanych źródeł:\n• YouTube Movies (Darmowe z reklamami)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nWszystkie linki są weryfikowane ręcznie. Brak treści piratowanych.',
-    nl: '🎬 <b>Welkom bij Movie Catalog Bot!</b>\n\nBrowse <b>gratis & legale</b> films uit geverifieerde bronnen:\n• YouTube Movies (Gratis met advertenties)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlle links zijn handmatig gecontroleerd. Geen gepirateerde content.',
-    sv: '🎬 <b>Välkommen till Movie Catalog Bot!</b>\n\nBläddra <b>gratis & lagliga</b> filmer från verifierade källor:\n• YouTube Movies (Gratis med annonser)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlla länkar är manuellt verifierade. Inget piratmaterial.',
-    zh: '🎬 <b>欢迎使用 Movie Catalog Bot!</b>\n\n浏览来自验证来源的 <b>免费合法</b> 电影：\n• YouTube Movies (免费含广告)\n• Internet Archive (公共领域)\n• Tubi, Pluto TV, Crackle, Plex Free\n\n所有链接均为人工验证。无盗版内容。',
-    ja: '🎬 <b>Movie Catalog Botへようこそ！</b>\n\n検証済みソースから <b>無料&合法</b> な映画をブラウズ:\n• YouTube Movies (広告付き無料)\n• Internet Archive (パブリックドメイン)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nすべてのリンクは手動で検証済み。海賊版コンテンツなし。',
-    ko: '🎬 <b>Movie Catalog Bot에 오신 것을 환영합니다!</b>\n\n검증된 소스에서 <b>무료 & 합법</b> 영화를 둘러보세요:\n• YouTube Movies (광고 포함 무료)\n• Internet Archive (퍼블릭 도메인)\n• Tubi, Pluto TV, Crackle, Plex Free\n\n모든 링크는 수동으로 검증되었습니다. 불법 콘텐츠 없음.',
-    hi: '🎬 <b>Movie Catalog Bot में आपका स्वागत है!</b>\n\nसत्यापित स्रोतों से <b>मुफ़्त और कानूनी</b> फिल्में ब्राउज़ करें:\n• YouTube Movies (विज्ञापन के साथ मुफ़्त)\n• Internet Archive (पब्लिक डोमेन)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nसभी लिंक मैन्युअली वेरिफाइड हैं। कोई पायरेटेड कंटेंट नहीं।',
+    en: '🎬 <b>Welcome to Movie Catalog Bot!</b>\n\nBrowse <b>free & legal</b> movies from verified sources:\n• YouTube Movies (Free with ads)\n• \n• Tubi, Pluto TV, Crackle, Plex Free\n\nAll links are manually verified for safety. No pirated content.',
+    ru: '🎬 <b>Добро пожаловать в Movie Catalog Bot!</b>\n\nСмотрите <b>бесплатные и законные</b> фильмы из проверенных источников:\n• YouTube Movies (Бесплатно с рекламой)\n• \n• Tubi, Pluto TV, Crackle, Plex Free\n\nВсе ссылки проверены вручную. Никакого пиратского контента.',
+    uk: '🎬 <b>Ласкаво просимо до Movie Catalog Bot!</b>\n\nПереглядайте <b>безкоштовні та легальні</b> фільми з перевірених джерел:\n• YouTube Movies (Безкоштовно з рекламою)\n• \n• Tubi, Pluto TV, Crackle, Plex Free\n\nУсі посилання перевірені вручну. Жодного піратського контенту.',
+    de: '🎬 <b>Willkommen beim Movie Catalog Bot!</b>\n\nDurchsuchen Sie <b>kostenlose & legale</b> Filme aus verifizierten Quellen:\n• YouTube Movies (Kostenlos mit Werbung)\n• \n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlle Links sind manuell geprüft. Keine piratierten Inhalte.',
+    es: '🎬 <b>¡Bienvenido a Movie Catalog Bot!</b>\n\nExplora <b>películas gratis y legales</b> de fuentes verificadas:\n• YouTube Movies (Gratis con anuncios)\n•  (Dominio público)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTodos los enlaces están verificados manualmente. Sin contenido pirateado.',
+    tr: '🎬 <b>Movie Catalog Bot\'a Hoş Geldiniz!</b>\n\nDoğrulanmış kaynaklardan <b>ücretsiz ve yasal</b> filmler göz atın:\n• YouTube Movies (Reklamlı Ücretsiz)\n•  (Kamu Malı)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTüm linkler manuel olarak doğrulandı. Hızır içerik yok.',
+    id: '🎬 <b>Selamat Datang di Movie Catalog Bot!</b>\n\nJelajahi <b>film gratis & legal</b> dari sumber terverifikasi:\n• YouTube Movies (Gratis dengan iklan)\n• \n• Tubi, Pluto TV, Crackle, Plex Free\n\nSemua link diverifikasi manual. Tidak ada konten bajakan.',
+    vi: '🎬 <b>Chào mừng đến với Movie Catalog Bot!</b>\n\nDuyệt <b>phim miễn phí & hợp pháp</b> từ các nguồn đã xác minh:\n• YouTube Movies (Miễn phí có quảng cáo)\n• \n• Tubi, Pluto TV, Crackle, Plex Free\n\nTất cả link được xác minh thủ công. Không có nội dung vi phạm bản quyền.',
+    ar: '🎬 <b>مرحباً بك في Movie Catalog Bot!</b>\n\nتصفح <b>أفلام مجانية وقانونية</b> من مصادر موثوقة:\n• YouTube Movies (مجاني مع إعلانات)\n•  (الملكية العامة)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nتم التحقق من جميع الروابط يدوياً. لا يوجد محتوى مقرصن.',
+    th: '🎬 <b>ยินดีต้อนรับสู่ Movie Catalog Bot!</b>\n\nค้นหา <b>หนังฟรีและถูกกฎหมาย</b> จากแหล่งที่ตรวจสอบแล้ว:\n• YouTube Movies (ฟรีมีโฆษณา)\n• \n• Tubi, Pluto TV, Crackle, Plex Free\n\nลิงก์ทั้งหมดได้รับการตรวจสอบด้วยตนเอง ไม่มีเนื้อหาลักลอบ',
+    fr: '🎬 <b>Bienvenue sur Movie Catalog Bot!</b>\n\nParcourez des <b>films gratuits et légaux</b> depuis des sources vérifiées:\n• YouTube Movies (Gratuit avec pub)\n•  (Domaine public)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTous les liens sont vérifiés manuellement. Aucun contenu piraté.',
+    pt: '🎬 <b>Bem-vindo ao Movie Catalog Bot!</b>\n\nNavegue por <b>filmes grátis e legais</b> de fontes verificadas:\n• YouTube Movies (Grátis com anúncios)\n•  (Domínio Público)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTodos os links são verificados manualmente. Sem conteúdo pirata.',
+    it: '🎬 <b>Benvenuto in Movie Catalog Bot!</b>\n\nSfoglia <b>film gratis e legali</b> da fonti verificate:\n• YouTube Movies (Gratis con pubblicità)\n• \n• Tubi, Pluto TV, Crackle, Plex Free\n\nTutti i link sono verificati manualmente. Nessun contenuto pirata.',
+    pl: '🎬 <b>Witaj w Movie Catalog Bot!</b>\n\nPrzeglądaj <b>darmowe i legalne</b> filmy ze zweryfikowanych źródeł:\n• YouTube Movies (Darmowe z reklamami)\n• \n• Tubi, Pluto TV, Crackle, Plex Free\n\nWszystkie linki są weryfikowane ręcznie. Brak treści piratowanych.',
+    nl: '🎬 <b>Welkom bij Movie Catalog Bot!</b>\n\nBrowse <b>gratis & legale</b> films uit geverifieerde bronnen:\n• YouTube Movies (Gratis met advertenties)\n• \n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlle links zijn handmatig gecontroleerd. Geen gepirateerde content.',
+    sv: '🎬 <b>Välkommen till Movie Catalog Bot!</b>\n\nBläddra <b>gratis & lagliga</b> filmer från verifierade källor:\n• YouTube Movies (Gratis med annonser)\n• \n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlla länkar är manuellt verifierade. Inget piratmaterial.',
+    zh: '🎬 <b>欢迎使用 Movie Catalog Bot!</b>\n\n浏览来自验证来源的 <b>免费合法</b> 电影：\n• YouTube Movies (免费含广告)\n•  (公共领域)\n• Tubi, Pluto TV, Crackle, Plex Free\n\n所有链接均为人工验证。无盗版内容。',
+    ja: '🎬 <b>Movie Catalog Botへようこそ！</b>\n\n検証済みソースから <b>無料&合法</b> な映画をブラウズ:\n• YouTube Movies (広告付き無料)\n•  (パブリックドメイン)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nすべてのリンクは手動で検証済み。海賊版コンテンツなし。',
+    ko: '🎬 <b>Movie Catalog Bot에 오신 것을 환영합니다!</b>\n\n검증된 소스에서 <b>무료 & 합법</b> 영화를 둘러보세요:\n• YouTube Movies (광고 포함 무료)\n•  (퍼블릭 도메인)\n• Tubi, Pluto TV, Crackle, Plex Free\n\n모든 링크는 수동으로 검증되었습니다. 불법 콘텐츠 없음.',
+    hi: '🎬 <b>Movie Catalog Bot में आपका स्वागत है!</b>\n\nसत्यापित स्रोतों से <b>मुफ़्त और कानूनी</b> फिल्में ब्राउज़ करें:\n• YouTube Movies (विज्ञापन के साथ मुफ़्त)\n•  (पब्लिक डोमेन)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nसभी लिंक मैन्युअली वेरिफाइड हैं। कोई पायरेटेड कंटेंट नहीं।',
   },
   'help': {
     en: '🎬 <b>Movie Catalog Bot — Commands</b>\n\n/start — Open main menu\n/popular — Top rated movies\n/genres — Browse by genre\n/search <query> — Search movies\n/random — Random recommendation\n/watchlist — Your saved movies\n/history — Recently viewed\n/faq — FAQ & Help\n/help — This help\n\n💡 <b>Inline mode:</b> Type @moviecatalog_bot <query> in any chat\n\n⚖️ <b>Legal notice:</b> All links point to authorized free sources. We don\'t host content — we only index legal free streams.',
