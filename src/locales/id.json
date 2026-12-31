@@ -714,7 +714,7 @@
     "exportMyData": "Ekspor Data Saya",
     "exportMyDataDesc": "Unduh salinan profil, pengaturan, dan pesan tersimpan Anda dalam format JSON.",
     "exporting": "Menyiapkan ekspor…",
-    "exportDone": "Ekspor disimpan sebagai {fileName}",
+    "exportDone": "Ekspor disimpan sebagai {{fileName}}",
     "exportFailed": "Ekspor gagal",
     "accounts": {
       "title": "Akun",
@@ -838,7 +838,12 @@
     "fontSizeSmall": "Kecil",
     "fontSizeMedium": "Sedang",
     "fontSizeLarge": "Besar",
-    "exampleOperator": "Contoh"
+    "exampleOperator": "Contoh",
+    "otpSetupHint": "Masukkan kode 6 digit dari aplikasi autentikator Anda untuk mengaktifkan autentikasi dua faktor.",
+    "otpActivate": "Aktifkan",
+    "otpNoSecret": "Rahasia TOTP tidak tersedia",
+    "otpActivated": "Autentikasi dua faktor diaktifkan",
+    "otpInvalidCode": "Kode tidak valid"
   },
   "profile": {
     "title": "Profil",
