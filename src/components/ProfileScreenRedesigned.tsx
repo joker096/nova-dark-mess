@@ -1126,6 +1126,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
           <div className="mt-4 sticky top-[56px] z-10 bg-[var(--bg-app)]/80 backdrop-blur-[10px] border-b border-[var(--border)]">
             <ScrollableRow ref={profileTabsRef} wheelScroll={true} gap="1" className="px-3 py-2" data-testid="profile-tabs">
               <NovaSelectableButton
+                className="!min-h-[44px] !min-w-[44px]"
                 selected={activeTab === 'media'}
                 onClick={() => { setActiveTab('media'); triggerHaptic('selection'); }}
               >
@@ -1137,6 +1138,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
                 )}
               </NovaSelectableButton>
               <NovaSelectableButton
+                className="!min-h-[44px] !min-w-[44px]"
                 selected={activeTab === 'files'}
                 onClick={() => { setActiveTab('files'); triggerHaptic('selection'); }}
               >
@@ -1148,6 +1150,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
                 )}
               </NovaSelectableButton>
               <NovaSelectableButton
+                className="!min-h-[44px] !min-w-[44px]"
                 selected={activeTab === 'links'}
                 onClick={() => { setActiveTab('links'); triggerHaptic('selection'); }}
               >
@@ -1159,6 +1162,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
                 )}
               </NovaSelectableButton>
               <NovaSelectableButton
+                className="!min-h-[44px] !min-w-[44px]"
                 selected={activeTab === 'voice'}
                 onClick={() => { setActiveTab('voice'); triggerHaptic('selection'); }}
               >
@@ -1170,6 +1174,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
                 )}
               </NovaSelectableButton>
               <NovaSelectableButton
+                className="!min-h-[44px] !min-w-[44px]"
                 selected={activeTab === 'settings'}
                 onClick={() => { setActiveTab('settings'); triggerHaptic('selection'); }}
               >
