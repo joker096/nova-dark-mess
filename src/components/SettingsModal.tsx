@@ -433,9 +433,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setInstallOpen(false);
       setInstallingBot(null);
     } catch (err) {
-      setInstallError(err instanceof Error ? err.message : 'Install failed');
+      setInstallError(err instanceof Error ? err.message : t('bot.installFailed'));
     }
-  }, [installingBot, getBotSession]);
+  }, [installingBot, getBotSession, t]);
 
   /** Create a local L1 bot: generate a keypair in the vault, build a manifest,
    *  and install it with the developer-selected permissions. */
@@ -448,7 +448,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const identity = await createAnonymousIdentity();
       const manifest: BotManifest = {
         id: `bot_local_${identity.fingerprint.slice(0, 8)}`,
-        name: devName.trim() || 'Local Bot',
+        name: devName.trim() || t('bot.localBotName'),
         username: devUsername.trim() || `local_${identity.fingerprint.slice(0, 8)}bot`,
         description: devDesc.trim() || undefined,
         version: '1.0.0',
@@ -463,11 +463,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setDevDesc('');
       setDevRegistryOpen(false);
     } catch (err) {
-      setDevError(err instanceof Error ? err.message : 'Failed to create local bot');
+      setDevError(err instanceof Error ? err.message : t('bot.localBotCreateFailed'));
     } finally {
       setDevCreating(false);
     }
-  }, [devName, devUsername, devDesc, getBotSession]);
+  }, [devName, devUsername, devDesc, getBotSession, t]);
 
   /** Read a manifest from a local file and queue it for the install consent flow. */
   const readFileManifest = useCallback((file: File) => {
@@ -992,7 +992,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       return;
     }
     if (!/^https?:\/\//i.test(cloudUrl.trim())) {
-      setBackupMsg('Cloud URL must start with http:// or https://');
+      setBackupMsg(t('settings.cloudBackupUrlSchemeRequired'));
       return;
     }
     setBackupBusy(true);
@@ -1213,9 +1213,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   const fontSizeOptions: { value: Prefs['fontSize']; label: string }[] = [
-    { value: 'small', label: 'Small' },
-    { value: 'medium', label: 'Medium' },
-    { value: 'large', label: 'Large' },
+    { value: 'small', label: t('settings.fontSizeSmall') },
+    { value: 'medium', label: t('settings.fontSizeMedium') },
+    { value: 'large', label: t('settings.fontSizeLarge') },
   ];
 
   const updateFontScale = (value: number) => {
@@ -1815,7 +1815,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       {
                         id: 'relay_example',
                         url: 'https://relay.example.com',
-                        operator: 'Example',
+                        operator: t('settings.exampleOperator'),
                       },
                     ],
                   };
