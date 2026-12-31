@@ -566,7 +566,7 @@
     "chatColorsDesc": "आउटगोइंग संदेश का रंग चुनें (प्रीमियम)",
     "chatColorDefault": "बरगंडी (डिफ़ॉल्ट)",
     "chatColorSapphire": "नीलमणि",
-    "chatColorAmethyst": "नीलम",
+    "chatColorAmethyst": "अमेथिस्ट",
     "chatColorEmerald": "पन्ना",
     "chatWallpaper": "चैट वॉलपेपर",
     "wallpaperIntensity": "वॉलपेपर तीव्रता",
@@ -685,7 +685,7 @@
     "unblock": "Unblock",
     "unblockedUser": "{{name}} is unblocked",
     "accentColor": "एक्सेंट रंग",
-    "accentColorDesc": "क्रिमसन, नीलम, अमेथिस्ट, पन्ना"
+    "accentColorDesc": "क्रिमसन, नीलमणि, अमेथिस्ट, पन्ना"
   },
   "profile": {
     "title": "प्रोफाइल",
