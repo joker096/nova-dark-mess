@@ -720,7 +720,7 @@
     "passphraseMinChars": "Frase secreta (mín. 8 caracteres)",
     "backupNow": "Fazer backup agora",
     "refreshBackups": "Atualizar backups",
-    "backups": "Backups",
+    "backups": "Cópias de segurança",
     "restoreBackupAction": "Restaurar",
     "noBackupsYet": "Ainda não há backups",
     "googleDriveConnected": "Google Drive conectado com sucesso",
