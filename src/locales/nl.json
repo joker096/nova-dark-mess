@@ -634,7 +634,7 @@
     "exportMyData": "Mijn gegevens exporteren",
     "exportMyDataDesc": "Download een kopie van je profiel, instellingen en opgeslagen berichten als JSON.",
     "exporting": "Export voorbereiden…",
-    "exportDone": "Export opgeslagen als {fileName}",
+    "exportDone": "Export opgeslagen als {{fileName}}",
     "exportFailed": "Exporteren mislukt",
     "accounts": {
       "title": "Gebruikersaccounts",
@@ -758,7 +758,12 @@
     "fontSizeSmall": "Klein",
     "fontSizeMedium": "Gemiddeld",
     "fontSizeLarge": "Groot",
-    "exampleOperator": "Voorbeeld"
+    "exampleOperator": "Voorbeeld",
+    "otpSetupHint": "Voer de 6-cijferige code uit je authenticatie-app in om tweestapsverificatie in te schakelen.",
+    "otpActivate": "Activeren",
+    "otpNoSecret": "TOTP-geheim niet beschikbaar",
+    "otpActivated": "Tweestapsverificatie ingeschakeld",
+    "otpInvalidCode": "Ongeldige code"
   },
   "profile": {
     "title": "Profiel",
