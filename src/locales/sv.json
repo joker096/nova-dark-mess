@@ -633,9 +633,9 @@
     "unregisterPush": "Inaktivera pushaviseringar",
     "exportMyData": "Exportera mina data",
     "exportMyDataDesc": "Ladda ned en kopia av din profil, dina inställningar och dina sparade meddelanden i JSON-format.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "Förbereder export…",
+    "exportDone": "Exporten sparades som {fileName}",
+    "exportFailed": "Exporten misslyckades",
     "accounts": {
       "title": "Konton",
       "manage": "Hantera konton",
@@ -1573,7 +1573,7 @@
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
     "busy": "Busy",
-    "clear": "Clear",
+    "clear": "Rensa",
     "connect": "Anslut",
     "endCall": "Avsluta samtal",
     "filter": "Filter",
@@ -1591,7 +1591,7 @@
     "noPeers": "Inga livekamrater än. Öppna en chatt med en peer online eller dela live-plats.",
     "locationPermissionDenied": "Mess&Anger kan inte komma åt din plats. Tillåt platsåtkomst i Android-inställningarna och försök igen.",
     "locationError": "Det gick inte att fastställa din plats. Kontrollera att plats är aktiverat och att Mess&Anger har behörighet och försök igen.",
-    "subtitle": "Visual radar of nearby relay nodes"
+    "subtitle": "Visuell radar över närliggande relänoder"
   },
   "app": {
     "name": "Mess&Anger",
