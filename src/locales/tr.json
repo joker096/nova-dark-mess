@@ -111,7 +111,9 @@
     "savePermissions": "İzinleri kaydet",
     "username": "Kullanıcı adı",
     "namePlaceholder": "Bot adı",
-    "descriptionPlaceholder": "İsteğe bağlı açıklama"
+    "descriptionPlaceholder": "İsteğe bağlı açıklama",
+    "fileReadFailed": "Dosya okunamadı",
+    "invalidManifestFile": "Geçersiz bot bildirim dosyası"
   },
   "moderation": {
     "title": "Moderasyon ve itirazlar",
@@ -814,7 +816,22 @@
     "googleDriveBackupRestored": "Yedek başarıyla geri yüklendi",
     "googleDriveRestoreFailed": "Geri yükleme başarısız: {{error}}",
     "googleDriveBackupDeleted": "Yedek silindi",
-    "googleDriveDeleteFailed": "Silme başarısız: {{error}}"
+    "googleDriveDeleteFailed": "Silme başarısız: {{error}}",
+    "relayUrlSchemeRequired": "Aktarıcı URL'si http:// veya https:// ile başlamalıdır",
+    "cloudBackupUrlSchemeRequired": "Bulut URL'si http:// veya https:// ile başlamalıdır",
+    "encryptedBackupUploaded": "Şifrelenmiş yedek buluta yüklendi",
+    "backupExported": "Yedek dışa aktarıldı",
+    "backupExportFailed": "Dışa aktarma başarısız",
+    "cloudBackupUrlRequired": "Önce bulut yedekleme URL'sini girin",
+    "cloudBackupDownloaded": "Buluttan {{size}} KB indirildi",
+    "backupDownloadFailed": "İndirme başarısız",
+    "backupFileRequired": "Bir .nova-backup dosyası seçin",
+    "backupFileInvalid": "Bu bir .nova-backup dosyası değil",
+    "backupImported": "Yedek içe aktarıldı",
+    "backupImportFailed": "İçe aktarma başarısız",
+    "twoFactorSecretMissing": "Kullanılabilir TOTP sırrı yok",
+    "twoFactorActivated": "İki aşamalı doğrulama etkinleştirildi",
+    "twoFactorInvalidCode": "Geçersiz kod"
   },
   "profile": {
     "title": "Profil",
