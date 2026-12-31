@@ -19,6 +19,7 @@ import tr from '../../locales/tr.json';
 import uk from '../../locales/uk.json';
 import vi from '../../locales/vi.json';
 import zh from '../../locales/zh.json';
+import { getProfileSettingsTarget } from '../../components/profile/settingsNavigation';
 
 type TranslationTree = Record<string, unknown>;
 
@@ -118,6 +119,41 @@ describe('Profile settings localization', () => {
       expect(value, path).toEqual(expect.any(String));
       expect((value as string).trim(), path).not.toBe('');
     }
+  });
+
+  it('routes every Profile Settings action to a real global Settings section', () => {
+    const expectedTargets = {
+      appLock: 'settings-security',
+      visibility: 'settings-privacy',
+      readReceipts: 'settings-privacy',
+      blockedUsers: 'settings-privacy',
+      deviceLinking: 'settings-accounts',
+      notifyAll: 'settings-notifications',
+      notifyMentions: 'settings-notifications',
+      notifyChannels: 'settings-notifications',
+      notifyCalls: 'settings-notifications',
+      privateNotifications: 'settings-notifications',
+      theme: 'settings-appearance',
+      accentColor: 'settings-appearance',
+      fontScale: 'settings-appearance',
+      chatThemes: 'settings-appearance',
+      animations: 'settings-appearance',
+      storageUsage: 'settings-data-storage',
+      autoDownload: 'settings-data-storage',
+      clearCache: 'settings-data-storage',
+      exportData: 'settings-data-backup',
+      deleteAccount: 'settings-danger-zone',
+      version: 'settings-about',
+      license: 'settings-about',
+      privacyPolicy: 'settings-about',
+      terms: 'settings-about',
+      support: 'settings-about',
+    } as const;
+
+    for (const [action, target] of Object.entries(expectedTargets)) {
+      expect(getProfileSettingsTarget(action), action).toBe(target);
+    }
+    expect(getProfileSettingsTarget('unknown-action')).toBeUndefined();
   });
 
   it('covers all 20 supported locales', () => {
