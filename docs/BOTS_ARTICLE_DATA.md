@@ -106,7 +106,7 @@ An **L1 local bot** demonstrating catalog discovery. Viewing links are included 
 ### Features Implemented
 
 #### Core Catalog
-- **15 movie discovery entries** with metadata and posters
+- **15 movie discovery entries** with metadata and posters; viewing links are optional
 - **Viewing links**: optional; absent when no verified link is available
 - **URL safety validation** — all links checked against allowlisted domains
 - **Source validation**: outbound links restricted to an explicit domain allowlist
@@ -251,11 +251,11 @@ B8 after each tier it gates
 | 14 | City Lights | 1931 | Comedy, Romance, Drama | 8.5 | Charlie Chaplin | Charlie Chaplin, Virginia Cherrill |
 | 15 | Duck Soup | 1933 | Comedy, War | 7.7 | Leo McCarey | Groucho Marx, Harpo Marx |
 
-### Streaming Sources (per movie)
-Each movie has 1-2 verified sources:
-- **YouTube Movies (Free)** — ad-supported, official
+### Viewing Links (per movie)
+Each entry may have zero or more viewing links. A link appears only when a title-specific URL is explicitly marked as verified and passes the domain allowlist. Platform availability, authorization and terms can vary by region and can change.
 
-- **Tubi / Pluto TV / Crackle / Plex Free** — ad-supported, official (for applicable titles)
+- **YouTube URLs** — included only for titles with a manually reviewed URL.
+- Other platforms are not represented as available until a title-specific URL has been reviewed and added.
 
 ### Supported Languages (20)
 | Code | Language | Native Name | Flag |
@@ -303,8 +303,8 @@ Each movie has 1-2 verified sources:
 ## 8. Compliance & Legal
 
 - **GDPR/Privacy**: No PII collected. Local storage only. User controls data.
-- **Copyright**: Only links to authorized free sources. No hosting.
-- **Terms/Privacy**: Real documents at `https://mess.cvr.name/{terms,privacy}.html`
+- **Copyright**: The bot does not host films or streams. Viewing links appear only when a title-specific URL is explicitly marked as verified; users must check current rights, terms and regional availability with the destination platform.
+- **Terms/Privacy**: Do not use the retired `mess.cvr.name` host. Link only to current, published policy documents when an active public domain is configured.
 - **Russian Law (RF)**: Ads labeled with `erid`/ORD/EERI (when monetization enabled)
 - **Open Source**: Crypto stack auditable. No "security by obscurity."
 
