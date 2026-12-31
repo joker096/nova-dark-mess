@@ -49,7 +49,7 @@ export function saveFabSide(side: FabSide): void {
  * JavaScript only selects the preset so inline styles cannot override it.
  */
 export const ACCENT_COLORS: Record<'default' | 'sapphire' | 'amethyst' | 'emerald', string> = {
-  default: '#f4a135',
+  default: '#A81B33',
   sapphire: '#2C5EA8',
   amethyst: '#7A4BB8',
   emerald: '#1E825E',
