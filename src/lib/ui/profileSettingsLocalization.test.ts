@@ -125,6 +125,17 @@ const profileUiMustBeLocalizedPaths = [
   'profile.myQR',
   'profile.enterLinkCode',
   'common.saved',
+  'common.connect',
+  'common.endCall',
+  'profile.joinExisting',
+  'profile.myProfile',
+  'profile.noSharedFiles',
+  'profile.noSharedLinks',
+  'profile.noSharedVoice',
+  'profile.profile',
+  'profile.safetyNumberDesc',
+  'profile.safetyNumberVerify',
+  'profile.shareQRCode',
 ] as const;
 
 function readTranslation(root: TranslationTree, path: string): unknown {
@@ -143,7 +154,7 @@ describe('Profile settings localization', () => {
     }
   });
 
-  it.each(locales.filter(([locale]) => locale !== 'en'))('%s translates Profile settings and feedback strings instead of reusing English text', (locale, translations) => {
+  it.each(locales.filter(([locale]) => locale !== 'en'))('%s translates Profile settings, feedback, and safety strings instead of reusing English text', (locale, translations) => {
     for (const path of profileUiMustBeLocalizedPaths) {
       expect(readTranslation(translations, path), `${locale}:${path}`).not.toBe(readTranslation(en, path));
     }
