@@ -1628,6 +1628,51 @@ async function main() {
     ) {
       fail(`Android WebView text-scale, touch-target or horizontal-overflow check failed: ${JSON.stringify(textScaleChecks)}`);
     }
+    const wrappingDescriptions = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `() => {
+        const ids = [
+          'settings-mesh-map-description',
+          'settings-accounts-description',
+          'settings-analytics-description',
+          'settings-widgets-description',
+        ];
+        return ids.map((id) => {
+          const element = document.querySelector(`[data-testid="${id}"]`);
+          if (!(element instanceof HTMLElement)) return { id, missing: true };
+          const style = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return {
+            id,
+            text: (element.textContent || '').trim(),
+            whiteSpace: style.whiteSpace,
+            overflowWrap: style.overflowWrap,
+            wordBreak: style.wordBreak,
+            textOverflow: style.textOverflow,
+            hasTruncateClass: element.classList.contains('truncate'),
+            width: rect.width,
+            height: rect.height,
+          };
+        });
+      }`,
+    );
+    if (
+      !Array.isArray(wrappingDescriptions) ||
+      wrappingDescriptions.length !== 4 ||
+      wrappingDescriptions.some((entry) =>
+        entry.missing ||
+        !entry.text ||
+        entry.whiteSpace === 'nowrap' ||
+        !['break-word', 'anywhere'].includes(entry.overflowWrap) ||
+        entry.textOverflow === 'ellipsis' ||
+        entry.hasTruncateClass ||
+        entry.width <= 0 ||
+        entry.height <= 0
+      )
+    ) {
+      fail(`Settings description wrapping regression: ${JSON.stringify(wrappingDescriptions)}`);
+    }
+    log(`Settings description rows remain wrappable at 150% app scale: ${JSON.stringify(wrappingDescriptions)}`);
     log(`Android WebView text scaling verified at 85%, 100% and 150% with four primary-navigation targets of at least 44px: ${JSON.stringify(textScaleChecks.values)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-tab.png', 'Profile > Settings with validated text scale');
 
