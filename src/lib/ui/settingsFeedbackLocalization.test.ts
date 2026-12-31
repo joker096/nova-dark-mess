@@ -57,6 +57,12 @@ const feedbackPaths = [
   'settings.backupExported',
   'settings.backupExportFailed',
   'settings.cloudBackupUrlRequired',
+  'settings.googleDriveConnectFailed',
+  'settings.googleDriveDisconnectFailed',
+  'settings.googleDriveBackupFailed',
+  'settings.googleDriveRefreshFailed',
+  'settings.googleDriveRestoreFailed',
+  'settings.googleDriveDeleteFailed',
   'settings.cloudBackupDownloaded',
   'settings.backupDownloadFailed',
   'settings.backupFileRequired',
@@ -110,5 +116,18 @@ describe('Settings feedback localization', () => {
 
   it.each(locales)('%s preserves the exported-file name placeholder', (_locale, translations) => {
     expect(readTranslation(translations, 'settings.exportDone')).toContain('{{fileName}}');
+  });
+
+  it.each(locales)('%s preserves Google Drive error details', (_locale, translations) => {
+    for (const path of [
+      'settings.googleDriveConnectFailed',
+      'settings.googleDriveDisconnectFailed',
+      'settings.googleDriveBackupFailed',
+      'settings.googleDriveRefreshFailed',
+      'settings.googleDriveRestoreFailed',
+      'settings.googleDriveDeleteFailed',
+    ]) {
+      expect(readTranslation(translations, path), path).toContain('{{error}}');
+    }
   });
 });
