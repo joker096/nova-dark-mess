@@ -1,7 +1,7 @@
 /// <reference types="vitest/globals" />
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { DesignTokensModal } from './DesignTokensModal';
 
 vi.mock('../context/LanguageContext', () => ({
@@ -23,6 +23,36 @@ describe('DesignTokensModal - horizontal lists hide scrollbar', () => {
     const list = screen.getByTestId('tokens-tabs');
     expect(list.className).toContain('no-scrollbar');
     expect(list.className).not.toContain('scrollbar-x');
+  });
+
+  it('documents the canonical Velvet palette and current surface tokens', () => {
+    render(<DesignTokensModal isOpen onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'designTokens.tabTokens' }));
+
+    for (const [label, hex] of [
+      ['Crimson — Default Accent', '#9f1239'],
+      ['Sapphire — User Preset', '#2C5EA8'],
+      ['Amethyst — User Preset', '#7A4BB8'],
+      ['Emerald — User Preset', '#1E825E'],
+      ['Smoked Obsidian Canvas', '#0c0a09'],
+      ['Warm Ivory Canvas', '#fafaf9'],
+      ['Graphite Surface', '#1c1917'],
+      ['Raised Graphite Surface', '#292524'],
+      ['Porcelain Surface', '#ffffff'],
+      ['Raised Ivory Surface', '#f5f5f4'],
+      ['Relay Utility Accent — Dark', '#C7923E'],
+      ['Relay Utility Accent — Light', '#966619'],
+    ]) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+      expect(screen.getByText(hex)).toBeInTheDocument();
+    }
+
+    expect(screen.getByText(/dark highlight #f24646, light accent #881337/)).toBeInTheDocument();
+    expect(screen.queryByText('#A81B33')).not.toBeInTheDocument();
+    expect(screen.queryByText('#090708')).not.toBeInTheDocument();
+    expect(screen.queryByText('#F3EEE8')).not.toBeInTheDocument();
+    expect(screen.queryByText('#131012')).not.toBeInTheDocument();
+    expect(screen.queryByText('#FAF7F3')).not.toBeInTheDocument();
   });
 
   it('renders nothing when closed', () => {
