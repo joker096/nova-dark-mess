@@ -137,7 +137,7 @@ const SETTINGS_SECTIONS: SettingsSection[] = [
     icon: Palette,
     items: [
       { key: 'theme', label: 'Theme', description: 'Dark, Light, System', action: 'theme', icon: Moon },
-      { key: 'accentColor', label: 'Accent Color', description: 'Crimson, Sapphire, Amethyst, Emerald, Amber', action: 'accentColor', icon: Palette },
+      { key: 'accentColor', label: 'Accent Color', description: 'Crimson, Sapphire, Amethyst, Emerald', action: 'accentColor', icon: Palette },
       { key: 'fontScale', label: 'Font Size', description: '85% - 150%', action: 'fontScale', icon: Palette },
       { key: 'chatThemes', label: 'Chat Themes', description: 'Per-chat background gradients', action: 'chatThemes', icon: Palette },
       { key: 'animations', label: 'Animations', description: 'Reduce motion', action: 'animations', icon: Sparkles },
