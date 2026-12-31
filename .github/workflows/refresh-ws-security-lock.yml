@@ -1,6 +1,7 @@
 name: Refresh ws security lock
 on:
-  workflow_dispatch:
+  push:
+    branches: [fix/ws-runtime-security-audit]
 permissions:
   contents: write
 jobs:
