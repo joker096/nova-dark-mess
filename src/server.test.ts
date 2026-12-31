@@ -677,6 +677,37 @@ describe('server: encrypted backup API', () => {
     expect(await oversizedResponse.json()).toEqual({ ok: false, reason: 'backup too large' });
   });
 
+  it('returns 404 and removes an expired backup record', async () => {
+    const destination = 'expired-backup-destination';
+    const uploaded = await call('POST', '/api/backup/upload', {
+      destination,
+      blob: 'opaque-expired-payload',
+    });
+    expect(uploaded.status).toBe(202);
+
+    const recordPath = path.join(TMP_ROOT, 'backups', destination, 'backup.json');
+    const record = JSON.parse(fs.readFileSync(recordPath, 'utf8'));
+    record.expiresAt = Date.now() - 1;
+    fs.writeFileSync(recordPath, JSON.stringify(record));
+
+    const downloaded = await call('GET', `/api/backup/download?destination=${destination}`);
+    expect(downloaded.status).toBe(404);
+    expect(downloaded.json).toEqual({ ok: false, reason: 'backup expired' });
+    expect(fs.existsSync(recordPath)).toBe(false);
+  });
+
+  it('treats a corrupted backup record as missing', async () => {
+    const destination = 'corrupted-backup-destination';
+    const recordDir = path.join(TMP_ROOT, 'backups', destination);
+    fs.mkdirSync(recordDir, { recursive: true });
+    const recordPath = path.join(recordDir, 'backup.json');
+    fs.writeFileSync(recordPath, '{not-valid-json');
+
+    const downloaded = await call('GET', `/api/backup/download?destination=${destination}`);
+    expect(downloaded.status).toBe(404);
+    expect(downloaded.json).toEqual({ ok: false, reason: 'no backup found' });
+  });
+
   it('rejects invalid download destinations without exposing filesystem paths', async () => {
     const response = await call('GET', '/api/backup/download?destination=..%2F..%2Foutside');
     expect(response.status).toBe(400);
