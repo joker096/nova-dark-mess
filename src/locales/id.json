@@ -713,9 +713,9 @@
     "unregisterPush": "Nonaktifkan notifikasi push",
     "exportMyData": "Ekspor Data Saya",
     "exportMyDataDesc": "Unduh salinan profil, pengaturan, dan pesan tersimpan Anda dalam format JSON.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "Menyiapkan ekspor…",
+    "exportDone": "Ekspor disimpan sebagai {fileName}",
+    "exportFailed": "Ekspor gagal",
     "accounts": {
       "title": "Akun",
       "manage": "Kelola akun",
@@ -1573,7 +1573,7 @@
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
     "busy": "Busy",
-    "clear": "Clear",
+    "clear": "Bersihkan",
     "connect": "Hubungkan",
     "endCall": "Akhiri panggilan",
     "filter": "Filter",
@@ -1591,7 +1591,7 @@
     "noPeers": "Belum ada peer online. Buka chat dengan peer online atau bagikan lokasi langsung.",
     "locationPermissionDenied": "Mess&Anger tidak dapat mengakses lokasi Anda. Izinkan akses lokasi di setelan Android, lalu coba lagi.",
     "locationError": "Lokasi Anda tidak dapat ditentukan. Pastikan lokasi aktif dan Mess&Anger memiliki izin, lalu coba lagi.",
-    "subtitle": "Visual radar of nearby relay nodes"
+    "subtitle": "Radar visual node relay terdekat"
   },
   "app": {
     "name": "Mess&Anger",
