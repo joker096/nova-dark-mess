@@ -881,9 +881,9 @@
     "chatColors": "Кольори повідомлень",
     "chatColorsDesc": "Оберіть колір вихідних повідомлень (преміум)",
     "chatColorDefault": "Бордовий (за замовчуванням)",
-    "chatColorSapphire": "Сафір",
+    "chatColorSapphire": "Сапфір",
     "chatColorAmethyst": "Аметист",
-    "chatColorEmerald": "Ізумар",
+    "chatColorEmerald": "Смарагд",
     "chatWallpaper": "Облiйки чату",
     "wallpaperIntensity": "Iнтенсивнiсть облiйок",
     "premium": "Преміум",
@@ -996,7 +996,9 @@
     "socialPrivacy": "Social privacy",
     "socialPrivacyDesc": "Who can see your profile, status and last seen.",
     "unblock": "Unblock",
-    "unblockedUser": "{{name}} is unblocked"
+    "unblockedUser": "{{name}} is unblocked",
+    "accentColor": "Акцентний колір",
+    "accentColorDesc": "Багряний, сапфіровий, аметистовий, смарагдовий"
   },
   "profile": {
     "title": "Профіль",
