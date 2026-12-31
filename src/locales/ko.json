@@ -1549,7 +1549,7 @@
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
     "busy": "Busy",
-    "clear": "Clear",
+    "clear": "지우기",
     "connect": "연결",
     "endCall": "통화 종료",
     "filter": "Filter",
