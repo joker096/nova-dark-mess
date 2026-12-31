@@ -104,7 +104,7 @@
     "installFile": "Aus Datei installieren",
     "installFileDesc": "Wähle eine JSON-Manifestdatei des Bots zur Installation aus.",
     "installFileTitle": "Aus Datei installieren",
-    "name": "Name",
+    "name": "Bot-Name",
     "openChat": "Chat öffnen",
     "openChatHint": "Öffne hier einen Bot-Chat. Sende /start oder tippe auf das Bot-Symbol im Nachrichtenfeld, um die Befehle zu sehen.",
     "openFailed": "Bot-Register konnte nicht geöffnet werden",
