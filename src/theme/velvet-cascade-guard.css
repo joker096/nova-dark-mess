@@ -288,3 +288,12 @@ html.native-safe-insets :is(
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+/* Accent-filled icon actions must use the semantic foreground across presets. */
+.nova-call-new-icon {
+  color: var(--nova-text-on-accent);
+}
+
+.nova-profile-edit .nova-avatar-pencil {
+  color: var(--nova-text-on-accent) !important;
+}
