@@ -69,7 +69,7 @@ vi.mock('../lib/premium', async (importOriginal) => ({
   activatePremiumLicense: premiumActivationMock.activate,
 }));
 
-const renderSettings = (onClose = vi.fn(), onOpenAnalytics?: () => void) => {
+const renderSettings = (onClose = vi.fn(), onOpenAnalytics?: () => void, initialSettingId?: string) => {
   (usePremium as ReturnType<typeof vi.fn>).mockReturnValue({
     premium: premiumMock.premium,
     loading: false,
@@ -83,7 +83,7 @@ const renderSettings = (onClose = vi.fn(), onOpenAnalytics?: () => void) => {
     minSubscriptionCost: 390,
   });
   const utils = render(
-    <SettingsModal isOpen onClose={onClose} onOpenAnalytics={onOpenAnalytics} />,
+    <SettingsModal isOpen onClose={onClose} onOpenAnalytics={onOpenAnalytics} initialSettingId={initialSettingId} />,
   );
   return { ...utils, onClose };
 };
@@ -123,6 +123,29 @@ describe('SettingsModal', () => {
     const closeButton = screen.getByRole('button', { name: 'common.close' });
     expect(closeButton.className).toContain('min-w-11');
     expect(closeButton.className).toContain('min-h-11');
+  });
+
+  it('scrolls to the requested settings section when opened from Profile', async () => {
+    const previousDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView');
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      configurable: true,
+      value: scrollIntoView,
+    });
+
+    try {
+      renderSettings(vi.fn(), undefined, 'settings-appearance');
+      await waitFor(() => {
+        expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+      });
+      expect(document.getElementById('settings-appearance')).not.toBeNull();
+    } finally {
+      if (previousDescriptor) {
+        Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', previousDescriptor);
+      } else {
+        delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView;
+      }
+    }
   });
 
   it('keeps compact appearance and language controls at the standard touch height', () => {
