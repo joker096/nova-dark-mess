@@ -734,7 +734,12 @@
     "googleDriveBackupRestored": "Back-up hersteld",
     "googleDriveRestoreFailed": "Herstellen mislukt: {{error}}",
     "googleDriveBackupDeleted": "Back-up verwijderd",
-    "googleDriveDeleteFailed": "Verwijderen mislukt: {{error}}"
+    "googleDriveDeleteFailed": "Verwijderen mislukt: {{error}}",
+    "otpSetupHint": "Voer de 6-cijferige code uit je authenticatie-app in om tweestapsverificatie in te schakelen.",
+    "otpActivate": "Activeren",
+    "otpNoSecret": "TOTP-geheim niet beschikbaar",
+    "otpActivated": "Tweestapsverificatie ingeschakeld",
+    "otpInvalidCode": "Ongeldige code"
   },
   "profile": {
     "title": "Profiel",
