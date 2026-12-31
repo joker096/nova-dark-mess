@@ -1,7 +1,7 @@
 /**
  * Movie Catalog Bot — L1 local bot.
  * Movie discovery catalog; viewing links are shown only when verified.
- * Sources: YouTube Movies (free), Tubi, Pluto TV, Crackle, Plex Free.
+ * Viewing links are optional and displayed only when explicitly marked as verified.
  */
 import type { BotContext, BotModule } from '../../../src/lib/bots/runtime';
 import { movieCatalogBotManifest } from './manifest';
@@ -31,7 +31,7 @@ interface StreamSource {
   name: string;
   url: string;
   source: 'youtube' | 'archive' | 'tubi' | 'pluto' | 'crackle' | 'plex' | 'public_domain';
-  verified: boolean; // only true for manually verified legal sources
+  verified: boolean; // true only after manual URL/source review; platform authorization can change
 }
 
 interface UserData {
@@ -49,13 +49,13 @@ interface HistoryEntry {
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Legal Free Streaming Sources (manually verified)
+// Optional viewing sources (manually reviewed)
 // ──────────────────────────────────────────────────────────────────────────────
 
-// Only include sources that are legally free (ad-supported or public domain)
+// Include only URLs that have been manually reviewed; re-check destination terms and availability
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Movie Database — Curated Legal Free Movies
+// Movie Catalog — curated movie entries
 // ──────────────────────────────────────────────────────────────────────────────
 
 const MOVIES: Movie[] = [
@@ -472,7 +472,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'watching',
     question: 'How do I watch a movie?',
-    answer: '1. Find a movie via Popular, Genres, Search, or Random\n2. Tap the movie title to see details\n3. Click a source button (▶️ YouTube, 📺 Tubi, etc.)\n4. The link opens in your browser/app — no download needed.'
+    answer: '1. Find a movie via Popular, Genres, Search, or Random\n2. Tap the movie title to see details\n3. Select a viewing-source button when one is shown; only verified URLs are listed\n4. The link opens on the destination platform — no download is provided.'
   },
   {
     category: 'watching',
@@ -482,12 +482,12 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'watching',
     question: 'Can I watch offline?',
-    answer: 'No, the bot only provides streaming links. You need an internet connection. Some platforms (YouTube, Tubi) offer offline download in their official apps — check the source platform.'
+    answer: 'No. The bot provides catalog information and may link to a destination platform when a verified viewing URL is available. Any offline feature is controlled by that platform.'
   },
   {
     category: 'watching',
     question: 'The link doesn\'t work / video unavailable',
-    answer: 'Streaming availability changes by region and time. Try a different source for the same movie (multiple sources listed when available). If all fail, the movie may no longer be free — try another title.'
+    answer: 'Viewing-link availability can change by region and time. Only explicitly verified URLs are listed. Check the destination platform for current availability, or try another title.'
   },
   {
     category: 'features',
@@ -507,7 +507,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'features',
     question: 'What is Inline Mode?',
-    answer: 'Type @moviecatalog_bot <query> in any chat to search and share movies directly. Results show as cards with streaming buttons — no need to open the bot.'
+    answer: 'Type @moviecatalog_bot <query> in any chat to search and share movie cards directly. A viewing link appears only when a verified URL is available — no need to open the bot.'
   },
   {
     category: 'features',
@@ -522,7 +522,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'legal_safety',
     question: 'Do you host the movies?',
-    answer: 'No. We only provide curated links to the official platforms. All content is hosted by YouTube, Tubi, Pluto TV, Crackle, or Plex.'
+    answer: 'No. The bot does not host movies or streams. It provides catalog information and may show a viewing link when a URL is explicitly marked as verified. Availability and authorization are determined by the destination platform.'
   },
   {
     category: 'legal_safety',
@@ -547,7 +547,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'troubleshooting',
     question: 'Movie not found in search',
-    answer: 'Our catalog focuses on legally free movies. Many recent/popular films aren\'t free legally. Try genre browsing or random for discoveries.'
+    answer: 'The catalog lists movie information; a viewing link is shown only when an explicitly verified URL is available. Regional availability and access terms depend on the destination platform. Try genre browsing or random for discoveries.'
   },
 ];
 
@@ -574,7 +574,7 @@ const TRANSLATIONS: Record<string, Record<SupportedLang, string>> = {
     de: '🎬 <b>Willkommen beim Movie Catalog Bot!</b>\n\nEntdecken Sie Filme und ihre Informationen. Wiedergabelinks werden nur angezeigt, wenn eine Quelle überprüft wurde. Die Verfügbarkeit kann je nach Region variieren.',
     es: '🎬 <b>¡Bienvenido a Movie Catalog Bot!</b>\n\nExplora películas y sus detalles. Los enlaces para verlas solo aparecen cuando hay una fuente verificada. La disponibilidad puede variar según la región.',
     tr: '🎬 <b>Movie Catalog Bot’a Hoş Geldiniz!</b>\n\nFilmleri ve ayrıntılarını keşfedin. İzleme bağlantıları yalnızca doğrulanmış bir kaynak varsa gösterilir. Kullanılabilirlik bölgeye göre değişebilir.',
-    id: '🎬 <b>Selamat Datang di Movie Catalog Bot!</b>\n\nJelajahi <b>film gratis & legal</b> dari sumber terverifikasi:\n• YouTube Movies (Gratis dengan iklan)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nSemua link diverifikasi manual. Tidak ada konten bajakan.',
+    id: '🎬 <b>Selamat Datang di Movie Catalog Bot!</b>\n\nJelajahi film dan detailnya. Tautan tontonan hanya ditampilkan jika sumber telah diverifikasi. Ketersediaan dapat berbeda menurut wilayah.',
     vi: '🎬 <b>Chào mừng đến với Movie Catalog Bot!</b>\n\nKhám phá phim và thông tin chi tiết. Liên kết xem chỉ xuất hiện khi có nguồn đã được xác minh. Tính khả dụng có thể khác nhau theo khu vực.',
     ar: '🎬 <b>مرحباً بك في Movie Catalog Bot!</b>\n\nاستكشف الأفلام وتفاصيلها. لا تظهر روابط المشاهدة إلا عند توفر مصدر تم التحقق منه. قد يختلف التوفر حسب المنطقة.',
     th: '🎬 <b>ยินดีต้อนรับสู่ Movie Catalog Bot!</b>\n\nค้นพบภาพยนตร์และรายละเอียด ลิงก์รับชมจะแสดงเมื่อมีแหล่งที่ผ่านการตรวจสอบเท่านั้น ความพร้อมใช้งานอาจแตกต่างกันตามภูมิภาค',
@@ -590,26 +590,26 @@ const TRANSLATIONS: Record<string, Record<SupportedLang, string>> = {
     hi: '🎬 <b>Movie Catalog Bot में आपका स्वागत है!</b>\n\nफ़िल्में और उनकी जानकारी देखें। देखने के लिंक केवल सत्यापित स्रोत उपलब्ध होने पर दिखाए जाते हैं। उपलब्धता क्षेत्र के अनुसार अलग हो सकती है.',
   },
   'help': {
-    en: '🎬 <b>Movie Catalog Bot — Commands</b>\n\n/start — Open main menu\n/popular — Top rated movies\n/genres — Browse by genre\n/search <query> — Search movies\n/random — Random recommendation\n/watchlist — Your saved movies\n/history — Recently viewed\n/faq — FAQ & Help\n/help — This help\n\n💡 <b>Inline mode:</b> Type @moviecatalog_bot <query> in any chat\n\n⚖️ <b>Legal notice:</b> All links point to authorized free sources. We don\'t host content — we only index legal free streams.',
-    ru: '🎬 <b>Movie Catalog Bot — Команды</b>\n\n/start — Главное меню\n/popular — Топ фильмов\n/genres — По жанрам\n/search <запрос> — Поиск\n/random — Случайная рекомендация\n/watchlist — Ваши сохраненные фильмы\n/history — История просмотров\n/faq — FAQ и помощь\n/help — Эта помощь\n\n💡 <b>Инлайн-режим:</b> Напишите @moviecatalog_bot <запрос> в любом чате\n\n⚖️ <b>Юридическое уведомление:</b> Все ссылки ведут на авторизованные бесплатные источники. Мы не хостим контент — только индексируем легальные бесплатные стримы.',
-    uk: '🎬 <b>Movie Catalog Bot — Команди</b>\n\n/start — Головне меню\n/popular — Топ фільмів\n/genres — За жанрами\n/search <запит> — Пошук\n/random — Випадкова рекомендація\n/watchlist — Ваші збережені фільми\n/history — Історія переглядів\n/faq — FAQ та допомога\n/help — Ця довідка\n\n💡 <b>Інлайн-режим:</b> Напишіть @moviecatalog_bot <запит> у будь-якому чаті\n\n⚖️ <b>Правове повідомлення:</b> Усі посилання ведуть на авторизовані безкоштовні джерела. Ми не хостимо контент — лише індексуємо легальні безкоштовні стріми.',
-    de: '🎬 <b>Movie Catalog Bot — Befehle</b>\n\n/start — Hauptmenü\n/popular — Top-Filme\n/genres — Nach Genre\n/search <query> — Suchen\n/random — Zufällige Empfehlung\n/watchlist — Ihre gespeicherten Filme\n/history — Kürzlich angesehen\n/faq — FAQ & Hilfe\n/help — Diese Hilfe\n\n💡 <b>Inline-Modus:</b> @moviecatalog_bot <query> in jedem Chat eingeben\n\n⚖️ <b>Rechtlicher Hinweis:</b> Alle Links verweisen auf autorisierte kostenlose Quellen. Wir hosten keine Inhalte — wir indexieren nur legale kostenlose Streams.',
-    es: '🎬 <b>Movie Catalog Bot — Comandos</b>\n\n/start — Menú principal\n/popular — Películas mejor valoradas\n/genres — Por género\n/search <consulta> — Buscar\n/random — Recomendación aleatoria\n/watchlist — Tus películas guardadas\n/history — Vistos recientemente\n/faq — FAQ y Ayuda\n/help — Esta ayuda\n\n💡 <b>Modo Inline:</b> Escribe @moviecatalog_bot <consulta> en cualquier chat\n\n⚖️ <b>Aviso legal:</b> Todos los enlaces apuntan a fuentes gratuitas autorizadas. No alojamos contenido — solo indexamos streams legales gratuitos.',
-    tr: '🎬 <b>Movie Catalog Bot — Komutlar</b>\n\n/start — Ana menü\n/popular — En popüler filmler\n/genres — Türüne göre\n/search <sorgu> — Ara\n/random — Rastgele öneri\n/watchlist — Kaydedilen filmleriniz\n/history — Son izlenenler\n/faq — SSS ve Yardım\n/help — Bu yardım\n\n💡 <b>Inline Modu:</b> Herhangi bir sohbette @moviecatalog_bot <sorgu> yazın\n\n⚖️ <b>Yasal Uyarı:</b> Tüm linkler yetkili ücretsiz kaynakları işaret eder. İçerik barındırmazız — sadece yasal ücretsiz yayınları indeksleriz.',
-    id: '🎬 <b>Movie Catalog Bot — Perintah</b>\n\n/start — Menu utama\n/popular — Film terpopuler\n/genres — Berdasar genre\n/search <kueri> — Cari\n/random — Rekomendasi acak\n/watchlist — Film tersimpan\n/history — Baru dilihat\n/faq — FAQ & Bantuan\n/help — Bantuan ini\n\n💡 <b>Mode Inline:</b> Ketik @moviecatalog_bot <kueri> di chat manapun\n\n⚖️ <b>Pemberitahuan Hukum:</b> Semua link mengarah ke sumber gratis resmi. Kami tidak hosting konten — hanya mengindeks stream legal gratis.',
-    vi: '🎬 <b>Movie Catalog Bot — Lệnh</b>\n\n/start — Menu chính\n/popular — Phim hàng đầu\n/genres — Theo thể loại\n/search <truy vấn> — Tìm kiếm\n/random — Đề xuất ngẫu nhiên\n/watchlist — Phim đã lưu\n/history — Đã xem gần đây\n/faq — FAQ & Trợ giúp\n/help — Trợ giúp này\n\n💡 <b>Chế độ Inline:</b> Gõ @moviecatalog_bot <truy vấn> trong bất kỳ chat nào\n\n⚖️ <b>Thông báo pháp lý:</b> Tất cả link trỏ đến nguồn miễn phí được ủy quyền. Chúng tôi không lưu trữ nội dung — chỉ lập chỉ mục các stream hợp pháp miễn phí.',
-    ar: '🎬 <b>Movie Catalog Bot — الأوامر</b>\n\n/start — القائمة الرئيسية\n/popular — أعلى الأفلام تقييمًا\n/genres — حسب النوع\n/search <استعلام> — بحث\n/random — توصية عشوائية\n/watchlist — أفلامك المحفوظة\n/history — المشاهدة الأخيرة\n/faq — الأسئلة الشائعة والمساعدة\n/help — هذه المساعدة\n\n💡 <b>الوضع المضمن:</b> اكتب @moviecatalog_bot <استعلام> في أي دردشة\n\n⚖️ <b>إشعار قانوني:</b> جميع الروابط تشير إلى مصادر مجانية معتمدة. نحن لا نستضيف المحتوى — نكتفي بفهرسة التدفقات المجانية القانونية.',
-    th: '🎬 <b>Movie Catalog Bot — คำสั่ง</b>\n\n/start — เมนูหลัก\n/popular — หนังยอดนิยม\n/genres — จัดตามแนวหนัง\n/search <คำค้น> — ค้นหา\n/random — แนะนำแบบสุ่ม\n/watchlist — หนังที่บันทึก\n/history — ดูล่าสุด\n/faq — คำถามพบบ่อยและช่วยเหลือ\n/help — ช่วยเหลือนี้\n\n💡 <b>โหมด Inline:</b> พิมพ์ @moviecatalog_bot <คำค้น> ในแชทใดก็ได้\n\n⚖️ <b>ข้อความทางกฎหมาย:</b> ลิงก์ทั้งหมดชี้ไปยังแหล่งฟรีที่ได้รับอนุญาต เราไม่โฮสต์เนื้อหา — เราเพียงแค่จัดทำดัชนีสตรีมฟรีที่合法',
-    fr: '🎬 <b>Movie Catalog Bot — Commandes</b>\n\n/start — Menu principal\n/popular — Films les mieux notés\n/genres — Par genre\n/search <requête> — Rechercher\n/random — Recommandation aléatoire\n/watchlist — Vos films sauvegardés\n/history — Vus récemment\n/faq — FAQ et Aide\n/help — Cette aide\n\n💡 <b>Mode Inline:</b> Tapez @moviecatalog_bot <requête> dans n\'importe quel chat\n\n⚖️ <b>Mention légale:</b> Tous les liens pointent vers des sources gratuites autorisées. Nous n\'hébergeons pas de contenu — nous indexons seulement les streams légaux gratuits.',
-    pt: '🎬 <b>Movie Catalog Bot — Comandos</b>\n\n/start — Menu principal\n/popular — Filmes mais bem avaliados\n/genres — Por gênero\n/search <consulta> — Buscar\n/random — Recomendação aleatória\n/watchlist — Seus filmes salvos\n/history — Vistos recentemente\n/faq — FAQ e Ajuda\n/help — Esta ajuda\n\n💡 <b>Modo Inline:</b> Digite @moviecatalog_bot <consulta> em qualquer chat\n\n⚖️ <b>Aviso legal:</b> Todos os links apontam para fontes gratuitas autorizadas. Não hospedamos conteúdo — apenas indexamos streams legais gratuitos.',
-    it: '🎬 <b>Movie Catalog Bot — Comandi</b>\n\n/start — Menu principale\n/popular — Film più votati\n/genres — Per genere\n/search <query> — Cerca\n/random — Consigli casuali\n/watchlist — I tuoi film salvati\n/history — Visti di recente\n/faq — FAQ e Aiuto\n/help — Questo aiuto\n\n💡 <b>Modalità Inline:</b> Scrivi @moviecatalog_bot <query> in qualsiasi chat\n\n⚖️ <b>Avviso legale:</b> Tutti i link puntano a fonti gratuite autorizzate. Non ospitiamo contenuti — indicizziamo solo stream legali gratuiti.',
-    pl: '🎬 <b>Movie Catalog Bot — Komendy</b>\n\n/start — Menu główne\n/popular — Najlepiej oceniane filmy\n/genres — Według gatunku\n/search <zapytanie> — Szukaj\n/random — Losowa rekomendacja\n/watchlist — Twoje zapisane filmy\n/history — Ostatnio oglądane\n/faq — FAQ i Pomoc\n/help — Ta pomoc\n\n💡 <b>Tryb Inline:</b> Wpisz @moviecatalog_bot <zapytanie> w dowolnym czacie\n\n⚖️ <b>Uwaga prawna:</b> Wszystkie linki prowadzą do autoryzowanych darmowych źródeł. Nie hostujemy treści — tylko indeksujemy darmowe streamy legalne.',
-    nl: '🎬 <b>Movie Catalog Bot — Commando\'s</b>\n\n/start — Hoofdmenu\n/popular — Top films\n/genres — Per genre\n/search <query> — Zoeken\n/random — Willekeurige aanbeveling\n/watchlist — Je opgeslagen films\n/history — Recent bekeken\n/faq — FAQ & Hulp\n/help — Deze hulp\n\n💡 <b>Inline modus:</b> Typ @moviecatalog_bot <query> in elke chat\n\n⚖️ <b>Legale mededeling:</b> Alle links wijzen naar geautoriseerde gratis bronnen. We hosten geen content — we indexeren alleen legale gratis streams.',
-    sv: '🎬 <b>Movie Catalog Bot — Kommandon</b>\n\n/start — Huvudmeny\n/popular — Mest populära filmer\n/genres — Efter genre\n/search <fråga> — Sök\n/random — Slumpmässig rekommendation\n/watchlist — Dina sparade filmer\n/history — Senast sedda\n/faq — FAQ & Hjälp\n/help — Denna hjälp\n\n💡 <b>Inlineläge:</b> Skriv @moviecatalog_bot <fråga> i vilken chatt som helst\n\n⚖️ <b>Rättslig meddelande:</b> Alla länkar pekar på auktoriserade gratis källor. Vi värdar inte innehåll — vi indexerar bara legala gratis strömmar.',
-    zh: '🎬 <b>Movie Catalog Bot — 命令</b>\n\n/start — 打开主菜单\n/popular — 热门电影\n/genres — 按类型浏览\n/search <查询> — 搜索电影\n/random — 随机推荐\n/watchlist — 你的收藏\n/history — 观看历史\n/faq — 常见问题/帮助\n/help — 此帮助\n\n💡 <b>内联模式:</b> 在任意聊天中输入 @moviecatalog_bot <查询>\n\n⚖️ <b>法律声明:</b> 所有链接指向授权免费来源。我们不托管内容 — 仅索引合法免费流。',
-    ja: '🎬 <b>Movie Catalog Bot — コマンド</b>\n\n/start — メインメニューを開く\n/popular — 人気映画\n/genres — ジャンルで探す\n/search <クエリ> — 映画を検索\n/random — ランダムなおすすめ\n/watchlist — 保存した映画\n/history — 最近見た映画\n/faq — FAQとヘルプ\n/help — このヘルプ\n\n💡 <b>インラインモード:</b> どのチャットでも @moviecatalog_bot <クエリ> と入力\n\n⚖️ <b>法的通知:</b> すべてのリンクは認可された無料ソースを指します。コンテンツはホストせず、合法的な無料ストリームのみをインデックスしています。',
-    ko: '🎬 <b>Movie Catalog Bot — 명령어</b>\n\n/start — 메인 메뉴\n/popular — 인기 영화\n/genres — 장르별 탐색\n/search <검색어> — 영화 검색\n/random — 랜덤 추천\n/watchlist — 저장한 영화\n/history — 최근 본 영화\n/faq — FAQ와 도움말\n/help — 이 도움말\n\n💡 <b>인라인 모드:</b> 아무 채팅에서나 @moviecatalog_bot <검색어> 입력\n\n⚖️ <b>법적 고지:</b> 모든 링크는 승인된 무료 소스를 가리킵니다. 콘텐츠를 호스팅하지 않으며, 합법적인 무료 스트림만 인덱싱합니다.',
-    hi: '🎬 <b>Movie Catalog Bot — कमांड</b>\n\n/start — मुख्य मेनू\n/popular — टॉप रेटेड फिल्में\n/genres — शैली के अनुसार\n/search <क्वेरी> — फिल्में खोजें\n/random — रैंडम सिफारिश\n/watchlist — आपके सहेजे गए फिल्में\n/history — हाल ही में देखी गई\n/faq — अक्सर पूछे जाने वाले प्रश्न और मदद\n/help — यह मदद\n\n💡 <b>इनलाइन मोड:</b> किसी भी चैट में @moviecatalog_bot <क्वेरी> टाइप करें\n\n⚖️ <b>कानूनी नोटिस:</b> सभी लिंक अधिकृत मुफ्त स्रोतों को इंगित करते हैं। हम कंटेंट होस्ट नहीं करते — केवल कानूनी मुफ्त स्ट्रीम को इंडेक्स करते हैं।',
+    en: '🎬 <b>Movie Catalog Bot — Commands</b>\n\n/start — Open main menu\n/popular — Top rated movies\n/genres — Browse by genre\n/search <query> — Search movies\n/random — Random recommendation\n/watchlist — Your saved movies\n/history — Recently viewed\n/faq — FAQ & Help\n/help — This help\n\n💡 <b>Inline mode:</b> Type @moviecatalog_bot <query> in any chat\n\n⚖️ <b>Viewing links:</b> Links appear only when a source is explicitly marked as verified. The bot does not host movies or streams; check the destination platform for current availability and authorization.',
+    ru: '🎬 <b>Movie Catalog Bot — Команды</b>\n\n/start — Главное меню\n/popular — Топ фильмов\n/genres — По жанрам\n/search <запрос> — Поиск\n/random — Случайная рекомендация\n/watchlist — Ваши сохраненные фильмы\n/history — История просмотров\n/faq — FAQ и помощь\n/help — Эта помощь\n\n💡 <b>Инлайн-режим:</b> Напишите @moviecatalog_bot <запрос> в любом чате\n\n⚖️ <b>Ссылки для просмотра:</b> отображаются только для источников, явно отмеченных как проверенные. Бот не размещает фильмы или трансляции; актуальную доступность и разрешение на просмотр проверяйте на платформе назначения.',
+    uk: '🎬 <b>Movie Catalog Bot — Команди</b>\n\n/start — Головне меню\n/popular — Топ фільмів\n/genres — За жанрами\n/search <запит> — Пошук\n/random — Випадкова рекомендація\n/watchlist — Ваші збережені фільми\n/history — Історія переглядів\n/faq — FAQ та допомога\n/help — Ця довідка\n\n💡 <b>Інлайн-режим:</b> Напишіть @moviecatalog_bot <запит> у будь-якому чаті\n\n⚖️ <b>Посилання для перегляду:</b> відображаються лише для джерел, явно позначених як перевірені. Бот не розміщує фільми чи трансляції; актуальну доступність і дозвіл на перегляд перевіряйте на платформі призначення.',
+    de: '🎬 <b>Movie Catalog Bot — Befehle</b>\n\n/start — Hauptmenü\n/popular — Top-Filme\n/genres — Nach Genre\n/search <query> — Suchen\n/random — Zufällige Empfehlung\n/watchlist — Ihre gespeicherten Filme\n/history — Kürzlich angesehen\n/faq — FAQ & Hilfe\n/help — Diese Hilfe\n\n💡 <b>Inline-Modus:</b> @moviecatalog_bot <query> in jedem Chat eingeben\n\n⚖️ <b>Wiedergabelinks:</b> Links werden nur angezeigt, wenn eine Quelle ausdrücklich als überprüft markiert ist. Der Bot hostet keine Filme oder Streams; aktuelle Verfügbarkeit und Berechtigung richten sich nach der Zielplattform.',
+    es: '🎬 <b>Movie Catalog Bot — Comandos</b>\n\n/start — Menú principal\n/popular — Películas mejor valoradas\n/genres — Por género\n/search <consulta> — Buscar\n/random — Recomendación aleatoria\n/watchlist — Tus películas guardadas\n/history — Vistos recientemente\n/faq — FAQ y Ayuda\n/help — Esta ayuda\n\n💡 <b>Modo Inline:</b> Escribe @moviecatalog_bot <consulta> en cualquier chat\n\n⚖️ <b>Enlaces para ver:</b> solo se muestran cuando una fuente está marcada explícitamente como verificada. El bot no aloja películas ni emisiones; consulta la plataforma de destino para conocer la disponibilidad y autorización actuales.',
+    tr: '🎬 <b>Movie Catalog Bot — Komutlar</b>\n\n/start — Ana menü\n/popular — En popüler filmler\n/genres — Türüne göre\n/search <sorgu> — Ara\n/random — Rastgele öneri\n/watchlist — Kaydedilen filmleriniz\n/history — Son izlenenler\n/faq — SSS ve Yardım\n/help — Bu yardım\n\n💡 <b>Inline Modu:</b> Herhangi bir sohbette @moviecatalog_bot <sorgu> yazın\n\n⚖️ <b>İzleme bağlantıları:</b> yalnızca açıkça doğrulanmış olarak işaretlenen kaynaklar gösterilir. Bot film veya yayın barındırmaz; güncel kullanılabilirlik ve izinler için hedef platformu kontrol edin.',
+    id: '🎬 <b>Movie Catalog Bot — Perintah</b>\n\n/start — Menu utama\n/popular — Film terpopuler\n/genres — Berdasar genre\n/search <kueri> — Cari\n/random — Rekomendasi acak\n/watchlist — Film tersimpan\n/history — Baru dilihat\n/faq — FAQ & Bantuan\n/help — Bantuan ini\n\n💡 <b>Mode Inline:</b> Ketik @moviecatalog_bot <kueri> di chat manapun\n\n⚖️ <b>Tautan tontonan:</b> hanya ditampilkan jika sumber secara jelas ditandai telah diverifikasi. Bot tidak menghosting film atau streaming; periksa platform tujuan untuk ketersediaan dan izin terbaru.',
+    vi: '🎬 <b>Movie Catalog Bot — Lệnh</b>\n\n/start — Menu chính\n/popular — Phim hàng đầu\n/genres — Theo thể loại\n/search <truy vấn> — Tìm kiếm\n/random — Đề xuất ngẫu nhiên\n/watchlist — Phim đã lưu\n/history — Đã xem gần đây\n/faq — FAQ & Trợ giúp\n/help — Trợ giúp này\n\n💡 <b>Chế độ Inline:</b> Gõ @moviecatalog_bot <truy vấn> trong bất kỳ chat nào\n\n⚖️ <b>Liên kết xem:</b> chỉ hiển thị khi nguồn được đánh dấu rõ ràng là đã xác minh. Bot không lưu trữ phim hoặc luồng phát; hãy kiểm tra nền tảng đích để biết tình trạng khả dụng và quyền truy cập hiện tại.',
+    ar: '🎬 <b>Movie Catalog Bot — الأوامر</b>\n\n/start — القائمة الرئيسية\n/popular — أعلى الأفلام تقييمًا\n/genres — حسب النوع\n/search <استعلام> — بحث\n/random — توصية عشوائية\n/watchlist — أفلامك المحفوظة\n/history — المشاهدة الأخيرة\n/faq — الأسئلة الشائعة والمساعدة\n/help — هذه المساعدة\n\n💡 <b>الوضع المضمن:</b> اكتب @moviecatalog_bot <استعلام> في أي دردشة\n\n⚖️ <b>روابط المشاهدة:</b> لا تظهر إلا عندما يُعلَّم المصدر صراحةً بأنه تم التحقق منه. لا يستضيف الروبوت الأفلام أو البث؛ تحقق من المنصة الوجهة لمعرفة التوفر والتصريح الحاليين.',
+    th: '🎬 <b>Movie Catalog Bot — คำสั่ง</b>\n\n/start — เมนูหลัก\n/popular — หนังยอดนิยม\n/genres — จัดตามแนวหนัง\n/search <คำค้น> — ค้นหา\n/random — แนะนำแบบสุ่ม\n/watchlist — หนังที่บันทึก\n/history — ดูล่าสุด\n/faq — คำถามพบบ่อยและช่วยเหลือ\n/help — ช่วยเหลือนี้\n\n💡 <b>โหมด Inline:</b> พิมพ์ @moviecatalog_bot <คำค้น> ในแชทใดก็ได้\n\n⚖️ <b>ลิงก์รับชม:</b> จะแสดงเฉพาะเมื่อมีการระบุแหล่งที่มาว่าผ่านการตรวจสอบอย่างชัดเจน บอตไม่ได้โฮสต์ภาพยนตร์หรือสตรีม โปรดตรวจสอบความพร้อมใช้งานและสิทธิ์ล่าสุดจากแพลตฟอร์มปลายทาง',
+    fr: '🎬 <b>Movie Catalog Bot — Commandes</b>\n\n/start — Menu principal\n/popular — Films les mieux notés\n/genres — Par genre\n/search <requête> — Rechercher\n/random — Recommandation aléatoire\n/watchlist — Vos films sauvegardés\n/history — Vus récemment\n/faq — FAQ et Aide\n/help — Cette aide\n\n💡 <b>Mode Inline:</b> Tapez @moviecatalog_bot <requête> dans n\'importe quel chat\n\n⚖️ <b>Liens de visionnage :</b> ils ne s’affichent que lorsqu’une source est explicitement marquée comme vérifiée. Le bot n’héberge ni films ni flux ; consultez la plateforme de destination pour connaître la disponibilité et les autorisations actuelles.',
+    pt: '🎬 <b>Movie Catalog Bot — Comandos</b>\n\n/start — Menu principal\n/popular — Filmes mais bem avaliados\n/genres — Por gênero\n/search <consulta> — Buscar\n/random — Recomendação aleatória\n/watchlist — Seus filmes salvos\n/history — Vistos recentemente\n/faq — FAQ e Ajuda\n/help — Esta ajuda\n\n💡 <b>Modo Inline:</b> Digite @moviecatalog_bot <consulta> em qualquer chat\n\n⚖️ <b>Links para assistir:</b> são exibidos apenas quando uma fonte está explicitamente marcada como verificada. O bot não hospeda filmes nem transmissões; consulte a plataforma de destino para verificar a disponibilidade e as permissões atuais.',
+    it: '🎬 <b>Movie Catalog Bot — Comandi</b>\n\n/start — Menu principale\n/popular — Film più votati\n/genres — Per genere\n/search <query> — Cerca\n/random — Consigli casuali\n/watchlist — I tuoi film salvati\n/history — Visti di recente\n/faq — FAQ e Aiuto\n/help — Questo aiuto\n\n💡 <b>Modalità Inline:</b> Scrivi @moviecatalog_bot <query> in qualsiasi chat\n\n⚖️ <b>Link per la visione:</b> vengono mostrati solo quando una fonte è contrassegnata esplicitamente come verificata. Il bot non ospita film né streaming; controlla la piattaforma di destinazione per disponibilità e autorizzazioni aggiornate.',
+    pl: '🎬 <b>Movie Catalog Bot — Komendy</b>\n\n/start — Menu główne\n/popular — Najlepiej oceniane filmy\n/genres — Według gatunku\n/search <zapytanie> — Szukaj\n/random — Losowa rekomendacja\n/watchlist — Twoje zapisane filmy\n/history — Ostatnio oglądane\n/faq — FAQ i Pomoc\n/help — Ta pomoc\n\n💡 <b>Tryb Inline:</b> Wpisz @moviecatalog_bot <zapytanie> w dowolnym czacie\n\n⚖️ <b>Linki do oglądania:</b> są wyświetlane tylko wtedy, gdy źródło zostało wyraźnie oznaczone jako zweryfikowane. Bot nie hostuje filmów ani transmisji; sprawdź aktualną dostępność i uprawnienia na platformie docelowej.',
+    nl: '🎬 <b>Movie Catalog Bot — Commando\'s</b>\n\n/start — Hoofdmenu\n/popular — Top films\n/genres — Per genre\n/search <query> — Zoeken\n/random — Willekeurige aanbeveling\n/watchlist — Je opgeslagen films\n/history — Recent bekeken\n/faq — FAQ & Hulp\n/help — Deze hulp\n\n💡 <b>Inline modus:</b> Typ @moviecatalog_bot <query> in elke chat\n\n⚖️ <b>Ki链接klinks:</b> worden alleen getoond wanneer een bron expliciet als geverifieerd is gemarkeerd. De bot host geen films of streams; controleer de doelplatform voor actuele beschikbaarheid en toestemming.',
+    sv: '🎬 <b>Movie Catalog Bot — Kommandon</b>\n\n/start — Huvudmeny\n/popular — Mest populära filmer\n/genres — Efter genre\n/search <fråga> — Sök\n/random — Slumpmässig rekommendation\n/watchlist — Dina sparade filmer\n/history — Senast sedda\n/faq — FAQ & Hjälp\n/help — Denna hjälp\n\n💡 <b>Inlineläge:</b> Skriv @moviecatalog_bot <fråga> i vilken chatt som helst\n\n⚖️ <b>Visningslänkar:</b> visas endast när en källa uttryckligen har markerats som verifierad. Boten lagrar inga filmer eller strömmar; kontrollera målplattformen för aktuell tillgänglighet och behörighet.',
+    zh: '🎬 <b>Movie Catalog Bot — 命令</b>\n\n/start — 打开主菜单\n/popular — 热门电影\n/genres — 按类型浏览\n/search <查询> — 搜索电影\n/random — 随机推荐\n/watchlist — 你的收藏\n/history — 观看历史\n/faq — 常见问题/帮助\n/help — 此帮助\n\n💡 <b>内联模式:</b> 在任意聊天中输入 @moviecatalog_bot <查询>\n\n⚖️ <b>观看链接：</b>只有在来源被明确标记为已验证时才会显示。机器人不托管电影或流媒体；请在目标平台确认当前可用性和授权情况。',
+    ja: '🎬 <b>Movie Catalog Bot — コマンド</b>\n\n/start — メインメニューを開く\n/popular — 人気映画\n/genres — ジャンルで探す\n/search <クエリ> — 映画を検索\n/random — ランダムなおすすめ\n/watchlist — 保存した映画\n/history — 最近見た映画\n/faq — FAQとヘルプ\n/help — このヘルプ\n\n💡 <b>インラインモード:</b> どのチャットでも @moviecatalog_bot <クエリ> と入力\n\n⚖️ <b>視聴リンク:</b> ソースが明示的に確認済みとマークされている場合のみ表示されます。ボットは映画や配信をホストしません。現在の利用可否と許諾はリンク先のプラットフォームでご確認ください。',
+    ko: '🎬 <b>Movie Catalog Bot — 명령어</b>\n\n/start — 메인 메뉴\n/popular — 인기 영화\n/genres — 장르별 탐색\n/search <검색어> — 영화 검색\n/random — 랜덤 추천\n/watchlist — 저장한 영화\n/history — 최근 본 영화\n/faq — FAQ와 도움말\n/help — 이 도움말\n\n💡 <b>인라인 모드:</b> 아무 채팅에서나 @moviecatalog_bot <검색어> 입력\n\n⚖️ <b>시청 링크:</b> 출처가 명시적으로 확인됨으로 표시된 경우에만 표시됩니다. 봇은 영화나 스트리밍을 호스팅하지 않습니다. 최신 이용 가능 여부와 권한은 대상 플랫폼에서 확인하세요.',
+    hi: '🎬 <b>Movie Catalog Bot — कमांड</b>\n\n/start — मुख्य मेनू\n/popular — टॉप रेटेड फिल्में\n/genres — शैली के अनुसार\n/search <क्वेरी> — फिल्में खोजें\n/random — रैंडम सिफारिश\n/watchlist — आपके सहेजे गए फिल्में\n/history — हाल ही में देखी गई\n/faq — अक्सर पूछे जाने वाले प्रश्न और मदद\n/help — यह मदद\n\n💡 <b>इनलाइन मोड:</b> किसी भी चैट में @moviecatalog_bot <क्वेरी> टाइप करें\n\n⚖️ <b>देखने के लिंक:</b> केवल तभी दिखाए जाते हैं जब किसी स्रोत को स्पष्ट रूप से सत्यापित चिह्नित किया गया हो। बॉट फ़िल्में या स्ट्रीम होस्ट नहीं करता; वर्तमान उपलब्धता और अनुमति के लिए गंतव्य प्लेटफ़ॉर्म देखें।',
   },
   // FAQ category labels
   'faq_getting_started': { en: '🚀 Getting Started', ru: '🚀 Начало работы', uk: '🚀 Початок роботи', de: '🚀 Erste Schritte', es: '🚀 Primeros Pasos', tr: '🚀 Başlangıç', id: '🚀 Memulai', vi: '🚀 Bắt Đầu', ar: '🚀 البدء', th: '🚀 เริ่มต้นใช้งาน', fr: '🚀 Premiers Pas', pt: '🚀 Primeiros Passos', it: '🚀 Primi Passi', pl: '🚀 Pierwsze Kroki', nl: '🚀 Aan de Slag', sv: '🚀 Komma Igång', zh: '🚀 入门指南', ja: '🚀 はじめに', ko: '🚀 시작하기', hi: '🚀 शुरुआत' },
@@ -1277,7 +1277,7 @@ const movieCatalogBot: BotModule = {
 
         if (cmd === 'popular') {
           await ctx.sendMessage(chatId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated movies in the catalog:`,
             { keyboard: createTranslatedPopularKeyboard(0, lang) }
           );
           return;
@@ -1387,7 +1387,7 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'main_menu') {
           await ctx.editMessage(chat.id, messageId,
-            '🎬 <b>Movie Catalog Bot</b>\n\nBrowse free & legal movies:',
+            '🎬 <b>Movie Catalog Bot</b>\n\nBrowse movie entries and details:',
             { keyboard: createTranslatedMainKeyboard(lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1396,7 +1396,7 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'popular') {
           await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated movies in the catalog:`,
             { keyboard: createTranslatedPopularKeyboard(0, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1528,7 +1528,7 @@ const movieCatalogBot: BotModule = {
             if (parts[3] === 'rating' && parts[4] !== 'all') filters.rating = parseFloat(parts[4]);
           }
           await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated movies in the catalog:`,
             { keyboard: createPopularKeyboard(page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1542,7 +1542,7 @@ const movieCatalogBot: BotModule = {
           if (parts[2] === 'year' && parts[3] !== 'all') filters.year = parts[3];
           if (parts[2] === 'rating' && parts[3] !== 'all') filters.rating = parseFloat(parts[3]);
           await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated movies in the catalog:`,
             { keyboard: createPopularKeyboard(page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
