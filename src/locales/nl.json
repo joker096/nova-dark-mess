@@ -113,7 +113,10 @@
     "namePlaceholder": "Naam van de bot",
     "descriptionPlaceholder": "Optionele beschrijving",
     "fileReadFailed": "Bestand kan niet worden gelezen",
-    "invalidManifestFile": "Ongeldig botmanifestbestand"
+    "invalidManifestFile": "Ongeldig botmanifestbestand",
+    "installFailed": "Installatie mislukt",
+    "localBotName": "Lokale bot",
+    "localBotCreateFailed": "Lokale bot maken mislukt"
   },
   "moderation": {
     "title": "Moderatie en bezwaar",
@@ -751,7 +754,11 @@
     "backupImportFailed": "Importeren mislukt",
     "twoFactorSecretMissing": "Geen TOTP-geheim beschikbaar",
     "twoFactorActivated": "Tweestapsverificatie ingeschakeld",
-    "twoFactorInvalidCode": "Ongeldige code"
+    "twoFactorInvalidCode": "Ongeldige code",
+    "fontSizeSmall": "Klein",
+    "fontSizeMedium": "Gemiddeld",
+    "fontSizeLarge": "Groot",
+    "exampleOperator": "Voorbeeld"
   },
   "profile": {
     "title": "Profiel",
