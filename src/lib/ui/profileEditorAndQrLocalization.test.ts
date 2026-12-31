@@ -58,6 +58,10 @@ const profileEditorAndQrPaths = [
   'profile.qrCodeTitle',
   'profile.qrCodeUnavailable',
   'profile.scanToAddContact',
+  'calls.calling',
+  'calls.speaker',
+  'calls.mute',
+  'calls.unmute',
 ] as const;
 
 function readTranslation(root: TranslationTree, path: string): unknown {
