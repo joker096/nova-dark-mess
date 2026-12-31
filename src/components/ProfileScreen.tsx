@@ -132,6 +132,20 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [mediaFilter, setMediaFilter] = useState<'all' | 'photos' | 'videos'>('all');
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const profileTabsRef = useRef<HTMLDivElement>(null);
+  const transientTimeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  useEffect(() => () => {
+    transientTimeoutsRef.current.forEach(clearTimeout);
+    transientTimeoutsRef.current = [];
+  }, []);
+
+  const scheduleTransientTimeout = (callback: () => void, delay: number) => {
+    const timeout = setTimeout(() => {
+      transientTimeoutsRef.current = transientTimeoutsRef.current.filter((item) => item !== timeout);
+      callback();
+    }, delay);
+    transientTimeoutsRef.current.push(timeout);
+  };
 
   // Extract shared content from conversation history
   const extractSharedContent = useCallback(() => {
@@ -416,13 +430,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       void 0;
     }
     setCopiedField(field);
-    setTimeout(() => setCopiedField(null), 1800);
+    scheduleTransientTimeout(() => setCopiedField(null), 1800);
     if (message) triggerToast(message);
   };
 
   const triggerToast = (msg: string) => {
     setMediaToast(msg);
-    setTimeout(() => setMediaToast(null), 2200);
+    scheduleTransientTimeout(() => setMediaToast(null), 2200);
   };
 
   // Secondary device: paste the primary's link, derive a reply to hand back.
