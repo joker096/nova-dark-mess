@@ -534,7 +534,32 @@
     "screenShare": "Bagikan layar",
     "record": "Rekam",
     "stopRecording": "Hentikan rekaman",
-    "activeCall": "Call with {{name}}"
+    "activeCall": "Panggilan dengan {{name}}",
+    "connectionFailed": "Koneksi gagal",
+    "ringing": "Memanggil…",
+    "voiceUnavailable": "Panggilan suara tidak tersedia",
+    "videoUnavailable": "Panggilan video tidak tersedia",
+    "voiceConnected": "Terhubung • Audio HD",
+    "videoConnected": "Terhubung • Audio dan video HD",
+    "cameraPreview": "Pratinjau kamera",
+    "microphoneOn": "Mikrofon aktif",
+    "microphoneMuted": "Mikrofon dibisukan",
+    "filterActive": "Filter: {{filter}}",
+    "filterTooltip": "Filter video (Saat ini: {{filter}})",
+    "frontCamera": "Kamera depan",
+    "backCamera": "Kamera belakang (0,5x)",
+    "packetLoss": "Kehilangan paket: {{value}}%",
+    "hdAudio": "Audio HD",
+    "hdVideo": "Video HD 1080p",
+    "video1080p60": "1080p 60 fps",
+    "filterStudio": "Studio",
+    "filterCyber": "Cyber",
+    "filterNoir": "Noir",
+    "rtt": "RTT {{value}} ms",
+    "turnCameraOff": "Matikan kamera",
+    "turnCameraOn": "Nyalakan kamera",
+    "endVoiceCall": "Akhiri panggilan suara",
+    "endVideoCall": "Akhiri panggilan video"
   },
   "wallpaper": {
     "title": "Wallpaper obrolan",
@@ -1800,7 +1825,9 @@
     "pickContact": "Call",
     "searchPlaceholder": "Search contacts",
     "startGroup": "Start a group call",
-    "empty": "No calls yet"
+    "empty": "No calls yet",
+    "muteSpeaker": "Bisukan pengeras suara",
+    "enableSpeaker": "Aktifkan pengeras suara"
   },
   "contacts": {
     "import": "Import contacts (.vcf)"
