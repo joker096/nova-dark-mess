@@ -443,6 +443,14 @@ describe('SettingsModal', () => {
   });
 
 
+  it('uses a light backdrop blur for Settings overlays and the native WebView hook', () => {
+    renderSettings();
+    const dialog = screen.getByTestId('settings-dialog');
+    const backdrop = dialog.parentElement;
+    expect(backdrop?.className).toContain('backdrop-blur-sm');
+    expect(backdrop?.className).toContain('settings-native-backdrop');
+  });
+
   it('uses localized labels for Google Drive backup controls', async () => {
     renderSettings();
 

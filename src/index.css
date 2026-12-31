@@ -1795,6 +1795,10 @@ html.native-safe-insets .nova-icon-btn {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+html.native-safe-insets .settings-native-backdrop {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
 html.native-safe-insets body {
   background-attachment: scroll;
 }
