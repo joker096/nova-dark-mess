@@ -706,9 +706,9 @@
     "unregisterPush": "Push-Benachrichtigungen deaktivieren",
     "exportMyData": "Meine Daten exportieren",
     "exportMyDataDesc": "Lade eine Kopie deines Profils, deiner Einstellungen und deiner gespeicherten Nachrichten als JSON herunter.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "Export wird vorbereitet…",
+    "exportDone": "Export gespeichert als {fileName}",
+    "exportFailed": "Export fehlgeschlagen",
     "accounts": {
       "title": "Konten",
       "manage": "Konten verwalten",
@@ -1147,11 +1147,11 @@
     "consentHint": "Hilft, Mess&Anger zu verbessern. Wird nur lokal auf Ihrem Gerät gespeichert — nichts wird an einen Server gesendet. Standardmäßig aus.",
     "crashReports": "Absturzberichte senden",
     "crashReportsHint": "Hilft bei der Fehlerbehebung. Absturzberichte enthalten keine Nachrichteninhalte oder personenbezogenen Daten. Standardmäßig aus.",
-    "crashReportsCount": "Local crash reports: {{count}}",
-    "exportCrashReports": "Export",
-    "clearCrashReports": "Clear",
-    "crashReportsExported": "Crash reports exported",
-    "crashReportsCleared": "Crash reports cleared"
+    "crashReportsCount": "Lokale Absturzberichte: {{count}}",
+    "exportCrashReports": "Exportieren",
+    "clearCrashReports": "Löschen",
+    "crashReportsExported": "Absturzberichte exportiert",
+    "crashReportsCleared": "Absturzberichte gelöscht"
   },
   "contact": {
     "shareTitle": "Kontakt teilen",
