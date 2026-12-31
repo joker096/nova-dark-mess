@@ -111,7 +111,9 @@
     "savePermissions": "Guardar permisos",
     "username": "Nombre de usuario",
     "namePlaceholder": "Nombre del bot",
-    "descriptionPlaceholder": "Descripción opcional"
+    "descriptionPlaceholder": "Descripción opcional",
+    "fileReadFailed": "No se pudo leer el archivo",
+    "invalidManifestFile": "Archivo de manifiesto del bot no válido"
   },
   "moderation": {
     "title": "Moderación y apelaciones",
@@ -815,7 +817,22 @@
     "googleDriveBackupRestored": "Copia de seguridad restaurada correctamente",
     "googleDriveRestoreFailed": "Error al restaurar: {{error}}",
     "googleDriveBackupDeleted": "Copia de seguridad eliminada",
-    "googleDriveDeleteFailed": "Error al eliminar: {{error}}"
+    "googleDriveDeleteFailed": "Error al eliminar: {{error}}",
+    "relayUrlSchemeRequired": "La URL del relay debe comenzar con http:// o https://",
+    "cloudBackupUrlSchemeRequired": "La URL de la nube debe comenzar con http:// o https://",
+    "encryptedBackupUploaded": "Copia de seguridad cifrada subida a la nube",
+    "backupExported": "Copia de seguridad exportada",
+    "backupExportFailed": "Error al exportar",
+    "cloudBackupUrlRequired": "Introduce primero la URL de la copia en la nube",
+    "cloudBackupDownloaded": "Se descargaron {{size}} KB de la nube",
+    "backupDownloadFailed": "Error al descargar",
+    "backupFileRequired": "Elige un archivo .nova-backup",
+    "backupFileInvalid": "Este no es un archivo .nova-backup",
+    "backupImported": "Copia de seguridad importada",
+    "backupImportFailed": "Error al importar",
+    "twoFactorSecretMissing": "No hay ningún secreto TOTP disponible",
+    "twoFactorActivated": "Autenticación en dos pasos activada",
+    "twoFactorInvalidCode": "Código no válido"
   },
   "profile": {
     "title": "Perfil",
