@@ -634,7 +634,7 @@
     "exportMyData": "导出我的数据",
     "exportMyDataDesc": "下载个人资料、设置和已保存消息的 JSON 副本。",
     "exporting": "正在准备导出…",
-    "exportDone": "导出已保存为 {fileName}",
+    "exportDone": "导出已保存为 {{fileName}}",
     "exportFailed": "导出失败",
     "accounts": {
       "title": "账户",
@@ -758,7 +758,12 @@
     "fontSizeSmall": "小",
     "fontSizeMedium": "中",
     "fontSizeLarge": "大",
-    "exampleOperator": "示例"
+    "exampleOperator": "示例",
+    "otpSetupHint": "请输入身份验证器应用中的 6 位代码以启用双重身份验证。",
+    "otpActivate": "启用",
+    "otpNoSecret": "TOTP 密钥不可用",
+    "otpActivated": "双重身份验证已启用",
+    "otpInvalidCode": "验证码无效"
   },
   "profile": {
     "title": "公司简介",
