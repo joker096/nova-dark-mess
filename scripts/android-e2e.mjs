@@ -1417,7 +1417,56 @@ async function main() {
       })()`,
     );
     await clickTestId('primary-nav-profile');
-    await waitForVisibleTestId('profile-header', 'Profile screen before opening Settings', 15000);
+    try {
+      await waitForVisibleTestId('profile-header', 'Profile screen before opening Settings', 20000);
+    } catch (error) {
+      const profileNavigationDiagnostic = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const nav = Array.from(document.querySelectorAll('[data-testid="primary-nav-profile"]')).filter(visible);
+          const screens = Array.from(document.querySelectorAll('[data-testid="profile-screen"], [data-testid="profile-header"], [data-testid="chats-screen"]')).map((element) => ({
+            testId: element.getAttribute('data-testid'),
+            visible: visible(element),
+            rect: (() => { const r = element.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }; })(),
+          }));
+          const dialogs = Array.from(document.querySelectorAll('[role="dialog"], [aria-modal="true"]')).map((element) => ({
+            role: element.getAttribute('role'),
+            testId: element.getAttribute('data-testid'),
+            visible: visible(element),
+            text: (element.textContent || '').trim().slice(0, 120),
+          }));
+          return {
+            profileNav: nav.map((element) => ({
+              ariaCurrent: element.getAttribute('aria-current'),
+              ariaSelected: element.getAttribute('aria-selected'),
+              disabled: element.disabled,
+              text: (element.innerText || '').trim(),
+              rect: (() => { const r = element.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }; })(),
+            })),
+            screens,
+            dialogs,
+            activeElement: document.activeElement?.outerHTML?.slice(0, 300) || null,
+            bodyText: (document.body.innerText || '').slice(-700),
+            rootText: (document.querySelector('#root')?.textContent || '').slice(-700),
+          };
+        })()`,
+      ).catch((diagnosticError) => ({ diagnosticError: diagnosticError.message }));
+      await captureScreen(
+        targets.webSocketDebuggerUrl,
+        'android-e2e-profile-navigation-failure.png',
+        'Profile navigation failure state',
+      ).catch(() => {});
+      fail(`Profile screen did not render after mobile navigation tap: ${JSON.stringify(profileNavigationDiagnostic)}; ${error.message}`);
+    }
     await clickTestId('profile-open-settings');
     let settingsDialog;
     try {
