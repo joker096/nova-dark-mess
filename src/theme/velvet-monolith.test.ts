@@ -296,6 +296,15 @@ describe('Velvet Monolith canonical design tokens', () => {
 
 
 
+
+  it('keeps channel reply-preview accents on the canonical Velvet preset token', () => {
+    const channelScreen = readSource('src/components/ChannelScreen.tsx');
+    expect(channelScreen).toContain('border-[var(--nova-accent)]/40');
+    expect(channelScreen).toContain('bg-[var(--nova-accent)]/20');
+    expect(channelScreen).toContain('text-[var(--nova-accent)]');
+    expect(channelScreen).not.toContain('#ff4e18');
+  });
+
   it('uses the active preset for the Chat/Call segment and new-chat FAB', () => {
     expect(cascadeGuard).toContain("button[aria-selected='true']");
     expect(cascadeGuard).toContain('color: var(--nova-accent-bright);');
