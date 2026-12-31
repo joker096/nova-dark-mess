@@ -184,6 +184,21 @@ describe('ChatScreen - message rendering', () => {
     }
   });
 
+  it('constrains a long bot name before the header action buttons', () => {
+    const originalName = CONTACT_PROFILES.katie.name;
+    CONTACT_PROFILES.katie.name = 'Movie Catalog 🎬';
+
+    try {
+      renderChat({ ...baseProps, botId: 'movie_catalog' });
+      const name = screen.getByTestId('chat-header-name');
+      expect(name.parentElement).toHaveClass('min-w-0', 'flex-1');
+      expect(name).toHaveClass('truncate');
+      expect(screen.getByRole('button', { name: 'bot.start' })).toBeTruthy();
+    } finally {
+      CONTACT_PROFILES.katie.name = originalName;
+    }
+  });
+
   it('shows an online avatar badge only for an online contact', () => {
     const originalStatus = CONTACT_PROFILES.katie.status;
     CONTACT_PROFILES.katie.status = 'Online';
