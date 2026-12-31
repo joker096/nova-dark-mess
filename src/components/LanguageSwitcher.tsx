@@ -9,7 +9,7 @@ const MENU_MARGIN = 8;
 const MENU_MAX_HEIGHT = 340;
 
 export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
-  const { language, changeLanguage, languages } = useLanguage();
+  const { t, language, changeLanguage, languages } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [menuStyle, setMenuStyle] = useState<React.CSSProperties>({});
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -90,7 +90,7 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
         className={`flex min-h-11 items-center gap-2 rounded-lg border border-[var(--nova-field-border)] bg-[var(--nova-field-bg)] text-[var(--nova-text-primary)] transition-colors duration-150 hover:bg-[var(--nova-surface-hover)] cursor-pointer ${
           compact ? 'px-2.5 py-1.5 text-xs' : 'px-3.5 py-2 text-sm'
         }`}
-        title="Change Language / Змінити мову / Сменить язык"
+        title={t('settings.changeLanguage')}
       >
         <span className="text-base leading-none">{currentLang.flag}</span>
         <span className="font-medium tracking-wide">{compact ? currentLang.code.toUpperCase() : currentLang.nativeName}</span>
