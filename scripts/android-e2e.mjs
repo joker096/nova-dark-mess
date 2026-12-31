@@ -1638,7 +1638,7 @@ async function main() {
           'settings-widgets-description',
         ];
         return ids.map((id) => {
-          const element = document.querySelector(`[data-testid="${id}"]`);
+          const element = document.querySelector('[data-testid="' + id + '"]');
           if (!(element instanceof HTMLElement)) return { id, missing: true };
           const style = getComputedStyle(element);
           const rect = element.getBoundingClientRect();
