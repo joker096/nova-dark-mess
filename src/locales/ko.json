@@ -633,9 +633,9 @@
     "unregisterPush": "푸시 알림 등록 해제",
     "exportMyData": "내 데이터 내보내기",
     "exportMyDataDesc": "프로필, 설정 및 저장된 메시지의 사본을 JSON 형식으로 다운로드합니다.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "내보내기 준비 중…",
+    "exportDone": "내보내기를 {fileName}(으)로 저장했습니다",
+    "exportFailed": "내보내기 실패",
     "accounts": {
       "title": "계정",
       "manage": "계정 관리",
@@ -1573,7 +1573,7 @@
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
     "busy": "Busy",
-    "clear": "Clear",
+    "clear": "지우기",
     "connect": "연결",
     "endCall": "통화 종료",
     "filter": "Filter",
@@ -1591,7 +1591,7 @@
     "noPeers": "아직 실시간 동료가 없습니다. 온라인 동료와 채팅을 시작하거나 실시간 위치를 공유하세요.",
     "locationPermissionDenied": "Mess&Anger가 위치에 접근할 수 없습니다. Android 설정에서 위치 접근을 허용한 뒤 다시 시도하세요.",
     "locationError": "위치를 확인할 수 없습니다. 위치가 켜져 있고 Mess&Anger에 권한이 있는지 확인한 뒤 다시 시도하세요.",
-    "subtitle": "Visual radar of nearby relay nodes"
+    "subtitle": "주변 릴레이 노드를 보여 주는 시각적 레이더"
   },
   "app": {
     "name": "Mess&Anger",
