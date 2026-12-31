@@ -1333,16 +1333,22 @@ async function main() {
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `Boolean(document.querySelector('[data-testid="channel-posts-scroll"], [data-testid="channel-no-channels"]'))`,
+        `(() => {
+          const heading = Array.from(document.querySelectorAll('h1')).find((node) =>
+            node.textContent?.trim() === 'Channels',
+          );
+          const back = document.querySelector('button[aria-label="Back"]');
+          return Boolean(heading && back);
+        })()`,
       ),
-      'Channels screen after mobile navigation tap',
+      'Channels list screen after mobile navigation tap',
       20000,
     );
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-tab.png', 'Channels screen from mobile navigation');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-tab.png', 'Channels list screen from mobile navigation');
     const channelBackClicked = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const button = document.querySelector('[data-testid="channel-back-button"]');
+        const button = document.querySelector('button[aria-label="Back"]');
         if (!button) return false;
         button.click();
         return true;
