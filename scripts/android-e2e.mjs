@@ -1388,6 +1388,38 @@ async function main() {
     // Exercise Folders and Settings as modal destinations too. Each tap must
     // open a real accessible dialog, and Escape must close it without trapping
     // the app behind an overlay.
+    // Capture the bottom-navigation baseline before opening FolderModal.
+    // FolderModal autofocuses its name field, which opens Android's native IME.
+    // A DOM-only Escape event does not dismiss that native keyboard; if it is
+    // left open, the next nav tap is computed against a shortened WebView and
+    // can land at the wrong screen coordinate.
+    const readFolderNavigationGeometry = () => cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const visible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        };
+        const nav = Array.from(document.querySelectorAll('[data-testid="primary-navigation"]')).find(visible);
+        const profile = nav?.querySelector('[data-testid="primary-nav-profile"]');
+        if (!(profile instanceof HTMLElement) || !visible(profile)) return null;
+        const rect = profile.getBoundingClientRect();
+        return {
+          viewportHeight: Math.round(window.visualViewport?.height ?? window.innerHeight),
+          innerHeight: Math.round(window.innerHeight),
+          profileX: Math.round(rect.left + rect.width / 2),
+          profileY: Math.round(rect.top + rect.height / 2),
+        };
+      })()`,
+    );
+    const folderNavigationBaseline = await readFolderNavigationGeometry();
+    if (!folderNavigationBaseline) fail('could not establish the visible Profile navigation baseline before opening Folders');
+
     await clickTestId('chats-create-folder');
     await waitFor(
       () => cdpEvaluate(
@@ -1404,7 +1436,53 @@ async function main() {
       'Folders dialog after mobile navigation tap',
       10000,
     );
+
+    // Close the native IME with Android Back while the dialog remains open.
+    // Do not send Back when no keyboard is shown: that could dismiss the dialog
+    // instead of testing its explicit Escape handling below.
+    const folderImeState = adbQuiet(['shell', 'dumpsys', 'input_method']);
+    if (/mInputShown=true|mIsInputViewShown=true/.test(folderImeState)) {
+      adb(['shell', 'input', 'keyevent', '4']);
+      await waitFor(
+        () => /mInputShown=false|mIsInputViewShown=false/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
+        'native Android IME to close before dismissing Folders',
+        5000,
+        250,
+      );
+    }
+    await waitFor(
+      async () => {
+        const geometry = await readFolderNavigationGeometry();
+        if (!geometry) return null;
+        const restored =
+          Math.abs(geometry.viewportHeight - folderNavigationBaseline.viewportHeight) <= 2 &&
+          Math.abs(geometry.profileY - folderNavigationBaseline.profileY) <= 2;
+        return restored ? geometry : null;
+      },
+      'mobile navigation to return to its pre-Folders viewport geometry',
+      8000,
+      200,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const dialog = document.querySelector('[role="dialog"][aria-modal="true"]');
+          if (!(dialog instanceof HTMLElement)) return false;
+          const rect = dialog.getBoundingClientRect();
+          const style = getComputedStyle(dialog);
+          return rect.width > 0 && rect.height > 0 && style.display !== 'none' &&
+            style.visibility !== 'hidden' && Number(style.opacity) > 0;
+        })()`,
+      ),
+      'Folders dialog to remain open after native IME dismissal',
+      5000,
+      200,
+    );
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-folders-tab.png', 'Folders dialog from mobile navigation');
+
+    // Keep an explicit DOM Escape assertion after the Android keyboard has
+    // closed, so this continues to verify modal dismissal rather than IME exit.
     await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
@@ -1423,6 +1501,19 @@ async function main() {
       ),
       'Folders dialog dismissal with Escape',
       10000,
+    );
+    await waitFor(
+      async () => {
+        const geometry = await readFolderNavigationGeometry();
+        return geometry &&
+          Math.abs(geometry.viewportHeight - folderNavigationBaseline.viewportHeight) <= 2 &&
+          Math.abs(geometry.profileY - folderNavigationBaseline.profileY) <= 2
+          ? geometry
+          : null;
+      },
+      'Profile navigation target to remain at its restored viewport position after Folders closes',
+      5000,
+      200,
     );
 
     // Capture WebView-side failures around the lazy SettingsModal mount. A React render
