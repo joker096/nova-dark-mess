@@ -715,7 +715,7 @@
     "exportMyData": "Exportar mis datos",
     "exportMyDataDesc": "Descarga una copia de tu perfil, configuración y mensajes guardados en formato JSON.",
     "exporting": "Preparando exportación…",
-    "exportDone": "Exportación guardada como {fileName}",
+    "exportDone": "Exportación guardada como {{fileName}}",
     "exportFailed": "Error al exportar",
     "accounts": {
       "title": "Cuentas",
@@ -839,7 +839,12 @@
     "fontSizeSmall": "Pequeño",
     "fontSizeMedium": "Mediano",
     "fontSizeLarge": "Grande",
-    "exampleOperator": "Ejemplo"
+    "exampleOperator": "Ejemplo",
+    "otpSetupHint": "Introduce el código de 6 dígitos de tu aplicación de autenticación para activar la autenticación en dos pasos.",
+    "otpActivate": "Activar",
+    "otpNoSecret": "No hay un secreto TOTP disponible",
+    "otpActivated": "Autenticación en dos pasos activada",
+    "otpInvalidCode": "Código no válido"
   },
   "profile": {
     "title": "Perfil",
