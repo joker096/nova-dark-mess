@@ -160,7 +160,7 @@ html[data-theme="light"] {
   --nova-accent-soft: color-mix(in srgb, #9f1239 12%, transparent);
   --nova-bubble-out-bg: linear-gradient(155deg, #b61b45 0%, #881337 100%);
   --nova-bubble-out-edge: #f04343;
-  --nova-focus-ring: color-mix(in srgb, #f04343 78%, transparent);
+  --nova-focus-ring: color-mix(in srgb, #f04343 82%, transparent);
 }
 
 html[data-theme="light"][data-preset="crimson"],
