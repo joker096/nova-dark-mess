@@ -734,7 +734,12 @@
     "googleDriveBackupRestored": "バックアップを復元しました",
     "googleDriveRestoreFailed": "復元に失敗しました: {{error}}",
     "googleDriveBackupDeleted": "バックアップを削除しました",
-    "googleDriveDeleteFailed": "削除に失敗しました: {{error}}"
+    "googleDriveDeleteFailed": "削除に失敗しました: {{error}}",
+    "otpSetupHint": "2 要素認証を有効にするには、認証アプリに表示された 6 桁のコードを入力してください。",
+    "otpActivate": "有効にする",
+    "otpNoSecret": "TOTP シークレットを利用できません",
+    "otpActivated": "2 要素認証を有効にしました",
+    "otpInvalidCode": "コードが無効です"
   },
   "profile": {
     "title": "プロフィール",
