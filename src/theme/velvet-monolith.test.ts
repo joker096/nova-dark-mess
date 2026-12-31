@@ -15,6 +15,10 @@ const legacyTokens = readSource('src/theme/tokens.css');
 const main = readSource('src/main.tsx');
 
 const indexCss = readSource('src/index.css');
+const indexHtml = readSource('index.html');
+const tauriConfig = JSON.parse(readSource('src-tauri/tauri.conf.json')) as {
+  app: { windows: Array<{ backgroundColor?: string }> };
+};
 const vowCompatibilityCss = readSource('src/styles/vow-design-system.css');
 
 function getRuleValue(selector: string, property: string): string {
@@ -97,6 +101,12 @@ describe('Velvet Monolith canonical design tokens', () => {
     expect(css).toContain('--nova-bg: #fafaf9');
     expect(css).toContain('--nova-surface-glass-fallback');
     expect(css).toContain('--nova-text-on-accent');
+  });
+
+  it('keeps browser and native startup backgrounds aligned with the dark default canvas', () => {
+    expect(indexHtml).toContain('<meta name="theme-color" content="#0c0a09" />');
+    expect(indexHtml).toContain("t === 'light' ? '#fafaf9' : '#0c0a09'");
+    expect(tauriConfig.app.windows[0]?.backgroundColor).toBe('#0c0a09');
   });
 
   it('uses the canonical ambient background in both themes instead of legacy hard-coded gradients', () => {
