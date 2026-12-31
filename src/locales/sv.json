@@ -763,7 +763,14 @@
     "otpActivate": "Aktivera",
     "otpNoSecret": "TOTP-hemlighet är inte tillgänglig",
     "otpActivated": "Tvåfaktorsautentisering aktiverad",
-    "otpInvalidCode": "Ogiltig kod"
+    "otpInvalidCode": "Ogiltig kod",
+    "backupPassphraseLabel": "Lösenfras",
+    "backupFileLabel": "Säkerhetskopieringsfil",
+    "cloudEndpointOptional": "Molnändpunkt (valfritt)",
+    "bearerTokenPlaceholder": "Bearer-token (valfritt, sparas endast i minnet)",
+    "bearerTokenLabel": "Bearer-token",
+    "cloudBackupUploadHint": "Säkerhetskopian laddas upp i stället för att sparas lokalt.",
+    "changeLanguage": "Byt språk"
   },
   "profile": {
     "title": "Profil",
