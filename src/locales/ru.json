@@ -113,7 +113,10 @@
     "namePlaceholder": "Имя бота",
     "descriptionPlaceholder": "Необязательное описание",
     "fileReadFailed": "Не удалось прочитать файл",
-    "invalidManifestFile": "Недопустимый файл манифеста бота"
+    "invalidManifestFile": "Недопустимый файл манифеста бота",
+    "installFailed": "Не удалось установить",
+    "localBotName": "Локальный бот",
+    "localBotCreateFailed": "Не удалось создать локального бота"
   },
   "moderation": {
     "title": "Модерация и апелляции",
@@ -1107,7 +1110,11 @@
     "backupImportFailed": "Не удалось выполнить импорт",
     "twoFactorSecretMissing": "Секрет TOTP недоступен",
     "twoFactorActivated": "Двухфакторная аутентификация включена",
-    "twoFactorInvalidCode": "Неверный код"
+    "twoFactorInvalidCode": "Неверный код",
+    "fontSizeSmall": "Маленький",
+    "fontSizeMedium": "Средний",
+    "fontSizeLarge": "Большой",
+    "exampleOperator": "Пример"
   },
   "profile": {
     "title": "Профиль",
