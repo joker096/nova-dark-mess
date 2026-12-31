@@ -534,7 +534,32 @@
     "screenShare": "Bildschirmtrennung",
     "record": "Aufnehmen",
     "stopRecording": "Aufnahme stoppen",
-    "activeCall": "Call with {{name}}"
+    "activeCall": "Anruf mit {{name}}",
+    "connectionFailed": "Verbindung fehlgeschlagen",
+    "ringing": "Es klingelt…",
+    "voiceUnavailable": "Sprachanruf nicht verfügbar",
+    "videoUnavailable": "Videoanruf nicht verfügbar",
+    "voiceConnected": "Verbunden • HD-Audio",
+    "videoConnected": "Verbunden • HD-Audio und Video",
+    "cameraPreview": "Kameravorschau",
+    "microphoneOn": "Mikrofon an",
+    "microphoneMuted": "Mikrofon stumm",
+    "filterActive": "Filter: {{filter}}",
+    "filterTooltip": "Videofilter (Aktuell: {{filter}})",
+    "frontCamera": "Vorne",
+    "backCamera": "Hinten (0,5x)",
+    "packetLoss": "Paketverlust: {{value}} %",
+    "hdAudio": "HD-Audio",
+    "hdVideo": "HD 1080p",
+    "video1080p60": "1080p 60 fps",
+    "filterStudio": "Studio",
+    "filterCyber": "Cyber",
+    "filterNoir": "Noir",
+    "rtt": "{{value}} ms RTT",
+    "turnCameraOff": "Kamera ausschalten",
+    "turnCameraOn": "Kamera einschalten",
+    "endVoiceCall": "Sprachanruf beenden",
+    "endVideoCall": "Videoanruf beenden"
   },
   "wallpaper": {
     "title": "Chat-Hintergrund",
@@ -1800,7 +1825,9 @@
     "pickContact": "Call",
     "searchPlaceholder": "Search contacts",
     "startGroup": "Start a group call",
-    "empty": "No calls yet"
+    "empty": "No calls yet",
+    "muteSpeaker": "Lautsprecher stummschalten",
+    "enableSpeaker": "Lautsprecher einschalten"
   },
   "contacts": {
     "import": "Import contacts (.vcf)"
