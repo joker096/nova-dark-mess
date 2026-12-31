@@ -104,6 +104,21 @@ const profileSettingsTranslationPaths = [
   'settings.itemsCount',
 ] as const;
 
+const profileSettingsMustBeLocalizedPaths = [
+  'privacy.appLock',
+  'privacy.appLockDesc',
+  'privacy.profileVisibility',
+  'privacy.profileVisibilityDesc',
+  'privacy.readReceipts',
+  'privacy.readReceiptsDesc',
+  'privacy.blockedContactsDesc',
+  'foldersObj.notifyAll',
+  'foldersObj.notifyMentions',
+  'settings.calls',
+  'settings.exportMyData',
+  'settings.exportMyDataDesc',
+] as const;
+
 function readTranslation(root: TranslationTree, path: string): unknown {
   return path.split('.').reduce<unknown>((current, key) => {
     if (!current || typeof current !== 'object') return undefined;
@@ -117,6 +132,12 @@ describe('Profile settings localization', () => {
       const value = readTranslation(translations, path);
       expect(value, path).toEqual(expect.any(String));
       expect((value as string).trim(), path).not.toBe('');
+    }
+  });
+
+  it.each(locales.filter(([locale]) => locale !== 'en'))('%s translates every Profile setting instead of reusing English text', (locale, translations) => {
+    for (const path of profileSettingsMustBeLocalizedPaths) {
+      expect(readTranslation(translations, path), `${locale}:${path}`).not.toBe(readTranslation(en, path));
     }
   });
 
