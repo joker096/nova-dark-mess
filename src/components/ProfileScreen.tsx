@@ -1839,7 +1839,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             </div>
             <button
               onClick={() => setShowSafetyModal(false)}
-              className="w-full min-h-11 py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer"
+              className="w-full min-h-11 py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent)] transition cursor-pointer"
             >
               Close
             </button>
@@ -1924,7 +1924,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 />
                 <button
                   onClick={handleDeviceLinkReply}
-                  className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer"
+                  className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent)] transition cursor-pointer"
                 >
                   Complete linking
                 </button>
@@ -1956,7 +1956,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                     className="w-full py-2 bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer border border-[var(--nova-border-subtle)]"
                     data-testid="toggle-camera-scan"
                   >
-                    <Camera className="w-4 h-4 text-[var(--nova-accent-color,#ff4e18)]" />
+                    <Camera className="w-4 h-4 text-[var(--nova-accent)]" />
                     <span>{isScanningCamera ? t('profile.stopCameraScan') : t('profile.scanQrWithCamera')}</span>
                   </button>
 
@@ -1970,7 +1970,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                         className="w-full h-full object-cover"
                         data-testid="camera-video-preview"
                       />
-                      <div className="absolute inset-2 border-2 border-dashed border-[var(--nova-accent-color,#ff4e18)]/60 rounded-xl pointer-events-none" />
+                      <div className="absolute inset-2 border-2 border-dashed border-[var(--nova-accent)]/60 rounded-xl pointer-events-none" />
                       <button
                         type="button"
                         onClick={() => {
@@ -1979,7 +1979,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                           }
                           stopCameraScan();
                         }}
-                        className="absolute bottom-2 px-3 py-1 bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] text-[12px] font-semibold rounded-lg shadow-md cursor-pointer"
+                        className="absolute bottom-2 px-3 py-1 bg-[var(--nova-accent)] text-[var(--nova-text-on-accent)] text-[12px] font-semibold rounded-lg shadow-md cursor-pointer"
                         data-testid="capture-qr-button"
                       >
                         Capture QR
@@ -2001,7 +2001,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 />
                 <button
                   onClick={handleJoinDeviceLink}
-                  className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer"
+                  className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent)] transition cursor-pointer"
                 >
                   Create reply code
                 </button>
@@ -2034,7 +2034,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                           void handleSyncHistoryOnSecondary(offer.code, offer.publicKey);
                         }
                       }}
-                      className="w-full py-2 bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30 text-[var(--nova-text-primary)] text-[12px] font-semibold rounded-lg transition cursor-pointer border border-[var(--nova-accent-color,#ff4e18)]/40"
+                      className="w-full py-2 bg-[var(--nova-accent)]/20 hover:bg-[var(--nova-accent)]/30 text-[var(--nova-text-primary)] text-[12px] font-semibold rounded-lg transition cursor-pointer border border-[var(--nova-accent)]/40"
                       data-testid="sync-history-secondary"
                     >
                       Sync history stream
