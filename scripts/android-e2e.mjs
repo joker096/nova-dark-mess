@@ -1331,9 +1331,20 @@ async function main() {
       }
     } finally {
       restoreDisplayConfiguration(originalDisplay);
+      // captureViewportScreen() applies CDP device metrics for each responsive
+      // screenshot. Clear that emulation before native taps: otherwise WebView
+      // hit-test coordinates can remain scaled to the last synthetic viewport
+      // even after Android's physical display configuration has been restored.
+      try {
+        await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.clearDeviceMetricsOverride');
+        await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.setTouchEmulationEnabled', { enabled: false });
+      } catch (error) {
+        log(`warning: could not clear responsive CDP emulation before navigation checks: ${error.message}`);
+        throw error;
+      }
       await sleep(1000);
     }
-    log('responsive WebView geometry verified at 320/360/390/412dp; original Android display configuration restored');
+    log('responsive WebView geometry verified at 320/360/390/412dp; Android display and CDP emulation restored');
 
     // Exercise the actual mobile navigation controls, not just their geometry.
     // Repeated selection of Chats must be idempotent; Channels must navigate to
