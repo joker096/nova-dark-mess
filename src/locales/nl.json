@@ -111,7 +111,9 @@
     "savePermissions": "Machtigingen opslaan",
     "username": "Gebruikersnaam",
     "namePlaceholder": "Naam van de bot",
-    "descriptionPlaceholder": "Optionele beschrijving"
+    "descriptionPlaceholder": "Optionele beschrijving",
+    "fileReadFailed": "Bestand kan niet worden gelezen",
+    "invalidManifestFile": "Ongeldig botmanifestbestand"
   },
   "moderation": {
     "title": "Moderatie en bezwaar",
@@ -734,7 +736,22 @@
     "googleDriveBackupRestored": "Back-up hersteld",
     "googleDriveRestoreFailed": "Herstellen mislukt: {{error}}",
     "googleDriveBackupDeleted": "Back-up verwijderd",
-    "googleDriveDeleteFailed": "Verwijderen mislukt: {{error}}"
+    "googleDriveDeleteFailed": "Verwijderen mislukt: {{error}}",
+    "relayUrlSchemeRequired": "De relay-URL moet beginnen met http:// of https://",
+    "cloudBackupUrlSchemeRequired": "De cloud-URL moet beginnen met http:// of https://",
+    "encryptedBackupUploaded": "Versleutelde back-up geüpload naar de cloud",
+    "backupExported": "Back-up geëxporteerd",
+    "backupExportFailed": "Exporteren mislukt",
+    "cloudBackupUrlRequired": "Voer eerst de URL van de cloudback-up in",
+    "cloudBackupDownloaded": "{{size}} KB gedownload uit de cloud",
+    "backupDownloadFailed": "Downloaden mislukt",
+    "backupFileRequired": "Kies een .nova-backup-bestand",
+    "backupFileInvalid": "Dit is geen .nova-backup-bestand",
+    "backupImported": "Back-up geïmporteerd",
+    "backupImportFailed": "Importeren mislukt",
+    "twoFactorSecretMissing": "Geen TOTP-geheim beschikbaar",
+    "twoFactorActivated": "Tweestapsverificatie ingeschakeld",
+    "twoFactorInvalidCode": "Ongeldige code"
   },
   "profile": {
     "title": "Profiel",
