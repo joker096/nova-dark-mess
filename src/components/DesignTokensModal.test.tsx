@@ -72,8 +72,8 @@ describe('DesignTokensModal - horizontal lists hide scrollbar', () => {
     expect(container).not.toHaveTextContent('--msg-radius-msg: 22px;');
     expect(container).not.toHaveTextContent('--msg-glass-blur: 24px;');
     fireEvent.click(screen.getByRole('button', { name: 'designTokens.tabPatch' }));
-    expect(container).toHaveTextContent('--msg-radius-msg: 12px;');
-    expect(container).not.toHaveTextContent('--msg-radius-msg: 22px;');
+    expect(container).toHaveTextContent('+  --msg-radius-msg: 12px;');
+    expect(container).toHaveTextContent('-  --msg-radius-msg: 22px;');
   });
 
   it('renders nothing when closed', () => {
