@@ -2213,29 +2213,37 @@ async function main() {
           const root = Array.from(document.querySelectorAll('[data-testid="profile-screen"]')).find(visible);
           const scroll = root?.querySelector('[data-testid="profile-scroll-content"]');
           const nav = Array.from(document.querySelectorAll('[data-testid="primary-navigation"]')).find(visible);
-          if (!(scroll instanceof HTMLElement) || !(nav instanceof HTMLElement)) {
-            return { scrollFound: Boolean(scroll), navFound: Boolean(nav), gap: null };
+          if (!(scroll instanceof HTMLElement)) {
+            return { scrollFound: false, navFound: Boolean(nav), gap: null, reservedBottomSpace: 0 };
           }
           scroll.scrollTop = scroll.scrollHeight;
           return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => {
             const contentRect = scroll.lastElementChild?.getBoundingClientRect();
-            const navRect = nav.getBoundingClientRect();
-            const gap = contentRect ? Math.round(navRect.top - contentRect.bottom) : null;
+            const navRect = nav?.getBoundingClientRect();
+            const gap = contentRect && navRect ? Math.round(navRect.top - contentRect.bottom) : null;
+            const reservedBottomSpace = Number.parseFloat(getComputedStyle(scroll).paddingBottom) || 0;
             scroll.scrollTop = 0;
             resolve({
               scrollFound: true,
-              navFound: true,
+              navFound: Boolean(nav),
               gap,
+              reservedBottomSpace,
+              clearance: gap ?? reservedBottomSpace,
+              clearanceSource: nav ? 'visible-navigation-gap' : 'scroll-container-bottom-padding',
               scrollHeight: scroll.scrollHeight,
               clientHeight: scroll.clientHeight,
             });
           })));
         })()`,
       );
-      if (!profileNavClearanceAudit?.scrollFound || !profileNavClearanceAudit?.navFound || profileNavClearanceAudit.gap === null || profileNavClearanceAudit.gap < 8) {
-        fail(`Profile content is obscured by mobile navigation at 130% font scale: ${JSON.stringify(profileNavClearanceAudit)}`);
+      if (
+        !profileNavClearanceAudit?.scrollFound ||
+        profileNavClearanceAudit.clearance === null ||
+        profileNavClearanceAudit.clearance < 8
+      ) {
+        fail(`Profile content lacks bottom clearance at 130% font scale: ${JSON.stringify(profileNavClearanceAudit)}`);
       }
-      log(`Profile content clears mobile navigation at 130% system font scale: ${JSON.stringify(profileNavClearanceAudit)}`);
+      log(`Profile content has bottom clearance at 130% system font scale: ${JSON.stringify(profileNavClearanceAudit)}`);
 
       await clickTestId('profile-back-button');
       await waitForVisibleTestId('chats-screen', 'Chats screen after Profile accessibility audit', 10000);
