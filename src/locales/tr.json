@@ -113,7 +113,10 @@
     "namePlaceholder": "Bot adı",
     "descriptionPlaceholder": "İsteğe bağlı açıklama",
     "fileReadFailed": "Dosya okunamadı",
-    "invalidManifestFile": "Geçersiz bot bildirim dosyası"
+    "invalidManifestFile": "Geçersiz bot bildirim dosyası",
+    "installFailed": "Yükleme başarısız",
+    "localBotName": "Yerel bot",
+    "localBotCreateFailed": "Yerel bot oluşturulamadı"
   },
   "moderation": {
     "title": "Moderasyon ve itirazlar",
@@ -831,7 +834,11 @@
     "backupImportFailed": "İçe aktarma başarısız",
     "twoFactorSecretMissing": "Kullanılabilir TOTP sırrı yok",
     "twoFactorActivated": "İki aşamalı doğrulama etkinleştirildi",
-    "twoFactorInvalidCode": "Geçersiz kod"
+    "twoFactorInvalidCode": "Geçersiz kod",
+    "fontSizeSmall": "Küçük",
+    "fontSizeMedium": "Orta",
+    "fontSizeLarge": "Büyük",
+    "exampleOperator": "Örnek"
   },
   "profile": {
     "title": "Profil",
