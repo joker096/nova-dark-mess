@@ -706,9 +706,9 @@
     "unregisterPush": "Tắt thông báo đẩy",
     "exportMyData": "Xuất dữ liệu của tôi",
     "exportMyDataDesc": "Tải xuống bản sao hồ sơ, cài đặt và tin nhắn đã lưu của bạn dưới dạng JSON.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "Đang chuẩn bị xuất…",
+    "exportDone": "Đã lưu bản xuất với tên {fileName}",
+    "exportFailed": "Xuất dữ liệu thất bại",
     "accounts": {
       "title": "Tài khoản",
       "manage": "Quản lý tài khoản",
@@ -1147,11 +1147,11 @@
     "consentHint": "Giúp cải thiện Mess&Anger. Chỉ lưu trữ trên thiết bị của bạn — không gửi gì đến máy chủ nào. Tắt theo mặc định.",
     "crashReports": "Gửi báo cáo sự cố",
     "crashReportsHint": "Giúp sửa lỗi. Báo cáo không chứa nội dung tin nhắn hoặc dữ liệu cá nhân. Tắt theo mặc định.",
-    "crashReportsCount": "Local crash reports: {{count}}",
-    "exportCrashReports": "Export",
-    "clearCrashReports": "Clear",
-    "crashReportsExported": "Crash reports exported",
-    "crashReportsCleared": "Crash reports cleared"
+    "crashReportsCount": "Báo cáo sự cố cục bộ: {{count}}",
+    "exportCrashReports": "Xuất",
+    "clearCrashReports": "Xóa",
+    "crashReportsExported": "Đã xuất báo cáo sự cố",
+    "crashReportsCleared": "Đã xóa báo cáo sự cố"
   },
   "contact": {
     "shareTitle": "Chia sẻ liên hệ",
