@@ -11,6 +11,7 @@ function readSource(path: string): string {
 }
 
 const css = readSource('src/theme/velvet-monolith.css');
+const cascadeGuard = readSource('src/theme/velvet-cascade-guard.css');
 const legacyTokens = readSource('src/theme/tokens.css');
 const main = readSource('src/main.tsx');
 
@@ -244,6 +245,76 @@ describe('Velvet Monolith canonical design tokens', () => {
     }
   });
 });
+
+
+  it('loads the final cascade guard after legacy, compatibility and canonical token styles', () => {
+    const legacyIndex = main.indexOf("import './index.css';");
+    const compatibility = main.indexOf("import './styles/vow-design-system.css';");
+    const canonical = main.indexOf("import './theme/velvet-monolith.css';");
+    const finalGuard = main.indexOf("import './theme/velvet-cascade-guard.css';");
+    expect(legacyIndex).toBeGreaterThanOrEqual(0);
+    expect(compatibility).toBeGreaterThan(legacyIndex);
+    expect(canonical).toBeGreaterThan(compatibility);
+    expect(finalGuard).toBeGreaterThan(canonical);
+  });
+
+  it('restores the canonical Obsidian and Ivory canvases after legacy UI-kit overrides', () => {
+    expect(cascadeGuard).toContain("html[data-theme='dark'] body");
+    expect(cascadeGuard).toContain('background-color: var(--nova-bg);');
+    expect(cascadeGuard).toContain("html[data-theme='light'] body");
+    expect(cascadeGuard).not.toContain('#3f3f3f');
+    expect(cascadeGuard).not.toContain('#404040');
+    expect(cascadeGuard).toContain('background: var(--nova-chat-canvas-bg);');
+  });
+
+  it('keeps compact card geometry and restores the 72px chat row / 44px avatar spec', () => {
+    expect(cascadeGuard).toContain('min-height: 72px;');
+    expect(cascadeGuard).toContain('width: 44px;');
+    expect(cascadeGuard).toContain('height: 44px;');
+    expect(cascadeGuard).toContain('border-radius: var(--nova-radius-md)');
+    expect(cascadeGuard).toContain('border-radius: var(--nova-radius-xl)');
+    expect(cascadeGuard).not.toContain('border-radius: 999px');
+    expect(cascadeGuard).not.toContain('border-radius: 9999px');
+  });
+
+
+  it('preserves selected-chat styling when neutral row surfaces are restored', () => {
+    const chatsScreen = readSource('src/components/ChatsScreen.tsx');
+    expect(chatsScreen.match(/data-selected=\{isSelected \? 'true' : undefined\}/g)).toHaveLength(2);
+    expect(cascadeGuard).toContain("[data-selected='true']");
+    expect(cascadeGuard).toContain('background: var(--nova-accent-soft)');
+  });
+
+  it('uses token-driven search, composer and call-picker surfaces in both themes', () => {
+    expect(cascadeGuard).toContain('background: var(--nova-surface-elevated) !important;');
+    expect(cascadeGuard).toContain('background: var(--nova-field-bg) !important;');
+    expect(cascadeGuard).toContain('background: var(--nova-chat-footer-bg);');
+    expect(cascadeGuard).toContain('.nova-call-picker {\n  background: var(--nova-bg);');
+    expect(cascadeGuard).not.toContain('#595959');
+    expect(cascadeGuard).not.toContain('border-radius: 999px');
+  });
+
+
+
+  it('uses the active preset for the Chat/Call segment and new-chat FAB', () => {
+    expect(cascadeGuard).toContain("button[aria-selected='true']");
+    expect(cascadeGuard).toContain('color: var(--nova-accent-bright);');
+    expect(cascadeGuard).toContain('background: var(--nova-accent) !important;');
+    expect(cascadeGuard).toContain('color: var(--nova-text-on-accent) !important;');
+    expect(cascadeGuard).toContain('border-radius: 50% !important;');
+  });
+
+  it('uses the semantic on-accent foreground for Crimson-filled action icons', () => {
+    expect(cascadeGuard).toContain('.nova-call-new-icon {\n  color: var(--nova-text-on-accent);');
+    expect(cascadeGuard).toContain('.nova-profile-edit .nova-avatar-pencil {\n  color: var(--nova-text-on-accent) !important;');
+    expect(cascadeGuard).not.toContain('color: #1a1a1a');
+  });
+
+  it('disables GPU backdrop filters on Android native WebView while preserving translucent fills', () => {
+    expect(cascadeGuard).toContain('html.native-safe-insets :is(');
+    expect(cascadeGuard).toContain('backdrop-filter: none !important;');
+    expect(cascadeGuard).toContain('background: var(--nova-surface-glass);');
+  });
 
 describe('Velvet Monolith geometry and density', () => {
   it('keeps compact radii in fixed CSS pixels without shrinking touch targets', () => {
