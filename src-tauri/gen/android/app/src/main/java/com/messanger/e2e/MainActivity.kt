@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.webkit.WebView
+import android.view.WindowManager
 import java.util.Locale
 import androidx.activity.enableEdgeToEdge
 import androidx.core.graphics.Insets
@@ -151,6 +152,10 @@ class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+
+    // Tauri/edge-to-edge setup must not leave the native IME in adjustPan/overlay mode.
+    // Keep the activity's WebView viewport resizable when the software keyboard opens.
+    window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
     // Status/navigation bar strips inherit the window background.
     window.setBackgroundDrawable(ColorDrawable(Color.parseColor("#090A0E")))
