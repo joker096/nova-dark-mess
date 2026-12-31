@@ -111,7 +111,9 @@
     "savePermissions": "حفظ الأذونات",
     "username": "اسم المستخدم",
     "namePlaceholder": "اسم الروبوت",
-    "descriptionPlaceholder": "وصف اختياري"
+    "descriptionPlaceholder": "وصف اختياري",
+    "fileReadFailed": "تعذّر قراءة الملف",
+    "invalidManifestFile": "ملف بيان الروبوت غير صالح"
   },
   "moderation": {
     "title": "الإشراف والاستئناف",
@@ -818,7 +820,22 @@
     "googleDriveBackupRestored": "تمت استعادة النسخة الاحتياطية بنجاح",
     "googleDriveRestoreFailed": "فشلت الاستعادة: {{error}}",
     "googleDriveBackupDeleted": "تم حذف النسخة الاحتياطية",
-    "googleDriveDeleteFailed": "فشل الحذف: {{error}}"
+    "googleDriveDeleteFailed": "فشل الحذف: {{error}}",
+    "relayUrlSchemeRequired": "يجب أن يبدأ عنوان URL للترحيل بـ http:// أو https://",
+    "cloudBackupUrlSchemeRequired": "يجب أن يبدأ عنوان URL السحابي بـ http:// أو https://",
+    "encryptedBackupUploaded": "تم رفع النسخة الاحتياطية المشفّرة إلى السحابة",
+    "backupExported": "تم تصدير النسخة الاحتياطية",
+    "backupExportFailed": "فشل التصدير",
+    "cloudBackupUrlRequired": "أدخل عنوان URL للنسخة الاحتياطية السحابية أولًا",
+    "cloudBackupDownloaded": "تم تنزيل {{size}} كيلوبايت من السحابة",
+    "backupDownloadFailed": "فشل التنزيل",
+    "backupFileRequired": "اختر ملف ‎.nova-backup",
+    "backupFileInvalid": "هذا ليس ملف ‎.nova-backup",
+    "backupImported": "تم استيراد النسخة الاحتياطية",
+    "backupImportFailed": "فشل الاستيراد",
+    "twoFactorSecretMissing": "لا يتوفر سر TOTP",
+    "twoFactorActivated": "تم تفعيل المصادقة الثنائية",
+    "twoFactorInvalidCode": "الرمز غير صالح"
   },
   "profile": {
     "title": "الملف الشخصي",
