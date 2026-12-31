@@ -645,15 +645,21 @@ describe('server: encrypted backup API', () => {
     expect(other.status).toBe(404);
   });
 
-  it('rejects missing, malformed and oversized backup payloads', async () => {
+  it('rejects missing and malformed backup payloads plus oversized HTTP requests', async () => {
     expect((await call('POST', '/api/backup/upload', { blob: 'x' })).status).toBe(400);
     expect((await call('POST', '/api/backup/upload', { destination: '../escape', blob: 'x' })).status).toBe(400);
     expect((await call('POST', '/api/backup/upload', { destination: 'valid-destination', blob: '' })).status).toBe(400);
-    const oversized = await call('POST', '/api/backup/upload', {
-      destination: 'valid-destination',
-      blob: 'x'.repeat(10 * 1024 * 1024 + 1),
+    // express.json rejects requests above its 256 KB parser limit before
+    // the backup handler can apply its separate 10 MB blob limit.
+    const oversizedResponse = await fetch(`${baseUrl}/api/backup/upload`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        destination: 'valid-destination',
+        blob: 'x'.repeat(300 * 1024),
+      }),
     });
-    expect(oversized.status).toBe(413);
+    expect(oversizedResponse.status).toBe(413);
   });
 
   it('rejects invalid download destinations without exposing filesystem paths', async () => {
