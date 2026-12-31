@@ -82,7 +82,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
               : 'Select a .nova-backup file and enter the restore passphrase.'}
           </p>
           <div className="space-y-2">
-            <label className="block text-[11px] font-medium text-[var(--nova-text-secondary)]">Passphrase</label>
+            <label className="block text-[11px] font-medium text-[var(--nova-text-secondary)]">{t('settings.backupPassphraseLabel')}</label>
             <input
               type="password"
               value={isExport ? exportPassphrase : importPassphrase}
@@ -91,12 +91,12 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
                 : onImportPassphraseChange(event.target.value)}
               className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
               placeholder="••••••••"
-              aria-label="Passphrase"
+              aria-label={t('settings.backupPassphraseLabel')}
             />
           </div>
           {isImport && (
             <div className="space-y-2">
-              <label className="block text-[11px] font-medium text-[var(--nova-text-secondary)]">Backup file</label>
+              <label className="block text-[11px] font-medium text-[var(--nova-text-secondary)]">{t('settings.backupFileLabel')}</label>
               <button
                 type="button"
                 onClick={() => (document.getElementById('backup-file-input') as HTMLInputElement | null)?.click()}
@@ -121,22 +121,22 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
             </div>
           )}
           <div className="space-y-2 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--fixed-white-2)] p-3">
-            <label className="block text-[11px] font-medium text-[var(--nova-text-secondary)]">Cloud endpoint (optional)</label>
+            <label className="block text-[11px] font-medium text-[var(--nova-text-secondary)]">{t('settings.cloudEndpointOptional')}</label>
             <input
               type="url"
               value={cloudUrl}
               onChange={(event) => onCloudUrlChange(event.target.value)}
               className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
               placeholder="https://your-webdav.example/nova-latest.nova-backup"
-              aria-label="Cloud endpoint"
+              aria-label={t('settings.cloudEndpointOptional')}
             />
             <input
               type="password"
               value={cloudToken}
               onChange={(event) => onCloudTokenChange(event.target.value)}
               className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
-              placeholder="Bearer token (optional, kept in memory)"
-              aria-label="Bearer token"
+              placeholder={t('settings.bearerTokenPlaceholder')}
+              aria-label={t('settings.bearerTokenLabel')}
             />
             <p className="text-[10px] text-[var(--nova-text-muted)]">Only the encrypted .nova-backup blob is uploaded. Keys stay on this device.</p>
             {isImport && (
@@ -156,7 +156,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
             )}
           </div>
           {isExport && cloudUrl.trim() && (
-            <p className="text-[11px] text-[var(--nova-accent-color)]">The backup will be uploaded instead of saved locally.</p>
+            <p className="text-[11px] text-[var(--nova-accent-color)]">{t('settings.cloudBackupUploadHint')}</p>
           )}
           {backupMsg && (
             <div className={`rounded-xl px-3 py-2 text-[11px] text-[var(--nova-text-primary)] ${
