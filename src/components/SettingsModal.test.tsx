@@ -584,6 +584,13 @@ describe('SettingsModal', () => {
     expect(document.documentElement.style.fontSize).toBe('22.4px');
   });
 
+
+  it('displays the package version in the About section', () => {
+    renderSettings();
+
+    expect(screen.getByText(`v${__APP_VERSION__}`)).toBeTruthy();
+  });
+
   it('opens the analytics dashboard from settings and closes the modal', () => {
     const onOpenAnalytics = vi.fn();
     const { onClose } = renderSettings(vi.fn(), onOpenAnalytics);
