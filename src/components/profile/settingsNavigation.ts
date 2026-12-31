@@ -3,7 +3,6 @@ export const PROFILE_SETTINGS_TARGETS = {
   visibility: 'settings-privacy-center',
   readReceipts: 'settings-privacy-center',
   blockedUsers: 'settings-blocked-users',
-  deviceLinking: 'settings-accounts',
   notifyAll: 'settings-notifications',
   notifyMentions: 'settings-notifications',
   notifyChannels: 'settings-notifications',
