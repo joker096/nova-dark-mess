@@ -1405,6 +1405,40 @@ async function main() {
       10000,
     );
 
+    // Confirm Escape released the actual touch surface, not merely the ARIA dialog.
+    // A stale backdrop or transparent pointer-capturing layer can leave the
+    // navigation visually present while preventing the Profile tap.
+    const profileNavHitTest = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const control = document.querySelector('[data-testid="primary-nav-profile"]');
+        if (!(control instanceof HTMLElement)) return { error: 'profile-nav-missing' };
+        const rect = control.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const stack = document.elementsFromPoint(x, y).slice(0, 8).map((element) => ({
+          tag: element.tagName,
+          testId: element.getAttribute('data-testid'),
+          id: element.id,
+          className: String(element.className || '').slice(0, 120),
+          pointerEvents: getComputedStyle(element).pointerEvents,
+          position: getComputedStyle(element).position,
+          zIndex: getComputedStyle(element).zIndex,
+        }));
+        const hit = document.elementFromPoint(x, y);
+        return {
+          bounds: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom },
+          viewport: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
+          hitBelongsToProfileNav: Boolean(hit && (hit === control || control.contains(hit))),
+          stack,
+        };
+      })()`,
+    );
+    if (!profileNavHitTest?.hitBelongsToProfileNav) {
+      fail(`Profile navigation is obstructed after Folders Escape: ${JSON.stringify(profileNavHitTest)}`);
+    }
+    log(`Profile navigation hit-test passed after Folders Escape: ${JSON.stringify(profileNavHitTest)}`);
+
     // Capture WebView-side failures around the lazy SettingsModal mount. A React render
     // exception can blank the root without producing a native Android crash.
     await cdpEvaluate(
