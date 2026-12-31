@@ -634,7 +634,7 @@
     "exportMyData": "내 데이터 내보내기",
     "exportMyDataDesc": "프로필, 설정 및 저장된 메시지의 사본을 JSON 형식으로 다운로드합니다.",
     "exporting": "내보내기 준비 중…",
-    "exportDone": "내보내기를 {fileName}(으)로 저장했습니다",
+    "exportDone": "내보내기를 {{fileName}}(으)로 저장했습니다",
     "exportFailed": "내보내기 실패",
     "accounts": {
       "title": "계정",
@@ -758,7 +758,12 @@
     "fontSizeSmall": "작게",
     "fontSizeMedium": "중간",
     "fontSizeLarge": "크게",
-    "exampleOperator": "예시"
+    "exampleOperator": "예시",
+    "otpSetupHint": "2단계 인증을 활성화하려면 인증 앱의 6자리 코드를 입력하세요.",
+    "otpActivate": "활성화",
+    "otpNoSecret": "TOTP 비밀 키를 사용할 수 없습니다",
+    "otpActivated": "2단계 인증이 활성화되었습니다",
+    "otpInvalidCode": "잘못된 코드입니다"
   },
   "profile": {
     "title": "프로필",
