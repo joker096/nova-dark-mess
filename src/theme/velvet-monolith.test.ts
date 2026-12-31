@@ -295,6 +295,15 @@ describe('Velvet Monolith canonical design tokens', () => {
   });
 
 
+
+  it('uses the active preset for the Chat/Call segment and new-chat FAB', () => {
+    expect(cascadeGuard).toContain("button[aria-selected='true']");
+    expect(cascadeGuard).toContain('color: var(--nova-accent-bright);');
+    expect(cascadeGuard).toContain('background: var(--nova-accent) !important;');
+    expect(cascadeGuard).toContain('color: var(--nova-text-on-accent) !important;');
+    expect(cascadeGuard).toContain('border-radius: 50% !important;');
+  });
+
   it('uses the semantic on-accent foreground for Crimson-filled action icons', () => {
     expect(cascadeGuard).toContain('.nova-call-new-icon {\n  color: var(--nova-text-on-accent);');
     expect(cascadeGuard).toContain('.nova-profile-edit .nova-avatar-pencil {\n  color: var(--nova-text-on-accent) !important;');
