@@ -713,9 +713,9 @@
     "unregisterPush": "Tắt thông báo đẩy",
     "exportMyData": "Xuất dữ liệu của tôi",
     "exportMyDataDesc": "Tải xuống bản sao hồ sơ, cài đặt và tin nhắn đã lưu của bạn dưới dạng JSON.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "Đang chuẩn bị xuất…",
+    "exportDone": "Đã lưu bản xuất dưới tên {fileName}",
+    "exportFailed": "Xuất thất bại",
     "accounts": {
       "title": "Tài khoản",
       "manage": "Quản lý tài khoản",
@@ -1573,7 +1573,7 @@
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
     "busy": "Busy",
-    "clear": "Clear",
+    "clear": "Xóa",
     "connect": "Kết nối",
     "endCall": "Kết thúc cuộc gọi",
     "filter": "Filter",
@@ -1591,7 +1591,7 @@
     "noPeers": "Chưa có peer trực tuyến. Mở trò chuyện với người đang online hoặc chia sẻ vị trí.",
     "locationPermissionDenied": "Mess&Anger không thể truy cập vị trí của bạn. Hãy cho phép quyền truy cập vị trí trong cài đặt Android rồi thử lại.",
     "locationError": "Không thể xác định vị trí của bạn. Hãy kiểm tra vị trí đã bật và Mess&Anger được cấp quyền, rồi thử lại.",
-    "subtitle": "Visual radar of nearby relay nodes"
+    "subtitle": "Radar trực quan về các nút chuyển tiếp lân cận"
   },
   "app": {
     "name": "Mess&Anger",
