@@ -626,9 +626,9 @@
     "unregisterPush": "停用推送通知",
     "exportMyData": "导出我的数据",
     "exportMyDataDesc": "下载个人资料、设置和已保存消息的 JSON 副本。",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "正在准备导出…",
+    "exportDone": "导出已保存为 {fileName}",
+    "exportFailed": "导出失败",
     "accounts": {
       "title": "账户",
       "manage": "管理账户",
@@ -1067,11 +1067,11 @@
     "consentHint": "帮助改进 Mess&Anger。仅存储在您的设备上 — 不会发送到任何服务器。默认关闭。",
     "crashReports": "发送崩溃报告",
     "crashReportsHint": "帮助修复bug。崩溃报告不包含消息内容或个人数据。默认关闭。",
-    "crashReportsCount": "Local crash reports: {{count}}",
-    "exportCrashReports": "Export",
-    "clearCrashReports": "Clear",
-    "crashReportsExported": "Crash reports exported",
-    "crashReportsCleared": "Crash reports cleared"
+    "crashReportsCount": "本地崩溃报告：{{count}}",
+    "exportCrashReports": "导出",
+    "clearCrashReports": "清除",
+    "crashReportsExported": "已导出崩溃报告",
+    "crashReportsCleared": "已清除崩溃报告"
   },
   "contact": {
     "shareTitle": "分享联系方式",
