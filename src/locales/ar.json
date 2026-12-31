@@ -718,7 +718,7 @@
     "exportMyData": "تصدير بياناتي",
     "exportMyDataDesc": "نزّل نسخة من ملفك الشخصي وإعداداتك ورسائلك المحفوظة بصيغة JSON.",
     "exporting": "جارٍ إعداد التصدير…",
-    "exportDone": "تم حفظ التصدير باسم {fileName}",
+    "exportDone": "تم حفظ التصدير باسم {{fileName}}",
     "exportFailed": "فشل التصدير",
     "accounts": {
       "title": "الحسابات",
@@ -842,7 +842,12 @@
     "fontSizeSmall": "صغير",
     "fontSizeMedium": "متوسط",
     "fontSizeLarge": "كبير",
-    "exampleOperator": "مثال"
+    "exampleOperator": "مثال",
+    "otpSetupHint": "أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة لتفعيل المصادقة الثنائية.",
+    "otpActivate": "تفعيل",
+    "otpNoSecret": "لا يتوفر سر TOTP",
+    "otpActivated": "تم تفعيل المصادقة الثنائية",
+    "otpInvalidCode": "الرمز غير صالح"
   },
   "profile": {
     "title": "الملف الشخصي",
