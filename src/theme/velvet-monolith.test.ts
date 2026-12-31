@@ -151,6 +151,7 @@ describe('Velvet Monolith canonical design tokens', () => {
     expect(indexCss).toContain('background: var(--nova-accent) !important;');
     expect(indexCss).toContain('color: var(--nova-accent-bright) !important;');
     expect(indexCss).toContain('outline: 2px solid var(--nova-accent-bright);');
+    expect(indexCss).not.toContain('outline: 2px solid #f4a135;');
     expect(indexCss).toContain('border-bottom-color: var(--nova-accent-bright) !important;');
     expect(indexCss).not.toContain('/* Mobile dock: dark #1a1a1a bar, amber active icon. */');
     expect(indexCss).not.toContain('/* Profile tabs: underlined segments like Chat | Call | Files in the kit. */');
