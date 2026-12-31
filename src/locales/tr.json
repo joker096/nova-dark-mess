@@ -843,7 +843,14 @@
     "otpActivate": "Etkinleştir",
     "otpNoSecret": "TOTP gizli anahtarı kullanılamıyor",
     "otpActivated": "İki faktörlü kimlik doğrulama etkinleştirildi",
-    "otpInvalidCode": "Geçersiz kod"
+    "otpInvalidCode": "Geçersiz kod",
+    "backupPassphraseLabel": "Parola ifadesi",
+    "backupFileLabel": "Yedek dosyası",
+    "cloudEndpointOptional": "Bulut uç noktası (isteğe bağlı)",
+    "bearerTokenPlaceholder": "Bearer jetonu (isteğe bağlı, bellekte tutulur)",
+    "bearerTokenLabel": "Bearer jetonu",
+    "cloudBackupUploadHint": "Yedek yerel olarak kaydedilmek yerine yüklenecek.",
+    "changeLanguage": "Dili değiştir"
   },
   "profile": {
     "title": "Profil",
