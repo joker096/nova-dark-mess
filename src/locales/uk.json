@@ -941,9 +941,9 @@
     "unregisterPush": "Вимкнути push-сповіщення",
     "exportMyData": "Експортувати мої дані",
     "exportMyDataDesc": "Завантажте копію профілю, налаштувань і збережених повідомлень у форматі JSON.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "Підготовка експорту…",
+    "exportDone": "Експорт збережено як {{fileName}}",
+    "exportFailed": "Не вдалося експортувати",
     "accounts": {
       "title": "Облікові записи",
       "manage": "Керування обліковими записами",
@@ -1555,7 +1555,7 @@
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
     "busy": "Busy",
-    "clear": "Clear",
+    "clear": "Очистити",
     "connect": "З’єднатися",
     "endCall": "Завершити дзвінок",
     "filter": "Filter",
@@ -1573,7 +1573,7 @@
     "noPeers": "Поки немає вузлів у мережі. Відкрий чат з онлайн-співрозмовником або поділись геопозицією.",
     "locationPermissionDenied": "Mess&Anger не має доступу до геопозиції. Дозвольте доступ до місцезнаходження в налаштуваннях Android і спробуйте ще раз.",
     "locationError": "Не вдалося визначити місцезнаходження. Перевірте, чи ввімкнено геолокацію та чи має Mess&Anger дозвіл, і спробуйте ще раз.",
-    "subtitle": "Visual radar of nearby relay nodes"
+    "subtitle": "Візуальний радар найближчих ретрансляторів"
   },
   "app": {
     "name": "Mess&Anger",
