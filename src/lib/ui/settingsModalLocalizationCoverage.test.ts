@@ -51,10 +51,31 @@ const settingsModalSource = readFileSync(
   resolve(process.cwd(), 'src/components/SettingsModal.tsx'),
   'utf8',
 );
+const directTranslationPaths = [
+  ...settingsModalSource.matchAll(/\bt\(\s*['"]([^'"]+)['"]/g),
+].map((match) => match[1]);
+
+const dynamicTranslationPaths = settingsModalSource
+  .split('\n')
+  .filter((line) => /\bt\(/.test(line))
+  .flatMap((line) => [...line.matchAll(/['"]((?:common|settings|premium|analytics|bot|sites)\.[A-Za-z0-9_.]+)['"]/g)])
+  .map((match) => match[1]);
+
+const settingsSearchLabelPaths = [
+  ...settingsModalSource.matchAll(/labelKey:\s*['"]([^'"]+)['"]/g),
+].map((match) => match[1]);
+
+const dynamicPresenceTtlPaths = Object.keys(en.settings as Record<string, unknown>)
+  .filter((key) => key.startsWith('presenceTtl_'))
+  .map((key) => `settings.${key}`);
+
 const settingsModalTranslationPaths = [
-  ...new Set(
-    [...settingsModalSource.matchAll(/\bt\(\s*['"]([^'"]+)['"]/g)].map((match) => match[1]),
-  ),
+  ...new Set([
+    ...directTranslationPaths,
+    ...dynamicTranslationPaths,
+    ...settingsSearchLabelPaths,
+    ...dynamicPresenceTtlPaths,
+  ]),
 ];
 
 const naturallyIdenticalTranslations = new Set([
