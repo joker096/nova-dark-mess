@@ -843,7 +843,14 @@
     "otpActivate": "Aktifkan",
     "otpNoSecret": "Rahasia TOTP tidak tersedia",
     "otpActivated": "Autentikasi dua faktor diaktifkan",
-    "otpInvalidCode": "Kode tidak valid"
+    "otpInvalidCode": "Kode tidak valid",
+    "backupPassphraseLabel": "Frasa sandi",
+    "backupFileLabel": "File cadangan",
+    "cloudEndpointOptional": "Endpoint cloud (opsional)",
+    "bearerTokenPlaceholder": "Token Bearer (opsional, disimpan di memori)",
+    "bearerTokenLabel": "Token Bearer",
+    "cloudBackupUploadHint": "Cadangan akan diunggah, bukan disimpan secara lokal.",
+    "changeLanguage": "Ganti bahasa"
   },
   "profile": {
     "title": "Profil",
