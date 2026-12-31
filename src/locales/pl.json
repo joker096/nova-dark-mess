@@ -111,7 +111,9 @@
     "savePermissions": "Zapisz uprawnienia",
     "username": "Nazwa użytkownika",
     "namePlaceholder": "Nazwa bota",
-    "descriptionPlaceholder": "Opcjonalny opis"
+    "descriptionPlaceholder": "Opcjonalny opis",
+    "fileReadFailed": "Nie udało się odczytać pliku",
+    "invalidManifestFile": "Nieprawidłowy plik manifestu bota"
   },
   "moderation": {
     "title": "Moderacja i odwołania",
@@ -734,7 +736,22 @@
     "googleDriveBackupRestored": "Kopia zapasowa została przywrócona",
     "googleDriveRestoreFailed": "Nie udało się przywrócić kopii: {{error}}",
     "googleDriveBackupDeleted": "Kopia zapasowa została usunięta",
-    "googleDriveDeleteFailed": "Nie udało się usunąć kopii: {{error}}"
+    "googleDriveDeleteFailed": "Nie udało się usunąć kopii: {{error}}",
+    "relayUrlSchemeRequired": "Adres URL przekaźnika musi zaczynać się od http:// lub https://",
+    "cloudBackupUrlSchemeRequired": "Adres URL chmury musi zaczynać się od http:// lub https://",
+    "encryptedBackupUploaded": "Przesłano zaszyfrowaną kopię zapasową do chmury",
+    "backupExported": "Wyeksportowano kopię zapasową",
+    "backupExportFailed": "Eksport nie powiódł się",
+    "cloudBackupUrlRequired": "Najpierw wpisz adres URL kopii zapasowej w chmurze",
+    "cloudBackupDownloaded": "Pobrano {{size}} KB z chmury",
+    "backupDownloadFailed": "Pobieranie nie powiodło się",
+    "backupFileRequired": "Wybierz plik .nova-backup",
+    "backupFileInvalid": "To nie jest plik .nova-backup",
+    "backupImported": "Zaimportowano kopię zapasową",
+    "backupImportFailed": "Import nie powiódł się",
+    "twoFactorSecretMissing": "Brak dostępnego sekretu TOTP",
+    "twoFactorActivated": "Włączono uwierzytelnianie dwuskładnikowe",
+    "twoFactorInvalidCode": "Nieprawidłowy kod"
   },
   "profile": {
     "title": "Profil",
