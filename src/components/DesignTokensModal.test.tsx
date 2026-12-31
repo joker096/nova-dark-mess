@@ -47,7 +47,7 @@ describe('DesignTokensModal - horizontal lists hide scrollbar', () => {
       expect(screen.getByText(hex)).toBeInTheDocument();
     }
 
-    expect(screen.getByText(/dark highlight #f04343, light accent #881337/)).toBeInTheDocument();
+    expect(screen.getByText(/dark highlight #f24646, light accent #881337/)).toBeInTheDocument();
     expect(screen.queryByText('#A81B33')).not.toBeInTheDocument();
     expect(screen.queryByText('#090708')).not.toBeInTheDocument();
     expect(screen.queryByText('#F3EEE8')).not.toBeInTheDocument();
