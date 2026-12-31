@@ -1412,16 +1412,32 @@ async function main() {
     // Android only when it is actually visible, then wait for viewport recovery.
     const foldersImeState = adb(['shell', 'dumpsys', 'input_method']);
     if (/mInputShown=true|mIsInputViewShown=true/.test(foldersImeState)) {
-      adb(['shell', 'input', 'keyevent', '4']);
+      // Do not send Android KEYCODE_BACK here: after the DOM Escape has already
+      // closed the dialog, a second Back can leave the app and resume Launcher.
+      // Blurring the focused dialog input asks WebView/Android to hide the IME
+      // without navigating away from the current Activity.
+      await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const active = document.activeElement;
+          if (active instanceof HTMLElement) active.blur();
+          if (document.body instanceof HTMLElement) document.body.focus();
+          return { activeElement: document.activeElement?.tagName || null };
+        })()`,
+      );
       await waitFor(
         () => cdpEvaluate(
           targets.webSocketDebuggerUrl,
           'document.documentElement.clientHeight > 650',
         ),
-        'Android IME dismissal and restored mobile viewport after Folders Escape',
+        'WebView blur dismissal and restored mobile viewport after Folders Escape',
         10000,
       );
-      log('dismissed the native Android IME opened by the Folders dialog');
+      const resumedActivity = adb(['shell', 'dumpsys', 'activity', 'activities']);
+      if (!resumedActivity.includes('com.messanger.e2e.debug')) {
+        fail('Android app lost foreground after dismissing the Folders IME');
+      }
+      log('dismissed the native Android IME by blurring the Folders input; app remained foreground');
     }
 
     // Confirm Escape released the actual touch surface, not merely the ARIA dialog.
