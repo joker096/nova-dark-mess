@@ -91,18 +91,18 @@ describe('Velvet Monolith canonical design tokens', () => {
     expect(css).not.toContain('\r');
     expect(indexCss).not.toContain('\r');
   });
-  it('defines warm dark and light surfaces without external font dependencies', () => {
+  it('defines warm obsidian and ivory surfaces without external font dependencies', () => {
     expect(css).toContain('--nova-font-sans: -apple-system');
-    expect(css).toContain('--nova-bg: #3f3f3f');
-    expect(css).toContain('--nova-bg: #fafafa');
+    expect(css).toContain('--nova-bg: #090708');
+    expect(css).toContain('--nova-bg: #f3eee8');
     expect(css).toContain('--nova-surface-glass-fallback');
     expect(css).toContain('--nova-text-on-accent');
   });
 
   it('uses the canonical ambient background in both themes instead of legacy hard-coded gradients', () => {
     expect(indexCss).toContain('background-image: var(--nova-bg-ambient)');
-    expect(css).toContain('--nova-bg: #3f3f3f');
-    expect(css).toContain('--nova-bg: #fafafa');
+    expect(css).toContain('--nova-bg: #090708');
+    expect(css).toContain('--nova-bg: #f3eee8');
   });
 
   it('preserves all four accent presets and their outgoing bubble colors', () => {
