@@ -286,6 +286,13 @@ describe('Velvet Monolith canonical design tokens', () => {
     expect(cascadeGuard).not.toContain('border-radius: 999px');
   });
 
+
+  it('uses the semantic on-accent foreground for Crimson-filled action icons', () => {
+    expect(cascadeGuard).toContain('.nova-call-new-icon {\n  color: var(--nova-text-on-accent);');
+    expect(cascadeGuard).toContain('.nova-profile-edit .nova-avatar-pencil {\n  color: var(--nova-text-on-accent) !important;');
+    expect(cascadeGuard).not.toContain('color: #1a1a1a');
+  });
+
   it('disables GPU backdrop filters on Android native WebView while preserving translucent fills', () => {
     expect(cascadeGuard).toContain('html.native-safe-insets :is(');
     expect(cascadeGuard).toContain('backdrop-filter: none !important;');
