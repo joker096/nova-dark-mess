@@ -1120,7 +1120,11 @@
     "backupImportFailed": "Import failed",
     "twoFactorSecretMissing": "No TOTP secret available",
     "twoFactorActivated": "2FA activated",
-    "twoFactorInvalidCode": "Invalid code"
+    "twoFactorInvalidCode": "Invalid code",
+    "fontSizeSmall": "Small",
+    "fontSizeMedium": "Medium",
+    "fontSizeLarge": "Large",
+    "exampleOperator": "Example"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",
@@ -1569,7 +1573,10 @@
     "namePlaceholder": "My Bot",
     "descriptionPlaceholder": "Optional description",
     "fileReadFailed": "Failed to read file",
-    "invalidManifestFile": "Invalid bot manifest file"
+    "invalidManifestFile": "Invalid bot manifest file",
+    "installFailed": "Install failed",
+    "localBotName": "Local Bot",
+    "localBotCreateFailed": "Failed to create local bot"
   },
   "sites": {
     "title": "Sites",
