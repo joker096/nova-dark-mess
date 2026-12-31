@@ -2104,13 +2104,17 @@ async function main() {
       `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
     );
     await waitFor(
-      () => cdpEvaluate(
+      async () => !(await cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `!document.querySelector('[role="dialog"][aria-modal="true"]')`,
-      ),
-      'Settings dialog dismissal with Escape',
+        visibleTestIdExpression('settings-dialog'),
+      )),
+      'Settings dialog fully dismissed after Escape',
       10000,
+      200,
     );
+    // Wait for the closing transition/backdrop to stop intercepting native
+    // taps before targeting the underlying Profile navigation control.
+    await sleep(300);
     // Settings is opened from Profile; closing it returns to the same Profile
     // screen, whose Back action returns to the Chats list.
     await clickTestId('profile-back-button');
