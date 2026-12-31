@@ -538,7 +538,32 @@
     "screenShare": "مشاركة الشاشة",
     "record": "تسجيل",
     "stopRecording": "إيقاف التسجيل",
-    "activeCall": "Call with {{name}}"
+    "activeCall": "مكالمة مع {{name}}",
+    "connectionFailed": "فشل الاتصال",
+    "ringing": "جارٍ الرنين…",
+    "voiceUnavailable": "المكالمة الصوتية غير متاحة",
+    "videoUnavailable": "مكالمة الفيديو غير متاحة",
+    "voiceConnected": "متصل • صوت عالي الدقة",
+    "videoConnected": "متصل • صوت وفيديو عاليَا الدقة",
+    "cameraPreview": "معاينة الكاميرا",
+    "microphoneOn": "الميكروفون يعمل",
+    "microphoneMuted": "الميكروفون مكتوم",
+    "filterActive": "الفلتر: {{filter}}",
+    "filterTooltip": "فلتر الفيديو (الحالي: {{filter}})",
+    "frontCamera": "الكاميرا الأمامية",
+    "backCamera": "الكاميرا الخلفية (0.5x)",
+    "packetLoss": "فقدان الحزم: {{value}}%",
+    "hdAudio": "صوت عالي الدقة",
+    "hdVideo": "فيديو عالي الدقة 1080p",
+    "video1080p60": "1080p بمعدل 60 إطارًا/ث",
+    "filterStudio": "الاستوديو",
+    "filterCyber": "سايبر",
+    "filterNoir": "أبيض وأسود",
+    "rtt": "زمن الذهاب والإياب: {{value}} مللي ثانية",
+    "turnCameraOff": "إيقاف الكاميرا",
+    "turnCameraOn": "تشغيل الكاميرا",
+    "endVoiceCall": "إنهاء المكالمة الصوتية",
+    "endVideoCall": "إنهاء مكالمة الفيديو"
   },
   "wallpaper": {
     "title": "خلفية المحادثة",
@@ -1812,7 +1837,9 @@
     "pickContact": "Call",
     "searchPlaceholder": "Search contacts",
     "startGroup": "Start a group call",
-    "empty": "No calls yet"
+    "empty": "No calls yet",
+    "muteSpeaker": "كتم صوت مكبر الصوت",
+    "enableSpeaker": "تفعيل مكبر الصوت"
   },
   "contacts": {
     "import": "Import contacts (.vcf)"
