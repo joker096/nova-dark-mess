@@ -125,6 +125,18 @@ describe('SettingsModal', () => {
     expect(closeButton.className).toContain('min-h-11');
   });
 
+  it('opens Privacy Center when Profile requests visibility or read-receipt settings', async () => {
+    renderSettings(vi.fn(), undefined, 'settings-privacy-center');
+    expect(await screen.findByRole('dialog', { name: 'privacy.title' })).toBeInTheDocument();
+  });
+
+  it('opens the blocked-users dialog when requested from Profile', async () => {
+    renderSettings(vi.fn(), undefined, 'settings-blocked-users');
+    await waitFor(() => {
+      expect(document.getElementById('settings-blocked-users-title')).not.toBeNull();
+    });
+  });
+
   it('scrolls to the requested settings section when opened from Profile', async () => {
     const previousDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView');
     const scrollIntoView = vi.fn();
