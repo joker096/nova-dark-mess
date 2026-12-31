@@ -454,7 +454,32 @@
     "screenShare": "画面共有",
     "record": "記録",
     "stopRecording": "録音を停止する",
-    "activeCall": "Call with {{name}}"
+    "activeCall": "{{name}} との通話",
+    "connectionFailed": "接続に失敗しました",
+    "ringing": "呼び出し中…",
+    "voiceUnavailable": "音声通話を利用できません",
+    "videoUnavailable": "ビデオ通話を利用できません",
+    "voiceConnected": "接続済み • HD オーディオ",
+    "videoConnected": "接続済み • HD オーディオとビデオ",
+    "cameraPreview": "カメラプレビュー",
+    "microphoneOn": "マイクオン",
+    "microphoneMuted": "マイクミュート",
+    "filterActive": "フィルター: {{filter}}",
+    "filterTooltip": "ビデオフィルター（現在: {{filter}}）",
+    "frontCamera": "フロントカメラ",
+    "backCamera": "バックカメラ（0.5x）",
+    "packetLoss": "パケット損失: {{value}}%",
+    "hdAudio": "HD オーディオ",
+    "hdVideo": "HD 1080p ビデオ",
+    "video1080p60": "1080p 60fps",
+    "filterStudio": "スタジオ",
+    "filterCyber": "サイバー",
+    "filterNoir": "ノワール",
+    "rtt": "RTT: {{value}} ms",
+    "turnCameraOff": "カメラをオフ",
+    "turnCameraOn": "カメラをオン",
+    "endVoiceCall": "音声通話を終了",
+    "endVideoCall": "ビデオ通話を終了"
   },
   "wallpaper": {
     "title": "チャット壁紙",
@@ -1800,7 +1825,9 @@
     "pickContact": "Call",
     "searchPlaceholder": "Search contacts",
     "startGroup": "Start a group call",
-    "empty": "No calls yet"
+    "empty": "No calls yet",
+    "muteSpeaker": "スピーカーをミュート",
+    "enableSpeaker": "スピーカーを有効にする"
   },
   "contacts": {
     "import": "Import contacts (.vcf)"
