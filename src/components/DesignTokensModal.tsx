@@ -24,7 +24,7 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
   };
 
   const tokens = [
-    { label: 'Crimson — Default Accent', hex: '#9f1239', role: 'Canonical brand preset; dark highlight #f04343, light accent #881337' },
+    { label: 'Crimson — Default Accent', hex: '#9f1239', role: 'Canonical brand preset; dark highlight #f24646, light accent #881337' },
     { label: 'Sapphire — User Preset', hex: '#2C5EA8', role: 'Optional blue accent preset; light variant #234F91' },
     { label: 'Amethyst — User Preset', hex: '#7A4BB8', role: 'Optional violet accent preset; light variant #683CA3' },
     { label: 'Emerald — User Preset', hex: '#1E825E', role: 'Optional green accent preset; light variant #176E4E' },
