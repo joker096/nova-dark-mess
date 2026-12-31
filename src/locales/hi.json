@@ -113,7 +113,10 @@
     "namePlaceholder": "बॉट का नाम",
     "descriptionPlaceholder": "वैकल्पिक विवरण",
     "fileReadFailed": "फ़ाइल पढ़ी नहीं जा सकी",
-    "invalidManifestFile": "अमान्य बॉट मैनिफ़ेस्ट फ़ाइल"
+    "invalidManifestFile": "अमान्य बॉट मैनिफ़ेस्ट फ़ाइल",
+    "installFailed": "इंस्टॉलेशन विफल",
+    "localBotName": "स्थानीय बॉट",
+    "localBotCreateFailed": "स्थानीय बॉट नहीं बनाया जा सका"
   },
   "moderation": {
     "title": "मॉडरेशन और अपील",
@@ -751,7 +754,11 @@
     "backupImportFailed": "आयात विफल",
     "twoFactorSecretMissing": "कोई TOTP सीक्रेट उपलब्ध नहीं है",
     "twoFactorActivated": "दो-चरणीय प्रमाणीकरण सक्रिय हुआ",
-    "twoFactorInvalidCode": "अमान्य कोड"
+    "twoFactorInvalidCode": "अमान्य कोड",
+    "fontSizeSmall": "छोटा",
+    "fontSizeMedium": "मध्यम",
+    "fontSizeLarge": "बड़ा",
+    "exampleOperator": "उदाहरण"
   },
   "profile": {
     "title": "प्रोफाइल",
