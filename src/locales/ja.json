@@ -634,7 +634,7 @@
     "exportMyData": "データをエクスポート",
     "exportMyDataDesc": "プロフィール、設定、保存済みメッセージのコピーをJSON形式でダウンロードします。",
     "exporting": "エクスポートを準備中…",
-    "exportDone": "エクスポートを {fileName} として保存しました",
+    "exportDone": "エクスポートを {{fileName}} として保存しました",
     "exportFailed": "エクスポートに失敗しました",
     "accounts": {
       "title": "アカウント",
@@ -758,7 +758,12 @@
     "fontSizeSmall": "小",
     "fontSizeMedium": "中",
     "fontSizeLarge": "大",
-    "exampleOperator": "例"
+    "exampleOperator": "例",
+    "otpSetupHint": "2 要素認証を有効にするには、認証アプリに表示された 6 桁のコードを入力してください。",
+    "otpActivate": "有効にする",
+    "otpNoSecret": "TOTP シークレットを利用できません",
+    "otpActivated": "2 要素認証を有効にしました",
+    "otpInvalidCode": "コードが無効です"
   },
   "profile": {
     "title": "プロフィール",
