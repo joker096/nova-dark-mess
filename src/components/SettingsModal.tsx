@@ -161,6 +161,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   useEffect(() => {
     if (!isOpen || !initialSettingId) return;
     setSettingsQuery('');
+
+    if (initialSettingId === 'settings-privacy-center') {
+      setIsPrivacyCenterOpen(true);
+      return;
+    }
+    if (initialSettingId === 'settings-blocked-users') {
+      setBlockedUsersOpen(true);
+      return;
+    }
+
     const target = document.getElementById(initialSettingId);
     if (target instanceof HTMLElement && typeof target.scrollIntoView === 'function') {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
