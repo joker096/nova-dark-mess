@@ -763,7 +763,14 @@
     "otpActivate": "सक्रिय करें",
     "otpNoSecret": "TOTP सीक्रेट उपलब्ध नहीं है",
     "otpActivated": "दो-कारक प्रमाणीकरण सक्रिय किया गया",
-    "otpInvalidCode": "अमान्य कोड"
+    "otpInvalidCode": "अमान्य कोड",
+    "backupPassphraseLabel": "पासफ़्रेज़",
+    "backupFileLabel": "बैकअप फ़ाइल",
+    "cloudEndpointOptional": "क्लाउड एंडपॉइंट (वैकल्पिक)",
+    "bearerTokenPlaceholder": "Bearer टोकन (वैकल्पिक, मेमोरी में रखा जाता है)",
+    "bearerTokenLabel": "Bearer टोकन",
+    "cloudBackupUploadHint": "बैकअप स्थानीय रूप से सहेजने के बजाय अपलोड किया जाएगा।",
+    "changeLanguage": "भाषा बदलें"
   },
   "profile": {
     "title": "प्रोफाइल",
