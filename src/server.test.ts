@@ -123,6 +123,7 @@ beforeAll(async () => {
   LICENSES_DIR = path.join(TMP_ROOT, 'licenses');
   GIFTS_DIR = path.join(TMP_ROOT, 'gifts');
   const RELAY_DIR = path.join(TMP_ROOT, 'relay');
+  const BACKUP_DIR = path.join(TMP_ROOT, 'backups');
   const ANON_REPORTS_DIR = path.join(TMP_ROOT, 'anon-reports');
   const ANON_STATE_DB_PATH = path.join(TMP_ROOT, 'anon-state.sqlite');
   // Use an intentionally fake, non-production secret for HMAC test fixtures.
@@ -133,6 +134,7 @@ beforeAll(async () => {
 
   // Set all env vars BEFORE importing server.js (which reads them at module load time)
   process.env.RELAY_DIR = RELAY_DIR;
+  process.env.BACKUP_DIR = BACKUP_DIR;
   process.env.RECEIPTS_DIR = RECEIPTS_DIR;
   process.env.ORDERS_DIR = ORDERS_DIR;
   process.env.LICENSES_DIR = LICENSES_DIR;
@@ -623,6 +625,47 @@ describe('server: store-and-forward relay', () => {
   it('rejects a body without an envelope', async () => {
     const res = await call('POST', '/api/relay', {});
     expect(res.status).toBe(400);
+  });
+});
+
+describe('server: encrypted backup API', () => {
+  it('stores and returns an opaque backup only for the requested destination', async () => {
+    const destination = 'backup-destination-123';
+    const blob = 'opaque-encrypted-backup-payload';
+    const uploaded = await call('POST', '/api/backup/upload', { destination, blob });
+    expect(uploaded.status).toBe(202);
+    expect(uploaded.json).toEqual({ ok: true });
+
+    const downloaded = await call('GET', `/api/backup/download?destination=${destination}`);
+    expect(downloaded.status).toBe(200);
+    expect(downloaded.json).toMatchObject({ ok: true, blob, size: Buffer.byteLength(blob) });
+    expect(downloaded.json.storedAt).toBeTruthy();
+
+    const other = await call('GET', '/api/backup/download?destination=another-backup-destination');
+    expect(other.status).toBe(404);
+  });
+
+  it('rejects missing and malformed backup payloads plus oversized HTTP requests', async () => {
+    expect((await call('POST', '/api/backup/upload', { blob: 'x' })).status).toBe(400);
+    expect((await call('POST', '/api/backup/upload', { destination: '../escape', blob: 'x' })).status).toBe(400);
+    expect((await call('POST', '/api/backup/upload', { destination: 'valid-destination', blob: '' })).status).toBe(400);
+    // express.json rejects requests above its 256 KB parser limit before
+    // the backup handler can apply its separate 10 MB blob limit.
+    const oversizedResponse = await fetch(`${baseUrl}/api/backup/upload`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        destination: 'valid-destination',
+        blob: 'x'.repeat(300 * 1024),
+      }),
+    });
+    expect(oversizedResponse.status).toBe(413);
+  });
+
+  it('rejects invalid download destinations without exposing filesystem paths', async () => {
+    const response = await call('GET', '/api/backup/download?destination=..%2F..%2Foutside');
+    expect(response.status).toBe(400);
+    expect(response.json).toEqual({ ok: false, reason: 'invalid destination' });
   });
 });
 
