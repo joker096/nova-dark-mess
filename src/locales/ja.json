@@ -628,9 +628,9 @@
     "unregisterPush": "プッシュ通知を無効にする",
     "exportMyData": "データをエクスポート",
     "exportMyDataDesc": "プロフィール、設定、保存済みメッセージのコピーをJSON形式でダウンロードします。",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "エクスポートを準備しています…",
+    "exportDone": "エクスポートを {{fileName}} として保存しました",
+    "exportFailed": "エクスポートに失敗しました",
     "accounts": {
       "title": "アカウント",
       "manage": "アカウントを管理",
@@ -1549,7 +1549,7 @@
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
     "busy": "Busy",
-    "clear": "Clear",
+    "clear": "クリア",
     "connect": "接続",
     "endCall": "通話を終了",
     "filter": "Filter",
@@ -1567,7 +1567,7 @@
     "noPeers": "ライブピアはまだありません。オンラインのピアとチャットを開いたり、ライブ位置を共有したりできます。",
     "locationPermissionDenied": "Mess&Angerは位置情報にアクセスできません。Androidの設定で位置情報へのアクセスを許可して、もう一度お試しください。",
     "locationError": "位置情報を取得できませんでした。位置情報が有効で、Mess&Angerに許可されていることを確認して、もう一度お試しください。",
-    "subtitle": "Visual radar of nearby relay nodes"
+    "subtitle": "近くのリレーノードを示すビジュアルレーダー"
   },
   "app": {
     "name": "Mess&Anger",
