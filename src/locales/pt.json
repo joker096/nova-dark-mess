@@ -113,7 +113,10 @@
     "namePlaceholder": "Nome do bot",
     "descriptionPlaceholder": "Descrição opcional",
     "fileReadFailed": "Não foi possível ler o arquivo",
-    "invalidManifestFile": "Arquivo de manifesto do bot inválido"
+    "invalidManifestFile": "Arquivo de manifesto do bot inválido",
+    "installFailed": "Falha na instalação",
+    "localBotName": "Bot local",
+    "localBotCreateFailed": "Falha ao criar o bot local"
   },
   "moderation": {
     "title": "Moderação e apelações",
@@ -751,7 +754,11 @@
     "backupImportFailed": "Falha na importação",
     "twoFactorSecretMissing": "Nenhum segredo TOTP disponível",
     "twoFactorActivated": "Autenticação de dois fatores ativada",
-    "twoFactorInvalidCode": "Código inválido"
+    "twoFactorInvalidCode": "Código inválido",
+    "fontSizeSmall": "Pequeno",
+    "fontSizeMedium": "Médio",
+    "fontSizeLarge": "Grande",
+    "exampleOperator": "Exemplo"
   },
   "profile": {
     "title": "Perfil",
