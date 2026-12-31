@@ -2483,225 +2483,15 @@ html[data-theme='dark'] body .nova-onboarding-wizard {
   border-radius: var(--nova-radius-md);
 }
 
-/* ==========================================================================
-   Messenger UI Kit (Community) — graphite & amber theme
-   Palette sampled from examples/mess_ui_kit_extracted:
-   dark  canvas #404040 · raised #474747 · sheet #595959 · dock #1a1a1a
-         accent #f4a135 · CTA #f15223 · text #cccccc / #959595 / #727272
-   light canvas #fafafa · raised #f5f5f5 · accent #f4a135 · CTA #f15223
-   ========================================================================== */
+/* Legacy kit palette tokens removed; remaining layout rules use canonical Velvet variables. */
 
-html[data-theme='dark'] {
-  --nova-accent-color: #f4a135;
-  --nova-accent-text: #f4a135;
-  --nova-on-accent: #ffffff;
-  --nova-accent-gradient-from: #f4a135;
-  --nova-accent-gradient-to: #f4a135;
-  --nova-action-color: #f15223;
-  --nova-action-color-hover: #f4673c;
-  --nova-on-action: #ffffff;
-  --nova-danger-gradient-from: #f15223;
-  --nova-danger-gradient-to: #d9431a;
-
-  --nova-canvas: #3f3f3f;
-  --nova-surface: #404040;
-  --nova-surface-raised: #474747;
-  --nova-surface-high: #595959;
-  --nova-text-primary: #d9d9d9;
-  --nova-text-secondary: #a8a8a8;
-  --nova-text-subtle: #bdbdbd;
-  --nova-text-muted: #8c8c8c;
-  --nova-border-color: rgb(255 255 255 / 8%);
-  --nova-border-subtle: rgb(255 255 255 / 6%);
-  --nova-overlay-weak: rgb(255 255 255 / 4%);
-  --nova-overlay-medium: rgb(255 255 255 / 7%);
-  --nova-overlay-strong: rgb(255 255 255 / 12%);
-
-  --nova-field-bg: #474747;
-  --nova-field-bg-hover: #4f4f4f;
-  --nova-field-border: rgb(255 255 255 / 7%);
-  --nova-field-border-focus: #f4a135;
-  --nova-field-placeholder: #8c8c8c;
-  --nova-field-focus-ring: rgb(244 161 53 / 20%);
-
-  --nova-glass-nav-bg: #1a1a1a;
-  --nova-glass-nav-border: rgb(255 255 255 / 6%);
-  --nova-glass-nav-highlight: rgb(255 255 255 / 4%);
-
-  --nova-chat-shell-bg: #404040;
-  --nova-chat-sidebar-bg: #3a3a3a;
-  --nova-chat-header-bg: #404040;
-  --nova-chat-subbar-bg: #3a3a3a;
-  --nova-chat-canvas-bg: #404040;
-  --nova-chat-footer-bg: #404040;
-  --nova-chat-sender-shadow: 0 0 0 transparent;
-
-  --color-primary: #f4a135;
-  --color-accent: #f4a135;
-  --color-info: #f4a135;
-  --color-info-dark: #e08a1f;
-
-  --text-strong: #e0e0e0;
-  --text-soft: #a8a8a8;
-  --text-control-primary: #e0e0e0;
-  --text-control-secondary: #a8a8a8;
-  --bg-white: #404040;
-  --bg-weak: #474747;
-  --bg-soft: #595959;
-  --bg-screen: #3f3f3f;
-  --stroke-soft: rgb(255 255 255 / 8%);
-  --static-black: #1a1a1a;
-
-  --c-primary: #f4a135;
-  --c-primary-soft: rgb(244 161 53 / 16%);
-  --c-on-primary: #ffffff;
-  --bg-card: #404040;
-  --bg-field: #474747;
-  --bg-quote: #3a3a3a;
-  --text-primary: #e0e0e0;
-  --text-secondary: #a8a8a8;
-  --text-control: #e0e0e0;
-  --border-divider: rgb(255 255 255 / 6%);
-  --c-forward: #f4a135;
-  --c-online: #4ade80;
-  --c-badge: #f4a135;
-  --c-badge-muted: #8c8c8c;
-  --c-bubble-own: #f4a135;
-  --c-danger: #ff6b4a;
-
-  --c-name-1: #f4a135;
-  --c-name-2: #fbbf24;
-  --c-name-3: #86efac;
-  --c-name-4: #c4b5fd;
-  --c-name-5: #fda4af;
-  --c-name-6: #fdba74;
-  --c-name-7: #cbd5e1;
-  --c-name-8: #a8a29e;
-
-  --c-icon-1: #f4a135;
-  --c-icon-2: #fbbf24;
-  --c-icon-3: #86efac;
-  --c-icon-4: #c4b5fd;
-
-  --bg-app: #3f3f3f;
-  --bg-surface: #404040;
-  --bg-surface-2: #474747;
-  --bg-hover: #4f4f4f;
-  --bg-pressed: #595959;
-  --bg-overlay: rgb(0 0 0 / 58%);
-  --text-tertiary: #8c8c8c;
-  --text-disabled: #6f6f6f;
-  --text-on-accent: #ffffff;
-  --text-link: #f4a135;
-  --border: rgb(255 255 255 / 8%);
-  --border-strong: rgb(255 255 255 / 16%);
-  --focus-ring: #f4a135;
-  --accent: #f4a135;
-  --accent-hover: #f6ad4b;
-  --accent-soft: rgb(244 161 53 / 16%);
-  --danger: #ff6b4a;
-  --danger-soft: #4a2418;
-  --success: #4ade80;
-  --success-soft: #1f3a2a;
-  --warning: #f4a135;
-  --warning-soft: #45351c;
-
-  --bubble-in-bg: #474747;
-  --bubble-in-text: #cccccc;
-  --bubble-out-bg: #f4a135;
-  --bubble-out-text: #ffffff;
-  --bubble-out-border: #f4a135;
-  --bubble-meta: #ffe9c7;
-  --unread-badge-bg: #f4a135;
-  --unread-badge-text: #ffffff;
-  --online: #4ade80;
-
-  --chat-theme-default-from: #f4a135;
-  --chat-theme-default-to: #e8942a;
-
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 22%);
-  --shadow-2: 0 4px 12px rgb(0 0 0 / 28%);
-  --shadow-3: 0 8px 24px rgb(0 0 0 / 34%);
-  --shadow-4: 0 16px 48px rgb(0 0 0 / 42%);
-  --shadow-glass: 0 2px 8px rgb(0 0 0 / 24%);
-  --nova-elev-1: 0 1px 4px rgb(0 0 0 / 22%);
-  --nova-elev-2: 0 6px 18px rgb(0 0 0 / 28%);
-  --nova-elev-3: 0 12px 34px rgb(0 0 0 / 40%);
-  --nova-design-shadow-card: 0 8px 24px -18px rgb(0 0 0 / 45%);
-  --nova-design-shadow-accent: 0 8px 20px -12px rgb(241 82 35 / 40%);
-}
-
-html[data-theme='light'] {
-  --nova-accent-color: #f15223;
-  --nova-accent-text: #d96a12;
-  --nova-accent-gradient-from: #f4a135;
-  --nova-accent-gradient-to: #f4a135;
-  --nova-action-color: #f15223;
-  --nova-action-color-hover: #f4673c;
-  --nova-canvas: #fafafa;
-  --nova-surface: #ffffff;
-  --nova-surface-raised: #f5f5f5;
-  --nova-surface-high: #ebebeb;
-  --nova-text-primary: #2b2b2b;
-  --nova-text-secondary: #5c5c5c;
-  --nova-text-muted: #8a8a8a;
-  --nova-border-color: rgb(0 0 0 / 8%);
-  --nova-border-subtle: rgb(0 0 0 / 6%);
-  --nova-field-bg: #ffffff;
-  --nova-field-bg-hover: #ffffff;
-  --nova-field-border: rgb(0 0 0 / 7%);
-  --nova-field-border-focus: #f4a135;
-  --nova-field-focus-ring: rgb(244 161 53 / 18%);
-  --nova-glass-nav-bg: #ffffff;
-  --nova-glass-nav-border: rgb(0 0 0 / 6%);
-  --nova-chat-footer-bg: #fafafa;
-  --nova-chat-sender-shadow: 0 0 0 transparent;
-  --color-primary: #f4a135;
-  --color-accent: #f15223;
-  --color-info: #f4a135;
-  --c-primary: #f4a135;
-  --c-primary-soft: rgb(244 161 53 / 16%);
-  --c-badge: #f4a135;
-  --c-bubble-own: #f4a135;
-  --bg-app: #fafafa;
-  --bg-screen: #fafafa;
-  --bg-surface: #ffffff;
-  --bg-surface-2: #f5f5f5;
-  --bg-hover: #ebebeb;
-  --bg-pressed: #e0e0e0;
-  --bg-card: #ffffff;
-  --bg-field: #f5f5f5;
-  --bg-quote: #f5f5f5;
-  --text-primary: #2b2b2b;
-  --text-secondary: #5c5c5c;
-  --text-tertiary: #8a8a8a;
-  --text-link: #d96a12;
-  --focus-ring: #f4a135;
-  --accent: #f15223;
-  --accent-hover: #e0461a;
-  --accent-soft: rgb(244 161 53 / 16%);
-  --bubble-in-bg: #f0f0f0;
-  --bubble-in-text: #2b2b2b;
-  --bubble-out-bg: #f4a135;
-  --bubble-out-text: #ffffff;
-  --bubble-meta: #fff3e0;
-  --unread-badge-bg: #f4a135;
-  --unread-badge-text: #ffffff;
-  --chat-theme-default-from: #f4a135;
-  --chat-theme-default-to: #e8942a;
-  --nova-chat-shell-bg: #fafafa;
-  --nova-chat-sidebar-bg: #f5f5f5;
-  --nova-chat-header-bg: #fafafa;
-  --nova-chat-subbar-bg: #f5f5f5;
-  --nova-chat-canvas-bg: #fafafa;
-}
-/* App canvas follows the canonical Velvet palette in both modes. */
+/* App canvas and ambient treatment stay aligned with the active theme tokens. */
 html[data-theme='dark'] body {
   background-color: var(--nova-canvas);
   background-image: var(--nova-bg-ambient);
 }
 
-/* Flat surfaces: the kit uses solid fills and almost no glass. */
+/* Glass surfaces stay readable and subdued in Android WebView. */
 html[data-theme='dark'] .nova-glass-surface,
 html[data-theme='light'] .nova-glass-surface {
   background: var(--nova-surface);
@@ -2720,12 +2510,12 @@ html[data-theme='dark'] .nova-glass-nav {
 }
 
 html[data-theme='light'] .nova-glass-nav {
-  background: var(--nova-surface);
-  border-color: rgb(0 0 0 / 6%);
+  background: var(--nova-glass-nav-bg);
+  border-color: var(--nova-glass-nav-border);
   box-shadow: 0 10px 28px rgb(0 0 0 / 10%);
 }
 
-/* Chat list: flat full-width rows with alternating graphite stripes. */
+/* Compact chat list rows use the canonical surface scale. */
 html[data-theme='dark'] .nova-chat-list-screen,
 html[data-theme='light'] .nova-chat-list-screen {
   background: var(--nova-canvas);
@@ -2759,14 +2549,14 @@ html[data-theme='dark'] .nova-chat-list-screen :where(div):has(> .nova-chat-list
 html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row:hover,
 html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row[aria-selected='true'],
 html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row[data-active='true'] {
-  background: var(--nova-surface-active);
+  background: var(--nova-surface-high);
   border-color: rgb(255 255 255 / 5%);
   box-shadow: none;
 }
 
-/* Search pill from the kit: grey capsule with a trailing magnifier. */
+/* Search field uses the canonical surface and accent. */
 html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div {
-  background: var(--nova-surface-elevated);
+  background: var(--nova-surface-high);
   border-radius: 999px;
   padding: 4px 14px;
   gap: 8px;
@@ -2797,9 +2587,9 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-c
   width: 28px;
   height: 28px;
 }
-/* Message bubbles: flat #474747 incoming, amber outgoing. */
+/* Message bubbles: flat var(--nova-surface-elevated) incoming, crimson outgoing. */
 html[data-theme='dark'] .nova-message-bubble-in {
-  background: var(--nova-surface-elevated);
+  background: var(--nova-bubble-in-bg);
   border: 0;
   border-radius: 16px;
   border-end-start-radius: 4px;
@@ -2808,12 +2598,12 @@ html[data-theme='dark'] .nova-message-bubble-in {
 }
 
 html[data-theme='dark'] .nova-message-bubble-out {
-  background: #f4a135;
+  background: var(--nova-bubble-out-bg);
   border: 0;
   border-radius: 16px;
   border-end-end-radius: 4px;
   box-shadow: none;
-  color: #1a1a1a;
+  color: var(--nova-text-on-accent);
 }
 
 html[data-theme='light'] .nova-message-bubble-in {
@@ -2825,12 +2615,12 @@ html[data-theme='light'] .nova-message-bubble-in {
 }
 
 html[data-theme='light'] .nova-message-bubble-out {
-  background: #f4a135;
+  background: var(--nova-bubble-out-bg);
   border: 0;
   border-radius: 16px;
   border-end-end-radius: 4px;
   box-shadow: none;
-  color: #1a1a1a;
+  color: var(--nova-text-on-accent);
 }
 
 /* Composer: flat bar with a pill input. */
@@ -2840,7 +2630,7 @@ html[data-theme='dark'] .nova-composer-shell,
 html[data-theme='dark'] .nova-chat-surface .nova-chat-composer,
 html[data-theme='dark'] .nova-chat-surface .chat-composer,
 html[data-theme='dark'] .nova-chat-surface .nova-composer-shell {
-  background: var(--nova-surface);
+  background: var(--nova-chat-footer-bg);
   border-top-color: transparent;
   box-shadow: none;
   -webkit-backdrop-filter: none;
@@ -2849,7 +2639,7 @@ html[data-theme='dark'] .nova-chat-surface .nova-composer-shell {
 
 html[data-theme='dark'] .nova-chat-input,
 html[data-theme='dark'] .nova-chat-surface .nova-chat-input {
-  background: #474747 !important;
+  background: var(--nova-surface-elevated) !important;
   border: 0 !important;
   border-radius: 999px !important;
   box-shadow: none !important;
@@ -2857,12 +2647,12 @@ html[data-theme='dark'] .nova-chat-surface .nova-chat-input {
 
 html[data-theme='dark'] .nova-chat-input:focus-within {
   border-color: transparent !important;
-  box-shadow: 0 0 0 2px rgb(244 161 53 / 45%) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--nova-accent-color) 45%, transparent) !important;
 }
 
-/* Chat header: flat bar with amber contact name. */
+/* Chat header: flat bar with crimson contact name. */
 html[data-theme='dark'] .nova-chat-header > .nova-glass-surface {
-  background: var(--nova-surface);
+  background: var(--nova-chat-header-bg);
   border-color: transparent;
   box-shadow: none;
   -webkit-backdrop-filter: none;
@@ -2870,32 +2660,32 @@ html[data-theme='dark'] .nova-chat-header > .nova-glass-surface {
 }
 
 html[data-theme='dark'] .nova-chat-header [data-testid="chat-header-name"] {
-  color: #f4a135;
+  color: var(--nova-accent-color);
 }
 
-/* Primary CTA: solid orange-red rounded rectangle from the kit. */
+/* Primary CTA uses the selected crimson preset. */
 .nova-action-cta {
-  background: #f15223 !important;
+  background: var(--nova-action-color) !important;
   background-image: none !important;
   border: 0 !important;
   border-radius: 14px !important;
   color: #ffffff !important;
-  box-shadow: 0 8px 20px -12px rgb(241 82 35 / 55%) !important;
+  box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--nova-accent-color) 55%, transparent) !important;
 }
 
 .nova-action-cta:hover:not(:disabled) {
-  background: #f4673c !important;
+  background: var(--nova-action-color-hover) !important;
   filter: none;
 }
 
-/* Amber ring around avatars, as in the kit. */
+/* Crimson ring around avatars, as in the kit. */
 .nova-avatar-ring {
-  outline: 2px solid #f4a135;
+  outline: 2px solid var(--nova-accent-color);
   outline-offset: 2px;
   border-radius: 9999px;
 }
 
-/* Mobile dock: dark #1a1a1a bar, amber active icon. */
+/* Mobile dock: translucent obsidian bar with crimson active icon. */
 .nova-primary-nav {
   background: var(--nova-glass-nav-bg);
   border: 1px solid rgb(255 255 255 / 6%);
@@ -2908,7 +2698,7 @@ html[data-theme='dark'] .nova-chat-header [data-testid="chat-header-name"] {
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
-  color: #f4a135 !important;
+  color: var(--nova-accent-color) !important;
 }
 
 .nova-primary-nav button[aria-current="page"] svg {
@@ -2920,8 +2710,8 @@ html[data-theme='dark'] .nova-chat-header [data-testid="chat-header-name"] {
 }
 
 html[data-theme='light'] .nova-primary-nav {
-  background: var(--nova-surface);
-  border-color: rgb(0 0 0 / 6%);
+  background: var(--nova-glass-nav-bg);
+  border-color: var(--nova-glass-nav-border);
   box-shadow: 0 12px 30px rgb(0 0 0 / 12%);
 }
 
@@ -2929,31 +2719,9 @@ html[data-theme='light'] .nova-primary-nav button:not([aria-current="page"]) {
   color: var(--nova-text-muted) !important;
 }
 
-/* Onboarding wizard follows the canonical Velvet canvas. */
-html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
-  background: var(--nova-canvas) !important;
-  background-color: var(--nova-canvas) !important;
-  color: var(--nova-text-primary) !important;
-}
+/* Onboarding inherits both light and dark surfaces from the canonical Velvet tokens. */
 
-html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
-  color: var(--nova-text-primary) !important;
-}
-
-/* Keep the onboarding root paint in the UI Kit palette (same layer as above,
-   declared later so it wins). */
-@layer onboarding-important {
-  html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
-    background: var(--nova-canvas) !important;
-    background-color: var(--nova-canvas) !important;
-    color: var(--nova-text-primary) !important;
-  }
-  html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
-    color: var(--nova-text-primary) !important;
-  }
-}
-
-/* Normal chat rows (data-testid chat-row-*) become flat kit list rows. */
+/* Normal chat rows keep the compact, semantic surface treatment. */
 html[data-theme='dark'] .nova-chat-list-screen > div:has([data-testid^="chat-row-"]) {
   padding-left: 0;
   padding-right: 0;
@@ -2979,13 +2747,13 @@ html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([d
 
 html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):hover,
 html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):focus-visible {
-  background: var(--nova-surface-active) !important;
+  background: var(--nova-surface-high) !important;
 }
 
-/* Round chat-row avatars with an amber ring. */
+/* Round chat-row avatars with an crimson ring. */
 html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]) > div:first-child > div {
   border-radius: 9999px !important;
-  outline: 2px solid #f4a135;
+  outline: 2px solid var(--nova-accent-color);
   outline-offset: 2px;
   border: 0 !important;
   box-shadow: none !important;
@@ -3015,14 +2783,14 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar"]
 
 /* FAB is the round light button with a dark plus, as in the kit. */
 html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-mobile-fab"] {
-  background: #d9d9d9 !important;
-  color: #1a1a1a !important;
+  background: var(--nova-accent-color) !important;
+  color: var(--nova-text-on-accent) !important;
   border-radius: 9999px !important;
   box-shadow: 0 10px 24px rgb(0 0 0 / 35%) !important;
 }
 
 html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-mobile-fab"] {
-  background: #ffffff !important;
+  background: var(--nova-surface) !important;
   color: var(--nova-text-primary) !important;
   border-radius: 9999px !important;
   box-shadow: 0 10px 24px rgb(0 0 0 / 14%) !important;
@@ -3055,7 +2823,7 @@ html[data-theme='dark'] .nova-chat-surface {
 }
 
 html[data-theme='light'] .nova-chat-input {
-  background: var(--nova-field-bg) !important;
+  background: var(--nova-surface-elevated) !important;
   border: 0 !important;
   border-radius: 999px !important;
   box-shadow: none !important;
@@ -3070,7 +2838,7 @@ html[data-theme='dark'] .nova-chat-surface .nova-chat-composer button:not(.nova-
 /* ==========================================================================
    Second pass — screens from the full Messenger UI Kit (Chat / Call tabs,
    calls log, call overlay, chat rows, composer, profile tabs).
-   Same graphite & amber palette as above.
+   Same obsidian & crimson palette as above.
    ========================================================================== */
 
 /* Segmented Chat | Call switch from the kit. */
@@ -3099,8 +2867,8 @@ html[data-theme='light'] .nova-list-switch { background: var(--nova-surface-elev
   transition: background 0.15s ease, color 0.15s ease;
 }
 html[data-theme='dark'] .nova-list-switch button[aria-selected='true'] {
-  background: var(--nova-surface-elevated);
-  color: var(--nova-text-primary);
+  background: var(--nova-surface-high);
+  color: #f2f2f2;
   box-shadow: 0 1px 3px rgb(0 0 0 / 28%);
 }
 html[data-theme='light'] .nova-list-switch button[aria-selected='true'] {
@@ -3121,7 +2889,7 @@ html[data-theme='light'] .nova-list-switch button[aria-selected='true'] {
 .nova-call-row-meta { color: var(--nova-text-secondary); }
 .nova-call-row-meta svg { color: #4ade80; }
 .nova-call-row-meta.is-missed,
-.nova-call-row-meta.is-missed svg { color: #ff6b4a; }
+.nova-call-row-meta.is-missed svg { color: var(--nova-status-danger); }
 
 /* Full-screen call overlay: blurred photo + centred avatar + three controls. */
 .nova-call-overlay { background: #232323; color: #ffffff; }
@@ -3150,7 +2918,7 @@ html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([d
   padding: 12px 16px !important;
 }
 html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]) {
-  background: #ffffff !important;
+  background: var(--nova-surface) !important;
   border: 0 !important;
   border-bottom: 1px solid rgb(0 0 0 / 7%) !important;
   border-radius: 0 !important;
@@ -3158,7 +2926,7 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
   padding: 12px 16px !important;
 }
 html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):nth-child(even) {
-  background: #ffffff !important;
+  background: var(--nova-surface) !important;
 }
 
 /* The inline archive/pin chips are replaced by the row chevron; actions stay on swipe. */
@@ -3184,15 +2952,15 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
   font-size: 13px !important;
 }
 [data-testid="profile-tabs"] button[aria-pressed="true"] {
-  border-bottom-color: #f4a135 !important;
-  color: #f4a135 !important;
+  border-bottom-color: var(--nova-accent-color) !important;
+  color: var(--nova-accent-color) !important;
 }
 [data-testid="profile-tabs"] button span {
   background: transparent !important;
   color: inherit !important;
 }
 
-/* Composer on phones: pill input + round send + round amber attach button. */
+/* Composer on phones: pill input + round send + round crimson attach button. */
 @media (max-width: 1023px) {
   .nova-chat-composer { padding: 8px 12px 10px !important; }
   [data-testid="chat-composer-row"] { gap: 8px; align-items: center; }
@@ -3201,41 +2969,41 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
   [data-testid="chat-composer-row"] > div.relative { order: 2; }
   [data-testid="chat-composer-row"] > button:nth-of-type(2) {
     order: 3;
-    background: #f4a135 !important;
-    color: #1a1a1a !important;
+    background: var(--nova-accent-color) !important;
+    color: var(--nova-text-on-accent) !important;
     border: 0 !important;
-    box-shadow: 0 6px 16px -8px rgb(244 161 53 / 65%) !important;
+    box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--nova-accent-color) 65%, transparent) !important;
   }
   [data-testid="chat-composer-row"] .nova-chat-input textarea { font-size: 15px; }
-  [data-testid="chat-composer-row"] .nova-chat-input button { color: #b5b5b5; }
+  [data-testid="chat-composer-row"] .nova-chat-input button { color: var(--nova-text-secondary); }
   .nova-chat-composer .nova-action-cta { width: 44px !important; height: 44px !important; border-radius: 9999px !important; }
 }
 
-/* Outgoing amber bubble: dark ink for every nested label, graphite link card. */
+/* Outgoing crimson bubble uses accessible light text and semantic link-card colors. */
 .nova-message-bubble-out {
-  --nova-text-primary: #1a1a1a;
-  --nova-text-secondary: #2b2114;
-  --nova-text-tertiary: #3a2c18;
-  --nova-text-muted: #3a2c18;
-  --text-primary: #1a1a1a;
-  --text-secondary: #2b2114;
-  --text-tertiary: #3a2c18;
-  --text-disabled: #3a2c18;
-  --bubble-meta: #2b2114;
+  --nova-text-primary: var(--nova-text-on-accent);
+  --nova-text-secondary: color-mix(in srgb, var(--nova-text-on-accent) 82%, transparent);
+  --nova-text-tertiary: color-mix(in srgb, var(--nova-text-on-accent) 72%, transparent);
+  --nova-text-muted: color-mix(in srgb, var(--nova-text-on-accent) 72%, transparent);
+  --text-primary: var(--nova-text-on-accent);
+  --text-secondary: color-mix(in srgb, var(--nova-text-on-accent) 82%, transparent);
+  --text-tertiary: color-mix(in srgb, var(--nova-text-on-accent) 72%, transparent);
+  --text-disabled: color-mix(in srgb, var(--nova-text-on-accent) 60%, transparent);
+  --bubble-meta: color-mix(in srgb, var(--nova-text-on-accent) 76%, transparent);
 }
 html[data-theme='dark'] .nova-message-bubble-out .nova-link-preview {
-  --nova-text-primary: #e6e6e6;
-  --nova-text-secondary: #b5b5b5;
-  --nova-text-muted: #9a9a9a;
+  --nova-text-primary: var(--nova-text-primary);
+  --nova-text-secondary: var(--nova-text-secondary);
+  --nova-text-muted: var(--nova-text-muted);
   --nova-border: #5a5a5a;
-  --nova-surface-raised: #3a3a3a;
+  --nova-surface-raised: var(--nova-surface-elevated);
 }
 html[data-theme='light'] .nova-message-bubble-out .nova-link-preview {
-  --nova-text-primary: #2b2b2b;
-  --nova-text-secondary: #5c5c5c;
-  --nova-text-muted: #8a8a8a;
-  --nova-border: #d9d9d9;
-  --nova-surface-raised: #f5f5f5;
+  --nova-text-primary: var(--nova-text-primary);
+  --nova-text-secondary: var(--nova-text-secondary);
+  --nova-text-muted: var(--nova-text-muted);
+  --nova-border: var(--nova-text-primary);
+  --nova-surface-raised: var(--nova-surface-elevated);
 }
 
 /* One clean input focus: no inner/outer double ring. */
@@ -3257,10 +3025,10 @@ html[data-theme='light'] .nova-message-bubble-out .nova-link-preview {
 /* Round grey back button used in kit screen headers. */
 .nova-round-back {
   border: 0;
-  background: #d6d6d6;
-  color: #2b2b2b;
+  background: var(--nova-border);
+  color: var(--nova-text-primary);
 }
-html[data-theme='light'] .nova-round-back { background: #e6e6e6; color: #2b2b2b; }
+html[data-theme='light'] .nova-round-back { background: var(--nova-surface-elevated); color: var(--nova-text-primary); }
 
 /* Profile edit screen (Profile.png from the kit). */
 .nova-profile-edit-header { background: var(--bg-app); }
@@ -3279,30 +3047,30 @@ html[data-theme='light'] .nova-round-back { background: #e6e6e6; color: #2b2b2b;
 }
 .nova-profile-edit-input:focus,
 .nova-profile-edit-input:focus-visible {
-  border-bottom-color: #f4a135;
+  border-bottom-color: var(--nova-accent-color);
   outline: none;
   box-shadow: none;
 }
 .nova-profile-edit-input::placeholder { color: var(--text-tertiary); }
 .nova-avatar-pencil {
   border: 0;
-  background: #f4a135;
-  box-shadow: 0 6px 16px -8px rgb(244 161 53 / 70%);
+  background: var(--nova-accent-color);
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--nova-accent-color) 70%, transparent);
 }
 
 /* Call picker full-screen sheet (Call_Create from the kit). */
 .nova-call-picker { background: var(--bg-app); }
 html[data-theme='dark'] .nova-call-picker { background: var(--nova-canvas); }
 .nova-call-picker-search { background: var(--nova-surface-raised); }
-html[data-theme='dark'] .nova-call-picker-search { background: var(--nova-surface-elevated); }
+html[data-theme='dark'] .nova-call-picker-search { background: var(--nova-surface-high); }
 .nova-call-new-icon {
   background: var(--nova-accent-color);
-  color: #1a1a1a;
+  color: var(--nova-text-on-accent);
 }
 .nova-contact-dot.is-online { background: #4ade80; }
-.nova-contact-dot.is-busy { background: #ff6b4a; }
+.nova-contact-dot.is-busy { background: var(--nova-status-danger); }
 .nova-contact-state.is-online { color: #4ade80; }
-.nova-contact-state.is-busy { color: #ff6b4a; }
+.nova-contact-state.is-busy { color: var(--nova-status-danger); }
 .nova-call-row-meta svg { color: #4ade80; }
 
 /* Contact-list rows inside the "New dialog" modal (Chat_Create from the kit). */
@@ -3378,7 +3146,7 @@ body [data-testid='onboarding-wizard'] .nova-action-cta {
   outline: none !important;
   box-shadow: none !important;
   border: 0 !important;
-  border-bottom: 1px solid #f4a135 !important;
+  border-bottom: 1px solid var(--nova-accent-color) !important;
   border-radius: 0 !important;
 }
 .nova-profile-edit .nova-profile-edit-input::placeholder { color: var(--text-tertiary) !important; }
@@ -3393,25 +3161,25 @@ body [data-testid='onboarding-wizard'] .nova-action-cta {
 }
 .nova-profile-edit .nova-avatar-pencil {
   border: 3px solid var(--bg-app) !important;
-  color: #1a1a1a !important;
+  color: var(--nova-text-on-accent) !important;
 }
 .nova-profile-edit h2.nova-profile-edit-label { margin-bottom: 12px !important; }
 
-/* Outgoing amber bubble: every nested label inherits the light ink. */
+/* Outgoing crimson bubble: every nested label inherits the light ink. */
 .nova-message-bubble-out :where(span, p, time, small, strong, em, a, div):not(.nova-link-preview *) {
   color: inherit !important;
 }
 
-/* Onboarding fields: one amber ring on focus, no double outline. */
+/* Onboarding fields: one crimson ring on focus, no double outline. */
 body [data-testid='onboarding-wizard'] :where(input, textarea):focus-visible {
   outline: none !important;
 }
 body [data-testid='onboarding-wizard'] :where(input, textarea):focus {
-  border-color: #f4a135 !important;
-  box-shadow: 0 0 0 1px #f4a135 !important;
+  border-color: var(--nova-accent-color) !important;
+  box-shadow: 0 0 0 1px var(--nova-accent-color) !important;
 }
 
-/* Outgoing amber bubble: keep small labels fully opaque so they stay readable. */
+/* Outgoing crimson bubble: keep small labels fully opaque so they stay readable. */
 .nova-message-bubble-out :where(span, p, time, small, strong, em, a):not(.nova-link-preview *) {
   color: inherit !important;
   opacity: 1 !important;
@@ -3431,7 +3199,7 @@ body [data-testid='onboarding-wizard'] :where(input, textarea):focus {
   font-size: 14px !important;
   font-weight: 400 !important;
   line-height: 1.4 !important;
-  background: var(--nova-surface-elevated) !important;
+  background: var(--nova-surface-high) !important;
   box-shadow: none !important;
 }
 html[data-theme='light'] .nova-search-pill {
@@ -3457,8 +3225,8 @@ html[data-theme='light'] .nova-search-pill {
   color: var(--nova-text-primary) !important;
 }
 html[data-theme='light'] .nova-search-pill input { color: var(--nova-text-primary) !important; }
-.nova-search-pill input::placeholder { color: #b5b5b5 !important; opacity: 1 !important; }
-html[data-theme='light'] .nova-search-pill input::placeholder { color: #8a8a8a !important; }
+.nova-search-pill input::placeholder { color: var(--nova-text-secondary) !important; opacity: 1 !important; }
+html[data-theme='light'] .nova-search-pill input::placeholder { color: var(--nova-text-muted) !important; }
 
 /* Profile tabs fit on a 390px phone without a cut-off tab. */
 [data-testid="profile-tabs"] button {
