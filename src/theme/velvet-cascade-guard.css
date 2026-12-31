@@ -27,7 +27,7 @@ html[data-theme='light'] .nova-glass-surface {
   border-radius: var(--nova-radius-lg);
 }
 
-html[data-theme='dark'] html[data-theme='dark'] .nova-glass-nav,
+html[data-theme='dark'] .nova-glass-nav,
 html[data-theme='dark'] .nova-chat-mobile-nav,
 html[data-theme='light'] .nova-glass-nav,
 html[data-theme='light'] .nova-chat-mobile-nav {
@@ -40,7 +40,7 @@ html[data-theme='light'] .nova-chat-mobile-nav {
 }
 
 /* Main chat rows keep their swipe actions but use the canonical card geometry. */
- .nova-chat-list-row,
+.nova-chat-list-row,
 html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row,
 html[data-theme='light'] .nova-chat-list-screen .nova-chat-list-row {
   min-height: 72px;
@@ -67,7 +67,8 @@ html[data-theme='light'] .nova-chat-list-screen .nova-chat-list-row .w-12.h-12 {
   height: 44px;
 }
 
-.nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]) {
+html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]),
+html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]) {
   min-height: 72px;
   padding: 10px 12px !important;
   border: 1px solid var(--nova-border) !important;
@@ -76,17 +77,21 @@ html[data-theme='light'] .nova-chat-list-screen .nova-chat-list-row .w-12.h-12 {
   box-shadow: var(--nova-elev-1) !important;
 }
 
-.nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):nth-child(even) {
+html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):nth-child(even),
+html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):nth-child(even) {
   background: var(--nova-surface) !important;
 }
 
-.nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):hover,
-.nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):focus-visible {
+html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):hover,
+html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):focus-visible,
+html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):hover,
+html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]):focus-visible {
   background: var(--nova-surface-hover) !important;
   border-color: color-mix(in srgb, var(--nova-accent) 34%, var(--nova-border)) !important;
 }
 
-.nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]) > div:first-child > div.w-12.h-12 {
+html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]) > div:first-child > div.w-12.h-12,
+html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]) > div:first-child > div.w-12.h-12 {
   width: 44px;
   height: 44px;
 }
