@@ -706,9 +706,9 @@
     "unregisterPush": "ปิดใช้การแจ้งเตือนแบบพุช",
     "exportMyData": "ส่งออกข้อมูลของฉัน",
     "exportMyDataDesc": "ดาวน์โหลดสำเนาโปรไฟล์ การตั้งค่า และข้อความที่บันทึกไว้ในรูปแบบ JSON",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "กำลังเตรียมการส่งออก…",
+    "exportDone": "บันทึกไฟล์ส่งออกเป็น {fileName} แล้ว",
+    "exportFailed": "ส่งออกไม่สำเร็จ",
     "accounts": {
       "title": "บัญชี",
       "manage": "จัดการบัญชี",
@@ -1147,11 +1147,11 @@
     "consentHint": "ช่วยปรับปรุงโนวา จัดเก็บไว้ในอุปกรณ์ของคุณเท่านั้น — ไม่ส่งอะไรไปยังเซิร์ฟเวอร์ใดๆ ปิดโดยค่าเริ่มต้น",
     "crashReports": "ส่งรายงานการขัดข้อง",
     "crashReportsHint": "ช่วยแก้ไขข้อบกพร่อง รายงานไม่มีเนื้อหาข้อความหรือข้อมูลส่วนบุคคล ปิดโดยค่าเริ่มต้น",
-    "crashReportsCount": "Local crash reports: {{count}}",
-    "exportCrashReports": "Export",
-    "clearCrashReports": "Clear",
-    "crashReportsExported": "Crash reports exported",
-    "crashReportsCleared": "Crash reports cleared"
+    "crashReportsCount": "รายงานข้อขัดข้องในเครื่อง: {{count}}",
+    "exportCrashReports": "ส่งออก",
+    "clearCrashReports": "ล้าง",
+    "crashReportsExported": "ส่งออกรายงานข้อขัดข้องแล้ว",
+    "crashReportsCleared": "ล้างรายงานข้อขัดข้องแล้ว"
   },
   "contact": {
     "shareTitle": "แชร์ผู้ติดต่อ",
