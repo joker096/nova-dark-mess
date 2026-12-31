@@ -113,7 +113,10 @@
     "namePlaceholder": "ชื่อบอต",
     "descriptionPlaceholder": "คำอธิบายเพิ่มเติม (ไม่บังคับ)",
     "fileReadFailed": "ไม่สามารถอ่านไฟล์ได้",
-    "invalidManifestFile": "ไฟล์ Manifest ของบอตไม่ถูกต้อง"
+    "invalidManifestFile": "ไฟล์ Manifest ของบอตไม่ถูกต้อง",
+    "installFailed": "ติดตั้งไม่สำเร็จ",
+    "localBotName": "บอตในเครื่อง",
+    "localBotCreateFailed": "สร้างบอตในเครื่องไม่สำเร็จ"
   },
   "moderation": {
     "title": "การกลั่นกรองและการอุทธรณ์",
@@ -831,7 +834,11 @@
     "backupImportFailed": "นำเข้าไม่สำเร็จ",
     "twoFactorSecretMissing": "ไม่มีรหัสลับ TOTP",
     "twoFactorActivated": "เปิดใช้การยืนยันตัวตนสองขั้นตอนแล้ว",
-    "twoFactorInvalidCode": "รหัสไม่ถูกต้อง"
+    "twoFactorInvalidCode": "รหัสไม่ถูกต้อง",
+    "fontSizeSmall": "เล็ก",
+    "fontSizeMedium": "กลาง",
+    "fontSizeLarge": "ใหญ่",
+    "exampleOperator": "ตัวอย่าง"
   },
   "profile": {
     "title": "โปรไฟล์",
