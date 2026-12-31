@@ -92,6 +92,8 @@ interface SettingsItem {
   key: string;
   label: string;
   description: string;
+  labelKey?: string;
+  descriptionKey?: string;
   action: string;
   danger?: boolean;
   icon?: React.ComponentType<React.SVGProps<SVGSVGElement>>;
@@ -102,6 +104,7 @@ interface SettingsItem {
 interface SettingsSection {
   id: string;
   label: string;
+  labelKey: string;
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
   items: SettingsItem[];
 }
@@ -110,61 +113,66 @@ const SETTINGS_SECTIONS: SettingsSection[] = [
   {
     id: 'privacy',
     label: 'Privacy & Security',
+    labelKey: 'profile.privacy',
     icon: Shield,
     items: [
-      { key: 'appLock', label: 'App Lock', description: 'PIN, biometric, auto-lock timer', action: 'appLock', icon: Lock },
-      { key: 'visibility', label: 'Profile Visibility', description: 'Who can see your photo, status, last seen', action: 'visibility', icon: Eye },
-      { key: 'readReceipts', label: 'Read Receipts', description: 'Show when you\'ve read messages', action: 'readReceipts', icon: Check },
-      { key: 'blockedUsers', label: 'Blocked Users', description: 'Manage blocked contacts', action: 'blockedUsers', icon: User },
-      { key: 'deviceLinking', label: 'Linked Devices', description: 'Manage linked desktop/tablet devices', action: 'deviceLinking', icon: Globe },
+      { key: 'appLock', label: 'App Lock', description: 'PIN, biometric, auto-lock timer', labelKey: 'privacy.appLock', descriptionKey: 'privacy.appLockDesc', action: 'appLock', icon: Lock },
+      { key: 'visibility', label: 'Profile Visibility', description: 'Who can see your photo, status, last seen', labelKey: 'privacy.profileVisibility', descriptionKey: 'privacy.profileVisibilityDesc', action: 'visibility', icon: Eye },
+      { key: 'readReceipts', label: 'Read Receipts', description: 'Show when you\'ve read messages', labelKey: 'privacy.readReceipts', descriptionKey: 'privacy.readReceiptsDesc', action: 'readReceipts', icon: Check },
+      { key: 'blockedUsers', label: 'Blocked Users', description: 'Manage blocked contacts', labelKey: 'settings.blockedUsers', descriptionKey: 'privacy.blockedContactsDesc', action: 'blockedUsers', icon: User },
+      { key: 'deviceLinking', label: 'Linked Devices', description: 'Manage linked desktop/tablet devices', labelKey: 'profile.linkedDevices', descriptionKey: 'settings.deviceLinkingDesc', action: 'deviceLinking', icon: Globe },
     ],
   },
   {
     id: 'notifications',
     label: 'Notifications',
+    labelKey: 'settings.notifications',
     icon: Bell,
     items: [
-      { key: 'notifyAll', label: 'All Messages', description: 'Sound, vibration, preview', action: 'notifyAll', icon: Bell },
-      { key: 'notifyMentions', label: 'Mentions & Replies', description: 'Notify when mentioned or replied to', action: 'notifyMentions', icon: MessageSquare },
-      { key: 'notifyChannels', label: 'Channel Posts', description: 'New posts in followed channels', action: 'notifyChannels', icon: Globe },
-      { key: 'notifyCalls', label: 'Calls', description: 'Incoming call alerts', action: 'notifyCalls', icon: Phone },
-      { key: 'privateNotifications', label: 'Private Notifications', description: 'Hide content on lock screen', action: 'privateNotifications', icon: Lock },
+      { key: 'notifyAll', label: 'All Messages', description: 'Sound, vibration, preview', labelKey: 'foldersObj.notifyAll', descriptionKey: 'settings.notifyAllDesc', action: 'notifyAll', icon: Bell },
+      { key: 'notifyMentions', label: 'Mentions & Replies', description: 'Notify when mentioned or replied to', labelKey: 'foldersObj.notifyMentions', descriptionKey: 'settings.notifyMentionsDesc', action: 'notifyMentions', icon: MessageSquare },
+      { key: 'notifyChannels', label: 'Channel Posts', description: 'New posts in followed channels', labelKey: 'settings.notifyChannels', descriptionKey: 'settings.notifyChannelsDesc', action: 'notifyChannels', icon: Globe },
+      { key: 'notifyCalls', label: 'Calls', description: 'Incoming call alerts', labelKey: 'settings.calls', descriptionKey: 'settings.notifyCallsDesc', action: 'notifyCalls', icon: Phone },
+      { key: 'privateNotifications', label: 'Private Notifications', description: 'Hide content on lock screen', labelKey: 'settings.privateNotifications', descriptionKey: 'settings.privateNotificationsDesc', action: 'privateNotifications', icon: Lock },
     ],
   },
   {
     id: 'appearance',
     label: 'Appearance',
+    labelKey: 'settings.appearance',
     icon: Palette,
     items: [
-      { key: 'theme', label: 'Theme', description: 'Dark, Light, System', action: 'theme', icon: Moon },
-      { key: 'accentColor', label: 'Accent Color', description: 'Crimson, Sapphire, Amethyst, Emerald', action: 'accentColor', icon: Palette },
-      { key: 'fontScale', label: 'Font Size', description: '85% - 150%', action: 'fontScale', icon: Palette },
-      { key: 'chatThemes', label: 'Chat Themes', description: 'Per-chat background gradients', action: 'chatThemes', icon: Palette },
-      { key: 'animations', label: 'Animations', description: 'Reduce motion', action: 'animations', icon: Sparkles },
+      { key: 'theme', label: 'Theme', description: 'Dark, Light, System', labelKey: 'settings.theme', descriptionKey: 'settings.themeDesc', action: 'theme', icon: Moon },
+      { key: 'accentColor', label: 'Accent Color', description: 'Crimson, Sapphire, Amethyst, Emerald', labelKey: 'settings.accentColor', descriptionKey: 'settings.accentColorDesc', action: 'accentColor', icon: Palette },
+      { key: 'fontScale', label: 'Font Size', description: '85% - 150%', labelKey: 'settings.fontSize', descriptionKey: 'settings.fontScaleDesc', action: 'fontScale', icon: Palette },
+      { key: 'chatThemes', label: 'Chat Themes', description: 'Per-chat background gradients', labelKey: 'chat.chatTheme', descriptionKey: 'settings.chatThemesDesc', action: 'chatThemes', icon: Palette },
+      { key: 'animations', label: 'Animations', description: 'Reduce motion', labelKey: 'settings.animations', descriptionKey: 'settings.animationsDesc', action: 'animations', icon: Sparkles },
     ],
   },
   {
     id: 'data',
     label: 'Data & Storage',
+    labelKey: 'settings.dataStorage',
     icon: Database,
     items: [
-      { key: 'storageUsage', label: 'Storage Usage', description: 'Media, cache, documents', action: 'storageUsage', icon: Database },
-      { key: 'autoDownload', label: 'Auto-download Media', description: 'Wi-Fi, Mobile, Roaming', action: 'autoDownload', icon: Wifi },
-      { key: 'clearCache', label: 'Clear Cache', description: 'Free up space', action: 'clearCache', icon: Trash2 },
-      { key: 'exportData', label: 'Export Data', description: 'Download your data', action: 'exportData', icon: Download },
-      { key: 'deleteAccount', label: 'Delete Account', description: 'Permanently remove account', action: 'deleteAccount', danger: true, icon: Trash2 },
+      { key: 'storageUsage', label: 'Storage Usage', description: 'Media, cache, documents', labelKey: 'settings.storageUsage', descriptionKey: 'settings.storageUsageDesc', action: 'storageUsage', icon: Database },
+      { key: 'autoDownload', label: 'Auto-download Media', description: 'Wi-Fi, Mobile, Roaming', labelKey: 'settings.autoDownload', descriptionKey: 'settings.autoDownloadDesc', action: 'autoDownload', icon: Wifi },
+      { key: 'clearCache', label: 'Clear Cache', description: 'Free up space', labelKey: 'settings.clearCache', descriptionKey: 'settings.clearCacheDesc', action: 'clearCache', icon: Trash2 },
+      { key: 'exportData', label: 'Export Data', description: 'Download your data', labelKey: 'settings.exportMyData', descriptionKey: 'settings.exportMyDataDesc', action: 'exportData', icon: Download },
+      { key: 'deleteAccount', label: 'Delete Account', description: 'Permanently remove account', labelKey: 'profile.deleteAccount', descriptionKey: 'settings.deleteAccountDesc', action: 'deleteAccount', danger: true, icon: Trash2 },
     ],
   },
   {
     id: 'about',
     label: 'About',
+    labelKey: 'settings.about',
     icon: Info,
     items: [
-      { key: 'version', label: 'Version', description: 'v1.0.87', action: 'version', readonly: true, icon: Info },
-      { key: 'license', label: 'Licenses', description: 'Open source licenses', action: 'license', icon: FileText },
-      { key: 'privacyPolicy', label: 'Privacy Policy', description: 'Read our privacy policy', action: 'privacyPolicy', external: true, icon: Shield },
-      { key: 'terms', label: 'Terms of Service', description: 'Read terms of service', action: 'terms', external: true, icon: FileText },
-      { key: 'support', label: 'Help & Support', description: 'Contact us', action: 'support', icon: MessageSquare },
+      { key: 'version', label: 'Version', description: 'v1.0.87', labelKey: 'settings.version', action: 'version', readonly: true, icon: Info },
+      { key: 'license', label: 'Licenses', description: 'Open source licenses', labelKey: 'settings.license', descriptionKey: 'settings.licenseDesc', action: 'license', icon: FileText },
+      { key: 'privacyPolicy', label: 'Privacy Policy', description: 'Read our privacy policy', labelKey: 'settings.privacyPolicy', descriptionKey: 'settings.privacyPolicyDesc', action: 'privacyPolicy', external: true, icon: Shield },
+      { key: 'terms', label: 'Terms of Service', description: 'Read terms of service', labelKey: 'settings.termsOfService', descriptionKey: 'settings.termsDesc', action: 'terms', external: true, icon: FileText },
+      { key: 'support', label: 'Help & Support', description: 'Contact us', labelKey: 'settings.help', descriptionKey: 'settings.supportDesc', action: 'support', icon: MessageSquare },
     ],
   },
 ];
@@ -351,12 +359,13 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
     const query = settingsSearch.toLowerCase();
     return SETTINGS_SECTIONS.map(section => ({
       ...section,
-      items: section.items.filter(item =>
-        item.label.toLowerCase().includes(query) ||
-        item.description.toLowerCase().includes(query)
-      ),
+      items: section.items.filter(item => {
+        const label = t(item.labelKey ?? `settings.${item.key}`, { defaultValue: item.label });
+        const description = t(item.descriptionKey ?? `settings.${item.key}Desc`, { defaultValue: item.description });
+        return `${label} ${description}`.toLowerCase().includes(query);
+      }),
     })).filter(section => section.items.length > 0);
-  }, [settingsSearch]);
+  }, [settingsSearch, t]);
 
   // Premium badge
   const [showQrModal, setShowQrModal] = useState(false);
@@ -999,8 +1008,8 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
                 <section.icon className="w-5 h-5 text-[var(--nova-accent-color)]" />
               </div>
               <div>
-                <p className="font-semibold text-[var(--text-primary)]">{t(`settings.${section.label.toLowerCase().replace(' & ', '-').replace(' ', '-')}`, { defaultValue: section.label })}</p>
-                <p className="text-xs text-[var(--text-tertiary)]">{settingsSearch ? `${section.items.length} results` : `${section.items.length} items`}</p>
+                <p className="font-semibold text-[var(--text-primary)]">{t(section.labelKey, { defaultValue: section.label })}</p>
+                <p className="text-xs text-[var(--text-tertiary)]">{t(settingsSearch ? 'settings.resultsCount' : 'settings.itemsCount', { count: section.items.length, defaultValue: `${section.items.length} ${settingsSearch ? 'results' : 'items'}` })}</p>
               </div>
             </div>
             <LocalChevronRight
@@ -1024,8 +1033,8 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
                       {item.icon ? <item.icon className="w-4.5 h-4.5 text-[var(--text-secondary)]" /> : <Settings className="w-4.5 h-4.5 text-[var(--text-secondary)]" />}
                     </div>
                     <div className="text-left">
-                      <p className="font-medium text-[var(--text-primary)]">{t(`settings.${item.key}`, { defaultValue: item.label })}</p>
-                      <p className="text-xs text-[var(--text-tertiary)]">{t(`settings.${item.key}Desc`, { defaultValue: item.description })}</p>
+                      <p className="font-medium text-[var(--text-primary)]">{t(item.labelKey ?? `settings.${item.key}`, { defaultValue: item.label })}</p>
+                      <p className="text-xs text-[var(--text-tertiary)]">{t(item.descriptionKey ?? `settings.${item.key}Desc`, { defaultValue: item.description })}</p>
                     </div>
                   </div>
                   {item.readonly && (
