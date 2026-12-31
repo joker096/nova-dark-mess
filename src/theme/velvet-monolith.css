@@ -52,7 +52,7 @@ html[data-theme="dark"] {
   --nova-bg-ambient: none;
 
   --nova-surface: #131012;
-  --nova-surface-elevated: #21191d;
+  --nova-surface-elevated: #1B1719;
   --nova-surface-glass: rgba(19, 16, 18, 0.88);
   --nova-surface-glass-fallback: #131012;
   --nova-surface-hover: rgba(255, 255, 255, 0.055);
@@ -63,15 +63,15 @@ html[data-theme="dark"] {
   --nova-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
   --nova-text-primary: #F5EFEA;
-  --nova-text-secondary: #C8BBB7;
+  --nova-text-secondary: #C4B9B4;
   --nova-text-muted: #958782;
   --nova-text-on-accent: #FFFFFF;
   --nova-status-online: #4ADE80;
   --nova-status-danger: #FF9D85;
 
   /* Canonical outgoing chat theme gradients — Obsidian & Crimson. */
-  --chat-theme-default-from: #A81B33;
-  --chat-theme-default-to: #6F1028;
+  --chat-theme-default-from: #6E1324;
+  --chat-theme-default-to: #440B16;
   --chat-theme-sapphire-from: #1E3E70;
   --chat-theme-sapphire-to: #122647;
   --chat-theme-amethyst-from: #4B2C78;
@@ -80,13 +80,13 @@ html[data-theme="dark"] {
   --chat-theme-emerald-to: #0D3828;
 
   /* Chat surfaces. */
-  --nova-bubble-in-bg: #21191d;
+  --nova-bubble-in-bg: #171315;
   --nova-bubble-in-border: rgba(255, 255, 255, 0.08);
-  --nova-bubble-relay-out-bg: #3A3A3A;
+  --nova-bubble-relay-out-bg: #21191d;
   --nova-bubble-relay-out-text: #F4EDE4;
 
   /* Audio waveform. */
-  --nova-audio-surface: #21191d;
+  --nova-audio-surface: #1B1719;
   --nova-audio-track: rgba(255, 255, 255, 0.20);
 
   /* Elevation. */
@@ -103,7 +103,7 @@ html[data-theme="light"] {
   --nova-bg-ambient: none;
 
   --nova-surface: #FAF7F3;
-  --nova-surface-elevated: #EEE6DF;
+  --nova-surface-elevated: #ECE5DC;
   --nova-surface-glass: rgba(250, 247, 243, 0.88);
   --nova-surface-glass-fallback: #FAF7F3;
   --nova-surface-hover: rgba(0, 0, 0, 0.045);
@@ -114,15 +114,15 @@ html[data-theme="light"] {
   --nova-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.86);
 
   --nova-text-primary: #171314;
-  --nova-text-secondary: #5C5050;
+  --nova-text-secondary: #433A3B;
   --nova-text-muted: #857877;
   --nova-text-on-accent: #FFFFFF;
   --nova-status-online: #047857;
   --nova-status-danger: #B91C1C;
 
   /* Canonical outgoing chat theme gradients — Obsidian & Crimson. */
-  --chat-theme-default-from: #A81B33;
-  --chat-theme-default-to: #6F1028;
+  --chat-theme-default-from: #98182E;
+  --chat-theme-default-to: #6B0E1E;
   --chat-theme-sapphire-from: #27569C;
   --chat-theme-sapphire-to: #193A6E;
   --chat-theme-amethyst-from: #7042AD;
@@ -131,7 +131,7 @@ html[data-theme="light"] {
   --chat-theme-emerald-to: #11523A;
 
   /* Chat surfaces. */
-  --nova-bubble-in-bg: #EEE6DF;
+  --nova-bubble-in-bg: #FFFFFF;
   --nova-bubble-in-border: rgba(0, 0, 0, 0.08);
   --nova-bubble-relay-out-bg: #262019;
   --nova-bubble-relay-out-text: #FAF4EB;
@@ -142,7 +142,7 @@ html[data-theme="light"] {
   --nova-relay-border: rgba(150, 102, 25, 0.40);
 
   /* Audio waveform. */
-  --nova-audio-surface: #EEE6DF;
+  --nova-audio-surface: #ECE5DC;
   --nova-audio-track: rgba(24, 19, 20, 0.18);
 
   /* Elevation. */
@@ -156,9 +156,9 @@ html[data-theme="light"] {
 [data-preset="crimson"] {
   --nova-accent: #A81B33;
   --nova-accent-bright: #E05245;
-  --nova-accent-deep: #6F1028;
+  --nova-accent-deep: #440B16;
   --nova-accent-soft: color-mix(in srgb, #A81B33 12%, transparent);
-  --nova-bubble-out-bg: linear-gradient(155deg, #A81B33 0%, #6F1028 100%);
+  --nova-bubble-out-bg: linear-gradient(155deg, var(--chat-theme-default-from) 0%, var(--chat-theme-default-to) 100%);
   --nova-bubble-out-edge: #A81B33;
   --nova-focus-ring: color-mix(in srgb, #E05245 78%, transparent);
 }
@@ -168,8 +168,8 @@ html[data-theme="light"]:not([data-preset]) {
   --nova-accent: #93162B;
   --nova-accent-bright: #93162B;
   --nova-focus-ring: color-mix(in srgb, #93162B 78%, transparent);
-  --nova-accent-deep: #6F1028;
-  --nova-bubble-out-bg: linear-gradient(155deg, #A81B33 0%, #6F1028 100%);
+  --nova-accent-deep: #6B0E1E;
+  --nova-bubble-out-bg: linear-gradient(155deg, var(--chat-theme-default-from) 0%, var(--chat-theme-default-to) 100%);
   --nova-bubble-out-edge: #93162B;
 }
 
