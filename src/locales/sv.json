@@ -113,7 +113,10 @@
     "namePlaceholder": "Botnamn",
     "descriptionPlaceholder": "Valfri beskrivning",
     "fileReadFailed": "Det gick inte att läsa filen",
-    "invalidManifestFile": "Ogiltig botmanifestfil"
+    "invalidManifestFile": "Ogiltig botmanifestfil",
+    "installFailed": "Installationen misslyckades",
+    "localBotName": "Lokal bot",
+    "localBotCreateFailed": "Det gick inte att skapa en lokal bot"
   },
   "moderation": {
     "title": "Måttlighet & överklaganden",
@@ -751,7 +754,11 @@
     "backupImportFailed": "Importen misslyckades",
     "twoFactorSecretMissing": "Ingen TOTP-hemlighet tillgänglig",
     "twoFactorActivated": "Tvåfaktorsautentisering aktiverad",
-    "twoFactorInvalidCode": "Ogiltig kod"
+    "twoFactorInvalidCode": "Ogiltig kod",
+    "fontSizeSmall": "Liten",
+    "fontSizeMedium": "Medel",
+    "fontSizeLarge": "Stor",
+    "exampleOperator": "Exempel"
   },
   "profile": {
     "title": "Profil",
