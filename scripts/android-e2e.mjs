@@ -1860,6 +1860,9 @@ async function main() {
         'android-e2e-system-font-scale-overflow.png',
         'Settings with Android system font scale 130% and app scale 150%',
       );
+      // Settings is a modal that intentionally covers primary navigation; its
+      // hidden nav targets are measured for diagnostics only. The responsive
+      // Chats audit above verifies the visible navigation hit targets.
       if (
         Math.abs(Number(nativeFontScaleResult?.systemScale) - 1.3) >= 0.01 ||
         Math.abs(Number(nativeFontScaleResult?.appScale) - 1.5) >= 0.01 ||
