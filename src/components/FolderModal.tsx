@@ -154,6 +154,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
               {t('foldersObj.nameLabel')}
             </label>
             <input
+              data-inline-focus
               type="text"
               value={name}
               onChange={(e) => {
