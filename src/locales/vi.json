@@ -647,10 +647,10 @@
     "changePin": "Thay đổi PIN",
     "chatColors": "Màu tin nhắn",
     "chatColorsDesc": "Chọn màu tin nhắn đi (premium)",
-    "chatColorDefault": "Đỏ burgundy (mặc định)",
-    "chatColorSapphire": "Bạch kim",
-    "chatColorAmethyst": "Đá quý tím",
-    "chatColorEmerald": "Ngọc bích",
+    "chatColorDefault": "Đỏ thẫm (mặc định)",
+    "chatColorSapphire": "Lam ngọc",
+    "chatColorAmethyst": "Thạch anh tím",
+    "chatColorEmerald": "Ngọc lục bảo",
     "chatWallpaper": "Nền trò chuyện",
     "wallpaperIntensity": "Độ mạnh nền",
     "premium": "Phần thưởng",
@@ -765,7 +765,7 @@
     "unblock": "Unblock",
     "unblockedUser": "{{name}} is unblocked",
     "accentColor": "Màu nhấn",
-    "accentColorDesc": "Đỏ crimson, sapphire, thạch anh tím, ngọc lục bảo"
+    "accentColorDesc": "Đỏ thẫm, lam ngọc, thạch anh tím, ngọc lục bảo"
   },
   "profile": {
     "title": "Hồ sơ",
