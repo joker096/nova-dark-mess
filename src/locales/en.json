@@ -1082,7 +1082,30 @@
     "termsDesc": "Read the Terms of Service.",
     "supportDesc": "Contact the Mess&Anger support team.",
     "resultsCount": "{{count}} results",
-    "itemsCount": "{{count}} items"
+    "itemsCount": "{{count}} items",
+    "googleDriveTitle": "Google Drive backup",
+    "connectGoogleDrive": "Connect Google Drive",
+    "connectingGoogleDrive": "Connecting...",
+    "connected": "Connected",
+    "disconnect": "Disconnect",
+    "passphraseMinChars": "Passphrase (min 8 chars)",
+    "backupNow": "Backup now",
+    "refreshBackups": "Refresh backups",
+    "backups": "Backups",
+    "restoreBackupAction": "Restore",
+    "noBackupsYet": "No backups yet",
+    "googleDriveConnected": "Google Drive connected successfully",
+    "googleDriveConnectFailed": "Failed to connect: {{error}}",
+    "googleDriveDisconnected": "Google Drive disconnected",
+    "googleDriveDisconnectFailed": "Failed to disconnect: {{error}}",
+    "googleDriveBackupUploaded": "Backup uploaded successfully",
+    "googleDriveBackupFailed": "Backup failed: {{error}}",
+    "googleDriveBackupsRefreshed": "Backup list refreshed",
+    "googleDriveRefreshFailed": "Refresh failed: {{error}}",
+    "googleDriveBackupRestored": "Backup restored successfully",
+    "googleDriveRestoreFailed": "Restore failed: {{error}}",
+    "googleDriveBackupDeleted": "Backup deleted",
+    "googleDriveDeleteFailed": "Delete failed: {{error}}"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",
@@ -1527,7 +1550,9 @@
     "openChatHint": "Open a bot chat here. Send /start or tap the bot icon in the message field to see its commands.",
     "openFailed": "Unable to open bot registry",
     "savePermissions": "Save permissions",
-    "username": "Username"
+    "username": "Username",
+    "namePlaceholder": "My Bot",
+    "descriptionPlaceholder": "Optional description"
   },
   "sites": {
     "title": "Sites",
