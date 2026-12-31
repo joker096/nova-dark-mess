@@ -4,6 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import compression from 'vite-plugin-compression';
 import { visualizer } from 'rollup-plugin-visualizer';
 import path from 'path';
+import packageJson from './package.json';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 /**
@@ -80,6 +81,9 @@ export default defineConfig(({ mode, command }) => {
   const isAnalyze = process.env.ANALYZE === 'true';
 
   return {
+    define: {
+      __APP_VERSION__: JSON.stringify(packageJson.version),
+    },
     plugins: [
       react(),
       tailwindcss(),
