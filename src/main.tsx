@@ -8,6 +8,7 @@ import { initAccessibility } from './lib/accessibility/a11y';
 import './index.css';
 import './styles/vow-design-system.css';
 import './theme/velvet-monolith.css';
+import './theme/velvet-cascade-guard.css';
 import i18n, { loadLanguage } from './i18n';
 
 // Register service worker for offline caching (web only)
