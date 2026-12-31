@@ -111,7 +111,9 @@
     "savePermissions": "Berechtigungen speichern",
     "username": "Benutzername",
     "namePlaceholder": "Name des Bots",
-    "descriptionPlaceholder": "Optionale Beschreibung"
+    "descriptionPlaceholder": "Optionale Beschreibung",
+    "fileReadFailed": "Datei konnte nicht gelesen werden",
+    "invalidManifestFile": "Ungültige Bot-Manifestdatei"
   },
   "moderation": {
     "title": "Moderation und Einsprüche",
@@ -814,7 +816,22 @@
     "googleDriveBackupRestored": "Sicherung erfolgreich wiederhergestellt",
     "googleDriveRestoreFailed": "Wiederherstellung fehlgeschlagen: {{error}}",
     "googleDriveBackupDeleted": "Sicherung gelöscht",
-    "googleDriveDeleteFailed": "Löschen fehlgeschlagen: {{error}}"
+    "googleDriveDeleteFailed": "Löschen fehlgeschlagen: {{error}}",
+    "relayUrlSchemeRequired": "Die Relay-URL muss mit http:// oder https:// beginnen",
+    "cloudBackupUrlSchemeRequired": "Die Cloud-URL muss mit http:// oder https:// beginnen",
+    "encryptedBackupUploaded": "Verschlüsselte Sicherung in die Cloud hochgeladen",
+    "backupExported": "Sicherung exportiert",
+    "backupExportFailed": "Export fehlgeschlagen",
+    "cloudBackupUrlRequired": "Gib zuerst die URL der Cloud-Sicherung ein",
+    "cloudBackupDownloaded": "{{size}} KB aus der Cloud heruntergeladen",
+    "backupDownloadFailed": "Download fehlgeschlagen",
+    "backupFileRequired": "Wähle eine .nova-backup-Datei aus",
+    "backupFileInvalid": "Dies ist keine .nova-backup-Datei",
+    "backupImported": "Sicherung importiert",
+    "backupImportFailed": "Import fehlgeschlagen",
+    "twoFactorSecretMissing": "Kein TOTP-Geheimnis verfügbar",
+    "twoFactorActivated": "Zwei-Faktor-Authentifizierung aktiviert",
+    "twoFactorInvalidCode": "Ungültiger Code"
   },
   "profile": {
     "title": "Profil",
