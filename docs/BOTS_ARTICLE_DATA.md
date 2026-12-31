@@ -106,8 +106,8 @@ A fully-featured **L1 local bot** demonstrating the platform's capabilities. Fre
 ### Features Implemented
 
 #### Core Catalog
-- **15 curated movies** (public domain + YouTube Movies Free + Archive.org)
-- **Legal sources only**: YouTube Movies (Free), Internet Archive, Tubi, Pluto TV, Crackle, Plex Free
+- **15 curated movies** (YouTube Movies Free and other listed platform discovery links)
+- **Listed platforms**: YouTube Movies (Free), Tubi, Pluto TV, Crackle, Plex Free
 - **URL safety validation** — all links checked against allowlisted domains
 - **Public domain classics**: Metropolis, Nosferatu, Chaplin/Keaton films, etc.
 
@@ -254,7 +254,7 @@ B8 after each tier it gates
 ### Streaming Sources (per movie)
 Each movie has 1-2 verified sources:
 - **YouTube Movies (Free)** — ad-supported, official
-- **Internet Archive** — public domain, no ads
+
 - **Tubi / Pluto TV / Crackle / Plex Free** — ad-supported, official (for applicable titles)
 
 ### Supported Languages (20)
