@@ -834,7 +834,11 @@
     "safetyNumberVerify": "The codes must match on both devices.",
     "saveFailed": "Could not save changes.",
     "shareQRCode": "Show this QR code to your contact.",
-    "viewAvatar": "View profile photo"
+    "viewAvatar": "View profile photo",
+    "qrCodeLabel": "QR code",
+    "qrCodeTitle": "{{name}}'s QR Code",
+    "qrCodeUnavailable": "QR code unavailable. Close and try again.",
+    "scanToAddContact": "Scan to add {{nickname}} to your contact list"
   },
   "settings": {
     "biometricUnlock": "Fingerprint unlock",
