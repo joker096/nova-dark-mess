@@ -27,7 +27,7 @@ html[data-theme='light'] .nova-glass-surface {
   border-radius: var(--nova-radius-lg);
 }
 
-html[data-theme='dark'] .nova-glass-nav,
+html[data-theme='dark'] html[data-theme='dark'] .nova-glass-nav,
 html[data-theme='dark'] .nova-chat-mobile-nav,
 html[data-theme='light'] .nova-glass-nav,
 html[data-theme='light'] .nova-chat-mobile-nav {
@@ -40,7 +40,9 @@ html[data-theme='light'] .nova-chat-mobile-nav {
 }
 
 /* Main chat rows keep their swipe actions but use the canonical card geometry. */
-.nova-chat-list-row {
+ .nova-chat-list-row,
+html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row,
+html[data-theme='light'] .nova-chat-list-screen .nova-chat-list-row {
   min-height: 72px;
   gap: 10px;
   padding: 10px 12px;
@@ -51,15 +53,16 @@ html[data-theme='light'] .nova-chat-mobile-nav {
   transform: none;
 }
 
-.nova-chat-list-row:hover {
+html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row:hover,
+html[data-theme='light'] .nova-chat-list-screen .nova-chat-list-row:hover {
   background: var(--nova-surface-hover);
   border-color: color-mix(in srgb, var(--nova-accent) 34%, var(--nova-border));
   box-shadow: var(--nova-elev-1);
   transform: none;
 }
 
-.nova-chat-list-row .w-12.h-12,
-.nova-chat-list-row .nova-avatar-ring.w-12.h-12 {
+html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row .w-12.h-12,
+html[data-theme='light'] .nova-chat-list-screen .nova-chat-list-row .w-12.h-12 {
   width: 44px;
   height: 44px;
 }
@@ -103,7 +106,8 @@ html[data-theme='light'] .nova-chats-header {
 }
 
 /* Search remains easy to reach, but no longer uses a 999px capsule. */
-.nova-search-pill,
+html[data-theme='dark'] .nova-search-pill,
+html[data-theme='light'] .nova-search-pill,
 html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div,
 html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div {
   min-height: 44px !important;
@@ -115,13 +119,15 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-c
   box-shadow: none !important;
 }
 
-.nova-search-pill input,
+html[data-theme='dark'] .nova-search-pill input,
+html[data-theme='light'] .nova-search-pill input,
 html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] input,
 html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] input {
   color: var(--nova-text-primary) !important;
 }
 
-.nova-search-pill input::placeholder,
+html[data-theme='dark'] .nova-search-pill input::placeholder,
+html[data-theme='light'] .nova-search-pill input::placeholder,
 html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] input::placeholder,
 html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] input::placeholder {
   color: var(--nova-text-muted) !important;
@@ -134,7 +140,8 @@ html[data-theme='light'] .nova-chat-surface {
   background: var(--nova-chat-canvas-bg);
 }
 
-.nova-chat-surface .nova-message-bubble-in {
+html[data-theme='dark'] .nova-chat-surface .nova-message-bubble-in,
+html[data-theme='light'] .nova-chat-surface .nova-message-bubble-in {
   background: var(--nova-bubble-in-bg);
   border: 1px solid var(--nova-bubble-in-border);
   border-radius: var(--nova-radius-xl);
@@ -143,7 +150,8 @@ html[data-theme='light'] .nova-chat-surface {
   color: var(--nova-text-primary);
 }
 
-.nova-chat-surface .nova-message-bubble-out {
+html[data-theme='dark'] .nova-chat-surface .nova-message-bubble-out,
+html[data-theme='light'] .nova-chat-surface .nova-message-bubble-out {
   background: var(--nova-bubble-out-bg);
   border: 1px solid color-mix(in srgb, var(--nova-text-on-accent) 14%, transparent);
   border-radius: var(--nova-radius-xl);
@@ -173,7 +181,8 @@ html[data-theme='light'] .nova-chat-surface .nova-chat-input {
   box-shadow: none !important;
 }
 
-.nova-chat-header > .nova-glass-surface {
+html[data-theme='dark'] .nova-chat-header > .nova-glass-surface,
+html[data-theme='light'] .nova-chat-header > .nova-glass-surface {
   background: var(--nova-chat-header-bg);
   border-color: var(--nova-border);
   border-radius: var(--nova-radius-md);
@@ -181,7 +190,8 @@ html[data-theme='light'] .nova-chat-surface .nova-chat-input {
 }
 
 /* Compact controls and navigation use the same 4/8/10/12/14px scale. */
-.nova-primary-nav {
+html[data-theme='dark'] .nova-primary-nav,
+html[data-theme='light'] .nova-primary-nav {
   background: var(--nova-surface-glass);
   border: 1px solid var(--nova-border);
   border-radius: var(--nova-radius-lg);
@@ -192,7 +202,8 @@ html[data-theme='light'] .nova-chat-surface .nova-chat-input {
   border-radius: var(--nova-radius-sm) !important;
 }
 
-.nova-list-switch {
+html[data-theme='dark'] .nova-list-switch,
+html[data-theme='light'] .nova-list-switch {
   border-radius: var(--nova-radius-md);
   background: var(--nova-surface-elevated);
 }
@@ -220,11 +231,13 @@ html[data-theme='light'] .nova-chat-surface .nova-chat-input {
   border-color: var(--nova-border);
 }
 
-.nova-call-picker {
+html[data-theme='dark'] .nova-call-picker,
+html[data-theme='light'] .nova-call-picker {
   background: var(--nova-bg);
 }
 
-.nova-call-picker-search {
+html[data-theme='dark'] .nova-call-picker-search,
+html[data-theme='light'] .nova-call-picker-search {
   background: var(--nova-surface-elevated);
   border: 1px solid var(--nova-border);
   border-radius: var(--nova-radius-md);
@@ -234,23 +247,26 @@ html[data-theme='light'] .nova-chat-surface .nova-chat-input {
   color: var(--nova-text-primary) !important;
 }
 
-.nova-round-back {
+html[data-theme='dark'] .nova-round-back,
+html[data-theme='light'] .nova-round-back {
   background: var(--nova-surface-elevated);
   color: var(--nova-text-primary);
   border: 1px solid var(--nova-border);
   border-radius: var(--nova-radius-sm);
 }
 
-html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard,
-html[data-theme='light'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
-  background: var(--nova-surface) !important;
-  background-color: var(--nova-surface) !important;
-  color: var(--nova-text-primary) !important;
-}
+@layer onboarding-important {
+  html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard,
+  html[data-theme='light'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
+    background: var(--nova-surface) !important;
+    background-color: var(--nova-surface) !important;
+    color: var(--nova-text-primary) !important;
+  }
 
-html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3),
-html[data-theme='light'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
-  color: var(--nova-text-primary) !important;
+  html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3),
+  html[data-theme='light'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
+    color: var(--nova-text-primary) !important;
+  }
 }
 
 /* The Android WebView should retain translucent surfaces without GPU blur. */
