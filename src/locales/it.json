@@ -454,7 +454,32 @@
     "screenShare": "Condivisione dello schermo",
     "record": "Registra",
     "stopRecording": "Interrompi la registrazione",
-    "activeCall": "Call with {{name}}"
+    "activeCall": "Chiamata con {{name}}",
+    "connectionFailed": "Connessione non riuscita",
+    "ringing": "Squillo…",
+    "voiceUnavailable": "Chiamata vocale non disponibile",
+    "videoUnavailable": "Videochiamata non disponibile",
+    "voiceConnected": "Connesso • Audio HD",
+    "videoConnected": "Connesso • Audio e video HD",
+    "cameraPreview": "Anteprima della fotocamera",
+    "microphoneOn": "Microfono attivo",
+    "microphoneMuted": "Microfono disattivato",
+    "filterActive": "Filtro: {{filter}}",
+    "filterTooltip": "Filtro video (attuale: {{filter}})",
+    "frontCamera": "Fotocamera anteriore",
+    "backCamera": "Fotocamera posteriore (0,5x)",
+    "packetLoss": "Perdita di pacchetti: {{value}}%",
+    "hdAudio": "Audio HD",
+    "hdVideo": "Video HD 1080p",
+    "video1080p60": "1080p a 60 fps",
+    "filterStudio": "Studio",
+    "filterCyber": "Cyber",
+    "filterNoir": "Noir",
+    "rtt": "RTT: {{value}} ms",
+    "turnCameraOff": "Spegni fotocamera",
+    "turnCameraOn": "Accendi fotocamera",
+    "endVoiceCall": "Termina chiamata vocale",
+    "endVideoCall": "Termina videochiamata"
   },
   "wallpaper": {
     "title": "Sfondo della chat",
@@ -1800,7 +1825,9 @@
     "pickContact": "Call",
     "searchPlaceholder": "Search contacts",
     "startGroup": "Start a group call",
-    "empty": "No calls yet"
+    "empty": "No calls yet",
+    "muteSpeaker": "Disattiva altoparlante",
+    "enableSpeaker": "Attiva altoparlante"
   },
   "contacts": {
     "import": "Import contacts (.vcf)"
