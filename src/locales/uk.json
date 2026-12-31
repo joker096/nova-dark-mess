@@ -113,7 +113,10 @@
     "namePlaceholder": "Назва бота",
     "descriptionPlaceholder": "Необов’язковий опис",
     "fileReadFailed": "Не вдалося прочитати файл",
-    "invalidManifestFile": "Недійсний файл маніфесту бота"
+    "invalidManifestFile": "Недійсний файл маніфесту бота",
+    "installFailed": "Не вдалося встановити",
+    "localBotName": "Локальний бот",
+    "localBotCreateFailed": "Не вдалося створити локального бота"
   },
   "moderation": {
     "title": "Модерація та звернення",
@@ -1064,7 +1067,11 @@
     "backupImportFailed": "Не вдалося імпортувати",
     "twoFactorSecretMissing": "Секрет TOTP недоступний",
     "twoFactorActivated": "Двофакторну автентифікацію ввімкнено",
-    "twoFactorInvalidCode": "Недійсний код"
+    "twoFactorInvalidCode": "Недійсний код",
+    "fontSizeSmall": "Малий",
+    "fontSizeMedium": "Середній",
+    "fontSizeLarge": "Великий",
+    "exampleOperator": "Приклад"
   },
   "profile": {
     "title": "Профіль",
