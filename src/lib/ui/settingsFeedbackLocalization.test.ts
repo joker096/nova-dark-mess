@@ -70,6 +70,11 @@ const feedbackPaths = [
   'settings.fontSizeMedium',
   'settings.fontSizeLarge',
   'settings.exampleOperator',
+  'settings.exportDone',
+  'settings.exportFailed',
+  'common.clear',
+  'meshMap.subtitle',
+  'settings.exporting',
 ] as const;
 
 function readTranslation(root: TranslationTree, path: string): unknown {
@@ -96,5 +101,9 @@ describe('Settings feedback localization', () => {
 
   it.each(locales)('%s preserves the cloud-download size placeholder', (_locale, translations) => {
     expect(readTranslation(translations, 'settings.cloudBackupDownloaded')).toContain('{{size}}');
+  });
+
+  it.each(locales)('%s preserves the exported-file name placeholder', (_locale, translations) => {
+    expect(readTranslation(translations, 'settings.exportDone')).toContain('{fileName}');
   });
 });
