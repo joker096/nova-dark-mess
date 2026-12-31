@@ -1,8 +1,8 @@
 /* ============================================================================
    NOVA / Mess&Anger — Messenger UI Kit Design Tokens
    Single canonical visual spec.
-   Warm obsidian + amber utility (dark) / warm ivory (light).
-   Accent presets: crimson slot = amber default, sapphire, amethyst, emerald.
+   Obsidian canvas + crimson brand accent / warm ivory light; relay amber remains separate.
+   Accent presets: crimson default, sapphire, amethyst, emerald.
    Loaded after legacy and compatibility styles; aliases below map legacy names.
 ============================================================================ */
 
@@ -52,8 +52,8 @@ html[data-theme="dark"] {
   --nova-bg-ambient: none;
 
   --nova-surface: #131012;
-  --nova-surface-elevated: #1c1917;
-  --nova-surface-glass: rgba(19, 16, 18, 0.90);
+  --nova-surface-elevated: #21191d;
+  --nova-surface-glass: rgba(19, 16, 18, 0.88);
   --nova-surface-glass-fallback: #131012;
   --nova-surface-hover: rgba(255, 255, 255, 0.055);
   --nova-surface-active: rgba(255, 255, 255, 0.09);
@@ -63,15 +63,15 @@ html[data-theme="dark"] {
   --nova-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
   --nova-text-primary: #F5EFEA;
-  --nova-text-secondary: #C4B6B0;
-  --nova-text-muted: #92847D;
+  --nova-text-secondary: #C8BBB7;
+  --nova-text-muted: #958782;
   --nova-text-on-accent: #FFFFFF;
   --nova-status-online: #4ADE80;
   --nova-status-danger: #FF9D85;
 
-  /* Canonical outgoing chat theme gradients — Graphite & Amber. */
-  --chat-theme-default-from: #f4a135;
-  --chat-theme-default-to: #e8942a;
+  /* Canonical outgoing chat theme gradients — Obsidian & Crimson. */
+  --chat-theme-default-from: #A81B33;
+  --chat-theme-default-to: #6F1028;
   --chat-theme-sapphire-from: #1E3E70;
   --chat-theme-sapphire-to: #122647;
   --chat-theme-amethyst-from: #4B2C78;
@@ -80,13 +80,13 @@ html[data-theme="dark"] {
   --chat-theme-emerald-to: #0D3828;
 
   /* Chat surfaces. */
-  --nova-bubble-in-bg: #1C1917;
+  --nova-bubble-in-bg: #21191d;
   --nova-bubble-in-border: rgba(255, 255, 255, 0.08);
-  --nova-bubble-relay-out-bg: #21191C;
+  --nova-bubble-relay-out-bg: #3A3A3A;
   --nova-bubble-relay-out-text: #F4EDE4;
 
   /* Audio waveform. */
-  --nova-audio-surface: #1C1917;
+  --nova-audio-surface: #21191d;
   --nova-audio-track: rgba(255, 255, 255, 0.20);
 
   /* Elevation. */
@@ -103,8 +103,8 @@ html[data-theme="light"] {
   --nova-bg-ambient: none;
 
   --nova-surface: #FAF7F3;
-  --nova-surface-elevated: #F2EAE2;
-  --nova-surface-glass: rgba(250, 247, 243, 0.92);
+  --nova-surface-elevated: #EEE6DF;
+  --nova-surface-glass: rgba(250, 247, 243, 0.88);
   --nova-surface-glass-fallback: #FAF7F3;
   --nova-surface-hover: rgba(0, 0, 0, 0.045);
   --nova-surface-active: rgba(0, 0, 0, 0.085);
@@ -114,15 +114,15 @@ html[data-theme="light"] {
   --nova-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.86);
 
   --nova-text-primary: #171314;
-  --nova-text-secondary: #5F5350;
-  --nova-text-muted: #867972;
+  --nova-text-secondary: #5C5050;
+  --nova-text-muted: #857877;
   --nova-text-on-accent: #FFFFFF;
   --nova-status-online: #047857;
   --nova-status-danger: #B91C1C;
 
-  /* Canonical outgoing chat theme gradients — Graphite & Amber. */
-  --chat-theme-default-from: #f4a135;
-  --chat-theme-default-to: #e8942a;
+  /* Canonical outgoing chat theme gradients — Obsidian & Crimson. */
+  --chat-theme-default-from: #A81B33;
+  --chat-theme-default-to: #6F1028;
   --chat-theme-sapphire-from: #27569C;
   --chat-theme-sapphire-to: #193A6E;
   --chat-theme-amethyst-from: #7042AD;
@@ -131,7 +131,7 @@ html[data-theme="light"] {
   --chat-theme-emerald-to: #11523A;
 
   /* Chat surfaces. */
-  --nova-bubble-in-bg: #F2EAE2;
+  --nova-bubble-in-bg: #EEE6DF;
   --nova-bubble-in-border: rgba(0, 0, 0, 0.08);
   --nova-bubble-relay-out-bg: #262019;
   --nova-bubble-relay-out-text: #FAF4EB;
@@ -142,7 +142,7 @@ html[data-theme="light"] {
   --nova-relay-border: rgba(150, 102, 25, 0.40);
 
   /* Audio waveform. */
-  --nova-audio-surface: #EEE4DA;
+  --nova-audio-surface: #EEE6DF;
   --nova-audio-track: rgba(24, 19, 20, 0.18);
 
   /* Elevation. */
@@ -154,23 +154,23 @@ html[data-theme="light"] {
 /* ACCENT PRESETS — user-selectable and independent from light/dark mode. */
 :root,
 [data-preset="crimson"] {
-  --nova-accent: #f4a135;
-  --nova-accent-bright: #FFB84D;
-  --nova-accent-deep: #C27C1F;
-  --nova-accent-soft: color-mix(in srgb, #f4a135 12%, transparent);
-  --nova-bubble-out-bg: linear-gradient(155deg, #f4a135 0%, #e8942a 100%);
-  --nova-bubble-out-edge: #f4a135;
-  --nova-focus-ring: color-mix(in srgb, #f4a135 78%, transparent);
+  --nova-accent: #A81B33;
+  --nova-accent-bright: #E05245;
+  --nova-accent-deep: #6F1028;
+  --nova-accent-soft: color-mix(in srgb, #A81B33 12%, transparent);
+  --nova-bubble-out-bg: linear-gradient(155deg, #A81B33 0%, #6F1028 100%);
+  --nova-bubble-out-edge: #A81B33;
+  --nova-focus-ring: color-mix(in srgb, #E05245 78%, transparent);
 }
 
 html[data-theme="light"][data-preset="crimson"],
 html[data-theme="light"]:not([data-preset]) {
-  --nova-accent: #f15223;
-  --nova-accent-bright: #a64b08;
-  --nova-focus-ring: color-mix(in srgb, #c2410c 78%, transparent);
-  --nova-accent-deep: #c23f14;
-  --nova-bubble-out-bg: linear-gradient(155deg, #f4a135 0%, #e8942a 100%);
-  --nova-bubble-out-edge: #f4a135;
+  --nova-accent: #93162B;
+  --nova-accent-bright: #93162B;
+  --nova-focus-ring: color-mix(in srgb, #93162B 78%, transparent);
+  --nova-accent-deep: #6F1028;
+  --nova-bubble-out-bg: linear-gradient(155deg, #A81B33 0%, #6F1028 100%);
+  --nova-bubble-out-edge: #93162B;
 }
 
 /* Sapphire. */
