@@ -1197,10 +1197,13 @@ export function backupSweepIntervalMs(ttlMs) {
   return Math.min(Math.max(ttlMs, 1_000), 60 * 60 * 1000);
 }
 
+function isValidBackupDestination(destination) {
+  return typeof destination === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(destination);
+}
+
 function backupDestDir(destination) {
-  const safe = sanitizeRelayKey(destination);
-  if (!safe) throw new Error('invalid backup destination');
-  return path.join(BACKUP_DIR, safe);
+  if (!isValidBackupDestination(destination)) throw new Error('invalid backup destination');
+  return path.join(BACKUP_DIR, destination);
 }
 
 function sweepBackupExpired() {
@@ -1240,7 +1243,7 @@ app.post('/api/backup/upload', (req, res) => {
   if (!destination || typeof destination !== 'string') {
     return res.status(400).json({ ok: false, reason: 'missing destination' });
   }
-  if (!sanitizeRelayKey(destination)) {
+  if (!isValidBackupDestination(destination)) {
     return res.status(400).json({ ok: false, reason: 'invalid destination' });
   }
   const blob = req.body && req.body.blob;
@@ -1272,7 +1275,7 @@ app.get('/api/backup/download', (req, res) => {
     return res.status(401).json({ ok: false, reason: 'unauthorized' });
   }
   const destination = req.query && req.query.destination;
-  if (!destination || typeof destination !== 'string' || !sanitizeRelayKey(destination)) {
+  if (!isValidBackupDestination(destination)) {
     return res.status(400).json({ ok: false, reason: 'invalid destination' });
   }
   const file = path.join(backupDestDir(destination), 'backup.json');
