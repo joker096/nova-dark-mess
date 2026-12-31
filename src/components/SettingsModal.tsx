@@ -2773,7 +2773,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <SettingsSectionHeader id="settings-about" icon={<Info className="w-3.5 h-3.5" />} title={t('settings.about')} />
           <div className="py-2 px-1 flex items-center justify-between">
             <span className="text-[13px] text-[var(--nova-text-primary)]">{t('app.name')}</span>
-            <span className="text-[11px] font-mono text-[var(--nova-text-muted)]">v1.0.0</span>
+            <span className="text-[11px] font-mono text-[var(--nova-text-muted)]">v{__APP_VERSION__}</span>
           </div>
           <button
             type="button"
