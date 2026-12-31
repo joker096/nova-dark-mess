@@ -18,6 +18,17 @@ describe('ProfileAudioCallOverlay', () => {
       />,
     );
     expect(screen.getByText('Alex')).toBeInTheDocument();
+    expect(screen.getByText('Calling...')).toBeInTheDocument();
+
+    const speakerButton = screen.getByRole('button', { name: 'Speaker' });
+    expect(speakerButton).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(speakerButton);
+    expect(speakerButton).toHaveAttribute('aria-pressed', 'false');
+
+    const muteButton = screen.getByRole('button', { name: 'Mute microphone' });
+    expect(muteButton).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(muteButton);
+    expect(screen.getByRole('button', { name: 'Unmute microphone' })).toHaveAttribute('aria-pressed', 'false');
     const dialog = screen.getByRole('dialog');
     expect(dialog.getAttribute('aria-modal')).toBe('true');
     expect(dialog.getAttribute('aria-labelledby')).toBe('profile-audio-call-title');
