@@ -80,12 +80,13 @@ import { ProfileQrCodeModal } from './profile/ProfileQrCodeModal';
 import { createThumbnail } from '../lib/media/imageThumbnail';
 import { triggerHaptic } from '../lib/ui/appearance';
 import { MediaGallery } from './MediaGallery';
+import { getProfileSettingsTarget } from './profile/settingsNavigation';
 
 interface ProfileScreenProps {
   profileId: string;
   onBack: () => void;
   onOpenChat: () => void;
-  onOpenSettings?: () => void;
+  onOpenSettings?: (targetId?: string) => void;
 }
 
 interface SettingsItem {
@@ -1023,8 +1024,8 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
                   key={item.key}
                   type="button"
                   onClick={() => {
-                    if (item.action === 'theme') setActiveTab('settings'); // placeholder
                     triggerHaptic('light');
+                    onOpenSettings?.(getProfileSettingsTarget(item.action));
                   }}
                   className={`w-full flex items-center justify-between p-3 rounded-[var(--radius-xl)] bg-[var(--bg-app)]/50 hover:bg-[var(--bg-hover)] transition cursor-pointer ${item.danger ? 'text-[var(--danger)]' : ''}`}
                 >
