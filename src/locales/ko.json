@@ -683,7 +683,9 @@
     "socialPrivacy": "Social privacy",
     "socialPrivacyDesc": "Who can see your profile, status and last seen.",
     "unblock": "Unblock",
-    "unblockedUser": "{{name}} is unblocked"
+    "unblockedUser": "{{name}} is unblocked",
+    "accentColor": "강조 색상",
+    "accentColorDesc": "크림슨, 사파이어, 자수정, 에메랄드"
   },
   "profile": {
     "title": "프로필",

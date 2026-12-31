@@ -1056,7 +1056,9 @@
     "socialPrivacy": "Social privacy",
     "socialPrivacyDesc": "Who can see your profile, status and last seen.",
     "unblock": "Unblock",
-    "unblockedUser": "{{name}} is unblocked"
+    "unblockedUser": "{{name}} is unblocked",
+    "accentColor": "Accent Color",
+    "accentColorDesc": "Crimson, Sapphire, Amethyst, Emerald"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",
