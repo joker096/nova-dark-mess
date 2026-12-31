@@ -874,7 +874,7 @@ describe('SettingsModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Upload' }));
 
     await waitFor(() =>
-      expect(screen.getByText(/must start with http/i)).toBeTruthy(),
+      expect(screen.getByText('settings.cloudBackupUrlSchemeRequired')).toBeTruthy(),
     );
     expect(cloudMock.uploadEncryptedBackup).not.toHaveBeenCalled();
   });
