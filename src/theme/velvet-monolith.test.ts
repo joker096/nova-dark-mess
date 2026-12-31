@@ -127,16 +127,16 @@ describe('Velvet Monolith canonical design tokens', () => {
 
   it('defines outgoing chat gradients for all four presets in the canonical sheet for both themes', () => {
     for (const value of [
-      '--chat-theme-default-from: #A81B33;',
-      '--chat-theme-default-to: #6F1028;',
+      '--chat-theme-default-from: #6E1324;',
+      '--chat-theme-default-to: #440B16;',
       '--chat-theme-sapphire-from: #1E3E70;',
       '--chat-theme-sapphire-to: #122647;',
       '--chat-theme-amethyst-from: #4B2C78;',
       '--chat-theme-amethyst-to: #2D194A;',
       '--chat-theme-emerald-from: #165941;',
       '--chat-theme-emerald-to: #0D3828;',
-      '--chat-theme-default-from: #A81B33;',
-      '--chat-theme-default-to: #6F1028;',
+      '--chat-theme-default-from: #98182E;',
+      '--chat-theme-default-to: #6B0E1E;',
       '--chat-theme-sapphire-from: #27569C;',
       '--chat-theme-sapphire-to: #193A6E;',
       '--chat-theme-amethyst-from: #7042AD;',
@@ -152,6 +152,19 @@ describe('Velvet Monolith canonical design tokens', () => {
   it('keeps relay amber independent from the P2P accent', () => {
     expect(css).toContain('--nova-relay-accent: #C7923E');
     expect(css).toContain('--nova-relay-accent: #966619');
+  });
+
+  it('matches the documented Obsidian-Crimson surfaces and message colors', () => {
+    for (const value of [
+      '--nova-surface-elevated: #1B1719;',
+      '--nova-surface-elevated: #ECE5DC;',
+      '--nova-text-secondary: #C4B9B4;',
+      '--nova-text-secondary: #433A3B;',
+      '--nova-bubble-in-bg: #171315;',
+      '--nova-bubble-in-bg: #FFFFFF;',
+    ]) {
+      expect(css).toContain(value);
+    }
   });
 
   it('keeps the dark default preset on the obsidian crimson accent', () => {
