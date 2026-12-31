@@ -693,7 +693,7 @@
     "turnServerUrlLabel": "URL",
     "turnUsernameLabel": "ชื่อผู้ใช้",
     "turnPasswordLabel": "รหัสผ่าน",
-    "turnRealmLabel": "Realm",
+    "turnRealmLabel": "ขอบเขตเซิร์ฟเวอร์",
     "addTurnServerBtn": "เพิ่ม",
     "turnServerSaved": "บันทึกเซิร์ฟเวอร์ TURN แล้ว",
     "turnServerRemoved": "ลบเซิร์ฟเวอร์ TURN แล้ว",
