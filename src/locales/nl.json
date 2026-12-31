@@ -630,7 +630,7 @@
     "exportDone": "Export saved as {fileName}",
     "exportFailed": "Export failed",
     "accounts": {
-      "title": "Accounts",
+      "title": "Gebruikersaccounts",
       "manage": "Accounts beheren",
       "manageDesc": "Accounts toevoegen, wisselen of verwijderen",
       "addAccount": "Add Account",
