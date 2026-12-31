@@ -690,7 +690,22 @@ app.post('/api/paymento/ipn', express.raw({ type: '*/*', limit: '128kb' }), asyn
   });
 });
 
-app.use(express.json({ limit: '256kb' }));
+const configuredBackupMaxBytes = Number.parseInt(process.env.BACKUP_MAX_BYTES || '10485760', 10);
+const BACKUP_MAX_BYTES = Number.isSafeInteger(configuredBackupMaxBytes) && configuredBackupMaxBytes > 0
+  ? configuredBackupMaxBytes
+  : 10 * 1024 * 1024;
+// Backups are encrypted opaque blobs and may be up to BACKUP_MAX_BYTES.
+// Give their JSON envelope a small allowance for destination/key overhead,
+// while keeping the existing 256 KB limit on every other JSON endpoint.
+const BACKUP_JSON_LIMIT_BYTES = BACKUP_MAX_BYTES + 64 * 1024;
+const defaultJsonParser = express.json({ limit: '256kb' });
+const backupJsonParser = express.json({ limit: `${BACKUP_JSON_LIMIT_BYTES}b` });
+app.use((req, res, next) => {
+  const parser = req.method === 'POST' && req.path === '/api/backup/upload'
+    ? backupJsonParser
+    : defaultJsonParser;
+  parser(req, res, next);
+});
 app.use(express.urlencoded({ extended: false, limit: '256kb' }));
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -1174,7 +1189,6 @@ const configuredBackupTtlMs = Number.parseInt(
 const BACKUP_TTL_MS = Number.isSafeInteger(configuredBackupTtlMs) && configuredBackupTtlMs > 0
   ? configuredBackupTtlMs
   : DEFAULT_BACKUP_TTL_MS;
-const BACKUP_MAX_BYTES = parseInt(process.env.BACKUP_MAX_BYTES || '10485760', 10); // 10 MB
 
 // Node timers are limited to signed 32-bit milliseconds (~24.8 days). Run
 // cleanup at most hourly; the retention TTL remains independent of this cadence.
@@ -1268,7 +1282,22 @@ app.get('/api/backup/download', (req, res) => {
   } catch {
     return res.status(404).json({ ok: false, reason: 'no backup found' });
   }
-  if (Date.now() > (record.expiresAt || 0)) {
+  // Treat syntactically valid but structurally corrupt records like missing
+  // backups. In particular, JSON "null" must not crash on record.expiresAt.
+  if (
+    !record ||
+    typeof record !== 'object' ||
+    Array.isArray(record) ||
+    typeof record.blob !== 'string' ||
+    !record.blob ||
+    !Number.isFinite(record.expiresAt) ||
+    typeof record.storedAt !== 'string' ||
+    !Number.isFinite(record.size)
+  ) {
+    try { fs.unlinkSync(file); } catch {}
+    return res.status(404).json({ ok: false, reason: 'no backup found' });
+  }
+  if (Date.now() > record.expiresAt) {
     try { fs.unlinkSync(file); } catch {}
     return res.status(404).json({ ok: false, reason: 'backup expired' });
   }
