@@ -847,7 +847,14 @@
     "otpActivate": "تفعيل",
     "otpNoSecret": "لا يتوفر سر TOTP",
     "otpActivated": "تم تفعيل المصادقة الثنائية",
-    "otpInvalidCode": "الرمز غير صالح"
+    "otpInvalidCode": "الرمز غير صالح",
+    "backupPassphraseLabel": "عبارة المرور",
+    "backupFileLabel": "ملف النسخة الاحتياطية",
+    "cloudEndpointOptional": "عنوان السحابة (اختياري)",
+    "bearerTokenPlaceholder": "رمز الوصول (اختياري، يُحفظ في الذاكرة)",
+    "bearerTokenLabel": "رمز الوصول",
+    "cloudBackupUploadHint": "سيتم تحميل النسخة الاحتياطية إلى السحابة بدلاً من حفظها محليًا.",
+    "changeLanguage": "تغيير اللغة"
   },
   "profile": {
     "title": "الملف الشخصي",
