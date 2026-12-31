@@ -111,7 +111,9 @@
     "savePermissions": "Зберегти дозволи",
     "username": "Ім’я користувача",
     "namePlaceholder": "Назва бота",
-    "descriptionPlaceholder": "Необов’язковий опис"
+    "descriptionPlaceholder": "Необов’язковий опис",
+    "fileReadFailed": "Не вдалося прочитати файл",
+    "invalidManifestFile": "Недійсний файл маніфесту бота"
   },
   "moderation": {
     "title": "Модерація та звернення",
@@ -1047,7 +1049,22 @@
     "googleDriveBackupRestored": "Резервну копію відновлено",
     "googleDriveRestoreFailed": "Не вдалося відновити: {{error}}",
     "googleDriveBackupDeleted": "Резервну копію видалено",
-    "googleDriveDeleteFailed": "Не вдалося видалити копію: {{error}}"
+    "googleDriveDeleteFailed": "Не вдалося видалити копію: {{error}}",
+    "relayUrlSchemeRequired": "URL ретранслятора має починатися з http:// або https://",
+    "cloudBackupUrlSchemeRequired": "URL хмарного сховища має починатися з http:// або https://",
+    "encryptedBackupUploaded": "Зашифровану резервну копію завантажено в хмару",
+    "backupExported": "Резервну копію експортовано",
+    "backupExportFailed": "Не вдалося експортувати",
+    "cloudBackupUrlRequired": "Спочатку введіть URL хмарної резервної копії",
+    "cloudBackupDownloaded": "Завантажено з хмари: {{size}} КБ",
+    "backupDownloadFailed": "Не вдалося завантажити файл",
+    "backupFileRequired": "Виберіть файл .nova-backup",
+    "backupFileInvalid": "Це не файл .nova-backup",
+    "backupImported": "Резервну копію імпортовано",
+    "backupImportFailed": "Не вдалося імпортувати",
+    "twoFactorSecretMissing": "Секрет TOTP недоступний",
+    "twoFactorActivated": "Двофакторну автентифікацію ввімкнено",
+    "twoFactorInvalidCode": "Недійсний код"
   },
   "profile": {
     "title": "Профіль",
