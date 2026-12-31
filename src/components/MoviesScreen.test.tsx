@@ -46,6 +46,16 @@ describe('MoviesScreen', () => {
     expect(screen.getByTestId('movie-detail-continue').textContent).toContain('Продолжить позже');
   });
 
+
+  it('uses the semantic on-accent foreground for the featured movie CTA', () => {
+    render(<MoviesScreen />);
+
+    const featuredAction = screen.getByTestId('movie-open-glass-city');
+    expect(featuredAction.className).toContain('bg-[var(--nova-accent)]');
+    expect(featuredAction.className).toContain('text-[var(--nova-text-on-accent)]');
+    expect(featuredAction.className).not.toContain('text-[#1a1a1a]');
+  });
+
   it('sends a movie card to chat callback', async () => {
     const onSendToChat = vi.fn();
     render(<MoviesScreen onSendToChat={onSendToChat} />);
