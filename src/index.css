@@ -2492,13 +2492,13 @@ html[data-theme='dark'] body .nova-onboarding-wizard {
    ========================================================================== */
 
 html[data-theme='dark'] {
-  --nova-accent-color: #f4a135;
-  --nova-accent-text: #f4a135;
+  --nova-accent-color: var(--nova-accent);
+  --nova-accent-text: var(--nova-accent-bright);
   --nova-on-accent: #ffffff;
-  --nova-accent-gradient-from: #f4a135;
-  --nova-accent-gradient-to: #f4a135;
-  --nova-action-color: #f15223;
-  --nova-action-color-hover: #f4673c;
+  --nova-accent-gradient-from: var(--nova-accent-bright);
+  --nova-accent-gradient-to: var(--nova-accent-deep);
+  --nova-action-color: var(--nova-accent);
+  --nova-action-color-hover: var(--nova-accent-bright);
   --nova-on-action: #ffffff;
   --nova-danger-gradient-from: #f15223;
   --nova-danger-gradient-to: #d9431a;
@@ -2520,9 +2520,9 @@ html[data-theme='dark'] {
   --nova-field-bg: #474747;
   --nova-field-bg-hover: #4f4f4f;
   --nova-field-border: rgb(255 255 255 / 7%);
-  --nova-field-border-focus: #f4a135;
+  --nova-field-border-focus: var(--nova-focus-ring);
   --nova-field-placeholder: #8c8c8c;
-  --nova-field-focus-ring: rgb(244 161 53 / 20%);
+  --nova-field-focus-ring: var(--nova-focus-ring);
 
   --nova-glass-nav-bg: #1a1a1a;
   --nova-glass-nav-border: rgb(255 255 255 / 6%);
@@ -2536,10 +2536,10 @@ html[data-theme='dark'] {
   --nova-chat-footer-bg: #404040;
   --nova-chat-sender-shadow: 0 0 0 transparent;
 
-  --color-primary: #f4a135;
-  --color-accent: #f4a135;
-  --color-info: #f4a135;
-  --color-info-dark: #e08a1f;
+  --color-primary: var(--nova-accent);
+  --color-accent: var(--nova-accent);
+  --color-info: var(--nova-accent);
+  --color-info-dark: var(--nova-accent-deep);
 
   --text-strong: #e0e0e0;
   --text-soft: #a8a8a8;
@@ -2552,8 +2552,8 @@ html[data-theme='dark'] {
   --stroke-soft: rgb(255 255 255 / 8%);
   --static-black: #1a1a1a;
 
-  --c-primary: #f4a135;
-  --c-primary-soft: rgb(244 161 53 / 16%);
+  --c-primary: var(--nova-accent);
+  --c-primary-soft: var(--nova-accent-soft);
   --c-on-primary: #ffffff;
   --bg-card: #404040;
   --bg-field: #474747;
@@ -2562,14 +2562,14 @@ html[data-theme='dark'] {
   --text-secondary: #a8a8a8;
   --text-control: #e0e0e0;
   --border-divider: rgb(255 255 255 / 6%);
-  --c-forward: #f4a135;
+  --c-forward: var(--nova-accent);
   --c-online: #4ade80;
-  --c-badge: #f4a135;
+  --c-badge: var(--nova-accent);
   --c-badge-muted: #8c8c8c;
-  --c-bubble-own: #f4a135;
+  --c-bubble-own: var(--nova-accent);
   --c-danger: #ff6b4a;
 
-  --c-name-1: #f4a135;
+  --c-name-1: var(--nova-accent-bright);
   --c-name-2: #fbbf24;
   --c-name-3: #86efac;
   --c-name-4: #c4b5fd;
@@ -2578,7 +2578,7 @@ html[data-theme='dark'] {
   --c-name-7: #cbd5e1;
   --c-name-8: #a8a29e;
 
-  --c-icon-1: #f4a135;
+  --c-icon-1: var(--nova-accent-bright);
   --c-icon-2: #fbbf24;
   --c-icon-3: #86efac;
   --c-icon-4: #c4b5fd;
@@ -2592,18 +2592,18 @@ html[data-theme='dark'] {
   --text-tertiary: #8c8c8c;
   --text-disabled: #6f6f6f;
   --text-on-accent: #ffffff;
-  --text-link: #f4a135;
+  --text-link: var(--nova-accent-bright);
   --border: rgb(255 255 255 / 8%);
   --border-strong: rgb(255 255 255 / 16%);
-  --focus-ring: #f4a135;
-  --accent: #f4a135;
-  --accent-hover: #f6ad4b;
-  --accent-soft: rgb(244 161 53 / 16%);
+  --focus-ring: var(--nova-focus-ring);
+  --accent: var(--nova-accent);
+  --accent-hover: var(--nova-accent-bright);
+  --accent-soft: var(--nova-accent-soft);
   --danger: #ff6b4a;
   --danger-soft: #4a2418;
   --success: #4ade80;
   --success-soft: #1f3a2a;
-  --warning: #f4a135;
+  --warning: var(--nova-relay-accent);
   --warning-soft: #45351c;
 
   --bubble-in-bg: #474747;
@@ -2612,7 +2612,7 @@ html[data-theme='dark'] {
   --bubble-out-text: #ffffff;
   --bubble-out-border: #b61b45;
   --bubble-meta: #ffe9c7;
-  --unread-badge-bg: #f4a135;
+  --unread-badge-bg: var(--nova-accent);
   --unread-badge-text: #ffffff;
   --online: #4ade80;
 
@@ -2632,12 +2632,12 @@ html[data-theme='dark'] {
 }
 
 html[data-theme='light'] {
-  --nova-accent-color: #f15223;
+  --nova-accent-color: var(--nova-accent);
   --nova-accent-text: #d96a12;
-  --nova-accent-gradient-from: #f4a135;
-  --nova-accent-gradient-to: #f4a135;
-  --nova-action-color: #f15223;
-  --nova-action-color-hover: #f4673c;
+  --nova-accent-gradient-from: var(--nova-accent-bright);
+  --nova-accent-gradient-to: var(--nova-accent-deep);
+  --nova-action-color: var(--nova-accent);
+  --nova-action-color-hover: var(--nova-accent-bright);
   --nova-canvas: #fafafa;
   --nova-surface: #ffffff;
   --nova-surface-raised: #f5f5f5;
@@ -2650,19 +2650,19 @@ html[data-theme='light'] {
   --nova-field-bg: #ffffff;
   --nova-field-bg-hover: #ffffff;
   --nova-field-border: rgb(0 0 0 / 7%);
-  --nova-field-border-focus: #f4a135;
-  --nova-field-focus-ring: rgb(244 161 53 / 18%);
+  --nova-field-border-focus: var(--nova-focus-ring);
+  --nova-field-focus-ring: var(--nova-focus-ring);
   --nova-glass-nav-bg: #ffffff;
   --nova-glass-nav-border: rgb(0 0 0 / 6%);
   --nova-chat-footer-bg: #fafafa;
   --nova-chat-sender-shadow: 0 0 0 transparent;
-  --color-primary: #f4a135;
-  --color-accent: #f15223;
-  --color-info: #f4a135;
-  --c-primary: #f4a135;
-  --c-primary-soft: rgb(244 161 53 / 16%);
-  --c-badge: #f4a135;
-  --c-bubble-own: #f4a135;
+  --color-primary: var(--nova-accent);
+  --color-accent: var(--nova-accent);
+  --color-info: var(--nova-accent);
+  --c-primary: var(--nova-accent);
+  --c-primary-soft: var(--nova-accent-soft);
+  --c-badge: var(--nova-accent);
+  --c-bubble-own: var(--nova-accent);
   --bg-app: #fafafa;
   --bg-screen: #fafafa;
   --bg-surface: #ffffff;
@@ -2675,17 +2675,17 @@ html[data-theme='light'] {
   --text-primary: #2b2b2b;
   --text-secondary: #5c5c5c;
   --text-tertiary: #8a8a8a;
-  --text-link: #d96a12;
-  --focus-ring: #f4a135;
-  --accent: #f15223;
-  --accent-hover: #e0461a;
-  --accent-soft: rgb(244 161 53 / 16%);
+  --text-link: var(--nova-accent-bright);
+  --focus-ring: var(--nova-focus-ring);
+  --accent: var(--nova-accent);
+  --accent-hover: var(--nova-accent-bright);
+  --accent-soft: var(--nova-accent-soft);
   --bubble-in-bg: #f0f0f0;
   --bubble-in-text: #2b2b2b;
   --bubble-out-bg: #881337;
   --bubble-out-text: #ffffff;
   --bubble-meta: #fff3e0;
-  --unread-badge-bg: #f4a135;
+  --unread-badge-bg: var(--nova-accent);
   --unread-badge-text: #ffffff;
   --chat-theme-default-from: #b61b45;
   --chat-theme-default-to: #881337;
