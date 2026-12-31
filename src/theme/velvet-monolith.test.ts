@@ -147,6 +147,15 @@ describe('Velvet Monolith canonical design tokens', () => {
     expect(indexCss).not.toContain('/* Message bubbles: flat #474747 incoming, amber outgoing. */');
   });
 
+  it('uses Crimson semantic tokens for legacy messenger UI accents', () => {
+    expect(indexCss).toContain('background: var(--nova-accent) !important;');
+    expect(indexCss).toContain('color: var(--nova-accent-bright) !important;');
+    expect(indexCss).toContain('outline: 2px solid var(--nova-accent-bright);');
+    expect(indexCss).toContain('border-bottom-color: var(--nova-accent-bright) !important;');
+    expect(indexCss).not.toContain('/* Mobile dock: dark #1a1a1a bar, amber active icon. */');
+    expect(indexCss).not.toContain('/* Profile tabs: underlined segments like Chat | Call | Files in the kit. */');
+  });
+
   it('keeps relay amber independent from the P2P accent', () => {
     expect(css).toContain('--nova-relay-accent: #C7923E');
     expect(css).toContain('--nova-relay-accent: #966619');
