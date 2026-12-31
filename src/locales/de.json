@@ -714,7 +714,7 @@
     "exportMyData": "Meine Daten exportieren",
     "exportMyDataDesc": "Lade eine Kopie deines Profils, deiner Einstellungen und deiner gespeicherten Nachrichten als JSON herunter.",
     "exporting": "Export wird vorbereitet…",
-    "exportDone": "Export gespeichert unter {fileName}",
+    "exportDone": "Export gespeichert unter {{fileName}}",
     "exportFailed": "Export fehlgeschlagen",
     "accounts": {
       "title": "Konten",
@@ -838,7 +838,12 @@
     "fontSizeSmall": "Klein",
     "fontSizeMedium": "Mittel",
     "fontSizeLarge": "Groß",
-    "exampleOperator": "Beispiel"
+    "exampleOperator": "Beispiel",
+    "otpSetupHint": "Gib den 6-stelligen Code aus deiner Authentifizierungs-App ein, um die Zwei-Faktor-Authentifizierung zu aktivieren.",
+    "otpActivate": "Aktivieren",
+    "otpNoSecret": "Kein TOTP-Schlüssel verfügbar",
+    "otpActivated": "Zwei-Faktor-Authentifizierung aktiviert",
+    "otpInvalidCode": "Ungültiger Code"
   },
   "profile": {
     "title": "Profil",
