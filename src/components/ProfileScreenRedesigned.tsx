@@ -1117,7 +1117,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
       </header>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto">
+      <div data-testid="profile-scroll-content" className="flex-1 overflow-y-auto pb-24 lg:pb-4">
         <div className="px-4 pb-4">
           {renderPremiumCard()}
 

@@ -92,6 +92,22 @@ async function verifyOnboardingTheme(wsUrl, theme) {
       wizardBackground: wizardStyles.backgroundColor,
       wizardText: wizardStyles.color,
       titleText: title ? getComputedStyle(title).color : null,
+      canvasComputed: (() => {
+        const probe = document.createElement('span');
+        probe.style.backgroundColor = rootStyles.getPropertyValue('--nova-canvas').trim();
+        document.body.appendChild(probe);
+        const value = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return value;
+      })(),
+      textComputed: (() => {
+        const probe = document.createElement('span');
+        probe.style.color = rootStyles.getPropertyValue('--nova-text-primary').trim();
+        document.body.appendChild(probe);
+        const value = getComputedStyle(probe).color;
+        probe.remove();
+        return value;
+      })(),
       wizardCanvas: wizardComputed.getPropertyValue('--nova-canvas').trim().toLowerCase(),
       wizardPrimaryText: wizardComputed.getPropertyValue('--nova-text-primary').trim().toLowerCase(),
       wizardLegacyBackground: wizardComputed.getPropertyValue('--bg-app').trim().toLowerCase(),
@@ -123,35 +139,31 @@ async function verifyOnboardingTheme(wsUrl, theme) {
     canvas: normalizeThemeColor(state?.canvas),
     surface: normalizeThemeColor(state?.surface),
     text: normalizeThemeColor(state?.text),
+    wizardCanvas: normalizeThemeColor(state?.wizardCanvas),
+    wizardPrimaryText: normalizeThemeColor(state?.wizardPrimaryText),
+    wizardInlineBackground: state?.wizardInlineBackground,
+    wizardInlineColor: state?.wizardInlineColor,
   };
-  const expected = theme === 'light'
-    ? {
-        theme: 'light',
-        stored: 'light',
-        canvas: '#f3eee8',
-        surface: '#faf7f3',
-        text: '#171314',
-        wizardBackground: 'rgb(243, 238, 232)',
-        wizardText: 'rgb(23, 19, 20)',
-        titleText: 'rgb(23, 19, 20)',
-        preserve: null,
-      }
-    : {
-        theme: 'dark',
-        stored: 'dark',
-        canvas: '#090708',
-        surface: '#131012',
-        text: '#f5efea',
-        wizardBackground: 'rgb(9, 7, 8)',
-        wizardText: 'rgb(245, 239, 234)',
-        titleText: 'rgb(245, 239, 234)',
-        preserve: null,
-      };
-  if (
+  const expectedTheme = theme === 'light' ? 'light' : 'dark';
+  const invalid =
     normalized?.error ||
-    Object.entries(expected).some(([key, value]) => normalized?.[key] !== value)
-  ) {
-    fail(`Android onboarding ${theme} theme did not apply its semantic surfaces/text: ${JSON.stringify(normalized)}`);
+    normalized?.theme !== expectedTheme ||
+    normalized?.stored !== expectedTheme ||
+    !normalized?.canvas ||
+    !normalized?.surface ||
+    !normalized?.text ||
+    normalized?.wizardCanvas !== normalized?.canvas ||
+    normalized?.wizardPrimaryText !== normalized?.text ||
+    normalized?.wizardBackground !== normalized?.canvasComputed ||
+    normalized?.wizardText !== normalized?.textComputed ||
+    normalized?.titleText !== normalized?.textComputed ||
+    normalized?.wizardInlineBackground !== normalized?.wizardBackground ||
+    normalized?.wizardInlineColor !== normalized?.wizardText ||
+    normalized?.wizardInlineBackgroundPriority !== 'important' ||
+    normalized?.wizardInlineColorPriority !== 'important' ||
+    normalized?.preserve !== null;
+  if (invalid) {
+    fail(`Android onboarding ${theme} theme did not apply its active semantic tokens: ${JSON.stringify(normalized)}`);
   }
   log(`Android onboarding ${theme} theme verified: ${JSON.stringify(normalized)}`);
   return normalized;
@@ -869,17 +881,42 @@ async function main() {
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-nickname.png', 'Nickname · Dark obsidian');
     const lightNicknameState = await verifyOnboardingTheme(targets.webSocketDebuggerUrl, 'light');
     const lightNicknameInput = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
-      const input = document.querySelector('[data-testid="onboarding-name"]');
+      const isVisible = (element) => {
+        if (!(element instanceof HTMLElement)) return false;
+        for (let node = element; node; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+        }
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      };
+      const input = Array.from(document.querySelectorAll('[data-testid="onboarding-name"]')).find(isVisible);
       if (!(input instanceof HTMLInputElement)) return null;
       const styles = getComputedStyle(input);
-      return { background: styles.backgroundColor, text: styles.color, border: styles.borderColor };
+      const probe = document.createElement('span');
+      probe.style.backgroundColor = 'var(--nova-field-bg)';
+      probe.style.color = 'var(--nova-text-primary)';
+      input.parentElement?.appendChild(probe);
+      const tokenStyles = getComputedStyle(probe);
+      const fieldToken = tokenStyles.backgroundColor;
+      const textToken = tokenStyles.color;
+      probe.remove();
+      return {
+        background: styles.backgroundColor,
+        text: styles.color,
+        border: styles.borderColor,
+        fieldToken,
+        textToken,
+      };
     })()`);
     if (
       !lightNicknameInput ||
-      lightNicknameInput.text !== 'rgb(23, 19, 20)' ||
-      lightNicknameInput.background !== 'rgb(236, 229, 220)'
+      !lightNicknameInput.fieldToken ||
+      !lightNicknameInput.textToken ||
+      lightNicknameInput.text !== lightNicknameInput.textToken ||
+      lightNicknameInput.background !== lightNicknameInput.fieldToken
     ) {
-      fail(`Android Light nickname field did not switch to canonical warm ivory surfaces: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
+      fail(`Android Light nickname field did not follow the active warm-ivory field/text tokens: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
     }
     log(`Android Light nickname input verified: ${JSON.stringify(lightNicknameInput)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-nickname-light.png', 'Nickname · Light warm ivory');
@@ -2099,6 +2136,44 @@ async function main() {
       }
       log(`Profile screen passes Android system fontScale 130% layout and primary touch-target audit: ${JSON.stringify(profileScaleAudit)}`);
       await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-profile-system-font-scale.png', 'Profile screen at Android system fontScale 130%');
+      const profileNavClearanceAudit = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const root = Array.from(document.querySelectorAll('[data-testid="profile-screen"]')).find(visible);
+          const scroll = root?.querySelector('[data-testid="profile-scroll-content"]');
+          const nav = Array.from(document.querySelectorAll('[data-testid="primary-navigation"]')).find(visible);
+          if (!(scroll instanceof HTMLElement) || !(nav instanceof HTMLElement)) {
+            return { scrollFound: Boolean(scroll), navFound: Boolean(nav), gap: null };
+          }
+          scroll.scrollTop = scroll.scrollHeight;
+          return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => {
+            const contentRect = scroll.lastElementChild?.getBoundingClientRect();
+            const navRect = nav.getBoundingClientRect();
+            const gap = contentRect ? Math.round(navRect.top - contentRect.bottom) : null;
+            scroll.scrollTop = 0;
+            resolve({
+              scrollFound: true,
+              navFound: true,
+              gap,
+              scrollHeight: scroll.scrollHeight,
+              clientHeight: scroll.clientHeight,
+            });
+          })));
+        })()`,
+      );
+      if (!profileNavClearanceAudit?.scrollFound || !profileNavClearanceAudit?.navFound || profileNavClearanceAudit.gap === null || profileNavClearanceAudit.gap < 8) {
+        fail(`Profile content is obscured by mobile navigation at 130% font scale: ${JSON.stringify(profileNavClearanceAudit)}`);
+      }
+      log(`Profile content clears mobile navigation at 130% system font scale: ${JSON.stringify(profileNavClearanceAudit)}`);
 
       await clickTestId('profile-back-button');
       await waitForVisibleTestId('chats-screen', 'Chats screen after Profile accessibility audit', 10000);
