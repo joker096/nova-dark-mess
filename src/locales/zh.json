@@ -633,9 +633,9 @@
     "unregisterPush": "停用推送通知",
     "exportMyData": "导出我的数据",
     "exportMyDataDesc": "下载个人资料、设置和已保存消息的 JSON 副本。",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "正在准备导出…",
+    "exportDone": "导出已保存为 {fileName}",
+    "exportFailed": "导出失败",
     "accounts": {
       "title": "账户",
       "manage": "管理账户",
@@ -1573,7 +1573,7 @@
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
     "busy": "Busy",
-    "clear": "Clear",
+    "clear": "清除",
     "connect": "连接",
     "endCall": "结束通话",
     "filter": "Filter",
@@ -1591,7 +1591,7 @@
     "noPeers": "还没有实时同行。与在线同伴聊天，或共享实时位置。",
     "locationPermissionDenied": "Mess&Anger 无法访问您的位置。请在 Android 设置中允许位置访问，然后重试。",
     "locationError": "无法确定您的位置。请检查定位是否已开启且 Mess&Anger 已获授权，然后重试。",
-    "subtitle": "Visual radar of nearby relay nodes"
+    "subtitle": "附近中继节点的可视化雷达"
   },
   "app": {
     "name": "Mess&Anger",
