@@ -633,9 +633,9 @@
     "unregisterPush": "Pushmeldingen uitschakelen",
     "exportMyData": "Mijn gegevens exporteren",
     "exportMyDataDesc": "Download een kopie van je profiel, instellingen en opgeslagen berichten als JSON.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "Export voorbereiden…",
+    "exportDone": "Export opgeslagen als {fileName}",
+    "exportFailed": "Exporteren mislukt",
     "accounts": {
       "title": "Gebruikersaccounts",
       "manage": "Accounts beheren",
@@ -1573,7 +1573,7 @@
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
     "busy": "Busy",
-    "clear": "Clear",
+    "clear": "Wissen",
     "connect": "Verbinden",
     "endCall": "Gesprek beëindigen",
     "filter": "Filter",
@@ -1591,7 +1591,7 @@
     "noPeers": "Nog geen live peers. Open een chat met een online peer of deel een live locatie.",
     "locationPermissionDenied": "Mess&Anger heeft geen toegang tot je locatie. Sta locatietoegang toe in de Android-instellingen en probeer het opnieuw.",
     "locationError": "Je locatie kon niet worden bepaald. Controleer of locatie is ingeschakeld en Mess&Anger toestemming heeft, en probeer het opnieuw.",
-    "subtitle": "Visual radar of nearby relay nodes"
+    "subtitle": "Visuele radar van relaisknooppunten in de buurt"
   },
   "app": {
     "name": "Mess&Anger",
