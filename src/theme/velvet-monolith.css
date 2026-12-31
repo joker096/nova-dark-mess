@@ -155,12 +155,12 @@ html[data-theme="light"] {
 :root,
 [data-preset="crimson"] {
   --nova-accent: #9f1239;
-  --nova-accent-bright: #ff4d6d;
+  --nova-accent-bright: #f24646;
   --nova-accent-deep: #881337;
   --nova-accent-soft: color-mix(in srgb, #9f1239 12%, transparent);
   --nova-bubble-out-bg: linear-gradient(155deg, #b61b45 0%, #881337 100%);
-  --nova-bubble-out-edge: #ff4d6d;
-  --nova-focus-ring: color-mix(in srgb, #ff4d6d 78%, transparent);
+  --nova-bubble-out-edge: #f24646;
+  --nova-focus-ring: color-mix(in srgb, #f24646 82%, transparent);
 }
 
 html[data-theme="light"][data-preset="crimson"],
