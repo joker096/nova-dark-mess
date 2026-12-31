@@ -388,6 +388,15 @@ describe('Velvet Monolith geometry and density', () => {
     }
   });
 
+  it('removes SettingsModal backdrop readbacks on Android WebView', () => {
+    const nativeBackdropStart = indexCss.indexOf('html.native-safe-insets .settings-native-backdrop {');
+    const nativeBackdropEnd = indexCss.indexOf('}', nativeBackdropStart);
+    expect(nativeBackdropStart).toBeGreaterThanOrEqual(0);
+    const nativeBackdropRule = indexCss.slice(nativeBackdropStart, nativeBackdropEnd);
+    expect(nativeBackdropRule).toContain('-webkit-backdrop-filter: none !important;');
+    expect(nativeBackdropRule).toContain('backdrop-filter: none !important;');
+  });
+
   it('keeps semantic success and danger text at WCAG AA contrast in both themes', () => {
     const darkSelector = ':root,' + String.fromCharCode(10) + 'html[data-theme="dark"]';
     const lightSelector = 'html[data-theme="light"] {';
