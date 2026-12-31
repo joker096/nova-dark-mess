@@ -649,17 +649,32 @@ describe('server: encrypted backup API', () => {
     expect((await call('POST', '/api/backup/upload', { blob: 'x' })).status).toBe(400);
     expect((await call('POST', '/api/backup/upload', { destination: '../escape', blob: 'x' })).status).toBe(400);
     expect((await call('POST', '/api/backup/upload', { destination: 'valid-destination', blob: '' })).status).toBe(400);
-    // express.json rejects requests above its 256 KB parser limit before
-    // the backup handler can apply its separate 10 MB blob limit.
+    // Backup uploads have a route-specific parser allowance, so payloads
+    // larger than the general 256 KB API limit reach the backup handler.
+    const largeBlob = 'x'.repeat(300 * 1024);
+    const largeUpload = await call('POST', '/api/backup/upload', {
+      destination: 'large-backup-destination',
+      blob: largeBlob,
+    });
+    expect(largeUpload.status).toBe(202);
+    const largeDownload = await call(
+      'GET',
+      '/api/backup/download?destination=large-backup-destination',
+    );
+    expect(largeDownload.status).toBe(200);
+    expect(largeDownload.json.size).toBe(Buffer.byteLength(largeBlob));
+
+    // The backup handler, not the shared JSON parser, enforces the 10 MB blob cap.
     const oversizedResponse = await fetch(`${baseUrl}/api/backup/upload`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        destination: 'valid-destination',
-        blob: 'x'.repeat(300 * 1024),
+        destination: 'too-large-backup-destination',
+        blob: 'x'.repeat(10 * 1024 * 1024 + 1),
       }),
     });
     expect(oversizedResponse.status).toBe(413);
+    expect(await oversizedResponse.json()).toEqual({ ok: false, reason: 'backup too large' });
   });
 
   it('rejects invalid download destinations without exposing filesystem paths', async () => {
