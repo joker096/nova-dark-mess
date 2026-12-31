@@ -612,7 +612,7 @@
     "removeTurnServer": "Rimuovi server TURN",
     "turnServerUrlLabel": "URL",
     "turnUsernameLabel": "Nome utente",
-    "turnPasswordLabel": "Password",
+    "turnPasswordLabel": "Parola d’accesso",
     "turnRealmLabel": "Dominio",
     "addTurnServerBtn": "Aggiungi",
     "turnServerSaved": "Server TURN salvato",
