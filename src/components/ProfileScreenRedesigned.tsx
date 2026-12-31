@@ -79,6 +79,8 @@ import { ProfileEditScreen } from './profile/ProfileEditScreen';
 import { ProfileQrCodeModal } from './profile/ProfileQrCodeModal';
 import { createThumbnail } from '../lib/media/imageThumbnail';
 import { triggerHaptic } from '../lib/ui/appearance';
+import { PrimaryNavigation, type PrimaryNavItem } from './ChatsMobileNavigation';
+import { NovaChannelGlyph, NovaChatGlyph, NovaMoviesGlyph, NovaProfileGlyph } from '../lib/ui/NovaTabIcons';
 import { MediaGallery } from './MediaGallery';
 
 interface ProfileScreenProps {
@@ -86,6 +88,10 @@ interface ProfileScreenProps {
   onBack: () => void;
   onOpenChat: () => void;
   onOpenSettings?: () => void;
+  onOpenChats?: () => void;
+  onOpenChannels?: () => void;
+  onOpenMovies?: () => void;
+  onOpenProfile?: () => void;
 }
 
 interface SettingsItem {
@@ -169,10 +175,16 @@ const SETTINGS_SECTIONS: SettingsSection[] = [
   },
 ];
 
-export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }: ProfileScreenProps) {
+export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings, onOpenChats, onOpenChannels, onOpenMovies, onOpenProfile }: ProfileScreenProps) {
   const { t } = useLanguage();
   const { account, updateAccount } = useAccount();
   const isOwnProfile = profileId === CURRENT_USER.id || (Boolean(account.id) && profileId === account.id);
+  const primaryNavItems: PrimaryNavItem[] = [
+    { key: 'chats', label: t('chats.title'), icon: NovaChatGlyph, active: false, onClick: onOpenChats },
+    { key: 'channels', label: t('channels'), icon: NovaChannelGlyph, active: false, onClick: onOpenChannels },
+    { key: 'movies', label: t('movies.title'), icon: NovaMoviesGlyph, active: false, onClick: onOpenMovies },
+    { key: 'profile', label: t('profile.title'), icon: NovaProfileGlyph, active: true, onClick: onOpenProfile },
+  ];
 
   const emptyProfile: ContactProfile = {
     name: isOwnProfile ? account.displayName || t('common.you') : t('chat.newConversation'),
@@ -1088,7 +1100,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
   }
 
   return (
-    <div className="flex h-full w-full flex-col bg-[var(--bg-app)]">
+    <div className="relative flex h-full w-full flex-col bg-[var(--bg-app)]">
       {/* Header */}
       <header data-testid="profile-header" className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] shrink-0 bg-[var(--bg-app)]/80 backdrop-blur-[10px] sticky top-0 z-20">
         <button
@@ -1118,7 +1130,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
       </header>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto pb-28">
         <div className="px-4 pb-4">
           {renderPremiumCard()}
 
@@ -1187,6 +1199,8 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
           </div>
         </div>
       </div>
+
+      <PrimaryNavigation items={primaryNavItems} />
 
       {/* Toast */}
       {mediaToast && (
