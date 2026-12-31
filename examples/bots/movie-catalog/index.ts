@@ -60,7 +60,7 @@ interface HistoryEntry {
 
 const MOVIES: Movie[] = [
   {
-    id: '🎬 <b>Selamat Datang di Movie Catalog Bot!</b>\n\nJelajahi film dan detailnya. Tautan tontonan hanya ditampilkan jika sumber telah diverifikasi. Ketersediaan dapat berbeda menurut wilayah.',
+    id: '1'\n\nJelajahi film dan detailnya. Tautan tontonan hanya ditampilkan jika sumber telah diverifikasi. Ketersediaan dapat berbeda menurut wilayah.',
     title: 'The Shawshank Redemption',
     year: 1994,
     genre: ['Drama'],
