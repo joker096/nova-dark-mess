@@ -442,6 +442,25 @@ describe('SettingsModal', () => {
     ));
   });
 
+
+  it('uses localized labels for Google Drive backup controls', async () => {
+    renderSettings();
+
+    expect(screen.getByText('settings.googleDriveTitle')).toBeTruthy();
+    const connectButton = screen.getByRole('button', { name: 'settings.connectGoogleDrive' });
+    expect(connectButton).toBeTruthy();
+    fireEvent.click(connectButton);
+
+    await waitFor(
+      () => expect(screen.getByText('settings.connected')).toBeTruthy(),
+      { timeout: 3000 },
+    );
+    expect(screen.getByRole('button', { name: 'settings.disconnect' })).toBeTruthy();
+    expect(screen.getByText('settings.passphraseMinChars')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'settings.backupNow' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'settings.refreshBackups' })).toBeTruthy();
+  });
+
   it('hides the Bots section when no bot session is supplied', () => {
     const { unmount } = renderSettings();
     expect(screen.queryByText('bot.title')).toBeNull();
