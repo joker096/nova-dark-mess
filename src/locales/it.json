@@ -111,7 +111,9 @@
     "savePermissions": "Salva autorizzazioni",
     "username": "Nome utente",
     "namePlaceholder": "Nome del bot",
-    "descriptionPlaceholder": "Descrizione facoltativa"
+    "descriptionPlaceholder": "Descrizione facoltativa",
+    "fileReadFailed": "Impossibile leggere il file",
+    "invalidManifestFile": "File manifest del bot non valido"
   },
   "moderation": {
     "title": "Moderazione e ricorsi",
@@ -734,7 +736,22 @@
     "googleDriveBackupRestored": "Backup ripristinato correttamente",
     "googleDriveRestoreFailed": "Ripristino non riuscito: {{error}}",
     "googleDriveBackupDeleted": "Backup eliminato",
-    "googleDriveDeleteFailed": "Eliminazione non riuscita: {{error}}"
+    "googleDriveDeleteFailed": "Eliminazione non riuscita: {{error}}",
+    "relayUrlSchemeRequired": "L’URL del relay deve iniziare con http:// o https://",
+    "cloudBackupUrlSchemeRequired": "L’URL cloud deve iniziare con http:// o https://",
+    "encryptedBackupUploaded": "Backup crittografato caricato sul cloud",
+    "backupExported": "Backup esportato",
+    "backupExportFailed": "Esportazione non riuscita",
+    "cloudBackupUrlRequired": "Inserisci prima l’URL del backup cloud",
+    "cloudBackupDownloaded": "Scaricati {{size}} KB dal cloud",
+    "backupDownloadFailed": "Download non riuscito",
+    "backupFileRequired": "Scegli un file .nova-backup",
+    "backupFileInvalid": "Questo non è un file .nova-backup",
+    "backupImported": "Backup importato",
+    "backupImportFailed": "Importazione non riuscita",
+    "twoFactorSecretMissing": "Nessun segreto TOTP disponibile",
+    "twoFactorActivated": "Autenticazione a due fattori attivata",
+    "twoFactorInvalidCode": "Codice non valido"
   },
   "profile": {
     "title": "Profilo",
