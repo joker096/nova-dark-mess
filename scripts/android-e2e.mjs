@@ -2019,8 +2019,10 @@ async function main() {
       'Settings dialog dismissal with Escape',
       10000,
     );
-    // Settings is opened from Profile; closing it returns to the same Profile
-    // screen, whose Back action returns to the Chats list.
+    // The full WebView reload restores the app to Chats after PIN unlock.
+    // Re-open Profile through the real dock before verifying its Back action.
+    await clickTestId('primary-nav-profile');
+    await waitForVisibleTestId('profile-header', 'Profile screen after Dynamic Type reload and PIN unlock', 15000);
     await clickTestId('profile-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Settings', 10000);
     log('four primary navigation destinations and the Profile > Settings / folder-row actions open and close correctly');
