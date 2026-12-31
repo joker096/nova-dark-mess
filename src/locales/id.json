@@ -113,7 +113,10 @@
     "namePlaceholder": "Nama bot",
     "descriptionPlaceholder": "Deskripsi opsional",
     "fileReadFailed": "Gagal membaca file",
-    "invalidManifestFile": "File manifes bot tidak valid"
+    "invalidManifestFile": "File manifes bot tidak valid",
+    "installFailed": "Pemasangan gagal",
+    "localBotName": "Bot lokal",
+    "localBotCreateFailed": "Gagal membuat bot lokal"
   },
   "moderation": {
     "title": "Moderasi & banding",
@@ -831,7 +834,11 @@
     "backupImportFailed": "Impor gagal",
     "twoFactorSecretMissing": "Rahasia TOTP tidak tersedia",
     "twoFactorActivated": "Autentikasi dua faktor diaktifkan",
-    "twoFactorInvalidCode": "Kode tidak valid"
+    "twoFactorInvalidCode": "Kode tidak valid",
+    "fontSizeSmall": "Kecil",
+    "fontSizeMedium": "Sedang",
+    "fontSizeLarge": "Besar",
+    "exampleOperator": "Contoh"
   },
   "profile": {
     "title": "Profil",
