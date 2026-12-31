@@ -1010,6 +1010,10 @@ export default function App() {
             onBack={goBack}
             onOpenChat={() => navigate('chat-katie')}
             onOpenSettings={() => setIsSettingsOpen(true)}
+            onOpenChats={() => navigate('chats')}
+            onOpenChannels={() => openChannel()}
+            onOpenMovies={openMovies}
+            onOpenProfile={() => openProfile(account.id)}
           />
         );
       case 'movies':
@@ -1169,6 +1173,10 @@ export default function App() {
             onBack={goBack}
             onOpenChat={() => navigate('chat-katie')}
             onOpenSettings={() => setIsSettingsOpen(true)}
+            onOpenChats={() => navigate('chats')}
+            onOpenChannels={() => openChannel()}
+            onOpenMovies={openMovies}
+            onOpenProfile={() => openProfile(account.id)}
           />
         );
       case 'analytics':
