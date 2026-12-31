@@ -101,15 +101,15 @@ The system is designed so that **a bot chat is indistinguishable from a human ch
 ## 3. Movie Catalog Bot — Reference Implementation
 
 ### Overview
-A fully-featured **L1 local bot** demonstrating the platform's capabilities. Free, legal movie catalog with verified streaming links.
+An **L1 local bot** demonstrating catalog discovery. Viewing links are included only when a source has been verified.
 
 ### Features Implemented
 
 #### Core Catalog
-- **15 curated movies** (YouTube Movies Free and other listed platform discovery links)
-- **Listed platforms**: YouTube Movies (Free), Tubi, Pluto TV, Crackle, Plex Free
+- **15 movie discovery entries** with metadata and posters
+- **Viewing links**: optional; absent when no verified link is available
 - **URL safety validation** — all links checked against allowlisted domains
-- **Public domain classics**: Metropolis, Nosferatu, Chaplin/Keaton films, etc.
+- **Source validation**: outbound links restricted to an explicit domain allowlist
 
 #### User Features
 - `/start` — Main menu with categories
