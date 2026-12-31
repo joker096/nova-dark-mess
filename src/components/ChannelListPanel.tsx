@@ -125,11 +125,12 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
   };
 
   return (
-    <div className="flex h-full flex-col bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none">
+    <div data-testid="channels-list-screen" className="flex h-full flex-col bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none">
       <div className="flex shrink-0 items-center gap-3 px-5 pb-2 pt-4">
         {onBack && (
           <button
             type="button"
+            data-testid="channel-list-back-button"
             onClick={onBack}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/80 text-[var(--nova-text-secondary)] hover:bg-[var(--nova-surface-high)] hover:text-[var(--nova-text-primary)] transition active:scale-95"
             aria-label={t('common.back', 'Back')}
@@ -411,6 +412,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
         ) : (
           <button
             type="button"
+            data-testid="channel-list-create-button"
             onClick={() => setCreateOpen(true)}
             className="nova-call-row nova-call-new flex w-full items-center gap-3 px-3 py-3 text-left transition active:scale-[0.99] cursor-pointer"
           >
