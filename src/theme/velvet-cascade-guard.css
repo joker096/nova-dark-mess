@@ -201,7 +201,6 @@ html[data-theme='light'] .nova-chat-surface .nova-chat-input {
   border-radius: var(--nova-radius-sm);
 }
 
-.nova-chat-surface .nova-chat-input,
 .nova-chat-surface .nova-message-bubble-in,
 .nova-chat-surface .nova-message-bubble-out {
   border-radius: var(--nova-radius-xl);
