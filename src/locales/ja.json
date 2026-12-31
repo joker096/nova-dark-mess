@@ -111,7 +111,9 @@
     "savePermissions": "権限を保存",
     "username": "ユーザー名",
     "namePlaceholder": "ボット名",
-    "descriptionPlaceholder": "任意の説明"
+    "descriptionPlaceholder": "任意の説明",
+    "fileReadFailed": "ファイルを読み取れませんでした",
+    "invalidManifestFile": "ボットのマニフェストファイルが無効です"
   },
   "moderation": {
     "title": "モデレーションと異議申し立て",
@@ -734,7 +736,22 @@
     "googleDriveBackupRestored": "バックアップを復元しました",
     "googleDriveRestoreFailed": "復元に失敗しました: {{error}}",
     "googleDriveBackupDeleted": "バックアップを削除しました",
-    "googleDriveDeleteFailed": "削除に失敗しました: {{error}}"
+    "googleDriveDeleteFailed": "削除に失敗しました: {{error}}",
+    "relayUrlSchemeRequired": "リレー URL は http:// または https:// で始まる必要があります",
+    "cloudBackupUrlSchemeRequired": "クラウド URL は http:// または https:// で始まる必要があります",
+    "encryptedBackupUploaded": "暗号化バックアップをクラウドにアップロードしました",
+    "backupExported": "バックアップをエクスポートしました",
+    "backupExportFailed": "エクスポートに失敗しました",
+    "cloudBackupUrlRequired": "先にクラウドバックアップの URL を入力してください",
+    "cloudBackupDownloaded": "クラウドから {{size}} KB をダウンロードしました",
+    "backupDownloadFailed": "ダウンロードに失敗しました",
+    "backupFileRequired": " .nova-backup ファイルを選択してください",
+    "backupFileInvalid": "これは .nova-backup ファイルではありません",
+    "backupImported": "バックアップをインポートしました",
+    "backupImportFailed": "インポートに失敗しました",
+    "twoFactorSecretMissing": "TOTP シークレットがありません",
+    "twoFactorActivated": "2 要素認証を有効にしました",
+    "twoFactorInvalidCode": "コードが無効です"
   },
   "profile": {
     "title": "プロフィール",
