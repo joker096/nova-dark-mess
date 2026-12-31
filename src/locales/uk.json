@@ -647,11 +647,11 @@
     "consentHint": "Допомагає вдосконалити Mess&Anger. Зберігається лише локально на вашому пристрої — нічого не надсилається на сервери. Вимкнено за замовчуванням.",
     "crashReports": "Надсилати звіти про збої",
     "crashReportsHint": "Допомагає виправляти помилки. Звіти не містять вмісту повідомлень або персональних даних. Вимкнено за замовчуванням.",
-    "crashReportsCount": "Local crash reports: {{count}}",
-    "exportCrashReports": "Export",
-    "clearCrashReports": "Clear",
-    "crashReportsExported": "Crash reports exported",
-    "crashReportsCleared": "Crash reports cleared"
+    "crashReportsCount": "Локальні звіти про збої: {{count}}",
+    "exportCrashReports": "Експортувати",
+    "clearCrashReports": "Очистити",
+    "crashReportsExported": "Звіти про збої експортовано",
+    "crashReportsCleared": "Звіти про збої очищено"
   },
   "accessibility": {
     "closeButton": "Закрити",
@@ -939,9 +939,9 @@
     "unregisterPush": "Вимкнути push-сповіщення",
     "exportMyData": "Експортувати мої дані",
     "exportMyDataDesc": "Завантажте копію профілю, налаштувань і збережених повідомлень у форматі JSON.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "Підготовка експорту…",
+    "exportDone": "Експорт збережено як {fileName}",
+    "exportFailed": "Не вдалося експортувати",
     "accounts": {
       "title": "Облікові записи",
       "manage": "Керування обліковими записами",
