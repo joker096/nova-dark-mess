@@ -277,6 +277,14 @@ describe('Velvet Monolith canonical design tokens', () => {
     expect(cascadeGuard).not.toContain('border-radius: 9999px');
   });
 
+
+  it('preserves selected-chat styling when neutral row surfaces are restored', () => {
+    const chatsScreen = readSource('src/components/ChatsScreen.tsx');
+    expect(chatsScreen.match(/data-selected=\{isSelected \? 'true' : undefined\}/g)).toHaveLength(2);
+    expect(cascadeGuard).toContain("[data-selected='true']");
+    expect(cascadeGuard).toContain('background: var(--nova-accent-soft)');
+  });
+
   it('uses token-driven search, composer and call-picker surfaces in both themes', () => {
     expect(cascadeGuard).toContain('background: var(--nova-surface-elevated) !important;');
     expect(cascadeGuard).toContain('background: var(--nova-field-bg) !important;');
