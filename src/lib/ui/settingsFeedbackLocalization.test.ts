@@ -48,6 +48,9 @@ const locales: Array<[string, TranslationTree]> = [
 const feedbackPaths = [
   'bot.fileReadFailed',
   'bot.invalidManifestFile',
+  'bot.installFailed',
+  'bot.localBotName',
+  'bot.localBotCreateFailed',
   'settings.relayUrlSchemeRequired',
   'settings.cloudBackupUrlSchemeRequired',
   'settings.encryptedBackupUploaded',
@@ -63,6 +66,10 @@ const feedbackPaths = [
   'settings.twoFactorSecretMissing',
   'settings.twoFactorActivated',
   'settings.twoFactorInvalidCode',
+  'settings.fontSizeSmall',
+  'settings.fontSizeMedium',
+  'settings.fontSizeLarge',
+  'settings.exampleOperator',
 ] as const;
 
 function readTranslation(root: TranslationTree, path: string): unknown {
