@@ -3466,3 +3466,14 @@ html[data-theme='light'] .nova-search-pill input::placeholder { color: #8a8a8a !
   gap: 3px !important;
   font-size: 12px !important;
 }
+
+/* Folder name input uses one crisp accent border, without stacked global
+   outlines or focus shadows in Android WebView. */
+.nova-folder-name-input:focus,
+.nova-folder-name-input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: var(--nova-accent-color) !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
