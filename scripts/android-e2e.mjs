@@ -1440,6 +1440,24 @@ async function main() {
       log('dismissed the native Android IME by blurring the Folders input; app remained foreground');
     }
 
+    // IME dismissal can restore the WebView viewport before the fixed bottom
+    // navigation has completed its layout pass. Wait for the Profile control to
+    // regain measurable geometry before running the touch-surface hit-test.
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const control = document.querySelector('[data-testid="primary-nav-profile"]');
+          if (!(control instanceof HTMLElement)) return false;
+          const rect = control.getBoundingClientRect();
+          return rect.width >= 40 && rect.height >= 40 &&
+            rect.bottom > 0 && rect.top < document.documentElement.clientHeight;
+        })()`,
+      ),
+      'Profile navigation layout after Folders Escape and IME dismissal',
+      5000,
+    );
+
     // Confirm Escape released the actual touch surface, not merely the ARIA dialog.
     // A stale backdrop or transparent pointer-capturing layer can leave the
     // navigation visually present while preventing the Profile tap.
