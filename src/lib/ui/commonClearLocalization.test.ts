@@ -20,20 +20,47 @@ import uk from '../../locales/uk.json';
 import vi from '../../locales/vi.json';
 import zh from '../../locales/zh.json';
 
-const locales: Array<[string, { common: { clear: string } }]> = [
+type LocaleTree = { common: Record<string, unknown> };
+
+const locales: Array<[string, LocaleTree]> = [
   ['ar', ar], ['de', de], ['en', en], ['es', es], ['fr', fr],
   ['hi', hi], ['id', id], ['it', itLocale], ['ja', ja], ['ko', ko],
   ['nl', nl], ['pl', pl], ['pt', pt], ['ru', ru], ['sv', sv],
   ['th', th], ['tr', tr], ['uk', uk], ['vi', vi], ['zh', zh],
 ];
 
-describe('Common Clear localization', () => {
-  it.each(locales)('%s has a non-empty Clear action', (_locale, translations) => {
-    expect(translations.common.clear.trim()).not.toBe('');
+const commonActionPaths = [
+  'pinReset7Days',
+  'pinResetDescription',
+  'pinResetRequest',
+  'pinResetRequested',
+  'pinResetNow',
+  'pinResetCalculating',
+  'pinResetNotAllowed',
+  'pinResetFailed',
+  'copyFailed',
+  'dismiss',
+  'busy',
+  'clear',
+  'filter',
+  'noResults',
+  'results',
+] as const;
+
+describe('Common actions localization', () => {
+  it.each(locales)('%s has every shared action and PIN reset message', (locale, translations) => {
+    for (const path of commonActionPaths) {
+      const value = translations.common[path];
+      expect(value, `${locale}:common.${path}`).toEqual(expect.any(String));
+      expect((value as string).trim(), `${locale}:common.${path}`).not.toBe('');
+    }
+    expect(translations.common.pinResetDescription, `${locale}:PIN reset retention notice`).toContain('7');
   });
 
-  it.each(locales.filter(([locale]) => locale !== 'en'))('%s translates the Clear action', (locale, translations) => {
-    expect(translations.common.clear, locale).not.toBe(en.common.clear);
+  it.each(locales.filter(([locale]) => locale !== 'en'))('%s translates shared actions instead of reusing English text', (locale, translations) => {
+    for (const path of commonActionPaths) {
+      expect(translations.common[path], `${locale}:common.${path}`).not.toBe(en.common[path]);
+    }
   });
 
   it('covers all 20 supported locales', () => {
