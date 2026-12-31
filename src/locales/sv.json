@@ -634,7 +634,7 @@
     "exportMyData": "Exportera mina data",
     "exportMyDataDesc": "Ladda ned en kopia av din profil, dina inställningar och dina sparade meddelanden i JSON-format.",
     "exporting": "Förbereder export…",
-    "exportDone": "Exporten sparades som {fileName}",
+    "exportDone": "Exporten sparades som {{fileName}}",
     "exportFailed": "Exporten misslyckades",
     "accounts": {
       "title": "Konton",
@@ -758,7 +758,12 @@
     "fontSizeSmall": "Liten",
     "fontSizeMedium": "Medel",
     "fontSizeLarge": "Stor",
-    "exampleOperator": "Exempel"
+    "exampleOperator": "Exempel",
+    "otpSetupHint": "Ange den 6-siffriga koden från din autentiseringsapp för att aktivera tvåfaktorsautentisering.",
+    "otpActivate": "Aktivera",
+    "otpNoSecret": "TOTP-hemlighet är inte tillgänglig",
+    "otpActivated": "Tvåfaktorsautentisering aktiverad",
+    "otpInvalidCode": "Ogiltig kod"
   },
   "profile": {
     "title": "Profil",
