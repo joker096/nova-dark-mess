@@ -626,9 +626,9 @@
     "unregisterPush": "पुश सूचनाएँ बंद करें",
     "exportMyData": "मेरा डेटा निर्यात करें",
     "exportMyDataDesc": "अपनी प्रोफ़ाइल, सेटिंग और सहेजे गए संदेशों की JSON प्रति डाउनलोड करें।",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "एक्सपोर्ट तैयार किया जा रहा है…",
+    "exportDone": "एक्सपोर्ट {fileName} के नाम से सहेजा गया",
+    "exportFailed": "एक्सपोर्ट विफल हुआ",
     "accounts": {
       "title": "खाते",
       "manage": "खाते प्रबंधित करें",
@@ -1067,11 +1067,11 @@
     "consentHint": "नोवा को बेहतर बनाने में मदद करता है। केवल आपके डिवाइस पर स्थानीय रूप से संग्रहीत — कुछ भी किसी सर्वर पर नहीं भेजा जाता है। डिफ़ॉल्ट रूप से बंद।",
     "crashReports": "क्रैश रिपोर्ट भेजें",
     "crashReportsHint": "बग ठीक करने में मदद करता है। क्रैश रिपोर्ट में कोई संदेश सामग्री या व्यक्तिगत डेटा नहीं होता है। डिफ़ॉल्ट रूप से बंद।",
-    "crashReportsCount": "Local crash reports: {{count}}",
-    "exportCrashReports": "Export",
-    "clearCrashReports": "Clear",
-    "crashReportsExported": "Crash reports exported",
-    "crashReportsCleared": "Crash reports cleared"
+    "crashReportsCount": "स्थानीय क्रैश रिपोर्ट: {{count}}",
+    "exportCrashReports": "एक्सपोर्ट करें",
+    "clearCrashReports": "मिटाएँ",
+    "crashReportsExported": "क्रैश रिपोर्ट एक्सपोर्ट की गईं",
+    "crashReportsCleared": "क्रैश रिपोर्ट मिटाई गईं"
   },
   "contact": {
     "shareTitle": "संपर्क साझा करें",
