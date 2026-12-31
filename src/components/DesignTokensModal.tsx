@@ -51,8 +51,8 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
   --msg-bg-panel-hover: rgba(56, 49, 47, 0.95);
   --msg-bg-input: #292524;
   --msg-bg-composer: rgba(41, 37, 36, 0.94);
-  --msg-glass-blur: 24px;
-  --msg-glass-saturate: 160%;
+  --msg-glass-blur: 8px;
+  --msg-glass-saturate: 120%;
   --msg-border: rgba(255, 255, 255, 0.07);
   --msg-border-soft: rgba(255, 255, 255, 0.04);
   --msg-border-hover: rgba(255, 255, 255, 0.16);
@@ -65,11 +65,11 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
   --msg-accent-soft: rgba(136, 19, 55, 0.16);
   --msg-on-accent: #ffffff;
   --msg-unread: #881337;
-  --msg-radius-sm: 14px;
-  --msg-radius-md: 18px;
-  --msg-radius-lg: 24px;
-  --msg-radius-xl: 32px;
-  --msg-radius-msg: 22px;
+  --msg-radius-sm: 4px;
+  --msg-radius-md: 8px;
+  --msg-radius-lg: 10px;
+  --msg-radius-xl: 14px;
+  --msg-radius-msg: 12px;
   --msg-radius-msg-tail-out: 4px;
   --msg-radius-msg-tail-in: 4px;
 }
@@ -85,7 +85,7 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
   color: #f5f5f4;
   background: #292524;
   border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 22px 22px 22px 4px;
+  border-radius: 12px 12px 12px 4px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 
@@ -93,7 +93,7 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
   align-self: flex-end;
   background: linear-gradient(135deg, #b61b45 0%, #9f1239 100%);
   border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 22px 22px 4px 22px;
+  border-radius: 12px 12px 4px 12px;
   color: #ffffff;
   box-shadow: 0 6px 20px rgba(136, 19, 55, 0.28);
 }
@@ -128,15 +128,15 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
   --bg-secondary: #1c1917;
   --bg-tertiary: #292524;
   --bg-elevated: #292524;
-  --text-primary: #ffffff;
+  --text-primary: #f5f5f4;
   --text-secondary: #d6d3d1;
   --text-tertiary: #a8a29e;
   --border-color: rgba(255, 255, 255, 0.06);
-  --accent: #881337;
-  --accent-rgb: 136, 19, 55;
-  --accent-soft: rgba(136, 19, 55, 0.15);
-  --accent2: #f59e0b;
-  --story-ring-unseen: #881337;
+  --accent: #9f1239;
+  --accent-rgb: 159, 18, 57;
+  --accent-soft: rgba(159, 18, 57, 0.15);
+  --accent2: #C7923E;
+  --story-ring-unseen: #9f1239;
   --story-ring-seen: #57534e;
 }`;
 
@@ -158,7 +158,7 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
 +  --bg-primary: #0c0a09;
 +  --bg-secondary: #1c1917;
 +  --bg-elevated: #292524;
-+  --accent: #881337;
++  --accent: #9f1239;
    --border-color: rgba(255, 255, 255, 0.06);
  }
 diff --git a/src/styles/messenger.css b/src/styles/messenger.css
@@ -172,17 +172,18 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
 +  --msg-bg-main: #0c0a09;
 +  --msg-bg-input: #292524;
 +  --msg-accent: #881337;
-   --msg-radius-msg: 22px;
+-  --msg-radius-msg: 22px;
++  --msg-radius-msg: 12px;
  }`;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 md:p-6 animate-in fade-in">
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 md:p-6 animate-in fade-in">
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={t('designTokens.subtitle')}
-        className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
+        className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
       >
         {/* Header */}
         <div className="p-5 border-b border-[var(--nova-border-subtle)] flex items-center justify-between bg-[var(--nova-surface)]">
