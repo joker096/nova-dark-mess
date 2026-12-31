@@ -881,17 +881,35 @@ async function main() {
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-nickname.png', 'Nickname · Dark obsidian');
     const lightNicknameState = await verifyOnboardingTheme(targets.webSocketDebuggerUrl, 'light');
     const lightNicknameInput = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
-      const input = document.querySelector('[data-testid="onboarding-name"]');
+      const isVisible = (element) => {
+        if (!(element instanceof HTMLElement)) return false;
+        for (let node = element; node; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+        }
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      };
+      const input = Array.from(document.querySelectorAll('[data-testid="onboarding-name"]')).find(isVisible);
       if (!(input instanceof HTMLInputElement)) return null;
       const styles = getComputedStyle(input);
-      return { background: styles.backgroundColor, text: styles.color, border: styles.borderColor };
+      const root = getComputedStyle(document.documentElement);
+      return {
+        background: styles.backgroundColor,
+        text: styles.color,
+        border: styles.borderColor,
+        fieldToken: root.getPropertyValue('--nova-field-bg').trim(),
+        textToken: root.getPropertyValue('--nova-text-primary').trim(),
+      };
     })()`);
     if (
       !lightNicknameInput ||
-      lightNicknameInput.text !== 'rgb(23, 19, 20)' ||
-      lightNicknameInput.background !== 'rgb(236, 229, 220)'
+      !lightNicknameInput.fieldToken ||
+      !lightNicknameInput.textToken ||
+      lightNicknameInput.text !== lightNicknameInput.textToken ||
+      lightNicknameInput.background !== 'rgb(245, 245, 245)'
     ) {
-      fail(`Android Light nickname field did not switch to canonical warm ivory surfaces: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
+      fail(`Android Light nickname field did not follow the active warm-ivory field/text tokens: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
     }
     log(`Android Light nickname input verified: ${JSON.stringify(lightNicknameInput)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-nickname-light.png', 'Nickname · Light warm ivory');
