@@ -843,7 +843,14 @@
     "otpActivate": "เปิดใช้งาน",
     "otpNoSecret": "ไม่มีรหัสลับ TOTP",
     "otpActivated": "เปิดใช้การยืนยันตัวตนแบบสองขั้นตอนแล้ว",
-    "otpInvalidCode": "รหัสไม่ถูกต้อง"
+    "otpInvalidCode": "รหัสไม่ถูกต้อง",
+    "backupPassphraseLabel": "วลีรหัสผ่าน",
+    "backupFileLabel": "ไฟล์ข้อมูลสำรอง",
+    "cloudEndpointOptional": "ปลายทางคลาวด์ (ไม่บังคับ)",
+    "bearerTokenPlaceholder": "โทเค็น Bearer (ไม่บังคับ เก็บไว้ในหน่วยความจำ)",
+    "bearerTokenLabel": "โทเค็น Bearer",
+    "cloudBackupUploadHint": "ข้อมูลสำรองจะถูกอัปโหลดแทนการบันทึกไว้ในเครื่อง",
+    "changeLanguage": "เปลี่ยนภาษา"
   },
   "profile": {
     "title": "โปรไฟล์",
