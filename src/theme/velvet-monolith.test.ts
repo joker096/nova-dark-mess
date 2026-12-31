@@ -137,6 +137,16 @@ describe('Velvet Monolith canonical design tokens', () => {
     expect(legacyTokens).not.toContain('--chat-theme-');
   });
 
+  it('prevents legacy app CSS from overriding crimson outgoing message bubbles', () => {
+    expect(indexCss).toContain('--chat-theme-default-from: #b61b45;');
+    expect(indexCss).toContain('--chat-theme-default-to: #881337;');
+    expect(indexCss).not.toContain('--chat-theme-default-from: #f4a135;');
+    expect(indexCss).not.toContain('--chat-theme-default-to: #e8942a;');
+    expect(indexCss).toContain('background: linear-gradient(135deg, #b61b45, #881337);');
+    expect(indexCss).toContain('--nova-text-primary: #ffffff;');
+    expect(indexCss).not.toContain('/* Message bubbles: flat #474747 incoming, amber outgoing. */');
+  });
+
   it('keeps relay amber independent from the P2P accent', () => {
     expect(css).toContain('--nova-relay-accent: #C7923E');
     expect(css).toContain('--nova-relay-accent: #966619');

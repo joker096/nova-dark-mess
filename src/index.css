@@ -2608,16 +2608,16 @@ html[data-theme='dark'] {
 
   --bubble-in-bg: #474747;
   --bubble-in-text: #cccccc;
-  --bubble-out-bg: #f4a135;
+  --bubble-out-bg: #881337;
   --bubble-out-text: #ffffff;
-  --bubble-out-border: #f4a135;
+  --bubble-out-border: #b61b45;
   --bubble-meta: #ffe9c7;
   --unread-badge-bg: #f4a135;
   --unread-badge-text: #ffffff;
   --online: #4ade80;
 
-  --chat-theme-default-from: #f4a135;
-  --chat-theme-default-to: #e8942a;
+  --chat-theme-default-from: #b61b45;
+  --chat-theme-default-to: #881337;
 
   --shadow-1: 0 1px 2px rgb(0 0 0 / 22%);
   --shadow-2: 0 4px 12px rgb(0 0 0 / 28%);
@@ -2682,13 +2682,13 @@ html[data-theme='light'] {
   --accent-soft: rgb(244 161 53 / 16%);
   --bubble-in-bg: #f0f0f0;
   --bubble-in-text: #2b2b2b;
-  --bubble-out-bg: #f4a135;
+  --bubble-out-bg: #881337;
   --bubble-out-text: #ffffff;
   --bubble-meta: #fff3e0;
   --unread-badge-bg: #f4a135;
   --unread-badge-text: #ffffff;
-  --chat-theme-default-from: #f4a135;
-  --chat-theme-default-to: #e8942a;
+  --chat-theme-default-from: #b61b45;
+  --chat-theme-default-to: #881337;
   --nova-chat-shell-bg: #fafafa;
   --nova-chat-sidebar-bg: #f5f5f5;
   --nova-chat-header-bg: #fafafa;
@@ -2797,7 +2797,7 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-c
   width: 28px;
   height: 28px;
 }
-/* Message bubbles: flat #474747 incoming, amber outgoing. */
+/* Message bubbles: flat graphite incoming, crimson outgoing. */
 html[data-theme='dark'] .nova-message-bubble-in {
   background: #474747;
   border: 0;
@@ -2808,12 +2808,12 @@ html[data-theme='dark'] .nova-message-bubble-in {
 }
 
 html[data-theme='dark'] .nova-message-bubble-out {
-  background: #f4a135;
+  background: linear-gradient(135deg, #b61b45, #881337);
   border: 0;
   border-radius: 16px;
   border-end-end-radius: 4px;
   box-shadow: none;
-  color: #1a1a1a;
+  color: #ffffff;
 }
 
 html[data-theme='light'] .nova-message-bubble-in {
@@ -2825,12 +2825,12 @@ html[data-theme='light'] .nova-message-bubble-in {
 }
 
 html[data-theme='light'] .nova-message-bubble-out {
-  background: #f4a135;
+  background: linear-gradient(135deg, #b61b45, #881337);
   border: 0;
   border-radius: 16px;
   border-end-end-radius: 4px;
   box-shadow: none;
-  color: #1a1a1a;
+  color: #ffffff;
 }
 
 /* Composer: flat bar with a pill input. */
@@ -3211,17 +3211,17 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
   .nova-chat-composer .nova-action-cta { width: 44px !important; height: 44px !important; border-radius: 9999px !important; }
 }
 
-/* Outgoing amber bubble: dark ink for every nested label, graphite link card. */
+/* Outgoing crimson bubble: light text for nested labels, graphite link card. */
 .nova-message-bubble-out {
-  --nova-text-primary: #1a1a1a;
-  --nova-text-secondary: #2b2114;
-  --nova-text-tertiary: #3a2c18;
-  --nova-text-muted: #3a2c18;
-  --text-primary: #1a1a1a;
-  --text-secondary: #2b2114;
-  --text-tertiary: #3a2c18;
-  --text-disabled: #3a2c18;
-  --bubble-meta: #2b2114;
+  --nova-text-primary: #ffffff;
+  --nova-text-secondary: #fff1f2;
+  --nova-text-tertiary: #ffe4e6;
+  --nova-text-muted: #ffe4e6;
+  --text-primary: #ffffff;
+  --text-secondary: #fff1f2;
+  --text-tertiary: #ffe4e6;
+  --text-disabled: #ffe4e6;
+  --bubble-meta: #ffe4e6;
 }
 html[data-theme='dark'] .nova-message-bubble-out .nova-link-preview {
   --nova-text-primary: #e6e6e6;
