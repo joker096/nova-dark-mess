@@ -574,6 +574,11 @@ export default function App() {
   const [pendingCommentsPostId, setPendingCommentsPostId] = useState<string | null>(null);
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [settingsInitialTarget, setSettingsInitialTarget] = useState<string | null>(null);
+  const openSettingsAt = useCallback((targetId?: string) => {
+    setSettingsInitialTarget(targetId ?? null);
+    setIsSettingsOpen(true);
+  }, []);
   const [openBotsOnSettings, setOpenBotsOnSettings] = useState(false);
   const openBotDirectory = useCallback(() => {
     setOpenBotsOnSettings(true);
@@ -1009,7 +1014,7 @@ export default function App() {
             profileId={activeProfileId}
             onBack={goBack}
             onOpenChat={() => navigate('chat-katie')}
-            onOpenSettings={() => setIsSettingsOpen(true)}
+            onOpenSettings={openSettingsAt}
           />
         );
       case 'movies':
@@ -1116,7 +1121,7 @@ export default function App() {
             onOpenMovies={openMovies}
             onOpenProfile={openProfile}
             onOpenAnonymous={() => navigate('anonymous')}
-            onOpenSettings={() => setIsSettingsOpen(true)}
+            onOpenSettings={openSettingsAt}
             pinEnabled={pinEnabled}
             onVerifyPin={verifyPin}
             activeChatId={activeChatId}
@@ -1168,7 +1173,7 @@ export default function App() {
             profileId={activeProfileId}
             onBack={goBack}
             onOpenChat={() => navigate('chat-katie')}
-            onOpenSettings={() => setIsSettingsOpen(true)}
+            onOpenSettings={openSettingsAt}
           />
         );
       case 'analytics':
@@ -1433,7 +1438,7 @@ export default function App() {
           onOpenChannel={openChannel}
           onOpenMovies={openMovies}
           onOpenProfile={() => openProfile(account.id)}
-          onOpenSettings={() => setIsSettingsOpen(true)}
+          onOpenSettings={openSettingsAt}
           onOpenAnonymous={() => navigate('anonymous')}
           pinEnabled={pinEnabled}
           onVerifyPin={verifyPin}
@@ -1559,8 +1564,10 @@ export default function App() {
       <Suspense fallback={<ScreenFallback />}>
         <SettingsModal
           isOpen={isSettingsOpen}
+          initialSettingId={settingsInitialTarget}
           onClose={() => {
             setIsSettingsOpen(false);
+            setSettingsInitialTarget(null);
             setOpenBotsOnSettings(false);
           }}
           onOpenAnalytics={openAnalytics}
