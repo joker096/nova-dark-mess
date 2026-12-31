@@ -628,9 +628,9 @@
     "unregisterPush": "Désactiver les notifications push",
     "exportMyData": "Exporter mes données",
     "exportMyDataDesc": "Téléchargez une copie de votre profil, de vos paramètres et de vos messages enregistrés au format JSON.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "Préparation de l’exportation…",
+    "exportDone": "Export enregistré sous {{fileName}}",
+    "exportFailed": "Échec de l’exportation",
     "accounts": {
       "title": "Comptes",
       "manage": "Gérer les comptes",
@@ -1549,7 +1549,7 @@
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
     "busy": "Busy",
-    "clear": "Clear",
+    "clear": "Effacer",
     "connect": "Se connecter",
     "endCall": "Terminer l’appel",
     "filter": "Filter",
@@ -1567,7 +1567,7 @@
     "noPeers": "Pas encore de pairs en direct. Ouvrez une discussion avec un homologue en ligne ou partagez votre position en direct.",
     "locationPermissionDenied": "Mess&Anger ne peut pas accéder à votre position. Autorisez l’accès à la position dans les paramètres Android, puis réessayez.",
     "locationError": "Impossible de déterminer votre position. Vérifiez que la localisation est activée et autorisée pour Mess&Anger, puis réessayez.",
-    "subtitle": "Visual radar of nearby relay nodes"
+    "subtitle": "Radar visuel des nœuds relais à proximité"
   },
   "app": {
     "name": "Mess&Anger",
