@@ -763,7 +763,14 @@
     "otpActivate": "有効にする",
     "otpNoSecret": "TOTP シークレットを利用できません",
     "otpActivated": "2 要素認証を有効にしました",
-    "otpInvalidCode": "コードが無効です"
+    "otpInvalidCode": "コードが無効です",
+    "backupPassphraseLabel": "パスフレーズ",
+    "backupFileLabel": "バックアップファイル",
+    "cloudEndpointOptional": "クラウドエンドポイント（任意）",
+    "bearerTokenPlaceholder": "Bearer トークン（任意、メモリ内に保持）",
+    "bearerTokenLabel": "Bearer トークン",
+    "cloudBackupUploadHint": "バックアップはローカルに保存せず、クラウドにアップロードされます。",
+    "changeLanguage": "言語を変更"
   },
   "profile": {
     "title": "プロフィール",
