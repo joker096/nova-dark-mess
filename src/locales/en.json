@@ -1105,7 +1105,12 @@
     "googleDriveBackupRestored": "Backup restored successfully",
     "googleDriveRestoreFailed": "Restore failed: {{error}}",
     "googleDriveBackupDeleted": "Backup deleted",
-    "googleDriveDeleteFailed": "Delete failed: {{error}}"
+    "googleDriveDeleteFailed": "Delete failed: {{error}}",
+    "otpSetupHint": "Enter the 6-digit code from your authenticator app to activate 2FA.",
+    "otpActivate": "Activate",
+    "otpNoSecret": "No TOTP secret available",
+    "otpActivated": "2FA activated",
+    "otpInvalidCode": "Invalid code"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",

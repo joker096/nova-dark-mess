@@ -814,7 +814,12 @@
     "googleDriveBackupRestored": "กู้คืนข้อมูลสำรองสำเร็จ",
     "googleDriveRestoreFailed": "กู้คืนไม่สำเร็จ: {{error}}",
     "googleDriveBackupDeleted": "ลบข้อมูลสำรองแล้ว",
-    "googleDriveDeleteFailed": "ลบไม่สำเร็จ: {{error}}"
+    "googleDriveDeleteFailed": "ลบไม่สำเร็จ: {{error}}",
+    "otpSetupHint": "ป้อนรหัส 6 หลักจากแอปยืนยันตัวตนเพื่อเปิดใช้การยืนยันตัวตนแบบสองขั้นตอน",
+    "otpActivate": "เปิดใช้งาน",
+    "otpNoSecret": "ไม่มีรหัสลับ TOTP",
+    "otpActivated": "เปิดใช้การยืนยันตัวตนแบบสองขั้นตอนแล้ว",
+    "otpInvalidCode": "รหัสไม่ถูกต้อง"
   },
   "profile": {
     "title": "โปรไฟล์",

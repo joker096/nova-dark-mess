@@ -814,7 +814,12 @@
     "googleDriveBackupRestored": "Cadangan berhasil dipulihkan",
     "googleDriveRestoreFailed": "Pemulihan gagal: {{error}}",
     "googleDriveBackupDeleted": "Cadangan dihapus",
-    "googleDriveDeleteFailed": "Gagal menghapus: {{error}}"
+    "googleDriveDeleteFailed": "Gagal menghapus: {{error}}",
+    "otpSetupHint": "Masukkan kode 6 digit dari aplikasi autentikator Anda untuk mengaktifkan autentikasi dua faktor.",
+    "otpActivate": "Aktifkan",
+    "otpNoSecret": "Rahasia TOTP tidak tersedia",
+    "otpActivated": "Autentikasi dua faktor diaktifkan",
+    "otpInvalidCode": "Kode tidak valid"
   },
   "profile": {
     "title": "Profil",

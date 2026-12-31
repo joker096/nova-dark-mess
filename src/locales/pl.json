@@ -734,7 +734,12 @@
     "googleDriveBackupRestored": "Kopia zapasowa została przywrócona",
     "googleDriveRestoreFailed": "Nie udało się przywrócić kopii: {{error}}",
     "googleDriveBackupDeleted": "Kopia zapasowa została usunięta",
-    "googleDriveDeleteFailed": "Nie udało się usunąć kopii: {{error}}"
+    "googleDriveDeleteFailed": "Nie udało się usunąć kopii: {{error}}",
+    "otpSetupHint": "Wpisz 6-cyfrowy kod z aplikacji uwierzytelniającej, aby włączyć uwierzytelnianie dwuskładnikowe.",
+    "otpActivate": "Aktywuj",
+    "otpNoSecret": "Brak dostępnego sekretu TOTP",
+    "otpActivated": "Uwierzytelnianie dwuskładnikowe włączone",
+    "otpInvalidCode": "Nieprawidłowy kod"
   },
   "profile": {
     "title": "Profil",

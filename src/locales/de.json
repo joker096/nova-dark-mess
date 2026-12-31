@@ -814,7 +814,12 @@
     "googleDriveBackupRestored": "Sicherung erfolgreich wiederhergestellt",
     "googleDriveRestoreFailed": "Wiederherstellung fehlgeschlagen: {{error}}",
     "googleDriveBackupDeleted": "Sicherung gelöscht",
-    "googleDriveDeleteFailed": "Löschen fehlgeschlagen: {{error}}"
+    "googleDriveDeleteFailed": "Löschen fehlgeschlagen: {{error}}",
+    "otpSetupHint": "Gib den 6-stelligen Code aus deiner Authentifizierungs-App ein, um die Zwei-Faktor-Authentifizierung zu aktivieren.",
+    "otpActivate": "Aktivieren",
+    "otpNoSecret": "Kein TOTP-Schlüssel verfügbar",
+    "otpActivated": "Zwei-Faktor-Authentifizierung aktiviert",
+    "otpInvalidCode": "Ungültiger Code"
   },
   "profile": {
     "title": "Profil",

@@ -734,7 +734,12 @@
     "googleDriveBackupRestored": "백업이 복원되었습니다",
     "googleDriveRestoreFailed": "복원 실패: {{error}}",
     "googleDriveBackupDeleted": "백업이 삭제되었습니다",
-    "googleDriveDeleteFailed": "삭제 실패: {{error}}"
+    "googleDriveDeleteFailed": "삭제 실패: {{error}}",
+    "otpSetupHint": "2단계 인증을 활성화하려면 인증 앱의 6자리 코드를 입력하세요.",
+    "otpActivate": "활성화",
+    "otpNoSecret": "TOTP 비밀 키를 사용할 수 없습니다",
+    "otpActivated": "2단계 인증이 활성화되었습니다",
+    "otpInvalidCode": "잘못된 코드입니다"
   },
   "profile": {
     "title": "프로필",
