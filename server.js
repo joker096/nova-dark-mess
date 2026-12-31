@@ -1282,7 +1282,22 @@ app.get('/api/backup/download', (req, res) => {
   } catch {
     return res.status(404).json({ ok: false, reason: 'no backup found' });
   }
-  if (Date.now() > (record.expiresAt || 0)) {
+  // Treat syntactically valid but structurally corrupt records like missing
+  // backups. In particular, JSON "null" must not crash on record.expiresAt.
+  if (
+    !record ||
+    typeof record !== 'object' ||
+    Array.isArray(record) ||
+    typeof record.blob !== 'string' ||
+    !record.blob ||
+    !Number.isFinite(record.expiresAt) ||
+    typeof record.storedAt !== 'string' ||
+    !Number.isFinite(record.size)
+  ) {
+    try { fs.unlinkSync(file); } catch {}
+    return res.status(404).json({ ok: false, reason: 'no backup found' });
+  }
+  if (Date.now() > record.expiresAt) {
     try { fs.unlinkSync(file); } catch {}
     return res.status(404).json({ ok: false, reason: 'backup expired' });
   }
