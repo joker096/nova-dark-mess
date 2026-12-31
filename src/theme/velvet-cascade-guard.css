@@ -297,3 +297,18 @@ html.native-safe-insets :is(
 .nova-profile-edit .nova-avatar-pencil {
   color: var(--nova-text-on-accent) !important;
 }
+
+/* Preserve selected-chat feedback above the tokenized neutral row surface. */
+html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row[data-selected='true'],
+html[data-theme='light'] .nova-chat-list-screen .nova-chat-list-row[data-selected='true'] {
+  background: var(--nova-accent-soft);
+  border-color: color-mix(in srgb, var(--nova-accent) 52%, var(--nova-border));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nova-accent) 22%, transparent);
+}
+
+html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"])[data-selected='true'],
+html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"])[data-selected='true'] {
+  background: var(--nova-accent-soft) !important;
+  border-color: color-mix(in srgb, var(--nova-accent) 52%, var(--nova-border)) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nova-accent) 22%, transparent) !important;
+}
