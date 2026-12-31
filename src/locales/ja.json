@@ -113,7 +113,10 @@
     "namePlaceholder": "ボット名",
     "descriptionPlaceholder": "任意の説明",
     "fileReadFailed": "ファイルを読み取れませんでした",
-    "invalidManifestFile": "ボットのマニフェストファイルが無効です"
+    "invalidManifestFile": "ボットのマニフェストファイルが無効です",
+    "installFailed": "インストールに失敗しました",
+    "localBotName": "ローカルボット",
+    "localBotCreateFailed": "ローカルボットを作成できませんでした"
   },
   "moderation": {
     "title": "モデレーションと異議申し立て",
@@ -751,7 +754,11 @@
     "backupImportFailed": "インポートに失敗しました",
     "twoFactorSecretMissing": "TOTP シークレットがありません",
     "twoFactorActivated": "2 要素認証を有効にしました",
-    "twoFactorInvalidCode": "コードが無効です"
+    "twoFactorInvalidCode": "コードが無効です",
+    "fontSizeSmall": "小",
+    "fontSizeMedium": "中",
+    "fontSizeLarge": "大",
+    "exampleOperator": "例"
   },
   "profile": {
     "title": "プロフィール",
