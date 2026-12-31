@@ -1119,7 +1119,14 @@
     "otpActivate": "Активировать",
     "otpNoSecret": "Секрет TOTP недоступен",
     "otpActivated": "Двухфакторная аутентификация включена",
-    "otpInvalidCode": "Неверный код"
+    "otpInvalidCode": "Неверный код",
+    "backupPassphraseLabel": "Парольная фраза",
+    "backupFileLabel": "Файл резервной копии",
+    "cloudEndpointOptional": "Адрес облачного хранилища (необязательно)",
+    "bearerTokenPlaceholder": "Токен Bearer (необязательно, хранится в памяти)",
+    "bearerTokenLabel": "Токен Bearer",
+    "cloudBackupUploadHint": "Резервная копия будет загружена в облако, а не сохранена локально.",
+    "changeLanguage": "Сменить язык"
   },
   "profile": {
     "title": "Профиль",
