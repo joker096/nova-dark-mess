@@ -2632,7 +2632,7 @@ html[data-theme='dark'] {
 }
 
 html[data-theme='light'] {
-  --nova-accent-color: #f15223;
+  --nova-accent-color: var(--nova-accent);
   --nova-accent-text: #d96a12;
   --nova-accent-gradient-from: var(--nova-accent-bright);
   --nova-accent-gradient-to: var(--nova-accent-deep);
@@ -2657,7 +2657,7 @@ html[data-theme='light'] {
   --nova-chat-footer-bg: #fafafa;
   --nova-chat-sender-shadow: 0 0 0 transparent;
   --color-primary: var(--nova-accent);
-  --color-accent: #f15223;
+  --color-accent: var(--nova-accent);
   --color-info: var(--nova-accent);
   --c-primary: var(--nova-accent);
   --c-primary-soft: var(--nova-accent-soft);
