@@ -60,7 +60,7 @@ interface HistoryEntry {
 
 const MOVIES: Movie[] = [
   {
-    id: '1',
+    id: '🎬 <b>Selamat Datang di Movie Catalog Bot!</b>\n\nJelajahi film dan detailnya. Tautan tontonan hanya ditampilkan jika sumber telah diverifikasi. Ketersediaan dapat berbeda menurut wilayah.',
     title: 'The Shawshank Redemption',
     year: 1994,
     genre: ['Drama'],
@@ -532,7 +532,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'legal_safety',
     question: 'Are the links safe?',
-    answer: 'All links are manually verified and restricted to known legal domains. URL validation blocks any non-whitelisted domains. Click with confidence.'
+    answer: 'The bot displays only links marked as verified that also pass its URL allowlist checks. This does not guarantee a platform\'s current availability or terms; check the destination before watching.'
   },
   {
     category: 'troubleshooting',
@@ -568,26 +568,26 @@ type SupportedLang = 'en' | 'ru' | 'uk' | 'de' | 'es' | 'tr' | 'id' | 'vi' | 'ar
 const TRANSLATIONS: Record<string, Record<SupportedLang, string>> = {
   // Main Menu
   'welcome': {
-    en: '🎬 <b>Welcome to Movie Catalog Bot!</b>\n\nBrowse <b>free & legal</b> movies from verified sources:\n• YouTube Movies (Free with ads)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAvailability and access depend on the source platform and your region.',
-    ru: '🎬 <b>Добро пожаловать в Movie Catalog Bot!</b>\n\nСмотрите <b>бесплатные и законные</b> фильмы из проверенных источников:\n• YouTube Movies (Бесплатно с рекламой)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nДоступность зависит от платформы-источника и вашего региона.',
-    uk: '🎬 <b>Ласкаво просимо до Movie Catalog Bot!</b>\n\nПереглядайте <b>безкоштовні та легальні</b> фільми з перевірених джерел:\n• YouTube Movies (Безкоштовно з рекламою)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nУсі посилання перевірені вручну. Жодного піратського контенту.',
-    de: '🎬 <b>Willkommen beim Movie Catalog Bot!</b>\n\nDurchsuchen Sie <b>kostenlose & legale</b> Filme aus verifizierten Quellen:\n• YouTube Movies (Kostenlos mit Werbung)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlle Links sind manuell geprüft. Keine piratierten Inhalte.',
-    es: '🎬 <b>¡Bienvenido a Movie Catalog Bot!</b>\n\nExplora <b>películas gratis y legales</b> de fuentes verificadas:\n• YouTube Movies (Gratis con anuncios)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTodos los enlaces están verificados manualmente. Sin contenido pirateado.',
-    tr: '🎬 <b>Movie Catalog Bot\'a Hoş Geldiniz!</b>\n\nDoğrulanmış kaynaklardan <b>ücretsiz ve yasal</b> filmler göz atın:\n• YouTube Movies (Reklamlı Ücretsiz)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTüm linkler manuel olarak doğrulandı. Hızır içerik yok.',
+    en: '🎬 <b>Welcome to Movie Catalog Bot!</b>\n\nExplore movie entries and details. Viewing links appear only when a verified source is available. Availability may vary by region.',
+    ru: '🎬 <b>Добро пожаловать в Movie Catalog Bot!</b>\n\nИзучайте фильмы и информацию о них. Ссылки для просмотра отображаются только при наличии проверенного источника. Доступность зависит от региона.',
+    uk: '🎬 <b>Ласкаво просимо до Movie Catalog Bot!</b>\n\nПереглядайте фільми та інформацію про них. Посилання для перегляду з’являються лише за наявності перевіреного джерела. Доступність залежить від регіону.',
+    de: '🎬 <b>Willkommen beim Movie Catalog Bot!</b>\n\nEntdecken Sie Filme und ihre Informationen. Wiedergabelinks werden nur angezeigt, wenn eine Quelle überprüft wurde. Die Verfügbarkeit kann je nach Region variieren.',
+    es: '🎬 <b>¡Bienvenido a Movie Catalog Bot!</b>\n\nExplora películas y sus detalles. Los enlaces para verlas solo aparecen cuando hay una fuente verificada. La disponibilidad puede variar según la región.',
+    tr: '🎬 <b>Movie Catalog Bot’a Hoş Geldiniz!</b>\n\nFilmleri ve ayrıntılarını keşfedin. İzleme bağlantıları yalnızca doğrulanmış bir kaynak varsa gösterilir. Kullanılabilirlik bölgeye göre değişebilir.',
     id: '🎬 <b>Selamat Datang di Movie Catalog Bot!</b>\n\nJelajahi <b>film gratis & legal</b> dari sumber terverifikasi:\n• YouTube Movies (Gratis dengan iklan)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nSemua link diverifikasi manual. Tidak ada konten bajakan.',
-    vi: '🎬 <b>Chào mừng đến với Movie Catalog Bot!</b>\n\nDuyệt <b>phim miễn phí & hợp pháp</b> từ các nguồn đã xác minh:\n• YouTube Movies (Miễn phí có quảng cáo)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTất cả link được xác minh thủ công. Không có nội dung vi phạm bản quyền.',
-    ar: '🎬 <b>مرحباً بك في Movie Catalog Bot!</b>\n\nتصفح <b>أفلام مجانية وقانونية</b> من مصادر موثوقة:\n• YouTube Movies (مجاني مع إعلانات)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nتم التحقق من جميع الروابط يدوياً. لا يوجد محتوى مقرصن.',
-    th: '🎬 <b>ยินดีต้อนรับสู่ Movie Catalog Bot!</b>\n\nค้นหา <b>หนังฟรีและถูกกฎหมาย</b> จากแหล่งที่ตรวจสอบแล้ว:\n• YouTube Movies (ฟรีมีโฆษณา)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nลิงก์ทั้งหมดได้รับการตรวจสอบด้วยตนเอง ไม่มีเนื้อหาลักลอบ',
-    fr: '🎬 <b>Bienvenue sur Movie Catalog Bot!</b>\n\nParcourez des <b>films gratuits et légaux</b> depuis des sources vérifiées:\n• YouTube Movies (Gratuit avec pub)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTous les liens sont vérifiés manuellement. Aucun contenu piraté.',
-    pt: '🎬 <b>Bem-vindo ao Movie Catalog Bot!</b>\n\nNavegue por <b>filmes grátis e legais</b> de fontes verificadas:\n• YouTube Movies (Grátis com anúncios)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTodos os links são verificados manualmente. Sem conteúdo pirata.',
-    it: '🎬 <b>Benvenuto in Movie Catalog Bot!</b>\n\nSfoglia <b>film gratis e legali</b> da fonti verificate:\n• YouTube Movies (Gratis con pubblicità)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTutti i link sono verificati manualmente. Nessun contenuto pirata.',
-    pl: '🎬 <b>Witaj w Movie Catalog Bot!</b>\n\nPrzeglądaj <b>darmowe i legalne</b> filmy ze zweryfikowanych źródeł:\n• YouTube Movies (Darmowe z reklamami)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nWszystkie linki są weryfikowane ręcznie. Brak treści piratowanych.',
-    nl: '🎬 <b>Welkom bij Movie Catalog Bot!</b>\n\nBrowse <b>gratis & legale</b> films uit geverifieerde bronnen:\n• YouTube Movies (Gratis met advertenties)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlle links zijn handmatig gecontroleerd. Geen gepirateerde content.',
-    sv: '🎬 <b>Välkommen till Movie Catalog Bot!</b>\n\nBläddra <b>gratis & lagliga</b> filmer från verifierade källor:\n• YouTube Movies (Gratis med annonser)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlla länkar är manuellt verifierade. Inget piratmaterial.',
-    zh: '🎬 <b>欢迎使用 Movie Catalog Bot!</b>\n\n浏览来自验证来源的 <b>免费合法</b> 电影：\n• YouTube Movies (免费含广告)\n• Tubi, Pluto TV, Crackle, Plex Free\n\n所有链接均为人工验证。无盗版内容。',
-    ja: '🎬 <b>Movie Catalog Botへようこそ！</b>\n\n検証済みソースから <b>無料&合法</b> な映画をブラウズ:\n• YouTube Movies (広告付き無料)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nすべてのリンクは手動で検証済み。海賊版コンテンツなし。',
-    ko: '🎬 <b>Movie Catalog Bot에 오신 것을 환영합니다!</b>\n\n검증된 소스에서 <b>무료 & 합법</b> 영화를 둘러보세요:\n• YouTube Movies (광고 포함 무료)\n• Tubi, Pluto TV, Crackle, Plex Free\n\n모든 링크는 수동으로 검증되었습니다. 불법 콘텐츠 없음.',
-    hi: '🎬 <b>Movie Catalog Bot में आपका स्वागत है!</b>\n\nसत्यापित स्रोतों से <b>मुफ़्त और कानूनी</b> फिल्में ब्राउज़ करें:\n• YouTube Movies (विज्ञापन के साथ मुफ़्त)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nसभी लिंक मैन्युअली वेरिफाइड हैं। कोई पायरेटेड कंटेंट नहीं।',
+    vi: '🎬 <b>Chào mừng đến với Movie Catalog Bot!</b>\n\nKhám phá phim và thông tin chi tiết. Liên kết xem chỉ xuất hiện khi có nguồn đã được xác minh. Tính khả dụng có thể khác nhau theo khu vực.',
+    ar: '🎬 <b>مرحباً بك في Movie Catalog Bot!</b>\n\nاستكشف الأفلام وتفاصيلها. لا تظهر روابط المشاهدة إلا عند توفر مصدر تم التحقق منه. قد يختلف التوفر حسب المنطقة.',
+    th: '🎬 <b>ยินดีต้อนรับสู่ Movie Catalog Bot!</b>\n\nค้นพบภาพยนตร์และรายละเอียด ลิงก์รับชมจะแสดงเมื่อมีแหล่งที่ผ่านการตรวจสอบเท่านั้น ความพร้อมใช้งานอาจแตกต่างกันตามภูมิภาค',
+    fr: '🎬 <b>Bienvenue sur Movie Catalog Bot !</b>\n\nDécouvrez des films et leurs informations. Les liens de visionnage ne s’affichent que lorsqu’une source est vérifiée. La disponibilité peut varier selon la région.',
+    pt: '🎬 <b>Bem-vindo ao Movie Catalog Bot!</b>\n\nExplore filmes e seus detalhes. Os links para assistir só aparecem quando há uma fonte verificada. A disponibilidade pode variar conforme a região.',
+    it: '🎬 <b>Benvenuto in Movie Catalog Bot!</b>\n\nEsplora film e dettagli. I link per la visione vengono mostrati solo quando è disponibile una fonte verificata. La disponibilità può variare in base alla regione.',
+    pl: '🎬 <b>Witaj w Movie Catalog Bot!</b>\n\nOdkrywaj filmy i ich szczegóły. Linki do oglądania pojawiają się tylko wtedy, gdy dostępne jest zweryfikowane źródło. Dostępność może zależeć od regionu.',
+    nl: '🎬 <b>Welkom bij Movie Catalog Bot!</b>\n\nOntdek films en hun details. Kijklinks worden alleen getoond wanneer er een geverifieerde bron beschikbaar is. Beschikbaarheid kan per regio verschillen.',
+    sv: '🎬 <b>Välkommen till Movie Catalog Bot!</b>\n\nUtforska filmer och deras information. Visningslänkar visas bara när en verifierad källa finns. Tillgängligheten kan variera beroende på region.',
+    zh: '🎬 <b>欢迎使用 Movie Catalog Bot！</b>\n\n探索电影及其详情。只有在存在经过验证的来源时才会显示观看链接。可用情况可能因地区而异。',
+    ja: '🎬 <b>Movie Catalog Botへようこそ！</b>\n\n映画とその詳細を探しましょう。確認済みのソースがある場合にのみ視聴リンクが表示されます。利用可能状況は地域によって異なります。',
+    ko: '🎬 <b>Movie Catalog Bot에 오신 것을 환영합니다!</b>\n\n영화와 상세 정보를 살펴보세요. 검증된 출처가 있는 경우에만 시청 링크가 표시됩니다. 이용 가능 여부는 지역에 따라 다를 수 있습니다.',
+    hi: '🎬 <b>Movie Catalog Bot में आपका स्वागत है!</b>\n\nफ़िल्में और उनकी जानकारी देखें। देखने के लिंक केवल सत्यापित स्रोत उपलब्ध होने पर दिखाए जाते हैं। उपलब्धता क्षेत्र के अनुसार अलग हो सकती है.',
   },
   'help': {
     en: '🎬 <b>Movie Catalog Bot — Commands</b>\n\n/start — Open main menu\n/popular — Top rated movies\n/genres — Browse by genre\n/search <query> — Search movies\n/random — Random recommendation\n/watchlist — Your saved movies\n/history — Recently viewed\n/faq — FAQ & Help\n/help — This help\n\n💡 <b>Inline mode:</b> Type @moviecatalog_bot <query> in any chat\n\n⚖️ <b>Legal notice:</b> All links point to authorized free sources. We don\'t host content — we only index legal free streams.',
