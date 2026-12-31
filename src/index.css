@@ -2929,29 +2929,7 @@ html[data-theme='light'] .nova-primary-nav button:not([aria-current="page"]) {
   color: #8a8a8a !important;
 }
 
-/* Onboarding wizard follows the graphite canvas. */
-html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
-  background: #3f3f3f !important;
-  background-color: #3f3f3f !important;
-  color: #d9d9d9 !important;
-}
-
-html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
-  color: #e6e6e6 !important;
-}
-
-/* Keep the onboarding root paint in the UI Kit palette (same layer as above,
-   declared later so it wins). */
-@layer onboarding-important {
-  html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
-    background: #3f3f3f !important;
-    background-color: #3f3f3f !important;
-    color: #d9d9d9 !important;
-  }
-  html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
-    color: #e6e6e6 !important;
-  }
-}
+/* Onboarding inherits both light and dark surfaces from the canonical Velvet tokens. */
 
 /* Normal chat rows (data-testid chat-row-*) become flat kit list rows. */
 html[data-theme='dark'] .nova-chat-list-screen > div:has([data-testid^="chat-row-"]) {
