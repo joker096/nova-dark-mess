@@ -1441,8 +1441,19 @@ async function main() {
         () => cdpEvaluate(
           targets.webSocketDebuggerUrl,
           `(() => {
-            const control = document.querySelector('[data-testid="primary-nav-profile"]');
-            if (!(control instanceof HTMLElement)) return false;
+            const isVisible = (element) => {
+              if (!(element instanceof HTMLElement)) return false;
+              for (let node = element; node; node = node.parentElement) {
+                const style = getComputedStyle(node);
+                if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+              }
+              const rect = element.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0;
+            };
+            // Desktop and mobile ChatsScreen instances coexist in the DOM.
+            // Always select the visible mobile navigation, not the first (hidden) desktop copy.
+            const control = Array.from(document.querySelectorAll('[data-testid="primary-nav-profile"]')).find(isVisible);
+            if (!control) return false;
             const rect = control.getBoundingClientRect();
             return rect.width >= 40 && rect.height >= 40 &&
               rect.bottom > 0 && rect.top < document.documentElement.clientHeight;
@@ -1455,7 +1466,17 @@ async function main() {
       const layoutDiagnostic = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
-          const control = document.querySelector('[data-testid="primary-nav-profile"]');
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const navMatches = Array.from(document.querySelectorAll('[data-testid="primary-nav-profile"]'));
+          const control = navMatches.find(isVisible) ?? null;
           const describe = (element) => {
             if (!(element instanceof HTMLElement)) return null;
             const rect = element.getBoundingClientRect();
@@ -1487,6 +1508,8 @@ async function main() {
             bodyOverflow: getComputedStyle(document.body).overflow,
             folderDialogPresent: Boolean(document.querySelector('[data-testid="folder-modal-dialog"]')),
             visibleDialogs: Array.from(document.querySelectorAll('[role="dialog"]')).map((dialog) => describe(dialog)),
+            navMatchCount: navMatches.length,
+            visibleNavMatchCount: navMatches.filter(isVisible).length,
             navAncestors: ancestors,
           };
         })()`,
@@ -1500,8 +1523,17 @@ async function main() {
     const profileNavHitTest = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const control = document.querySelector('[data-testid="primary-nav-profile"]');
-        if (!(control instanceof HTMLElement)) return { error: 'profile-nav-missing' };
+        const isVisible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        };
+        const control = Array.from(document.querySelectorAll('[data-testid="primary-nav-profile"]')).find(isVisible);
+        if (!control) return { error: 'visible-profile-nav-missing' };
         const rect = control.getBoundingClientRect();
         const x = rect.left + rect.width / 2;
         const y = rect.top + rect.height / 2;
