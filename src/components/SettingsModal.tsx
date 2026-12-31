@@ -635,9 +635,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       // In a real app, this would initiate OAuth flow
       await new Promise(resolve => setTimeout(resolve, 1000));
       setGdriveConnected(true);
-      setGdriveMsg('Google Drive connected successfully');
+      setGdriveMsg(t('settings.googleDriveConnected'));
     } catch (error) {
-      setGdriveMsg('Failed to connect: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setGdriveMsg(t('settings.googleDriveConnectFailed', { detail: error instanceof Error ? error.message : t('settings.unknownError') }));
     } finally {
       setGdriveLinking(false);
     }
@@ -650,9 +650,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       await new Promise(resolve => setTimeout(resolve, 500));
       setGdriveConnected(false);
       setGdriveBackups([]);
-      setGdriveMsg('Google Drive disconnected');
+      setGdriveMsg(t('settings.googleDriveDisconnected'));
     } catch (error) {
-      setGdriveMsg('Failed to disconnect: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setGdriveMsg(t('settings.googleDriveDisconnectFailed', { detail: error instanceof Error ? error.message : t('settings.unknownError') }));
     } finally {
       setGdriveLoading(false);
     }
@@ -672,9 +672,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         createdAt: Date.now(),
       };
       setGdriveBackups(prev => [newBackup, ...prev]);
-      setGdriveMsg('Backup uploaded successfully');
+      setGdriveMsg(t('settings.googleDriveBackupUploaded'));
     } catch (error) {
-      setGdriveMsg('Backup failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setGdriveMsg(t('settings.googleDriveBackupFailed', { detail: error instanceof Error ? error.message : t('settings.unknownError') }));
     } finally {
       setGdriveLoading(false);
     }
@@ -687,9 +687,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     try {
       await new Promise(resolve => setTimeout(resolve, 800));
       // In a real app, this would list backups from Google Drive
-      setGdriveMsg('Backup list refreshed');
+      setGdriveMsg(t('settings.googleDriveBackupListRefreshed'));
     } catch (error) {
-      setGdriveMsg('Refresh failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setGdriveMsg(t('settings.googleDriveRefreshFailed', { detail: error instanceof Error ? error.message : t('settings.unknownError') }));
     } finally {
       setGdriveLoading(false);
     }
@@ -701,9 +701,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     setGdriveMsg(null);
     try {
       await new Promise(resolve => setTimeout(resolve, 1000));
-      setGdriveMsg('Backup restored successfully');
+      setGdriveMsg(t('settings.googleDriveBackupRestored'));
     } catch (error) {
-      setGdriveMsg('Restore failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setGdriveMsg(t('settings.googleDriveRestoreFailed', { detail: error instanceof Error ? error.message : t('settings.unknownError') }));
     } finally {
       setGdriveLoading(false);
     }
@@ -716,9 +716,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     try {
       await new Promise(resolve => setTimeout(resolve, 500));
       setGdriveBackups(prev => prev.filter(b => b.id !== backupId));
-      setGdriveMsg('Backup deleted');
+      setGdriveMsg(t('settings.googleDriveBackupDeleted'));
     } catch (error) {
-      setGdriveMsg('Delete failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setGdriveMsg(t('settings.googleDriveDeleteFailed', { detail: error instanceof Error ? error.message : t('settings.unknownError') }));
     } finally {
       setGdriveLoading(false);
     }
@@ -2547,14 +2547,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 className="w-full min-h-11 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <HardDrive className="w-4 h-4" />
-                <span>{gdriveLinking ? 'Connecting...' : 'Connect Google Drive'}</span>
+                <span>{gdriveLinking ? t('settings.gdriveConnecting') : t('settings.gdriveConnect')}</span>
               </button>
             ) : (
               <div className="space-y-2">
                 <div className="flex items-center justify-between px-1 py-2">
                   <div className="flex items-center gap-2">
                     <HardDrive className="w-4 h-4 text-[var(--nova-accent-color)]" />
-                    <span className="text-[11px] font-medium text-[var(--nova-text-secondary)]">Connected</span>
+                    <span className="text-[11px] font-medium text-[var(--nova-text-secondary)]">{t('settings.gdriveConnected')}</span>
                     <span className="w-2 h-2 rounded-full bg-green-400" />
                   </div>
                   <button
@@ -2562,13 +2562,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     disabled={gdriveLoading}
                     className="text-[11px] text-red-400 hover:text-red-300 disabled:opacity-50"
                   >
-                    Disconnect
+                    {t('settings.gdriveDisconnect')}
                   </button>
                 </div>
                 <div className="space-y-1 px-1">
                   {/* Passphrase input for Google Drive backup */}
                   <div className="space-y-1">
-                    <label className="block text-[10px] font-medium text-[var(--nova-text-muted)]">Passphrase (min 8 chars)</label>
+                    <label className="block text-[10px] font-medium text-[var(--nova-text-muted)]">{t('settings.gdrivePassphraseHint')}</label>
                     <input
                       type="password"
                       value={exportPassphrase}
@@ -2584,12 +2584,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       className="flex-1 py-1.5 rounded-xl bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-[11px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <Upload className="w-3.5 h-3.5" />
-                      Backup Now
+                      {t('settings.backupNow')}
                     </button>
                     <button
                       onClick={handleGDriveRefresh}
                       disabled={gdriveLoading}
-                      aria-label="Refresh backups"
+                      aria-label={t('settings.refreshBackups')}
                       className="px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition active:scale-95 disabled:opacity-50"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
@@ -2597,7 +2597,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
                   {gdriveBackups.length > 0 && (
                     <div className="max-h-48 overflow-y-auto space-y-1 border-t border-[var(--nova-border-subtle)] pt-2">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)] px-1">Backups</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)] px-1">{t('settings.backups')}</p>
                       {gdriveBackups.map((backup) => (
                         <div
                           key={backup.id}
@@ -2617,7 +2617,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               onClick={() => handleGDriveRestore(backup.id)}
                               disabled={backupBusy || importPassphrase.length < 8}
                               className="p-1.5 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition disabled:opacity-50"
-                              title="Restore"
+                              title={t('settings.restoreBackup')}
                             >
                               <Download className="w-3.5 h-3.5" />
                             </button>
@@ -2625,7 +2625,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               onClick={() => handleGDriveDelete(backup.id)}
                               disabled={gdriveLoading}
                               className="p-1.5 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-red-500/20 text-[var(--nova-text-muted)] hover:text-red-400 transition disabled:opacity-50"
-                              title="Delete"
+                              title={t('settings.deleteBackup')}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -2635,7 +2635,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </div>
                   )}
                   {gdriveBackups.length === 0 && (
-                    <p className="text-[11px] text-[var(--nova-text-muted)] text-center py-2">No backups yet</p>
+                    <p className="text-[11px] text-[var(--nova-text-muted)] text-center py-2">{t('settings.noBackupsYet')}</p>
                   )}
                 </div>
                 {gdriveMsg && (
