@@ -1100,7 +1100,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings, o
   }
 
   return (
-    <div className="relative flex h-full w-full flex-col bg-[var(--bg-app)]">
+    <div data-testid="profile-screen" className="relative flex h-full w-full flex-col bg-[var(--bg-app)]">
       {/* Header */}
       <header data-testid="profile-header" className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] shrink-0 bg-[var(--bg-app)]/80 backdrop-blur-[10px] sticky top-0 z-20">
         <button
