@@ -404,4 +404,24 @@ describe('Velvet Monolith geometry and density', () => {
     }
   });
 
+  it('routes legacy Messenger UI Kit accents through semantic Velvet tokens', () => {
+    const legacyBlockStart = indexCss.indexOf('Messenger UI Kit (Community)');
+    const legacyBlockEnd = indexCss.indexOf('Flat graphite canvas instead', legacyBlockStart);
+    expect(legacyBlockStart).toBeGreaterThanOrEqual(0);
+    expect(legacyBlockEnd).toBeGreaterThan(legacyBlockStart);
+    const legacyBlock = indexCss.slice(legacyBlockStart, legacyBlockEnd);
+    for (const declaration of [
+      '--nova-accent-color: var(--nova-accent);',
+      '--nova-accent-gradient-from: var(--nova-accent-bright);',
+      '--color-primary: var(--nova-accent);',
+      '--c-primary: var(--nova-accent);',
+      '--focus-ring: var(--nova-focus-ring);',
+      '--unread-badge-bg: var(--nova-accent);',
+      '--warning: var(--nova-relay-accent);',
+    ]) {
+      expect(legacyBlock).toContain(declaration);
+    }
+    expect(legacyBlock).not.toMatch(/--(?:nova-accent-color|nova-accent-text|nova-accent-gradient-from|nova-accent-gradient-to|color-primary|color-accent|color-info|c-primary|c-forward|c-badge|c-bubble-own|text-link|focus-ring|accent|accent-hover|accent-soft|unread-badge-bg):\s*#(?:f4a135|f15223)/i);
+  });
+
 });
