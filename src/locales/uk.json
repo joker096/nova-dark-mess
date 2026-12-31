@@ -1047,7 +1047,12 @@
     "googleDriveBackupRestored": "Резервну копію відновлено",
     "googleDriveRestoreFailed": "Не вдалося відновити: {{error}}",
     "googleDriveBackupDeleted": "Резервну копію видалено",
-    "googleDriveDeleteFailed": "Не вдалося видалити копію: {{error}}"
+    "googleDriveDeleteFailed": "Не вдалося видалити копію: {{error}}",
+    "otpSetupHint": "Введіть 6-значний код із застосунку автентифікації, щоб увімкнути двофакторну автентифікацію.",
+    "otpActivate": "Активувати",
+    "otpNoSecret": "Секрет TOTP недоступний",
+    "otpActivated": "Двофакторну автентифікацію ввімкнено",
+    "otpInvalidCode": "Недійсний код"
   },
   "profile": {
     "title": "Профіль",
