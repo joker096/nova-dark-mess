@@ -1166,7 +1166,32 @@
     "screenShare": "Screen Share",
     "record": "Record",
     "stopRecording": "Stop Recording",
-    "activeCall": "Call with {{name}}"
+    "activeCall": "Call with {{name}}",
+    "connectionFailed": "Connection failed",
+    "ringing": "Ringing...",
+    "voiceUnavailable": "Voice call unavailable",
+    "videoUnavailable": "Video call unavailable",
+    "voiceConnected": "Connected • HD Audio",
+    "videoConnected": "Connected • HD Audio & Video",
+    "cameraPreview": "Your camera preview",
+    "microphoneOn": "Mic on",
+    "microphoneMuted": "Mic muted",
+    "filterActive": "Filter: {{filter}}",
+    "filterTooltip": "Video Filter (Current: {{filter}})",
+    "frontCamera": "Front",
+    "backCamera": "Back (0.5x)",
+    "packetLoss": "Loss: {{value}}%",
+    "hdAudio": "HD Audio",
+    "hdVideo": "HD 1080p",
+    "video1080p60": "1080p 60fps",
+    "filterStudio": "Studio",
+    "filterCyber": "Cyber",
+    "filterNoir": "Noir",
+    "rtt": "{{value}} ms RTT",
+    "turnCameraOff": "Turn camera off",
+    "turnCameraOn": "Turn camera on",
+    "endVoiceCall": "End voice call",
+    "endVideoCall": "End video call"
   },
   "voiceMemo": {
     "tapToRecord": "Tap to record",
@@ -1800,7 +1825,9 @@
     "pickContact": "Call",
     "searchPlaceholder": "Search contacts",
     "startGroup": "Start a group call",
-    "empty": "No calls yet"
+    "empty": "No calls yet",
+    "muteSpeaker": "Mute speaker",
+    "enableSpeaker": "Enable speaker"
   },
   "contacts": {
     "import": "Import contacts (.vcf)"
