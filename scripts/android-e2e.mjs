@@ -1630,7 +1630,7 @@ async function main() {
     }
     const wrappingDescriptions = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      `() => {
+      `(() => {
         const ids = [
           'settings-mesh-map-description',
           'settings-accounts-description',
@@ -1654,7 +1654,7 @@ async function main() {
             height: rect.height,
           };
         });
-      }`,
+      })()`,
     );
     if (
       !Array.isArray(wrappingDescriptions) ||
