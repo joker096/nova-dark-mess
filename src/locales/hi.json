@@ -634,7 +634,7 @@
     "exportMyData": "मेरा डेटा निर्यात करें",
     "exportMyDataDesc": "अपनी प्रोफ़ाइल, सेटिंग और सहेजे गए संदेशों की JSON प्रति डाउनलोड करें।",
     "exporting": "निर्यात तैयार किया जा रहा है…",
-    "exportDone": "निर्यात {fileName} के रूप में सहेजा गया",
+    "exportDone": "निर्यात {{fileName}} के रूप में सहेजा गया",
     "exportFailed": "निर्यात विफल",
     "accounts": {
       "title": "खाते",
@@ -758,7 +758,12 @@
     "fontSizeSmall": "छोटा",
     "fontSizeMedium": "मध्यम",
     "fontSizeLarge": "बड़ा",
-    "exampleOperator": "उदाहरण"
+    "exampleOperator": "उदाहरण",
+    "otpSetupHint": "दो-कारक प्रमाणीकरण सक्रिय करने के लिए अपने ऑथेंटिकेटर ऐप से 6 अंकों का कोड दर्ज करें।",
+    "otpActivate": "सक्रिय करें",
+    "otpNoSecret": "TOTP सीक्रेट उपलब्ध नहीं है",
+    "otpActivated": "दो-कारक प्रमाणीकरण सक्रिय किया गया",
+    "otpInvalidCode": "अमान्य कोड"
   },
   "profile": {
     "title": "प्रोफाइल",
