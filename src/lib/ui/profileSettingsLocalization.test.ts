@@ -127,7 +127,6 @@ describe('Profile settings localization', () => {
       visibility: 'settings-privacy',
       readReceipts: 'settings-privacy',
       blockedUsers: 'settings-privacy',
-      deviceLinking: 'settings-accounts',
       notifyAll: 'settings-notifications',
       notifyMentions: 'settings-notifications',
       notifyChannels: 'settings-notifications',
@@ -153,6 +152,7 @@ describe('Profile settings localization', () => {
     for (const [action, target] of Object.entries(expectedTargets)) {
       expect(getProfileSettingsTarget(action), action).toBe(target);
     }
+    expect(getProfileSettingsTarget('deviceLinking')).toBeUndefined();
     expect(getProfileSettingsTarget('unknown-action')).toBeUndefined();
   });
 
