@@ -816,10 +816,19 @@ async function main() {
           const matches = Array.from(document.querySelectorAll('[data-testid="${testId}"]'));
           const control = matches.find(isVisible);
           if (!control || control.disabled) return { error: 'missing-or-disabled', matchCount: matches.length };
-          // Mobile dialogs may place primary actions below the fold. Scroll the
-          // nearest scrollable ancestor before checking the actual touch point.
-          control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
-          const rect = control.getBoundingClientRect();
+          // Mobile dialogs may place primary actions below the fold. Scroll only
+          // when the control is outside the viewport: calling scrollIntoView for
+          // an already-visible control can move the app shell and its absolute
+          // bottom navigation after a modal closes.
+          let rect = control.getBoundingClientRect();
+          const viewportWidth = document.documentElement.clientWidth;
+          const viewportHeight = document.documentElement.clientHeight;
+          const outsideViewport = rect.left < 0 || rect.top < 0 ||
+            rect.right > viewportWidth || rect.bottom > viewportHeight;
+          if (outsideViewport) {
+            control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+            rect = control.getBoundingClientRect();
+          }
           // A child icon or decorative layer can make the geometric center a
           // poor tap point. Probe a small deterministic grid and dispatch a
           // real WebView touch only at a point that resolves to this control.
