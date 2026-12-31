@@ -454,7 +454,32 @@
     "screenShare": "स्क्रीन शेयर",
     "record": "अभिलेख",
     "stopRecording": "रिकॉर्डिंग बंद करो",
-    "activeCall": "Call with {{name}}"
+    "activeCall": "{{name}} के साथ कॉल",
+    "connectionFailed": "कनेक्शन विफल",
+    "ringing": "रिंग हो रही है…",
+    "voiceUnavailable": "वॉइस कॉल उपलब्ध नहीं है",
+    "videoUnavailable": "वीडियो कॉल उपलब्ध नहीं है",
+    "voiceConnected": "कनेक्टेड • HD ऑडियो",
+    "videoConnected": "कनेक्टेड • HD ऑडियो और वीडियो",
+    "cameraPreview": "कैमरा पूर्वावलोकन",
+    "microphoneOn": "माइक्रोफ़ोन चालू",
+    "microphoneMuted": "माइक्रोफ़ोन म्यूट है",
+    "filterActive": "फ़िल्टर: {{filter}}",
+    "filterTooltip": "वीडियो फ़िल्टर (वर्तमान: {{filter}})",
+    "frontCamera": "फ़्रंट कैमरा",
+    "backCamera": "बैक कैमरा (0.5x)",
+    "packetLoss": "पैकेट हानि: {{value}}%",
+    "hdAudio": "HD ऑडियो",
+    "hdVideo": "HD 1080p वीडियो",
+    "video1080p60": "1080p 60fps",
+    "filterStudio": "स्टूडियो",
+    "filterCyber": "साइबर",
+    "filterNoir": "नोयर",
+    "rtt": "RTT: {{value}} ms",
+    "turnCameraOff": "कैमरा बंद करें",
+    "turnCameraOn": "कैमरा चालू करें",
+    "endVoiceCall": "वॉइस कॉल समाप्त करें",
+    "endVideoCall": "वीडियो कॉल समाप्त करें"
   },
   "wallpaper": {
     "title": "चैट वॉलपेपर",
@@ -1800,7 +1825,9 @@
     "pickContact": "Call",
     "searchPlaceholder": "Search contacts",
     "startGroup": "Start a group call",
-    "empty": "No calls yet"
+    "empty": "No calls yet",
+    "muteSpeaker": "स्पीकर म्यूट करें",
+    "enableSpeaker": "स्पीकर चालू करें"
   },
   "contacts": {
     "import": "Import contacts (.vcf)"
