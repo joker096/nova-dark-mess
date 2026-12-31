@@ -141,8 +141,8 @@ async function verifyOnboardingTheme(wsUrl, theme) {
     text: normalizeThemeColor(state?.text),
     wizardCanvas: normalizeThemeColor(state?.wizardCanvas),
     wizardPrimaryText: normalizeThemeColor(state?.wizardPrimaryText),
-    wizardInlineBackground: normalizeThemeColor(state?.wizardInlineBackground),
-    wizardInlineColor: normalizeThemeColor(state?.wizardInlineColor),
+    wizardInlineBackground: state?.wizardInlineBackground,
+    wizardInlineColor: state?.wizardInlineColor,
   };
   const expectedTheme = theme === 'light' ? 'light' : 'dark';
   const invalid =
@@ -157,8 +157,8 @@ async function verifyOnboardingTheme(wsUrl, theme) {
     normalized?.wizardBackground !== normalized?.canvasComputed ||
     normalized?.wizardText !== normalized?.textComputed ||
     normalized?.titleText !== normalized?.textComputed ||
-    normalized?.wizardInlineBackground !== normalized?.canvas ||
-    normalized?.wizardInlineColor !== normalized?.text ||
+    normalized?.wizardInlineBackground !== normalized?.wizardBackground ||
+    normalized?.wizardInlineColor !== normalized?.wizardText ||
     normalized?.wizardInlineBackgroundPriority !== 'important' ||
     normalized?.wizardInlineColorPriority !== 'important' ||
     normalized?.preserve !== null;
