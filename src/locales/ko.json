@@ -763,7 +763,14 @@
     "otpActivate": "활성화",
     "otpNoSecret": "TOTP 비밀 키를 사용할 수 없습니다",
     "otpActivated": "2단계 인증이 활성화되었습니다",
-    "otpInvalidCode": "잘못된 코드입니다"
+    "otpInvalidCode": "잘못된 코드입니다",
+    "backupPassphraseLabel": "암호 문구",
+    "backupFileLabel": "백업 파일",
+    "cloudEndpointOptional": "클라우드 엔드포인트(선택 사항)",
+    "bearerTokenPlaceholder": "Bearer 토큰(선택 사항, 메모리에만 보관)",
+    "bearerTokenLabel": "Bearer 토큰",
+    "cloudBackupUploadHint": "백업은 로컬에 저장되지 않고 업로드됩니다.",
+    "changeLanguage": "언어 변경"
   },
   "profile": {
     "title": "프로필",
