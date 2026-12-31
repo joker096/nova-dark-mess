@@ -763,7 +763,14 @@
     "otpActivate": "Activeren",
     "otpNoSecret": "TOTP-geheim niet beschikbaar",
     "otpActivated": "Tweestapsverificatie ingeschakeld",
-    "otpInvalidCode": "Ongeldige code"
+    "otpInvalidCode": "Ongeldige code",
+    "backupPassphraseLabel": "Wachtwoordzin",
+    "backupFileLabel": "Back-upbestand",
+    "cloudEndpointOptional": "Cloud-eindpunt (optioneel)",
+    "bearerTokenPlaceholder": "Bearer-token (optioneel, alleen in geheugen bewaard)",
+    "bearerTokenLabel": "Bearer-token",
+    "cloudBackupUploadHint": "De back-up wordt geüpload in plaats van lokaal opgeslagen.",
+    "changeLanguage": "Taal wijzigen"
   },
   "profile": {
     "title": "Profiel",
