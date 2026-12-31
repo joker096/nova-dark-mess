@@ -815,7 +815,12 @@
     "googleDriveBackupRestored": "Copia de seguridad restaurada correctamente",
     "googleDriveRestoreFailed": "Error al restaurar: {{error}}",
     "googleDriveBackupDeleted": "Copia de seguridad eliminada",
-    "googleDriveDeleteFailed": "Error al eliminar: {{error}}"
+    "googleDriveDeleteFailed": "Error al eliminar: {{error}}",
+    "otpSetupHint": "Introduce el código de 6 dígitos de tu aplicación de autenticación para activar la autenticación en dos pasos.",
+    "otpActivate": "Activar",
+    "otpNoSecret": "No hay un secreto TOTP disponible",
+    "otpActivated": "Autenticación en dos pasos activada",
+    "otpInvalidCode": "Código no válido"
   },
   "profile": {
     "title": "Perfil",
