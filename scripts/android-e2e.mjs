@@ -1373,7 +1373,7 @@ async function main() {
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
-          const dialog = document.querySelector('[role="dialog"][aria-modal="true"]');
+          const dialog = document.querySelector('[data-testid="folder-modal-dialog"]');
           if (!(dialog instanceof HTMLElement)) return false;
           const style = getComputedStyle(dialog);
           const rect = dialog.getBoundingClientRect();
@@ -1392,14 +1392,7 @@ async function main() {
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `!((() => {
-          const dialog = document.querySelector('[role="dialog"][aria-modal="true"]');
-          if (!(dialog instanceof HTMLElement)) return false;
-          const style = getComputedStyle(dialog);
-          const rect = dialog.getBoundingClientRect();
-          return style.display !== 'none' && style.visibility !== 'hidden' &&
-            Number(style.opacity) > 0 && rect.width > 0 && rect.height > 0;
-        })())`,
+        `!document.querySelector('[data-testid="folder-modal-dialog"]')`,
       ),
       'Folders dialog dismissal with Escape',
       10000,
@@ -1443,20 +1436,63 @@ async function main() {
     // IME dismissal can restore the WebView viewport before the fixed bottom
     // navigation has completed its layout pass. Wait for the Profile control to
     // regain measurable geometry before running the touch-surface hit-test.
-    await waitFor(
-      () => cdpEvaluate(
+    try {
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const control = document.querySelector('[data-testid="primary-nav-profile"]');
+            if (!(control instanceof HTMLElement)) return false;
+            const rect = control.getBoundingClientRect();
+            return rect.width >= 40 && rect.height >= 40 &&
+              rect.bottom > 0 && rect.top < document.documentElement.clientHeight;
+          })()`,
+        ),
+        'Profile navigation layout after Folders Escape and IME dismissal',
+        5000,
+      );
+    } catch (error) {
+      const layoutDiagnostic = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
           const control = document.querySelector('[data-testid="primary-nav-profile"]');
-          if (!(control instanceof HTMLElement)) return false;
-          const rect = control.getBoundingClientRect();
-          return rect.width >= 40 && rect.height >= 40 &&
-            rect.bottom > 0 && rect.top < document.documentElement.clientHeight;
+          const describe = (element) => {
+            if (!(element instanceof HTMLElement)) return null;
+            const rect = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            return {
+              tag: element.tagName,
+              testId: element.getAttribute('data-testid'),
+              className: String(element.className || '').slice(0, 180),
+              rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+              display: style.display,
+              visibility: style.visibility,
+              position: style.position,
+              transform: style.transform,
+              overflow: style.overflow,
+            };
+          };
+          const ancestors = [];
+          for (let node = control; node && ancestors.length < 8; node = node.parentElement) {
+            ancestors.push(describe(node));
+          }
+          return {
+            viewport: {
+              width: document.documentElement.clientWidth,
+              height: document.documentElement.clientHeight,
+              innerHeight: window.innerHeight,
+              visualViewportHeight: window.visualViewport?.height ?? null,
+            },
+            activeElement: document.activeElement?.tagName ?? null,
+            bodyOverflow: getComputedStyle(document.body).overflow,
+            folderDialogPresent: Boolean(document.querySelector('[data-testid="folder-modal-dialog"]')),
+            visibleDialogs: Array.from(document.querySelectorAll('[role="dialog"]')).map((dialog) => describe(dialog)),
+            navAncestors: ancestors,
+          };
         })()`,
-      ),
-      'Profile navigation layout after Folders Escape and IME dismissal',
-      5000,
-    );
+      );
+      fail(`Profile navigation layout failed after Folders Escape: ${JSON.stringify(layoutDiagnostic)}; ${error.message}`);
+    }
 
     // Confirm Escape released the actual touch surface, not merely the ARIA dialog.
     // A stale backdrop or transparent pointer-capturing layer can leave the
