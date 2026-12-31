@@ -113,7 +113,10 @@
     "namePlaceholder": "봇 이름",
     "descriptionPlaceholder": "선택적 설명",
     "fileReadFailed": "파일을 읽을 수 없습니다",
-    "invalidManifestFile": "봇 매니페스트 파일이 올바르지 않습니다"
+    "invalidManifestFile": "봇 매니페스트 파일이 올바르지 않습니다",
+    "installFailed": "설치 실패",
+    "localBotName": "로컬 봇",
+    "localBotCreateFailed": "로컬 봇을 만들 수 없습니다"
   },
   "moderation": {
     "title": "검토 및 항소",
@@ -751,7 +754,11 @@
     "backupImportFailed": "가져오기 실패",
     "twoFactorSecretMissing": "사용 가능한 TOTP 비밀 키가 없습니다",
     "twoFactorActivated": "2단계 인증이 활성화되었습니다",
-    "twoFactorInvalidCode": "잘못된 코드입니다"
+    "twoFactorInvalidCode": "잘못된 코드입니다",
+    "fontSizeSmall": "작게",
+    "fontSizeMedium": "중간",
+    "fontSizeLarge": "크게",
+    "exampleOperator": "예시"
   },
   "profile": {
     "title": "프로필",
