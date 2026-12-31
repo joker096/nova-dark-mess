@@ -104,6 +104,13 @@ describe('Velvet Monolith canonical design tokens', () => {
     expect(indexCss).not.toContain('/* Onboarding wizard follows the graphite canvas. */');
   });
 
+  it('does not reintroduce the retired graphite-and-amber kit palette', () => {
+    const legacyKitStyles = indexCss.slice(indexCss.indexOf('/* Legacy kit palette tokens removed;'));
+    expect(legacyKitStyles).not.toMatch(/#f4a135|#e8942a|#f15223|#3f3f3f|#404040|#474747|#454545|#4d4d4d|#595959/i);
+    expect(legacyKitStyles).toContain('var(--nova-accent-color)');
+    expect(legacyKitStyles).toContain('var(--nova-canvas)');
+  });
+
   it('uses the canonical ambient background in both themes instead of legacy hard-coded gradients', () => {
     expect(indexCss).toContain('background-image: var(--nova-bg-ambient)');
     expect(css).toContain('--nova-bg: #090708');
