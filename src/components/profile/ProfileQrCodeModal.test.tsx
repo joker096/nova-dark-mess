@@ -14,7 +14,7 @@ vi.mock('../../context/LanguageContext', () => ({
         'profile.qrCodeUnavailable': 'QR code unavailable. Close and try again.',
         'profile.scanToAddContact': 'Scan to add {{nickname}} to your contact list',
       };
-      return (messages[key] ?? key).replace(/\\{\\{(name|nickname)\\}\\}/g, (_match, name) => values?.[name] ?? '');
+      return (messages[key] ?? key).replace(/\{\{(name|nickname)\}\}/g, (_match, name) => values?.[name] ?? '');
     },
   }),
 }));
