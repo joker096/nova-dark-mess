@@ -690,7 +690,18 @@ app.post('/api/paymento/ipn', express.raw({ type: '*/*', limit: '128kb' }), asyn
   });
 });
 
-app.use(express.json({ limit: '256kb' }));
+// Backups are encrypted opaque blobs and may be up to BACKUP_MAX_BYTES.
+// Give their JSON envelope a small allowance for destination/key overhead,
+// while keeping the existing 256 KB limit on every other JSON endpoint.
+const BACKUP_JSON_LIMIT_BYTES = BACKUP_MAX_BYTES + 64 * 1024;
+const defaultJsonParser = express.json({ limit: '256kb' });
+const backupJsonParser = express.json({ limit: `${BACKUP_JSON_LIMIT_BYTES}b` });
+app.use((req, res, next) => {
+  const parser = req.method === 'POST' && req.path === '/api/backup/upload'
+    ? backupJsonParser
+    : defaultJsonParser;
+  parser(req, res, next);
+});
 app.use(express.urlencoded({ extended: false, limit: '256kb' }));
 
 // ───────────────────────────────────────────────────────────────────────────
