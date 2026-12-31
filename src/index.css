@@ -2825,12 +2825,12 @@ html[data-theme='light'] .nova-message-bubble-in {
 }
 
 html[data-theme='light'] .nova-message-bubble-out {
-  background: #f4a135;
+  background: linear-gradient(135deg, #b61b45, #881337);
   border: 0;
   border-radius: 16px;
   border-end-end-radius: 4px;
   box-shadow: none;
-  color: #1a1a1a;
+  color: #ffffff;
 }
 
 /* Composer: flat bar with a pill input. */
