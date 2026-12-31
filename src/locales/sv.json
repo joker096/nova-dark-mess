@@ -111,7 +111,9 @@
     "savePermissions": "Spara behörigheter",
     "username": "Användarnamn",
     "namePlaceholder": "Botnamn",
-    "descriptionPlaceholder": "Valfri beskrivning"
+    "descriptionPlaceholder": "Valfri beskrivning",
+    "fileReadFailed": "Det gick inte att läsa filen",
+    "invalidManifestFile": "Ogiltig botmanifestfil"
   },
   "moderation": {
     "title": "Måttlighet & överklaganden",
@@ -734,7 +736,22 @@
     "googleDriveBackupRestored": "Säkerhetskopian har återställts",
     "googleDriveRestoreFailed": "Återställningen misslyckades: {{error}}",
     "googleDriveBackupDeleted": "Säkerhetskopian har tagits bort",
-    "googleDriveDeleteFailed": "Det gick inte att ta bort säkerhetskopian: {{error}}"
+    "googleDriveDeleteFailed": "Det gick inte att ta bort säkerhetskopian: {{error}}",
+    "relayUrlSchemeRequired": "Relay-URL:en måste börja med http:// eller https://",
+    "cloudBackupUrlSchemeRequired": "Moln-URL:en måste börja med http:// eller https://",
+    "encryptedBackupUploaded": "Krypterad säkerhetskopia har laddats upp till molnet",
+    "backupExported": "Säkerhetskopia exporterad",
+    "backupExportFailed": "Exporten misslyckades",
+    "cloudBackupUrlRequired": "Ange molnsäkerhetskopians URL först",
+    "cloudBackupDownloaded": "{{size}} KB har hämtats från molnet",
+    "backupDownloadFailed": "Nedladdningen misslyckades",
+    "backupFileRequired": "Välj en .nova-backup-fil",
+    "backupFileInvalid": "Det här är inte en .nova-backup-fil",
+    "backupImported": "Säkerhetskopia importerad",
+    "backupImportFailed": "Importen misslyckades",
+    "twoFactorSecretMissing": "Ingen TOTP-hemlighet tillgänglig",
+    "twoFactorActivated": "Tvåfaktorsautentisering aktiverad",
+    "twoFactorInvalidCode": "Ogiltig kod"
   },
   "profile": {
     "title": "Profil",
