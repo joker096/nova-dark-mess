@@ -690,6 +690,10 @@ app.post('/api/paymento/ipn', express.raw({ type: '*/*', limit: '128kb' }), asyn
   });
 });
 
+const configuredBackupMaxBytes = Number.parseInt(process.env.BACKUP_MAX_BYTES || '10485760', 10);
+const BACKUP_MAX_BYTES = Number.isSafeInteger(configuredBackupMaxBytes) && configuredBackupMaxBytes > 0
+  ? configuredBackupMaxBytes
+  : 10 * 1024 * 1024;
 // Backups are encrypted opaque blobs and may be up to BACKUP_MAX_BYTES.
 // Give their JSON envelope a small allowance for destination/key overhead,
 // while keeping the existing 256 KB limit on every other JSON endpoint.
@@ -1185,7 +1189,6 @@ const configuredBackupTtlMs = Number.parseInt(
 const BACKUP_TTL_MS = Number.isSafeInteger(configuredBackupTtlMs) && configuredBackupTtlMs > 0
   ? configuredBackupTtlMs
   : DEFAULT_BACKUP_TTL_MS;
-const BACKUP_MAX_BYTES = parseInt(process.env.BACKUP_MAX_BYTES || '10485760', 10); // 10 MB
 
 // Node timers are limited to signed 32-bit milliseconds (~24.8 days). Run
 // cleanup at most hourly; the retention TTL remains independent of this cadence.
