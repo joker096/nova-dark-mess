@@ -57,8 +57,8 @@ describe('Profile accent preset localization', () => {
       expect(settings[key].trim(), key).not.toBe('');
     }
 
-    expect(settings.accentColorDesc).not.toMatch(/\\bAmber\\b/i);
-    expect(settings.chatColorDefault).not.toMatch(/\\bAmber\\b/i);
+    expect(settings.accentColorDesc).not.toMatch(/\bAmber\b/i);
+    expect(settings.chatColorDefault).not.toMatch(/\bAmber\b/i);
   });
 
   it('uses the correct gemstone names in locales that previously had mistranslations', () => {
