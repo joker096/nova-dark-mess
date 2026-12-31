@@ -626,9 +626,9 @@
     "unregisterPush": "Disattiva le notifiche push",
     "exportMyData": "Esporta i miei dati",
     "exportMyDataDesc": "Scarica una copia del tuo profilo, delle impostazioni e dei messaggi salvati in formato JSON.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "Preparazione dell’esportazione…",
+    "exportDone": "Esportazione salvata come {fileName}",
+    "exportFailed": "Esportazione non riuscita",
     "accounts": {
       "title": "Account",
       "manage": "Gestisci account",
@@ -1067,11 +1067,11 @@
     "consentHint": "Aiuta a migliorare Mess&Anger. Memorizzato solo sul tuo dispositivo — nulla viene inviato a nessun server. Disattivato per impostazione predefinita.",
     "crashReports": "Invia segnalazioni arresti anomali",
     "crashReportsHint": "Aiuta a risolvere i bug. Le segnalazioni non contengono contenuti di messaggi né dati personali. Disattivato per impostazione predefinita.",
-    "crashReportsCount": "Local crash reports: {{count}}",
-    "exportCrashReports": "Export",
-    "clearCrashReports": "Clear",
-    "crashReportsExported": "Crash reports exported",
-    "crashReportsCleared": "Crash reports cleared"
+    "crashReportsCount": "Report di arresto anomalo locali: {{count}}",
+    "exportCrashReports": "Esporta",
+    "clearCrashReports": "Cancella",
+    "crashReportsExported": "Report di arresto anomalo esportati",
+    "crashReportsCleared": "Report di arresto anomalo eliminati"
   },
   "contact": {
     "shareTitle": "Condividi il contatto",
