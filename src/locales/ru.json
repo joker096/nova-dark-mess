@@ -1090,7 +1090,12 @@
     "googleDriveBackupRestored": "Резервная копия успешно восстановлена",
     "googleDriveRestoreFailed": "Ошибка восстановления: {{error}}",
     "googleDriveBackupDeleted": "Резервная копия удалена",
-    "googleDriveDeleteFailed": "Ошибка удаления: {{error}}"
+    "googleDriveDeleteFailed": "Ошибка удаления: {{error}}",
+    "otpSetupHint": "Введите 6-значный код из приложения-аутентификатора, чтобы включить двухфакторную аутентификацию.",
+    "otpActivate": "Активировать",
+    "otpNoSecret": "Секрет TOTP недоступен",
+    "otpActivated": "Двухфакторная аутентификация включена",
+    "otpInvalidCode": "Неверный код"
   },
   "profile": {
     "title": "Профиль",
