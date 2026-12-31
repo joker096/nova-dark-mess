@@ -2487,6 +2487,26 @@ async function main() {
     log('message composer accepted a long draft and stayed within its mobile input surface');
 
     
+    // Headless AVDs can boot without a selected software keyboard even though
+    // InputMethodManager reports a stale mInputShown flag. Explicitly select an
+    // installed software IME so this remains a real on-screen keyboard test.
+    const availableImeOutput = adbQuiet(['shell', 'ime', 'list', '-a']);
+    const availableImeIds = [...new Set(
+      [...availableImeOutput.matchAll(/([A-Za-z][A-Za-z0-9_.]+\/[A-Za-z0-9_.$]+)/g)].map((match) => match[1]),
+    )];
+    const softwareIme = availableImeIds.find((id) => /latin|gboard/i.test(id)) ?? availableImeIds[0];
+    if (!softwareIme) {
+      fail(`Android emulator has no installed software IME: ${availableImeOutput.slice(0, 4000)}`);
+    }
+    adb(['shell', 'ime', 'enable', softwareIme]);
+    adb(['shell', 'ime', 'set', softwareIme]);
+    adb(['shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1']);
+    const selectedIme = adbQuiet(['shell', 'settings', 'get', 'secure', 'default_input_method']).trim();
+    if (selectedIme !== softwareIme) {
+      fail(`Android emulator did not select the requested software IME: ${JSON.stringify({ requested: softwareIme, selected: selectedIme, available: availableImeIds })}`);
+    }
+    log(`Android software keyboard selected for native IME test: ${JSON.stringify({ selected: selectedIme, available: availableImeIds })}`);
+
     // Verify the native Android IME changes the real WebView viewport, not just the DOM value.
     const nativeComposerTarget = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
@@ -2543,7 +2563,19 @@ async function main() {
       nativeKeyboardLayout.viewportHeight > nativeComposerTarget.viewportHeight - 80 ||
       nativeKeyboardLayout.composerBottom > nativeKeyboardLayout.viewportHeight + 1
     ) {
-      fail('Native keyboard did not resize the viewport with the composer visible above it: ' + JSON.stringify({ before: nativeComposerTarget, after: nativeKeyboardLayout }));
+      const inputMethodDump = adbQuiet(['shell', 'dumpsys', 'input_method']);
+      const windowDumpLines = adbQuiet(['shell', 'dumpsys', 'window', 'windows']).split(/\\r?\\n/);
+      const imeWindowIndex = windowDumpLines.findIndex((line) => /InputMethod|LatinIME|Gboard/i.test(line));
+      const imeWindowDiagnostics = imeWindowIndex >= 0
+        ? windowDumpLines.slice(Math.max(0, imeWindowIndex - 2), Math.min(windowDumpLines.length, imeWindowIndex + 20))
+        : windowDumpLines.filter((line) => /ime|inputmethod/i.test(line)).slice(0, 30);
+      fail('Native keyboard did not resize the viewport with the composer visible above it: ' + JSON.stringify({
+        before: nativeComposerTarget,
+        after: nativeKeyboardLayout,
+        softwareIme: { selected: adbQuiet(['shell', 'settings', 'get', 'secure', 'default_input_method']).trim(), installed: availableImeIds },
+        inputMethodState: inputMethodDump.split(/\\r?\\n/).filter((line) => /mInputShown|mIsInputViewShown|mShowRequested|mImeWindowVis|mCurMethodId|mCurToken|mServedView|mNextServedView/i.test(line)).slice(0, 30),
+        imeWindow: imeWindowDiagnostics,
+      }));
     }
     log('native Android IME resized the viewport and kept the composer above the keyboard: ' + JSON.stringify({ before: nativeComposerTarget, after: nativeKeyboardLayout }));
     await setInputTestId('chat-message-input', '');
