@@ -424,7 +424,12 @@ describe('SettingsModal', () => {
     await waitFor(() => expect(screen.getByTestId('installed-bot-movie_catalog')).toBeTruthy());
     expect(screen.getByTestId('open-bot-chat-movie_catalog')).toBeTruthy();
 
-    fireEvent.click(screen.getByTestId('bot-permissions-required-movie_catalog'));
+    const permissionAction = screen.getByTestId('bot-permissions-required-movie_catalog');
+    expect(permissionAction).toHaveAttribute('aria-label', 'bot.permissionsRequired');
+    expect(permissionAction).toHaveClass('h-11', 'w-11', 'shrink-0');
+    expect(permissionAction.querySelector('svg')).toBeTruthy();
+
+    fireEvent.click(permissionAction);
     expect(screen.getByRole('switch', { name: 'read_messages' })).toHaveAttribute('aria-checked', 'true');
     for (const permission of ['send_messages', 'inline_keyboard', 'media']) {
       expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
