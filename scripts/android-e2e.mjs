@@ -893,13 +893,20 @@ async function main() {
       const input = Array.from(document.querySelectorAll('[data-testid="onboarding-name"]')).find(isVisible);
       if (!(input instanceof HTMLInputElement)) return null;
       const styles = getComputedStyle(input);
-      const root = getComputedStyle(document.documentElement);
+      const probe = document.createElement('span');
+      probe.style.backgroundColor = 'var(--nova-field-bg)';
+      probe.style.color = 'var(--nova-text-primary)';
+      input.parentElement?.appendChild(probe);
+      const tokenStyles = getComputedStyle(probe);
+      const fieldToken = tokenStyles.backgroundColor;
+      const textToken = tokenStyles.color;
+      probe.remove();
       return {
         background: styles.backgroundColor,
         text: styles.color,
         border: styles.borderColor,
-        fieldToken: root.getPropertyValue('--nova-field-bg').trim(),
-        textToken: root.getPropertyValue('--nova-text-primary').trim(),
+        fieldToken,
+        textToken,
       };
     })()`);
     if (
@@ -907,7 +914,7 @@ async function main() {
       !lightNicknameInput.fieldToken ||
       !lightNicknameInput.textToken ||
       lightNicknameInput.text !== lightNicknameInput.textToken ||
-      lightNicknameInput.background !== 'rgb(245, 245, 245)'
+      lightNicknameInput.background !== lightNicknameInput.fieldToken
     ) {
       fail(`Android Light nickname field did not follow the active warm-ivory field/text tokens: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
     }
