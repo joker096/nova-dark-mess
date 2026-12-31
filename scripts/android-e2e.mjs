@@ -2282,8 +2282,12 @@ async function main() {
       );
 
 
+      // Channel detail is opened from the Channels list, so Back must
+      // restore that list first; its own Back then returns to Chats.
       await clickTestId('channel-back-button');
-      await waitForVisibleTestId('chats-screen', 'Chats screen after Channels accessibility audit', 10000);
+      await waitForVisibleTestId('channels-list-screen', 'Channels list after channel detail accessibility audit', 10000);
+      await clickTestId('channel-list-back-button');
+      await waitForVisibleTestId('chats-screen', 'Chats screen after leaving Channels list', 10000);
       await clickTestId('chats-new-chat-button');
       await waitForVisibleTestId('new-conversation-dialog', 'New Conversation dialog at Android system fontScale 130%', 10000);
       const newConversationScaleAudit = await cdpEvaluate(
