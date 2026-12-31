@@ -1889,8 +1889,7 @@ async function main() {
           option.labelScrollWidth > option.labelClientWidth + 1 ||
           option.labelLeft < option.buttonLeft - 1 ||
           option.labelRight > option.buttonRight + 1
-        ) ||
-        false
+        )
       ) {
         fail(`Android system fontScale layout check failed: ${JSON.stringify(nativeFontScaleResult)}`);
       }
