@@ -706,9 +706,9 @@
     "unregisterPush": "Anlık bildirimleri devre dışı bırak",
     "exportMyData": "Verilerimi Dışa Aktar",
     "exportMyDataDesc": "Profilinizin, ayarlarınızın ve kayıtlı mesajlarınızın bir kopyasını JSON olarak indirin.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "Dışa aktarma hazırlanıyor…",
+    "exportDone": "Dışa aktarma {fileName} adıyla kaydedildi",
+    "exportFailed": "Dışa aktarma başarısız oldu",
     "accounts": {
       "title": "Hesaplar",
       "manage": "Hesapları yönet",
@@ -1147,11 +1147,11 @@
     "consentHint": "Novayı geliştirmeye yardımcı olur. Yalnızca cihazınızda yerel olarak saklanır — hiçbir şey sunucuya gönderilmez. Varsayılan olarak kapalı.",
     "crashReports": "Kök raporları gönder",
     "crashReportsHint": "Hata gidermeye yardımcı olur. Raporlar mesaj içeriği veya kişisel veri içermiyor. Varsayılan olarak kapalı.",
-    "crashReportsCount": "Local crash reports: {{count}}",
-    "exportCrashReports": "Export",
-    "clearCrashReports": "Clear",
-    "crashReportsExported": "Crash reports exported",
-    "crashReportsCleared": "Crash reports cleared"
+    "crashReportsCount": "Yerel kilitlenme raporları: {{count}}",
+    "exportCrashReports": "Dışa aktar",
+    "clearCrashReports": "Temizle",
+    "crashReportsExported": "Kilitlenme raporları dışa aktarıldı",
+    "crashReportsCleared": "Kilitlenme raporları temizlendi"
   },
   "contact": {
     "shareTitle": "Kişiyi paylaş",
