@@ -111,7 +111,12 @@
     "savePermissions": "บันทึกสิทธิ์",
     "username": "ชื่อผู้ใช้",
     "namePlaceholder": "ชื่อบอต",
-    "descriptionPlaceholder": "คำอธิบายเพิ่มเติม (ไม่บังคับ)"
+    "descriptionPlaceholder": "คำอธิบายเพิ่มเติม (ไม่บังคับ)",
+    "fileReadFailed": "ไม่สามารถอ่านไฟล์ได้",
+    "invalidManifestFile": "ไฟล์ Manifest ของบอตไม่ถูกต้อง",
+    "installFailed": "ติดตั้งไม่สำเร็จ",
+    "localBotName": "บอตในเครื่อง",
+    "localBotCreateFailed": "สร้างบอตในเครื่องไม่สำเร็จ"
   },
   "moderation": {
     "title": "การกลั่นกรองและการอุทธรณ์",
@@ -708,9 +713,9 @@
     "unregisterPush": "ปิดใช้การแจ้งเตือนแบบพุช",
     "exportMyData": "ส่งออกข้อมูลของฉัน",
     "exportMyDataDesc": "ดาวน์โหลดสำเนาโปรไฟล์ การตั้งค่า และข้อความที่บันทึกไว้ในรูปแบบ JSON",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "กำลังเตรียมการส่งออก…",
+    "exportDone": "บันทึกไฟล์ส่งออกเป็น {{fileName}} แล้ว",
+    "exportFailed": "ส่งออกไม่สำเร็จ",
     "accounts": {
       "title": "บัญชี",
       "manage": "จัดการบัญชี",
@@ -814,7 +819,31 @@
     "googleDriveBackupRestored": "กู้คืนข้อมูลสำรองสำเร็จ",
     "googleDriveRestoreFailed": "กู้คืนไม่สำเร็จ: {{error}}",
     "googleDriveBackupDeleted": "ลบข้อมูลสำรองแล้ว",
-    "googleDriveDeleteFailed": "ลบไม่สำเร็จ: {{error}}"
+    "googleDriveDeleteFailed": "ลบไม่สำเร็จ: {{error}}",
+    "relayUrlSchemeRequired": "URL รีเลย์ต้องขึ้นต้นด้วย http:// หรือ https://",
+    "cloudBackupUrlSchemeRequired": "URL คลาวด์ต้องขึ้นต้นด้วย http:// หรือ https://",
+    "encryptedBackupUploaded": "อัปโหลดข้อมูลสำรองที่เข้ารหัสไปยังคลาวด์แล้ว",
+    "backupExported": "ส่งออกข้อมูลสำรองแล้ว",
+    "backupExportFailed": "ส่งออกไม่สำเร็จ",
+    "cloudBackupUrlRequired": "กรุณาป้อน URL ของข้อมูลสำรองบนคลาวด์ก่อน",
+    "cloudBackupDownloaded": "ดาวน์โหลด {{size}} KB จากคลาวด์แล้ว",
+    "backupDownloadFailed": "ดาวน์โหลดไม่สำเร็จ",
+    "backupFileRequired": "เลือกไฟล์ .nova-backup",
+    "backupFileInvalid": "ไฟล์นี้ไม่ใช่ไฟล์ .nova-backup",
+    "backupImported": "นำเข้าข้อมูลสำรองแล้ว",
+    "backupImportFailed": "นำเข้าไม่สำเร็จ",
+    "twoFactorSecretMissing": "ไม่มีรหัสลับ TOTP",
+    "twoFactorActivated": "เปิดใช้การยืนยันตัวตนสองขั้นตอนแล้ว",
+    "twoFactorInvalidCode": "รหัสไม่ถูกต้อง",
+    "fontSizeSmall": "เล็ก",
+    "fontSizeMedium": "กลาง",
+    "fontSizeLarge": "ใหญ่",
+    "exampleOperator": "ตัวอย่าง",
+    "otpSetupHint": "ป้อนรหัส 6 หลักจากแอปยืนยันตัวตนเพื่อเปิดใช้การยืนยันตัวตนแบบสองขั้นตอน",
+    "otpActivate": "เปิดใช้งาน",
+    "otpNoSecret": "ไม่มีรหัสลับ TOTP",
+    "otpActivated": "เปิดใช้การยืนยันตัวตนแบบสองขั้นตอนแล้ว",
+    "otpInvalidCode": "รหัสไม่ถูกต้อง"
   },
   "profile": {
     "title": "โปรไฟล์",
@@ -1549,7 +1578,7 @@
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
     "busy": "Busy",
-    "clear": "Clear",
+    "clear": "ล้าง",
     "connect": "เชื่อมต่อ",
     "endCall": "วางสาย",
     "filter": "Filter",
@@ -1567,7 +1596,7 @@
     "noPeers": "ยังไม่มีเพียร์ออนไลน์ เปิดแชทกับคนที่ออนไลน์หรือแชร์ตำแหน่งของคุณ",
     "locationPermissionDenied": "Mess&Anger ไม่สามารถเข้าถึงตำแหน่งของคุณได้ โปรดอนุญาตการเข้าถึงตำแหน่งในการตั้งค่า Android แล้วลองอีกครั้ง",
     "locationError": "ไม่สามารถระบุตำแหน่งของคุณได้ ตรวจสอบว่าเปิดตำแหน่งและอนุญาตให้ Mess&Anger แล้วลองอีกครั้ง",
-    "subtitle": "Visual radar of nearby relay nodes"
+    "subtitle": "เรดาร์แสดงโหนดรีเลย์ใกล้เคียง"
   },
   "app": {
     "name": "Mess&Anger",

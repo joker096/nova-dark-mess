@@ -111,7 +111,12 @@
     "savePermissions": "Guardar permisos",
     "username": "Nombre de usuario",
     "namePlaceholder": "Nombre del bot",
-    "descriptionPlaceholder": "Descripción opcional"
+    "descriptionPlaceholder": "Descripción opcional",
+    "fileReadFailed": "No se pudo leer el archivo",
+    "invalidManifestFile": "Archivo de manifiesto del bot no válido",
+    "installFailed": "Error al instalar",
+    "localBotName": "Bot local",
+    "localBotCreateFailed": "No se pudo crear el bot local"
   },
   "moderation": {
     "title": "Moderación y apelaciones",
@@ -709,9 +714,9 @@
     "unregisterPush": "Desactivar notificaciones push",
     "exportMyData": "Exportar mis datos",
     "exportMyDataDesc": "Descarga una copia de tu perfil, configuración y mensajes guardados en formato JSON.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "Preparando exportación…",
+    "exportDone": "Exportación guardada como {{fileName}}",
+    "exportFailed": "Error al exportar",
     "accounts": {
       "title": "Cuentas",
       "manage": "Administrar cuentas",
@@ -815,7 +820,31 @@
     "googleDriveBackupRestored": "Copia de seguridad restaurada correctamente",
     "googleDriveRestoreFailed": "Error al restaurar: {{error}}",
     "googleDriveBackupDeleted": "Copia de seguridad eliminada",
-    "googleDriveDeleteFailed": "Error al eliminar: {{error}}"
+    "googleDriveDeleteFailed": "Error al eliminar: {{error}}",
+    "relayUrlSchemeRequired": "La URL del relay debe comenzar con http:// o https://",
+    "cloudBackupUrlSchemeRequired": "La URL de la nube debe comenzar con http:// o https://",
+    "encryptedBackupUploaded": "Copia de seguridad cifrada subida a la nube",
+    "backupExported": "Copia de seguridad exportada",
+    "backupExportFailed": "Error al exportar",
+    "cloudBackupUrlRequired": "Introduce primero la URL de la copia en la nube",
+    "cloudBackupDownloaded": "Se descargaron {{size}} KB de la nube",
+    "backupDownloadFailed": "Error al descargar",
+    "backupFileRequired": "Elige un archivo .nova-backup",
+    "backupFileInvalid": "Este no es un archivo .nova-backup",
+    "backupImported": "Copia de seguridad importada",
+    "backupImportFailed": "Error al importar",
+    "twoFactorSecretMissing": "No hay ningún secreto TOTP disponible",
+    "twoFactorActivated": "Autenticación en dos pasos activada",
+    "twoFactorInvalidCode": "Código no válido",
+    "fontSizeSmall": "Pequeño",
+    "fontSizeMedium": "Mediano",
+    "fontSizeLarge": "Grande",
+    "exampleOperator": "Ejemplo",
+    "otpSetupHint": "Introduce el código de 6 dígitos de tu aplicación de autenticación para activar la autenticación en dos pasos.",
+    "otpActivate": "Activar",
+    "otpNoSecret": "No hay un secreto TOTP disponible",
+    "otpActivated": "Autenticación en dos pasos activada",
+    "otpInvalidCode": "Código no válido"
   },
   "profile": {
     "title": "Perfil",
@@ -1552,7 +1581,7 @@
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
     "busy": "Busy",
-    "clear": "Clear",
+    "clear": "Borrar",
     "connect": "Conectar",
     "endCall": "Finalizar llamada",
     "filter": "Filter",
@@ -1570,7 +1599,7 @@
     "noPeers": "Aún no hay pares en línea. Abre un chat con alguien conectado o comparte tu ubicación.",
     "locationPermissionDenied": "Mess&Anger no puede acceder a tu ubicación. Permite el acceso a la ubicación en los ajustes de Android e inténtalo de nuevo.",
     "locationError": "No se pudo determinar tu ubicación. Comprueba que esté activada y que Mess&Anger tenga permiso; vuelve a intentarlo.",
-    "subtitle": "Visual radar of nearby relay nodes"
+    "subtitle": "Radar visual de nodos relay cercanos"
   },
   "app": {
     "name": "Mess&Anger",

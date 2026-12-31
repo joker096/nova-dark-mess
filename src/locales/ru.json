@@ -111,7 +111,12 @@
     "savePermissions": "Сохранить разрешения",
     "username": "Имя пользователя",
     "namePlaceholder": "Имя бота",
-    "descriptionPlaceholder": "Необязательное описание"
+    "descriptionPlaceholder": "Необязательное описание",
+    "fileReadFailed": "Не удалось прочитать файл",
+    "invalidManifestFile": "Недопустимый файл манифеста бота",
+    "installFailed": "Не удалось установить",
+    "localBotName": "Локальный бот",
+    "localBotCreateFailed": "Не удалось создать локального бота"
   },
   "moderation": {
     "title": "Модерация и апелляции",
@@ -901,8 +906,8 @@
     "exportMyData": "Экспорт моих данных",
     "exportMyDataDesc": "Скачать копию профиля, настроек и сохранённых сообщений в формате JSON.",
     "exporting": "Подготовка экспорта…",
-    "exportDone": "Экспорт сохранён как {fileName}",
-    "exportFailed": "Не удалось экспортировать",
+    "exportDone": "Экспорт сохранён как {{fileName}}",
+    "exportFailed": "Не удалось выполнить экспорт",
     "dataBackup": "Бэкап и восстановление",
     "exportBackup": "Экспорт бэкапа",
     "importBackup": "Импорт бэкапа",
@@ -1090,7 +1095,31 @@
     "googleDriveBackupRestored": "Резервная копия успешно восстановлена",
     "googleDriveRestoreFailed": "Ошибка восстановления: {{error}}",
     "googleDriveBackupDeleted": "Резервная копия удалена",
-    "googleDriveDeleteFailed": "Ошибка удаления: {{error}}"
+    "googleDriveDeleteFailed": "Ошибка удаления: {{error}}",
+    "relayUrlSchemeRequired": "URL ретранслятора должен начинаться с http:// или https://",
+    "cloudBackupUrlSchemeRequired": "URL облачного хранилища должен начинаться с http:// или https://",
+    "encryptedBackupUploaded": "Зашифрованная резервная копия загружена в облако",
+    "backupExported": "Резервная копия экспортирована",
+    "backupExportFailed": "Не удалось выполнить экспорт",
+    "cloudBackupUrlRequired": "Сначала введите URL облачной резервной копии",
+    "cloudBackupDownloaded": "Загружено из облака: {{size}} КБ",
+    "backupDownloadFailed": "Не удалось скачать файл",
+    "backupFileRequired": "Выберите файл .nova-backup",
+    "backupFileInvalid": "Это не файл .nova-backup",
+    "backupImported": "Резервная копия импортирована",
+    "backupImportFailed": "Не удалось выполнить импорт",
+    "twoFactorSecretMissing": "Секрет TOTP недоступен",
+    "twoFactorActivated": "Двухфакторная аутентификация включена",
+    "twoFactorInvalidCode": "Неверный код",
+    "fontSizeSmall": "Маленький",
+    "fontSizeMedium": "Средний",
+    "fontSizeLarge": "Большой",
+    "exampleOperator": "Пример",
+    "otpSetupHint": "Введите 6-значный код из приложения-аутентификатора, чтобы включить двухфакторную аутентификацию.",
+    "otpActivate": "Активировать",
+    "otpNoSecret": "Секрет TOTP недоступен",
+    "otpActivated": "Двухфакторная аутентификация включена",
+    "otpInvalidCode": "Неверный код"
   },
   "profile": {
     "title": "Профиль",
@@ -1616,7 +1645,7 @@
     "noPeers": "Пока нет узлов в сети. Открой чат с онлайн-собеседником или поделись геопозицией.",
     "locationPermissionDenied": "Mess&Anger не может получить доступ к геопозиции. Разрешите доступ к местоположению в настройках Android и попробуйте снова.",
     "locationError": "Не удалось определить местоположение. Проверьте, что геолокация включена и Mess&Anger разрешён доступ, затем попробуйте снова.",
-    "subtitle": "Радар ближайших узлов релея"
+    "subtitle": "Визуальный радар ближайших узлов ретрансляции"
   },
   "app": {
     "name": "Mess&Anger",

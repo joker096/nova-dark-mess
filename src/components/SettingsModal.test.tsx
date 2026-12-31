@@ -461,6 +461,33 @@ describe('SettingsModal', () => {
     expect(screen.getByRole('button', { name: 'settings.refreshBackups' })).toBeTruthy();
   });
 
+
+  it('uses localized text for two-factor setup and activation feedback', () => {
+    renderSettings();
+
+    fireEvent.click(screen.getByRole('switch', { name: 'settings.twoFactorAuth' }));
+    expect(screen.getByText('settings.otpSetupHint')).toBeTruthy();
+
+    const codeInput = screen.getByPlaceholderText('000000');
+    fireEvent.change(codeInput, { target: { value: '123456' } });
+    fireEvent.click(screen.getByRole('button', { name: 'settings.otpActivate' }));
+    expect(screen.getByText('settings.otpNoSecret')).toBeTruthy();
+  });
+
+  it('keeps invalid two-factor codes visibly marked as an error', async () => {
+    securityMock.totpSecret = 'test-totp-secret';
+    securityMock.enable2FA.mockResolvedValue(false);
+    renderSettings();
+
+    fireEvent.click(screen.getByRole('switch', { name: 'settings.twoFactorAuth' }));
+    fireEvent.change(screen.getByPlaceholderText('000000'), { target: { value: '123456' } });
+    fireEvent.click(screen.getByRole('button', { name: 'settings.otpActivate' }));
+
+    const error = await screen.findByText('settings.otpInvalidCode');
+    expect(error.className).toContain('text-red-400');
+    securityMock.enable2FA.mockResolvedValue(true);
+  });
+
   it('hides the Bots section when no bot session is supplied', () => {
     const { unmount } = renderSettings();
     expect(screen.queryByText('bot.title')).toBeNull();
@@ -874,7 +901,7 @@ describe('SettingsModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Upload' }));
 
     await waitFor(() =>
-      expect(screen.getByText(/must start with http/i)).toBeTruthy(),
+      expect(screen.getByText('settings.cloudBackupUrlSchemeRequired')).toBeTruthy(),
     );
     expect(cloudMock.uploadEncryptedBackup).not.toHaveBeenCalled();
   });

@@ -111,7 +111,12 @@
     "savePermissions": "권한 저장",
     "username": "사용자 이름",
     "namePlaceholder": "봇 이름",
-    "descriptionPlaceholder": "선택적 설명"
+    "descriptionPlaceholder": "선택적 설명",
+    "fileReadFailed": "파일을 읽을 수 없습니다",
+    "invalidManifestFile": "봇 매니페스트 파일이 올바르지 않습니다",
+    "installFailed": "설치 실패",
+    "localBotName": "로컬 봇",
+    "localBotCreateFailed": "로컬 봇을 만들 수 없습니다"
   },
   "moderation": {
     "title": "검토 및 항소",
@@ -628,9 +633,9 @@
     "unregisterPush": "푸시 알림 등록 해제",
     "exportMyData": "내 데이터 내보내기",
     "exportMyDataDesc": "프로필, 설정 및 저장된 메시지의 사본을 JSON 형식으로 다운로드합니다.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "내보내기 준비 중…",
+    "exportDone": "내보내기를 {{fileName}}(으)로 저장했습니다",
+    "exportFailed": "내보내기 실패",
     "accounts": {
       "title": "계정",
       "manage": "계정 관리",
@@ -734,7 +739,31 @@
     "googleDriveBackupRestored": "백업이 복원되었습니다",
     "googleDriveRestoreFailed": "복원 실패: {{error}}",
     "googleDriveBackupDeleted": "백업이 삭제되었습니다",
-    "googleDriveDeleteFailed": "삭제 실패: {{error}}"
+    "googleDriveDeleteFailed": "삭제 실패: {{error}}",
+    "relayUrlSchemeRequired": "릴레이 URL은 http:// 또는 https://로 시작해야 합니다",
+    "cloudBackupUrlSchemeRequired": "클라우드 URL은 http:// 또는 https://로 시작해야 합니다",
+    "encryptedBackupUploaded": "암호화된 백업을 클라우드에 업로드했습니다",
+    "backupExported": "백업을 내보냈습니다",
+    "backupExportFailed": "내보내기 실패",
+    "cloudBackupUrlRequired": "먼저 클라우드 백업 URL을 입력하세요",
+    "cloudBackupDownloaded": "클라우드에서 {{size}} KB를 다운로드했습니다",
+    "backupDownloadFailed": "다운로드 실패",
+    "backupFileRequired": ".nova-backup 파일을 선택하세요",
+    "backupFileInvalid": ".nova-backup 파일이 아닙니다",
+    "backupImported": "백업을 가져왔습니다",
+    "backupImportFailed": "가져오기 실패",
+    "twoFactorSecretMissing": "사용 가능한 TOTP 비밀 키가 없습니다",
+    "twoFactorActivated": "2단계 인증이 활성화되었습니다",
+    "twoFactorInvalidCode": "잘못된 코드입니다",
+    "fontSizeSmall": "작게",
+    "fontSizeMedium": "중간",
+    "fontSizeLarge": "크게",
+    "exampleOperator": "예시",
+    "otpSetupHint": "2단계 인증을 활성화하려면 인증 앱의 6자리 코드를 입력하세요.",
+    "otpActivate": "활성화",
+    "otpNoSecret": "TOTP 비밀 키를 사용할 수 없습니다",
+    "otpActivated": "2단계 인증이 활성화되었습니다",
+    "otpInvalidCode": "잘못된 코드입니다"
   },
   "profile": {
     "title": "프로필",
@@ -1549,7 +1578,7 @@
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
     "busy": "Busy",
-    "clear": "Clear",
+    "clear": "지우기",
     "connect": "연결",
     "endCall": "통화 종료",
     "filter": "Filter",
@@ -1567,7 +1596,7 @@
     "noPeers": "아직 실시간 동료가 없습니다. 온라인 동료와 채팅을 시작하거나 실시간 위치를 공유하세요.",
     "locationPermissionDenied": "Mess&Anger가 위치에 접근할 수 없습니다. Android 설정에서 위치 접근을 허용한 뒤 다시 시도하세요.",
     "locationError": "위치를 확인할 수 없습니다. 위치가 켜져 있고 Mess&Anger에 권한이 있는지 확인한 뒤 다시 시도하세요.",
-    "subtitle": "Visual radar of nearby relay nodes"
+    "subtitle": "주변 릴레이 노드를 보여 주는 시각적 레이더"
   },
   "app": {
     "name": "Mess&Anger",

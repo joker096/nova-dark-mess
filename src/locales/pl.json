@@ -111,7 +111,12 @@
     "savePermissions": "Zapisz uprawnienia",
     "username": "Nazwa użytkownika",
     "namePlaceholder": "Nazwa bota",
-    "descriptionPlaceholder": "Opcjonalny opis"
+    "descriptionPlaceholder": "Opcjonalny opis",
+    "fileReadFailed": "Nie udało się odczytać pliku",
+    "invalidManifestFile": "Nieprawidłowy plik manifestu bota",
+    "installFailed": "Instalacja nie powiodła się",
+    "localBotName": "Bot lokalny",
+    "localBotCreateFailed": "Nie udało się utworzyć lokalnego bota"
   },
   "moderation": {
     "title": "Moderacja i odwołania",
@@ -628,9 +633,9 @@
     "unregisterPush": "Wyłącz powiadomienia push",
     "exportMyData": "Eksportuj moje dane",
     "exportMyDataDesc": "Pobierz kopię profilu, ustawień i zapisanych wiadomości w formacie JSON.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "Przygotowywanie eksportu…",
+    "exportDone": "Eksport zapisano jako {{fileName}}",
+    "exportFailed": "Eksport nie powiódł się",
     "accounts": {
       "title": "Konta",
       "manage": "Zarządzaj kontami",
@@ -734,7 +739,31 @@
     "googleDriveBackupRestored": "Kopia zapasowa została przywrócona",
     "googleDriveRestoreFailed": "Nie udało się przywrócić kopii: {{error}}",
     "googleDriveBackupDeleted": "Kopia zapasowa została usunięta",
-    "googleDriveDeleteFailed": "Nie udało się usunąć kopii: {{error}}"
+    "googleDriveDeleteFailed": "Nie udało się usunąć kopii: {{error}}",
+    "relayUrlSchemeRequired": "Adres URL przekaźnika musi zaczynać się od http:// lub https://",
+    "cloudBackupUrlSchemeRequired": "Adres URL chmury musi zaczynać się od http:// lub https://",
+    "encryptedBackupUploaded": "Przesłano zaszyfrowaną kopię zapasową do chmury",
+    "backupExported": "Wyeksportowano kopię zapasową",
+    "backupExportFailed": "Eksport nie powiódł się",
+    "cloudBackupUrlRequired": "Najpierw wpisz adres URL kopii zapasowej w chmurze",
+    "cloudBackupDownloaded": "Pobrano {{size}} KB z chmury",
+    "backupDownloadFailed": "Pobieranie nie powiodło się",
+    "backupFileRequired": "Wybierz plik .nova-backup",
+    "backupFileInvalid": "To nie jest plik .nova-backup",
+    "backupImported": "Zaimportowano kopię zapasową",
+    "backupImportFailed": "Import nie powiódł się",
+    "twoFactorSecretMissing": "Brak dostępnego sekretu TOTP",
+    "twoFactorActivated": "Włączono uwierzytelnianie dwuskładnikowe",
+    "twoFactorInvalidCode": "Nieprawidłowy kod",
+    "fontSizeSmall": "Mały",
+    "fontSizeMedium": "Średni",
+    "fontSizeLarge": "Duży",
+    "exampleOperator": "Przykład",
+    "otpSetupHint": "Wpisz 6-cyfrowy kod z aplikacji uwierzytelniającej, aby włączyć uwierzytelnianie dwuskładnikowe.",
+    "otpActivate": "Aktywuj",
+    "otpNoSecret": "Brak dostępnego sekretu TOTP",
+    "otpActivated": "Uwierzytelnianie dwuskładnikowe włączone",
+    "otpInvalidCode": "Nieprawidłowy kod"
   },
   "profile": {
     "title": "Profil",
@@ -1549,7 +1578,7 @@
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
     "busy": "Busy",
-    "clear": "Clear",
+    "clear": "Wyczyść",
     "connect": "Połącz",
     "endCall": "Zakończ połączenie",
     "filter": "Filter",
@@ -1567,7 +1596,7 @@
     "noPeers": "Nie ma jeszcze żadnych partnerów na żywo. Otwórz czat z innym użytkownikiem online lub udostępnij lokalizację na żywo.",
     "locationPermissionDenied": "Mess&Anger nie ma dostępu do Twojej lokalizacji. Zezwól na dostęp do lokalizacji w ustawieniach Androida i spróbuj ponownie.",
     "locationError": "Nie można ustalić Twojej lokalizacji. Sprawdź, czy lokalizacja jest włączona i Mess&Anger ma uprawnienia, a następnie spróbuj ponownie.",
-    "subtitle": "Visual radar of nearby relay nodes"
+    "subtitle": "Wizualny radar pobliskich węzłów przekaźnikowych"
   },
   "app": {
     "name": "Mess&Anger",

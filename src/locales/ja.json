@@ -111,7 +111,12 @@
     "savePermissions": "権限を保存",
     "username": "ユーザー名",
     "namePlaceholder": "ボット名",
-    "descriptionPlaceholder": "任意の説明"
+    "descriptionPlaceholder": "任意の説明",
+    "fileReadFailed": "ファイルを読み取れませんでした",
+    "invalidManifestFile": "ボットのマニフェストファイルが無効です",
+    "installFailed": "インストールに失敗しました",
+    "localBotName": "ローカルボット",
+    "localBotCreateFailed": "ローカルボットを作成できませんでした"
   },
   "moderation": {
     "title": "モデレーションと異議申し立て",
@@ -628,9 +633,9 @@
     "unregisterPush": "プッシュ通知を無効にする",
     "exportMyData": "データをエクスポート",
     "exportMyDataDesc": "プロフィール、設定、保存済みメッセージのコピーをJSON形式でダウンロードします。",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "エクスポートを準備中…",
+    "exportDone": "エクスポートを {{fileName}} として保存しました",
+    "exportFailed": "エクスポートに失敗しました",
     "accounts": {
       "title": "アカウント",
       "manage": "アカウントを管理",
@@ -734,7 +739,31 @@
     "googleDriveBackupRestored": "バックアップを復元しました",
     "googleDriveRestoreFailed": "復元に失敗しました: {{error}}",
     "googleDriveBackupDeleted": "バックアップを削除しました",
-    "googleDriveDeleteFailed": "削除に失敗しました: {{error}}"
+    "googleDriveDeleteFailed": "削除に失敗しました: {{error}}",
+    "relayUrlSchemeRequired": "リレー URL は http:// または https:// で始まる必要があります",
+    "cloudBackupUrlSchemeRequired": "クラウド URL は http:// または https:// で始まる必要があります",
+    "encryptedBackupUploaded": "暗号化バックアップをクラウドにアップロードしました",
+    "backupExported": "バックアップをエクスポートしました",
+    "backupExportFailed": "エクスポートに失敗しました",
+    "cloudBackupUrlRequired": "先にクラウドバックアップの URL を入力してください",
+    "cloudBackupDownloaded": "クラウドから {{size}} KB をダウンロードしました",
+    "backupDownloadFailed": "ダウンロードに失敗しました",
+    "backupFileRequired": " .nova-backup ファイルを選択してください",
+    "backupFileInvalid": "これは .nova-backup ファイルではありません",
+    "backupImported": "バックアップをインポートしました",
+    "backupImportFailed": "インポートに失敗しました",
+    "twoFactorSecretMissing": "TOTP シークレットがありません",
+    "twoFactorActivated": "2 要素認証を有効にしました",
+    "twoFactorInvalidCode": "コードが無効です",
+    "fontSizeSmall": "小",
+    "fontSizeMedium": "中",
+    "fontSizeLarge": "大",
+    "exampleOperator": "例",
+    "otpSetupHint": "2 要素認証を有効にするには、認証アプリに表示された 6 桁のコードを入力してください。",
+    "otpActivate": "有効にする",
+    "otpNoSecret": "TOTP シークレットを利用できません",
+    "otpActivated": "2 要素認証を有効にしました",
+    "otpInvalidCode": "コードが無効です"
   },
   "profile": {
     "title": "プロフィール",
@@ -1549,7 +1578,7 @@
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
     "busy": "Busy",
-    "clear": "Clear",
+    "clear": "クリア",
     "connect": "接続",
     "endCall": "通話を終了",
     "filter": "Filter",
@@ -1567,7 +1596,7 @@
     "noPeers": "ライブピアはまだありません。オンラインのピアとチャットを開いたり、ライブ位置を共有したりできます。",
     "locationPermissionDenied": "Mess&Angerは位置情報にアクセスできません。Androidの設定で位置情報へのアクセスを許可して、もう一度お試しください。",
     "locationError": "位置情報を取得できませんでした。位置情報が有効で、Mess&Angerに許可されていることを確認して、もう一度お試しください。",
-    "subtitle": "Visual radar of nearby relay nodes"
+    "subtitle": "近くのリレーノードを示すビジュアルレーダー"
   },
   "app": {
     "name": "Mess&Anger",

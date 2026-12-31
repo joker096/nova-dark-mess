@@ -433,9 +433,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setInstallOpen(false);
       setInstallingBot(null);
     } catch (err) {
-      setInstallError(err instanceof Error ? err.message : 'Install failed');
+      setInstallError(err instanceof Error ? err.message : t('bot.installFailed'));
     }
-  }, [installingBot, getBotSession]);
+  }, [installingBot, getBotSession, t]);
 
   /** Create a local L1 bot: generate a keypair in the vault, build a manifest,
    *  and install it with the developer-selected permissions. */
@@ -448,7 +448,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const identity = await createAnonymousIdentity();
       const manifest: BotManifest = {
         id: `bot_local_${identity.fingerprint.slice(0, 8)}`,
-        name: devName.trim() || 'Local Bot',
+        name: devName.trim() || t('bot.localBotName'),
         username: devUsername.trim() || `local_${identity.fingerprint.slice(0, 8)}bot`,
         description: devDesc.trim() || undefined,
         version: '1.0.0',
@@ -463,11 +463,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setDevDesc('');
       setDevRegistryOpen(false);
     } catch (err) {
-      setDevError(err instanceof Error ? err.message : 'Failed to create local bot');
+      setDevError(err instanceof Error ? err.message : t('bot.localBotCreateFailed'));
     } finally {
       setDevCreating(false);
     }
-  }, [devName, devUsername, devDesc, getBotSession]);
+  }, [devName, devUsername, devDesc, getBotSession, t]);
 
   /** Read a manifest from a local file and queue it for the install consent flow. */
   const readFileManifest = useCallback((file: File) => {
@@ -483,12 +483,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         setInstallingBot({ manifest, granted: [] });
         setInstallOpen(true);
       } catch (err) {
-        setFileError(err instanceof Error ? err.message : 'Invalid manifest file');
+        setFileError(t('bot.invalidManifestFile'));
       }
     };
-    reader.onerror = () => setFileError('Failed to read file');
+    reader.onerror = () => setFileError(t('bot.fileReadFailed'));
     reader.readAsText(file);
-  }, []);
+  }, [t]);
 
   // When the bot registry is opened as a nested modal, make the dialog
   // itself the stable initial focus target. This avoids focus being left on
@@ -780,7 +780,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const operator = newRelayOperator.trim() || undefined;
     if (!url) return;
     if (!/^https?:\/\//i.test(url)) {
-      showToast('Relay URL must start with http:// or https://');
+      showToast(t('settings.relayUrlSchemeRequired'));
       return;
     }
     const id = 'relay_' + Math.random().toString(36).slice(2, 10);
@@ -950,7 +950,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       return;
     }
     if (cloudUrl.trim() && !/^https?:\/\//i.test(cloudUrl.trim())) {
-      setBackupMsg('Cloud URL must start with http:// or https://');
+      setBackupMsg(t('settings.cloudBackupUrlSchemeRequired'));
       return;
     }
     saveCloudUrl(cloudUrl.trim());
@@ -961,7 +961,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const blob = await exportEncryptedBackup(exportPassphrase, chatList);
       if (cloudUrl.trim()) {
         await uploadEncryptedBackup(cloudTarget(), blob);
-        setBackupMsg('Encrypted backup uploaded to cloud');
+        setBackupMsg(t('settings.encryptedBackupUploaded'));
         setBackupModal(null);
         setExportPassphrase('');
         return;
@@ -976,11 +976,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       document.body.removeChild(a);
       // Revoking immediately can cancel the download before the browser reads it.
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      setBackupMsg('Backup exported');
+      setBackupMsg(t('settings.backupExported'));
       setBackupModal(null);
       setExportPassphrase('');
     } catch (err) {
-      setBackupMsg(err instanceof Error ? err.message : 'Export failed');
+      setBackupMsg(err instanceof Error ? err.message : t('settings.backupExportFailed'));
     } finally {
       setBackupBusy(false);
     }
@@ -988,11 +988,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const handleDownloadFromCloud = async () => {
     if (!cloudUrl.trim()) {
-      setBackupMsg('Enter the cloud backup URL first');
+      setBackupMsg(t('settings.cloudBackupUrlRequired'));
       return;
     }
     if (!/^https?:\/\//i.test(cloudUrl.trim())) {
-      setBackupMsg('Cloud URL must start with http:// or https://');
+      setBackupMsg(t('settings.cloudBackupUrlSchemeRequired'));
       return;
     }
     setBackupBusy(true);
@@ -1002,9 +1002,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const blob = await downloadEncryptedBackup(cloudTarget());
       setImportCloudBlob(blob);
       setImportFile(null);
-      setBackupMsg(`Downloaded ${Math.max(1, Math.round(blob.size / 1024))} KB from cloud`);
+      setBackupMsg(t('settings.cloudBackupDownloaded', { size: Math.max(1, Math.round(blob.size / 1024)) }));
     } catch (err) {
-      setBackupMsg(err instanceof Error ? err.message : 'Download failed');
+      setBackupMsg(err instanceof Error ? err.message : t('settings.backupDownloadFailed'));
     } finally {
       setBackupBusy(false);
     }
@@ -1013,7 +1013,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const handleImportBackup = async () => {
     const source = importFile ?? importCloudBlob;
     if (!source) {
-      setBackupMsg('Choose a .nova-backup file');
+      setBackupMsg(t('settings.backupFileRequired'));
       return;
     }
     if (importPassphrase.length < 8) {
@@ -1025,16 +1025,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     try {
       const text = await source.text();
       if (!text.includes('NOVA_BACKUP')) {
-        throw new Error('This is not a .nova-backup file');
+        setBackupMsg(t('settings.backupFileInvalid'));
+        return;
       }
       await importEncryptedBackup(text, importPassphrase);
-      setBackupMsg('Backup imported');
+      setBackupMsg(t('settings.backupImported'));
       setBackupModal(null);
       setImportFile(null);
       setImportCloudBlob(null);
       setImportPassphrase('');
     } catch (err) {
-      setBackupMsg(err instanceof Error ? err.message : 'Import failed');
+      setBackupMsg(err instanceof Error ? err.message : t('settings.backupImportFailed'));
     } finally {
       setBackupBusy(false);
     }
@@ -1054,7 +1055,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const handleActivate2FA = async () => {
     if (!totpSecret) {
-      setOtpMsg('No TOTP secret available');
+      setOtpMsg('settings.otpNoSecret');
       return;
     }
     setOtpMsg(null);
@@ -1062,10 +1063,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     if (ok) {
       setShow2FASetup(false);
       setOtpInput('');
-      setOtpMsg('2FA activated');
+      setOtpMsg('settings.otpActivated');
       setTimeout(() => setOtpMsg(null), 2000);
     } else {
-      setOtpMsg('Invalid code');
+      setOtpMsg('settings.otpInvalidCode');
     }
   };
 
@@ -1212,9 +1213,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   const fontSizeOptions: { value: Prefs['fontSize']; label: string }[] = [
-    { value: 'small', label: 'Small' },
-    { value: 'medium', label: 'Medium' },
-    { value: 'large', label: 'Large' },
+    { value: 'small', label: t('settings.fontSizeSmall') },
+    { value: 'medium', label: t('settings.fontSizeMedium') },
+    { value: 'large', label: t('settings.fontSizeLarge') },
   ];
 
   const updateFontScale = (value: number) => {
@@ -1814,7 +1815,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       {
                         id: 'relay_example',
                         url: 'https://relay.example.com',
-                        operator: 'Example',
+                        operator: t('settings.exampleOperator'),
                       },
                     ],
                   };
@@ -2406,7 +2407,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {show2FASetup && !is2FAEnabled && (
             <div className="space-y-2 px-1 py-2">
               <p className="text-[11px] text-[var(--nova-text-muted)]">
-                Enter the 6-digit code from your authenticator app to activate 2FA.
+                {t('settings.otpSetupHint')}
               </p>
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-mono text-[var(--nova-text-muted)] select-all">{totpSecret ?? ''}</span>
@@ -2424,11 +2425,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 disabled={!otpInput || otpInput.length !== 6}
                 className="w-full py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
               >
-                Activate
+                {t('settings.otpActivate')}
               </button>
               {otpMsg && (
-                <div className={`text-[11px] px-1 ${otpMsg === 'Invalid code' ? 'text-red-400' : 'text-[var(--nova-accent-color)]'}`}>
-                  {otpMsg}
+                <div className={`text-[11px] px-1 ${otpMsg === 'settings.otpInvalidCode' ? 'text-red-400' : 'text-[var(--nova-accent-color)]'}`}>
+                  {t(otpMsg)}
                 </div>
               )}
             </div>

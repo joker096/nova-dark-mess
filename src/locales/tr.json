@@ -111,7 +111,12 @@
     "savePermissions": "İzinleri kaydet",
     "username": "Kullanıcı adı",
     "namePlaceholder": "Bot adı",
-    "descriptionPlaceholder": "İsteğe bağlı açıklama"
+    "descriptionPlaceholder": "İsteğe bağlı açıklama",
+    "fileReadFailed": "Dosya okunamadı",
+    "invalidManifestFile": "Geçersiz bot bildirim dosyası",
+    "installFailed": "Yükleme başarısız",
+    "localBotName": "Yerel bot",
+    "localBotCreateFailed": "Yerel bot oluşturulamadı"
   },
   "moderation": {
     "title": "Moderasyon ve itirazlar",
@@ -708,9 +713,9 @@
     "unregisterPush": "Anlık bildirimleri devre dışı bırak",
     "exportMyData": "Verilerimi Dışa Aktar",
     "exportMyDataDesc": "Profilinizin, ayarlarınızın ve kayıtlı mesajlarınızın bir kopyasını JSON olarak indirin.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "Dışa aktarma hazırlanıyor…",
+    "exportDone": "Dışa aktarma {{fileName}} olarak kaydedildi",
+    "exportFailed": "Dışa aktarma başarısız",
     "accounts": {
       "title": "Hesaplar",
       "manage": "Hesapları yönet",
@@ -814,7 +819,31 @@
     "googleDriveBackupRestored": "Yedek başarıyla geri yüklendi",
     "googleDriveRestoreFailed": "Geri yükleme başarısız: {{error}}",
     "googleDriveBackupDeleted": "Yedek silindi",
-    "googleDriveDeleteFailed": "Silme başarısız: {{error}}"
+    "googleDriveDeleteFailed": "Silme başarısız: {{error}}",
+    "relayUrlSchemeRequired": "Aktarıcı URL'si http:// veya https:// ile başlamalıdır",
+    "cloudBackupUrlSchemeRequired": "Bulut URL'si http:// veya https:// ile başlamalıdır",
+    "encryptedBackupUploaded": "Şifrelenmiş yedek buluta yüklendi",
+    "backupExported": "Yedek dışa aktarıldı",
+    "backupExportFailed": "Dışa aktarma başarısız",
+    "cloudBackupUrlRequired": "Önce bulut yedekleme URL'sini girin",
+    "cloudBackupDownloaded": "Buluttan {{size}} KB indirildi",
+    "backupDownloadFailed": "İndirme başarısız",
+    "backupFileRequired": "Bir .nova-backup dosyası seçin",
+    "backupFileInvalid": "Bu bir .nova-backup dosyası değil",
+    "backupImported": "Yedek içe aktarıldı",
+    "backupImportFailed": "İçe aktarma başarısız",
+    "twoFactorSecretMissing": "Kullanılabilir TOTP sırrı yok",
+    "twoFactorActivated": "İki aşamalı doğrulama etkinleştirildi",
+    "twoFactorInvalidCode": "Geçersiz kod",
+    "fontSizeSmall": "Küçük",
+    "fontSizeMedium": "Orta",
+    "fontSizeLarge": "Büyük",
+    "exampleOperator": "Örnek",
+    "otpSetupHint": "İki faktörlü kimlik doğrulamayı etkinleştirmek için kimlik doğrulama uygulamanızdaki 6 haneli kodu girin.",
+    "otpActivate": "Etkinleştir",
+    "otpNoSecret": "TOTP gizli anahtarı kullanılamıyor",
+    "otpActivated": "İki faktörlü kimlik doğrulama etkinleştirildi",
+    "otpInvalidCode": "Geçersiz kod"
   },
   "profile": {
     "title": "Profil",
@@ -1549,7 +1578,7 @@
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
     "busy": "Busy",
-    "clear": "Clear",
+    "clear": "Temizle",
     "connect": "Bağlan",
     "endCall": "Aramayı bitir",
     "filter": "Filter",
@@ -1567,7 +1596,7 @@
     "noPeers": "Henüz çevrimiçi eş yok. Çevrimiçi biriyle sohbet aç veya konumunu paylaş.",
     "locationPermissionDenied": "Mess&Anger konumunuza erişemiyor. Android ayarlarından konum erişimine izin verip tekrar deneyin.",
     "locationError": "Konumunuz belirlenemedi. Konumun açık ve Mess&Anger'ın izinli olduğunu kontrol edip tekrar deneyin.",
-    "subtitle": "Visual radar of nearby relay nodes"
+    "subtitle": "Yakındaki aktarıcı düğümlerinin görsel radarı"
   },
   "app": {
     "name": "Mess&Anger",
