@@ -111,7 +111,9 @@
     "savePermissions": "保存权限",
     "username": "用户名",
     "namePlaceholder": "机器人名称",
-    "descriptionPlaceholder": "可选描述"
+    "descriptionPlaceholder": "可选描述",
+    "fileReadFailed": "无法读取文件",
+    "invalidManifestFile": "机器人清单文件无效"
   },
   "moderation": {
     "title": "审核和上诉",
@@ -734,7 +736,22 @@
     "googleDriveBackupRestored": "备份恢复成功",
     "googleDriveRestoreFailed": "恢复失败：{{error}}",
     "googleDriveBackupDeleted": "备份已删除",
-    "googleDriveDeleteFailed": "删除失败：{{error}}"
+    "googleDriveDeleteFailed": "删除失败：{{error}}",
+    "relayUrlSchemeRequired": "中继 URL 必须以 http:// 或 https:// 开头",
+    "cloudBackupUrlSchemeRequired": "云端 URL 必须以 http:// 或 https:// 开头",
+    "encryptedBackupUploaded": "已将加密备份上传到云端",
+    "backupExported": "已导出备份",
+    "backupExportFailed": "导出失败",
+    "cloudBackupUrlRequired": "请先输入云端备份 URL",
+    "cloudBackupDownloaded": "已从云端下载 {{size}} KB",
+    "backupDownloadFailed": "下载失败",
+    "backupFileRequired": "请选择 .nova-backup 文件",
+    "backupFileInvalid": "这不是 .nova-backup 文件",
+    "backupImported": "已导入备份",
+    "backupImportFailed": "导入失败",
+    "twoFactorSecretMissing": "没有可用的 TOTP 密钥",
+    "twoFactorActivated": "已启用双重身份验证",
+    "twoFactorInvalidCode": "验证码无效"
   },
   "profile": {
     "title": "公司简介",
