@@ -18,6 +18,13 @@ const server = readFileSync(resolve(process.cwd(), 'server.js'), 'utf8');
 describe('Android App Links manifest', () => {
   it('requests Android window resize for native keyboard insets', () => {
     expect(androidManifest).toContain('android:windowSoftInputMode="adjustResize"');
+
+    const tauriOnCreate = androidMainActivity.indexOf('super.onCreate(savedInstanceState)');
+    const explicitResize = androidMainActivity.indexOf(
+      'window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)',
+    );
+    expect(tauriOnCreate).toBeGreaterThanOrEqual(0);
+    expect(explicitResize).toBeGreaterThan(tauriOnCreate);
   });
 
   it('applies IME and safe-area insets to the edge-to-edge content view', () => {
