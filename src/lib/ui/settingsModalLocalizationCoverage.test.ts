@@ -84,6 +84,7 @@ const naturallyIdenticalTranslations = new Set([
   'settings.chatColorAmethyst',
   'settings.notifications',
   'settings.privacy',
+  'settings.presenceTtl_short',
   'settings.themeSystem',
   'settings.turnServerUrlPlaceholder',
   'settings.vibration',
