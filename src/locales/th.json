@@ -714,7 +714,7 @@
     "exportMyData": "ส่งออกข้อมูลของฉัน",
     "exportMyDataDesc": "ดาวน์โหลดสำเนาโปรไฟล์ การตั้งค่า และข้อความที่บันทึกไว้ในรูปแบบ JSON",
     "exporting": "กำลังเตรียมการส่งออก…",
-    "exportDone": "บันทึกไฟล์ส่งออกเป็น {fileName} แล้ว",
+    "exportDone": "บันทึกไฟล์ส่งออกเป็น {{fileName}} แล้ว",
     "exportFailed": "ส่งออกไม่สำเร็จ",
     "accounts": {
       "title": "บัญชี",
@@ -838,7 +838,12 @@
     "fontSizeSmall": "เล็ก",
     "fontSizeMedium": "กลาง",
     "fontSizeLarge": "ใหญ่",
-    "exampleOperator": "ตัวอย่าง"
+    "exampleOperator": "ตัวอย่าง",
+    "otpSetupHint": "ป้อนรหัส 6 หลักจากแอปยืนยันตัวตนเพื่อเปิดใช้การยืนยันตัวตนแบบสองขั้นตอน",
+    "otpActivate": "เปิดใช้งาน",
+    "otpNoSecret": "ไม่มีรหัสลับ TOTP",
+    "otpActivated": "เปิดใช้การยืนยันตัวตนแบบสองขั้นตอนแล้ว",
+    "otpInvalidCode": "รหัสไม่ถูกต้อง"
   },
   "profile": {
     "title": "โปรไฟล์",
