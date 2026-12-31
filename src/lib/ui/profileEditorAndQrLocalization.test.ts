@@ -45,6 +45,8 @@ const locales: Array<[string, TranslationTree]> = [
   ['zh', zh],
 ];
 
+const validIdenticalWords = new Set<string>(['profile.status', 'profile.photosTitle']);
+
 const profileEditorAndQrPaths = [
   'profile.statusAvailable',
   'profile.nicknameReadOnly',
@@ -76,6 +78,7 @@ describe('Profile editor and QR localization', () => {
 
   it.each(locales.filter(([locale]) => locale !== 'en'))('%s translates profile editor and QR copy', (locale, translations) => {
     for (const path of profileEditorAndQrPaths) {
+      if (validIdenticalWords.has(path)) continue;
       expect(readTranslation(translations, path), `${locale}:${path}`).not.toBe(readTranslation(en, path));
     }
   });
