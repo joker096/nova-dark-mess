@@ -113,7 +113,10 @@
     "namePlaceholder": "Nazwa bota",
     "descriptionPlaceholder": "Opcjonalny opis",
     "fileReadFailed": "Nie udało się odczytać pliku",
-    "invalidManifestFile": "Nieprawidłowy plik manifestu bota"
+    "invalidManifestFile": "Nieprawidłowy plik manifestu bota",
+    "installFailed": "Instalacja nie powiodła się",
+    "localBotName": "Bot lokalny",
+    "localBotCreateFailed": "Nie udało się utworzyć lokalnego bota"
   },
   "moderation": {
     "title": "Moderacja i odwołania",
@@ -751,7 +754,11 @@
     "backupImportFailed": "Import nie powiódł się",
     "twoFactorSecretMissing": "Brak dostępnego sekretu TOTP",
     "twoFactorActivated": "Włączono uwierzytelnianie dwuskładnikowe",
-    "twoFactorInvalidCode": "Nieprawidłowy kod"
+    "twoFactorInvalidCode": "Nieprawidłowy kod",
+    "fontSizeSmall": "Mały",
+    "fontSizeMedium": "Średni",
+    "fontSizeLarge": "Duży",
+    "exampleOperator": "Przykład"
   },
   "profile": {
     "title": "Profil",
