@@ -312,3 +312,21 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
   border-color: color-mix(in srgb, var(--nova-accent) 52%, var(--nova-border)) !important;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--nova-accent) 22%, transparent) !important;
 }
+
+/* Selected Chat/Call segment follows the active preset instead of grey chrome. */
+html[data-theme='dark'] .nova-list-switch button[aria-selected='true'],
+html[data-theme='light'] .nova-list-switch button[aria-selected='true'] {
+  background: var(--nova-accent-soft);
+  color: var(--nova-accent-bright);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nova-accent) 28%, transparent);
+}
+
+/* The new-chat FAB is a compact icon circle, but its fill remains Crimson. */
+html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-mobile-fab"],
+html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-mobile-fab"] {
+  background: var(--nova-accent) !important;
+  color: var(--nova-text-on-accent) !important;
+  border: 1px solid color-mix(in srgb, var(--nova-text-on-accent) 16%, transparent) !important;
+  border-radius: 50% !important;
+  box-shadow: var(--nova-shadow-accent) !important;
+}
