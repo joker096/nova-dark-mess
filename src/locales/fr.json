@@ -454,7 +454,32 @@
     "screenShare": "Partage d'écran",
     "record": "Enregistrer",
     "stopRecording": "Arrêter l'enregistrement",
-    "activeCall": "Call with {{name}}"
+    "activeCall": "Appel avec {{name}}",
+    "connectionFailed": "Échec de la connexion",
+    "ringing": "Ça sonne…",
+    "voiceUnavailable": "Appel vocal indisponible",
+    "videoUnavailable": "Appel vidéo indisponible",
+    "voiceConnected": "Connecté • Audio HD",
+    "videoConnected": "Connecté • Audio et vidéo HD",
+    "cameraPreview": "Aperçu de la caméra",
+    "microphoneOn": "Micro activé",
+    "microphoneMuted": "Micro coupé",
+    "filterActive": "Filtre : {{filter}}",
+    "filterTooltip": "Filtre vidéo (actuel : {{filter}})",
+    "frontCamera": "Caméra avant",
+    "backCamera": "Caméra arrière (0,5x)",
+    "packetLoss": "Perte de paquets : {{value}} %",
+    "hdAudio": "Audio HD",
+    "hdVideo": "Vidéo HD 1080p",
+    "video1080p60": "1080p à 60 ips",
+    "filterStudio": "Studio",
+    "filterCyber": "Cyber",
+    "filterNoir": "Noir",
+    "rtt": "RTT : {{value}} ms",
+    "turnCameraOff": "Désactiver la caméra",
+    "turnCameraOn": "Activer la caméra",
+    "endVoiceCall": "Terminer l’appel vocal",
+    "endVideoCall": "Terminer l’appel vidéo"
   },
   "wallpaper": {
     "title": "Fond d'écran de discussion",
@@ -1800,7 +1825,9 @@
     "pickContact": "Call",
     "searchPlaceholder": "Search contacts",
     "startGroup": "Start a group call",
-    "empty": "No calls yet"
+    "empty": "No calls yet",
+    "muteSpeaker": "Couper le haut-parleur",
+    "enableSpeaker": "Activer le haut-parleur"
   },
   "contacts": {
     "import": "Import contacts (.vcf)"
