@@ -714,7 +714,7 @@
     "exportMyData": "Verilerimi Dışa Aktar",
     "exportMyDataDesc": "Profilinizin, ayarlarınızın ve kayıtlı mesajlarınızın bir kopyasını JSON olarak indirin.",
     "exporting": "Dışa aktarma hazırlanıyor…",
-    "exportDone": "Dışa aktarma {fileName} olarak kaydedildi",
+    "exportDone": "Dışa aktarma {{fileName}} olarak kaydedildi",
     "exportFailed": "Dışa aktarma başarısız",
     "accounts": {
       "title": "Hesaplar",
@@ -838,7 +838,12 @@
     "fontSizeSmall": "Küçük",
     "fontSizeMedium": "Orta",
     "fontSizeLarge": "Büyük",
-    "exampleOperator": "Örnek"
+    "exampleOperator": "Örnek",
+    "otpSetupHint": "İki faktörlü kimlik doğrulamayı etkinleştirmek için kimlik doğrulama uygulamanızdaki 6 haneli kodu girin.",
+    "otpActivate": "Etkinleştir",
+    "otpNoSecret": "TOTP gizli anahtarı kullanılamıyor",
+    "otpActivated": "İki faktörlü kimlik doğrulama etkinleştirildi",
+    "otpInvalidCode": "Geçersiz kod"
   },
   "profile": {
     "title": "Profil",
