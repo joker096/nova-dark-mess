@@ -1421,6 +1421,51 @@ async function main() {
       })()`,
     );
     await clickTestId('primary-nav-profile');
+    // Native touch delivery can be dropped during the transition out of a
+    // dismissed modal on slower Android emulators. Confirm the tab actually
+    // became active before waiting for its lazy screen, and retry one real
+    // touch only when the first tap did not change navigation state.
+    // The app's mobile navigation intentionally hides the desktop tab button
+    // while rendering the selected screen. Detect the mounted, visible screen
+    // root instead of relying on aria-current or the sticky header's geometry.
+    const profileTabActive = () =>
+      cdpEvaluate(targets.webSocketDebuggerUrl, visibleTestIdExpression('profile-screen'));
+    let profileActivated = await waitFor(
+      () => profileTabActive(),
+      'Profile tab to become active after native touch',
+      2500,
+      200,
+    ).then(() => true).catch(() => false);
+    if (!profileActivated) {
+      log('Profile tab did not activate on first native touch; retrying once');
+      await clickTestId('primary-nav-profile');
+      profileActivated = await waitFor(
+        () => profileTabActive(),
+        'Profile tab to become active after retry touch',
+        5000,
+        200,
+      ).then(() => true).catch(() => false);
+    }
+    if (!profileActivated) {
+      const navigationDiagnostic = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => ({
+          profileTab: (() => {
+            const el = document.querySelector('[data-testid="primary-nav-profile"]');
+            const rect = el?.getBoundingClientRect();
+            return el ? {
+              ariaCurrent: el.getAttribute('aria-current'),
+              disabled: el.disabled,
+              rect: rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null,
+            } : null;
+          })(),
+          activeTab: document.querySelector('[aria-current="page"]')?.getAttribute('data-testid') ?? null,
+          profileHeaderPresent: Boolean(document.querySelector('[data-testid="profile-header"]')),
+          bodyText: (document.body.innerText || '').slice(-300),
+        }))()`,
+      );
+      fail(`Profile tab did not activate after two native touches: ${JSON.stringify(navigationDiagnostic)}`);
+    }
     await waitForVisibleTestId('profile-header', 'Profile screen before opening Settings', 15000);
     await clickTestId('profile-open-settings');
     let settingsDialog;
@@ -1583,6 +1628,51 @@ async function main() {
     ) {
       fail(`Android WebView text-scale, touch-target or horizontal-overflow check failed: ${JSON.stringify(textScaleChecks)}`);
     }
+    const wrappingDescriptions = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const ids = [
+          'settings-mesh-map-description',
+          'settings-accounts-description',
+          'settings-analytics-description',
+          'settings-widgets-description',
+        ];
+        return ids.map((id) => {
+          const element = document.querySelector('[data-testid="' + id + '"]');
+          if (!(element instanceof HTMLElement)) return { id, missing: true };
+          const style = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return {
+            id,
+            text: (element.textContent || '').trim(),
+            whiteSpace: style.whiteSpace,
+            overflowWrap: style.overflowWrap,
+            wordBreak: style.wordBreak,
+            textOverflow: style.textOverflow,
+            hasTruncateClass: element.classList.contains('truncate'),
+            width: rect.width,
+            height: rect.height,
+          };
+        });
+      })()`,
+    );
+    if (
+      !Array.isArray(wrappingDescriptions) ||
+      wrappingDescriptions.length !== 4 ||
+      wrappingDescriptions.some((entry) =>
+        entry.missing ||
+        !entry.text ||
+        entry.whiteSpace === 'nowrap' ||
+        !['break-word', 'anywhere'].includes(entry.overflowWrap) ||
+        entry.textOverflow === 'ellipsis' ||
+        entry.hasTruncateClass ||
+        entry.width <= 0 ||
+        entry.height <= 0
+      )
+    ) {
+      fail(`Settings description wrapping regression: ${JSON.stringify(wrappingDescriptions)}`);
+    }
+    log(`Settings description rows remain wrappable at 150% app scale: ${JSON.stringify(wrappingDescriptions)}`);
     log(`Android WebView text scaling verified at 85%, 100% and 150% with four primary-navigation targets of at least 44px: ${JSON.stringify(textScaleChecks.values)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-tab.png', 'Profile > Settings with validated text scale');
 
