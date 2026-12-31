@@ -763,7 +763,14 @@
     "otpActivate": "Attiva",
     "otpNoSecret": "Segreto TOTP non disponibile",
     "otpActivated": "Autenticazione a due fattori attivata",
-    "otpInvalidCode": "Codice non valido"
+    "otpInvalidCode": "Codice non valido",
+    "backupPassphraseLabel": "Frase segreta",
+    "backupFileLabel": "File di backup",
+    "cloudEndpointOptional": "Endpoint cloud (facoltativo)",
+    "bearerTokenPlaceholder": "Token Bearer (facoltativo, mantenuto in memoria)",
+    "bearerTokenLabel": "Token Bearer",
+    "cloudBackupUploadHint": "Il backup verrà caricato invece di essere salvato localmente.",
+    "changeLanguage": "Cambia lingua"
   },
   "profile": {
     "title": "Profilo",
