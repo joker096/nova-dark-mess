@@ -113,7 +113,10 @@
     "namePlaceholder": "机器人名称",
     "descriptionPlaceholder": "可选描述",
     "fileReadFailed": "无法读取文件",
-    "invalidManifestFile": "机器人清单文件无效"
+    "invalidManifestFile": "机器人清单文件无效",
+    "installFailed": "安装失败",
+    "localBotName": "本地机器人",
+    "localBotCreateFailed": "无法创建本地机器人"
   },
   "moderation": {
     "title": "审核和上诉",
@@ -751,7 +754,11 @@
     "backupImportFailed": "导入失败",
     "twoFactorSecretMissing": "没有可用的 TOTP 密钥",
     "twoFactorActivated": "已启用双重身份验证",
-    "twoFactorInvalidCode": "验证码无效"
+    "twoFactorInvalidCode": "验证码无效",
+    "fontSizeSmall": "小",
+    "fontSizeMedium": "中",
+    "fontSizeLarge": "大",
+    "exampleOperator": "示例"
   },
   "profile": {
     "title": "公司简介",
