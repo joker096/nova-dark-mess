@@ -976,7 +976,7 @@ function getLocalizedMovie(movie: Movie, lang: SupportedLang): { title: string; 
 function formatLocalizedMovieCard(movie: Movie, lang: SupportedLang): string {
   const localized = getLocalizedMovie(movie, lang);
   const genres = localized.genre.join(', ');
-  const sources = movie.streamUrls.filter(s => s.verified).map(s => `✅ ${s.name}`).join('\n') || t('noFreeSources', lang);
+  const sources = sanitizeStreamSources(movie.streamUrls).map(s => `✅ ${s.name}`).join('\n') || t('noFreeSources', lang);
   const posterLine = movie.posterUrl ? `🖼 <a href="${movie.posterUrl}">${t('poster', lang)}</a>\n` : '';
   return `🎬 <b>${localized.title}</b> (${movie.year})\n` +
     `⭐ ${movie.rating}/10 | ${genres}\n` +
@@ -1011,7 +1011,7 @@ function createLocalizedMovieKeyboard(movie: Movie, lang: SupportedLang): any[][
 function formatMovieCaption(movie: Movie, lang: SupportedLang): string {
   const localized = getLocalizedMovie(movie, lang);
   const genres = localized.genre.join(', ');
-  const sources = movie.streamUrls.filter(s => s.verified).map(s => `✅ ${s.name}`).join('\n') || t('noFreeSources', lang);
+  const sources = sanitizeStreamSources(movie.streamUrls).map(s => `✅ ${s.name}`).join('\n') || t('noFreeSources', lang);
   return `🎬 <b>${localized.title}</b> (${movie.year})\n` +
     `⭐ ${movie.rating}/10 | ${genres}\n` +
     `📖 ${localized.description}\n\n` +
