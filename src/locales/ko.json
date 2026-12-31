@@ -626,9 +626,9 @@
     "unregisterPush": "푸시 알림 등록 해제",
     "exportMyData": "내 데이터 내보내기",
     "exportMyDataDesc": "프로필, 설정 및 저장된 메시지의 사본을 JSON 형식으로 다운로드합니다.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "내보내기를 준비하는 중…",
+    "exportDone": "내보내기를 {fileName}(으)로 저장했습니다",
+    "exportFailed": "내보내기에 실패했습니다",
     "accounts": {
       "title": "계정",
       "manage": "계정 관리",
@@ -1067,11 +1067,11 @@
     "consentHint": "Mess&Anger 개선에 도움이 됩니다. 귀하의 기기에 로컬로만 저장되며 — 아무 것도 서버에 전송되지 않습니다. 기본값은 꺼짐.",
     "crashReports": "충돌 보고서 전송",
     "crashReportsHint": "버그 수정 도움. 충돌 보고서에는 메시지 내용이나 개인 데이터가 포함되지 않습니다. 기본값은 꺼짐.",
-    "crashReportsCount": "Local crash reports: {{count}}",
-    "exportCrashReports": "Export",
-    "clearCrashReports": "Clear",
-    "crashReportsExported": "Crash reports exported",
-    "crashReportsCleared": "Crash reports cleared"
+    "crashReportsCount": "로컬 충돌 보고서: {{count}}",
+    "exportCrashReports": "내보내기",
+    "clearCrashReports": "지우기",
+    "crashReportsExported": "충돌 보고서를 내보냈습니다",
+    "crashReportsCleared": "충돌 보고서를 지웠습니다"
   },
   "contact": {
     "shareTitle": "연락처 공유",

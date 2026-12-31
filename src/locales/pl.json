@@ -626,9 +626,9 @@
     "unregisterPush": "Wyłącz powiadomienia push",
     "exportMyData": "Eksportuj moje dane",
     "exportMyDataDesc": "Pobierz kopię profilu, ustawień i zapisanych wiadomości w formacie JSON.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "Przygotowywanie eksportu…",
+    "exportDone": "Eksport zapisano jako {fileName}",
+    "exportFailed": "Eksportowanie nie powiodło się",
     "accounts": {
       "title": "Konta",
       "manage": "Zarządzaj kontami",
@@ -1067,11 +1067,11 @@
     "consentHint": "Pomaga poprawić Novę. Przechowywane tylko lokalnie na Twoim urządzeniu — nic nie jest wysyłane na serwer. Domyślnie wyłączone.",
     "crashReports": "Wyślij raporty awarii",
     "crashReportsHint": "Pomaga naprawić błędy. Raporty nie zawierają treści wiadomości ani danych osobowych. Domyślnie wyłączone.",
-    "crashReportsCount": "Local crash reports: {{count}}",
-    "exportCrashReports": "Export",
-    "clearCrashReports": "Clear",
-    "crashReportsExported": "Crash reports exported",
-    "crashReportsCleared": "Crash reports cleared"
+    "crashReportsCount": "Lokalne raporty awarii: {{count}}",
+    "exportCrashReports": "Eksportuj",
+    "clearCrashReports": "Wyczyść",
+    "crashReportsExported": "Wyeksportowano raporty awarii",
+    "crashReportsCleared": "Usunięto raporty awarii"
   },
   "contact": {
     "shareTitle": "Udostępnij kontakt",

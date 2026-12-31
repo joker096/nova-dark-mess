@@ -626,9 +626,9 @@
     "unregisterPush": "Pushmeldingen uitschakelen",
     "exportMyData": "Mijn gegevens exporteren",
     "exportMyDataDesc": "Download een kopie van je profiel, instellingen en opgeslagen berichten als JSON.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "Export voorbereiden…",
+    "exportDone": "Export opgeslagen als {fileName}",
+    "exportFailed": "Exporteren mislukt",
     "accounts": {
       "title": "Gebruikersaccounts",
       "manage": "Accounts beheren",
@@ -1067,11 +1067,11 @@
     "consentHint": "Helpt Mess&Anger te verbeteren. Wordt alleen lokaal op je apparaat opgeslagen — er wordt niets naar een server verstuurd. Standaard uit.",
     "crashReports": "Crashrapporten verzenden",
     "crashReportsHint": "Helpt bugs te verhelpen. Crashrapporten bevatten geen berichtinhoud of persoonlijke gegevens. Standaard uit.",
-    "crashReportsCount": "Local crash reports: {{count}}",
-    "exportCrashReports": "Export",
-    "clearCrashReports": "Clear",
-    "crashReportsExported": "Crash reports exported",
-    "crashReportsCleared": "Crash reports cleared"
+    "crashReportsCount": "Lokale crashrapporten: {{count}}",
+    "exportCrashReports": "Exporteren",
+    "clearCrashReports": "Wissen",
+    "crashReportsExported": "Crashrapporten geëxporteerd",
+    "crashReportsCleared": "Crashrapporten gewist"
   },
   "contact": {
     "shareTitle": "Deel contact",

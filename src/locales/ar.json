@@ -710,9 +710,9 @@
     "unregisterPush": "إيقاف الإشعارات الفورية",
     "exportMyData": "تصدير بياناتي",
     "exportMyDataDesc": "نزّل نسخة من ملفك الشخصي وإعداداتك ورسائلك المحفوظة بصيغة JSON.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "جارٍ تجهيز التصدير…",
+    "exportDone": "تم حفظ التصدير باسم {fileName}",
+    "exportFailed": "فشل التصدير",
     "accounts": {
       "title": "الحسابات",
       "manage": "إدارة الحسابات",
@@ -1151,11 +1151,11 @@
     "consentHint": "Consent hint",
     "crashReports": "Crash reports",
     "crashReportsHint": "Crash reports hint",
-    "crashReportsCount": "Local crash reports: {{count}}",
-    "exportCrashReports": "Export",
-    "clearCrashReports": "Clear",
-    "crashReportsExported": "Crash reports exported",
-    "crashReportsCleared": "Crash reports cleared"
+    "crashReportsCount": "تقارير الأعطال المحلية: {{count}}",
+    "exportCrashReports": "تصدير",
+    "clearCrashReports": "مسح",
+    "crashReportsExported": "تم تصدير تقارير الأعطال",
+    "crashReportsCleared": "تم مسح تقارير الأعطال"
   },
   "contact": {
     "shareTitle": "مشاركة جهة الاتصال",

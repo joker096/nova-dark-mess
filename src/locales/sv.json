@@ -626,9 +626,9 @@
     "unregisterPush": "Inaktivera pushaviseringar",
     "exportMyData": "Exportera mina data",
     "exportMyDataDesc": "Ladda ned en kopia av din profil, dina inställningar och dina sparade meddelanden i JSON-format.",
-    "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
-    "exportFailed": "Export failed",
+    "exporting": "Förbereder export…",
+    "exportDone": "Exporten sparades som {fileName}",
+    "exportFailed": "Exporten misslyckades",
     "accounts": {
       "title": "Konton",
       "manage": "Hantera konton",
@@ -1067,11 +1067,11 @@
     "consentHint": "Hjälper oss att förbättra Mess&Anger. Sparas endast lokalt på din enhet — inget skickas till någon server. Avslagen som standard.",
     "crashReports": "Skicka kraschrapporter",
     "crashReportsHint": "Hjälper oss att fixa buggar. Kraschrapporter innehåller inget meddelandeinnehåll eller personuppgifter. Avslagen som standard.",
-    "crashReportsCount": "Local crash reports: {{count}}",
-    "exportCrashReports": "Export",
-    "clearCrashReports": "Clear",
-    "crashReportsExported": "Crash reports exported",
-    "crashReportsCleared": "Crash reports cleared"
+    "crashReportsCount": "Lokala kraschrapporter: {{count}}",
+    "exportCrashReports": "Exportera",
+    "clearCrashReports": "Rensa",
+    "crashReportsExported": "Kraschrapporter exporterade",
+    "crashReportsCleared": "Kraschrapporter rensade"
   },
   "contact": {
     "shareTitle": "Dela kontakt",
