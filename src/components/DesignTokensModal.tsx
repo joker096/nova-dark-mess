@@ -24,17 +24,19 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
   };
 
   const tokens = [
-    { label: 'Crimson — Default Accent', hex: '#A81B33', role: 'Default brand preset; warm light-theme variant #93162B' },
+    { label: 'Crimson — Default Accent', hex: '#9f1239', role: 'Canonical brand preset; dark highlight #f04343, light accent #881337' },
     { label: 'Sapphire — User Preset', hex: '#2C5EA8', role: 'Optional blue accent preset; light variant #234F91' },
     { label: 'Amethyst — User Preset', hex: '#7A4BB8', role: 'Optional violet accent preset; light variant #683CA3' },
     { label: 'Emerald — User Preset', hex: '#1E825E', role: 'Optional green accent preset; light variant #176E4E' },
-    { label: 'Smoked Obsidian Canvas', hex: '#090708', role: 'Canonical dark application canvas' },
-    { label: 'Warm Ivory Canvas', hex: '#F3EEE8', role: 'Canonical light application canvas' },
-    { label: 'Graphite Surface', hex: '#131012', role: 'Dark cards and elevated content surfaces' },
-    { label: 'Frosted Porcelain Surface', hex: '#FAF7F3', role: 'Light cards, panels and elevated content surfaces' },
-    { label: 'Relay Utility Accent', hex: '#C7923E', role: 'Amber transport/relay state, independent from brand presets' },
+    { label: 'Smoked Obsidian Canvas', hex: '#0c0a09', role: 'Canonical dark application canvas' },
+    { label: 'Warm Ivory Canvas', hex: '#fafaf9', role: 'Canonical light application canvas' },
+    { label: 'Graphite Surface', hex: '#1c1917', role: 'Dark cards and base content surfaces' },
+    { label: 'Raised Graphite Surface', hex: '#292524', role: 'Dark elevated cards, inputs and composer surfaces' },
+    { label: 'Porcelain Surface', hex: '#ffffff', role: 'Light cards and base content surfaces' },
+    { label: 'Raised Ivory Surface', hex: '#f5f5f4', role: 'Light elevated cards, inputs and composer surfaces' },
+    { label: 'Relay Utility Accent — Dark', hex: '#C7923E', role: 'Amber transport/relay state; light-theme variant #966619. Independent from brand presets' },
+    { label: 'Relay Utility Accent — Light', hex: '#966619', role: 'Accessible light-theme transport/relay tone; independent from brand presets' },
   ];
-
   // Specific replacement for joker096/neumorphic-ui/src/styles/messenger.css
   const repoMessengerCssReplacement = `/* ==========================================================================
    Mess&Anger Obsidian Glass & Burgundy Theme Override for joker096/neumorphic-ui
