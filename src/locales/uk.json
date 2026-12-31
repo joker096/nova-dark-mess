@@ -947,7 +947,7 @@
     "exportMyData": "Експортувати мої дані",
     "exportMyDataDesc": "Завантажте копію профілю, налаштувань і збережених повідомлень у форматі JSON.",
     "exporting": "Підготовка експорту…",
-    "exportDone": "Експорт збережено як {fileName}",
+    "exportDone": "Експорт збережено як {{fileName}}",
     "exportFailed": "Не вдалося експортувати",
     "accounts": {
       "title": "Облікові записи",
@@ -1071,7 +1071,12 @@
     "fontSizeSmall": "Малий",
     "fontSizeMedium": "Середній",
     "fontSizeLarge": "Великий",
-    "exampleOperator": "Приклад"
+    "exampleOperator": "Приклад",
+    "otpSetupHint": "Введіть 6-значний код із застосунку автентифікації, щоб увімкнути двофакторну автентифікацію.",
+    "otpActivate": "Активувати",
+    "otpNoSecret": "Секрет TOTP недоступний",
+    "otpActivated": "Двофакторну автентифікацію ввімкнено",
+    "otpInvalidCode": "Недійсний код"
   },
   "profile": {
     "title": "Профіль",
