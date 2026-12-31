@@ -99,7 +99,7 @@ html[data-theme="dark"] {
 html[data-theme="light"] {
   color-scheme: light;
 
-  --nova-bg: #F3EEE8;
+  --nova-bg: #f3eee8;
   --nova-bg-ambient: none;
 
   --nova-surface: #FAF7F3;
