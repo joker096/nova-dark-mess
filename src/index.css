@@ -2522,7 +2522,7 @@ html[data-theme='dark'] {
   --nova-field-border: rgb(255 255 255 / 7%);
   --nova-field-border-focus: var(--nova-focus-ring);
   --nova-field-placeholder: #8c8c8c;
-  --nova-field-focus-ring: var(--nova-focus-ring-soft);
+  --nova-field-focus-ring: var(--nova-focus-ring);
 
   --nova-glass-nav-bg: #1a1a1a;
   --nova-glass-nav-border: rgb(255 255 255 / 6%);
@@ -2651,7 +2651,7 @@ html[data-theme='light'] {
   --nova-field-bg-hover: #ffffff;
   --nova-field-border: rgb(0 0 0 / 7%);
   --nova-field-border-focus: var(--nova-focus-ring);
-  --nova-field-focus-ring: var(--nova-focus-ring-soft);
+  --nova-field-focus-ring: var(--nova-focus-ring);
   --nova-glass-nav-bg: #ffffff;
   --nova-glass-nav-border: rgb(0 0 0 / 6%);
   --nova-chat-footer-bg: #fafafa;
