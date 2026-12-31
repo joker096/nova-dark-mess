@@ -111,7 +111,9 @@
     "savePermissions": "Сохранить разрешения",
     "username": "Имя пользователя",
     "namePlaceholder": "Имя бота",
-    "descriptionPlaceholder": "Необязательное описание"
+    "descriptionPlaceholder": "Необязательное описание",
+    "fileReadFailed": "Не удалось прочитать файл",
+    "invalidManifestFile": "Недопустимый файл манифеста бота"
   },
   "moderation": {
     "title": "Модерация и апелляции",
@@ -1090,7 +1092,22 @@
     "googleDriveBackupRestored": "Резервная копия успешно восстановлена",
     "googleDriveRestoreFailed": "Ошибка восстановления: {{error}}",
     "googleDriveBackupDeleted": "Резервная копия удалена",
-    "googleDriveDeleteFailed": "Ошибка удаления: {{error}}"
+    "googleDriveDeleteFailed": "Ошибка удаления: {{error}}",
+    "relayUrlSchemeRequired": "URL ретранслятора должен начинаться с http:// или https://",
+    "cloudBackupUrlSchemeRequired": "URL облачного хранилища должен начинаться с http:// или https://",
+    "encryptedBackupUploaded": "Зашифрованная резервная копия загружена в облако",
+    "backupExported": "Резервная копия экспортирована",
+    "backupExportFailed": "Не удалось выполнить экспорт",
+    "cloudBackupUrlRequired": "Сначала введите URL облачной резервной копии",
+    "cloudBackupDownloaded": "Загружено из облака: {{size}} КБ",
+    "backupDownloadFailed": "Не удалось скачать файл",
+    "backupFileRequired": "Выберите файл .nova-backup",
+    "backupFileInvalid": "Это не файл .nova-backup",
+    "backupImported": "Резервная копия импортирована",
+    "backupImportFailed": "Не удалось выполнить импорт",
+    "twoFactorSecretMissing": "Секрет TOTP недоступен",
+    "twoFactorActivated": "Двухфакторная аутентификация включена",
+    "twoFactorInvalidCode": "Неверный код"
   },
   "profile": {
     "title": "Профиль",
