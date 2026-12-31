@@ -462,7 +462,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'getting_started',
     question: 'Is this bot free to use?',
-    answer: 'Yes, completely free. The bot only provides links to legal free streaming sources (ad-supported or public domain). We don\'t charge anything and don\'t host any content.'
+    answer: 'The bot itself is free to use and does not host movie content. It provides catalog information and may display viewing links when a source is marked as verified. Availability and terms are determined by each destination platform.'
   },
   {
     category: 'getting_started',
@@ -477,7 +477,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'watching',
     question: 'Why are there ads when I watch?',
-    answer: 'All sources are legal free services that are ad-supported (YouTube Movies, Tubi, Pluto TV, Crackle, Plex Free). Ads support the content creators and platforms. '
+    answer: 'The catalog may include links to third-party platforms. Their access rules, pricing, advertising, and regional availability can change; check each platform for current details.'
   },
   {
     category: 'watching',
@@ -517,7 +517,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'legal_safety',
     question: 'Is this legal?',
-    answer: 'Yes. We only index links to authorized free sources: YouTube Movies (Free), , Tubi, Pluto TV, Crackle, Plex Free. No pirated, torrent, or unauthorized streams.'
+    answer: 'The catalog is intended for discovery and does not host streams. A link is shown only when it is marked as verified and passes the URL allowlist; check the destination platform\'s authorization, terms, and availability in your region.'
   },
   {
     category: 'legal_safety',
