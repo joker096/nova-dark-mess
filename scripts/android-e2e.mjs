@@ -2099,6 +2099,44 @@ async function main() {
       }
       log(`Profile screen passes Android system fontScale 130% layout and primary touch-target audit: ${JSON.stringify(profileScaleAudit)}`);
       await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-profile-system-font-scale.png', 'Profile screen at Android system fontScale 130%');
+      const profileNavClearanceAudit = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const root = Array.from(document.querySelectorAll('[data-testid="profile-screen"]')).find(visible);
+          const scroll = root?.querySelector('[data-testid="profile-scroll-content"]');
+          const nav = Array.from(document.querySelectorAll('[data-testid="primary-navigation"]')).find(visible);
+          if (!(scroll instanceof HTMLElement) || !(nav instanceof HTMLElement)) {
+            return { scrollFound: Boolean(scroll), navFound: Boolean(nav), gap: null };
+          }
+          scroll.scrollTop = scroll.scrollHeight;
+          return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => {
+            const contentRect = scroll.lastElementChild?.getBoundingClientRect();
+            const navRect = nav.getBoundingClientRect();
+            const gap = contentRect ? Math.round(navRect.top - contentRect.bottom) : null;
+            scroll.scrollTop = 0;
+            resolve({
+              scrollFound: true,
+              navFound: true,
+              gap,
+              scrollHeight: scroll.scrollHeight,
+              clientHeight: scroll.clientHeight,
+            });
+          })));
+        })()`,
+      );
+      if (!profileNavClearanceAudit?.scrollFound || !profileNavClearanceAudit?.navFound || profileNavClearanceAudit.gap === null || profileNavClearanceAudit.gap < 8) {
+        fail(`Profile content is obscured by mobile navigation at 130% font scale: ${JSON.stringify(profileNavClearanceAudit)}`);
+      }
+      log(`Profile content clears mobile navigation at 130% system font scale: ${JSON.stringify(profileNavClearanceAudit)}`);
 
       await clickTestId('profile-back-button');
       await waitForVisibleTestId('chats-screen', 'Chats screen after Profile accessibility audit', 10000);
