@@ -1025,6 +1025,10 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
                   type="button"
                   onClick={() => {
                     triggerHaptic('light');
+                    if (item.action === 'deviceLinking') {
+                      setShowDeviceLinkModal(true);
+                      return;
+                    }
                     onOpenSettings?.(getProfileSettingsTarget(item.action));
                   }}
                   className={`w-full flex items-center justify-between p-3 rounded-[var(--radius-xl)] bg-[var(--bg-app)]/50 hover:bg-[var(--bg-hover)] transition cursor-pointer ${item.danger ? 'text-[var(--danger)]' : ''}`}
