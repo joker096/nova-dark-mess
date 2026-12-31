@@ -161,7 +161,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
                 setErrorMsg('');
               }}
               placeholder={t('foldersObj.namePlaceholder')}
-              className="nova-folder-name-input w-full bg-[var(--nova-surface-elevated)] border border-[var(--nova-border)] focus:border-[var(--nova-accent-color)] rounded-xl px-3 py-2 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none transition shadow-inner"
+              className="nova-folder-name-input w-full bg-[var(--nova-surface-elevated)] border border-[var(--nova-border)] focus:border-[var(--nova-accent-color)] rounded-xl px-3 py-2 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none transition"
               autoFocus
             />
             {errorMsg && (
