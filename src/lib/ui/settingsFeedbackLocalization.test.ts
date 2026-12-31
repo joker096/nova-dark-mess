@@ -66,6 +66,11 @@ const feedbackPaths = [
   'settings.twoFactorSecretMissing',
   'settings.twoFactorActivated',
   'settings.twoFactorInvalidCode',
+  'settings.otpSetupHint',
+  'settings.otpActivate',
+  'settings.otpNoSecret',
+  'settings.otpActivated',
+  'settings.otpInvalidCode',
   'settings.fontSizeSmall',
   'settings.fontSizeMedium',
   'settings.fontSizeLarge',
@@ -104,6 +109,6 @@ describe('Settings feedback localization', () => {
   });
 
   it.each(locales)('%s preserves the exported-file name placeholder', (_locale, translations) => {
-    expect(readTranslation(translations, 'settings.exportDone')).toContain('{fileName}');
+    expect(readTranslation(translations, 'settings.exportDone')).toContain('{{fileName}}');
   });
 });
