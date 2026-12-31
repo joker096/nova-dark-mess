@@ -816,10 +816,19 @@ async function main() {
           const matches = Array.from(document.querySelectorAll('[data-testid="${testId}"]'));
           const control = matches.find(isVisible);
           if (!control || control.disabled) return { error: 'missing-or-disabled', matchCount: matches.length };
-          // Mobile dialogs may place primary actions below the fold. Scroll the
-          // nearest scrollable ancestor before checking the actual touch point.
-          control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
-          const rect = control.getBoundingClientRect();
+          // Mobile dialogs may place primary actions below the fold. Scroll only
+          // when the control is outside the viewport: calling scrollIntoView for
+          // an already-visible control can move the app shell and its absolute
+          // bottom navigation after a modal closes.
+          let rect = control.getBoundingClientRect();
+          const viewportWidth = document.documentElement.clientWidth;
+          const viewportHeight = document.documentElement.clientHeight;
+          const outsideViewport = rect.left < 0 || rect.top < 0 ||
+            rect.right > viewportWidth || rect.bottom > viewportHeight;
+          if (outsideViewport) {
+            control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+            rect = control.getBoundingClientRect();
+          }
           // A child icon or decorative layer can make the geometric center a
           // poor tap point. Probe a small deterministic grid and dispatch a
           // real WebView touch only at a point that resolves to this control.
@@ -1395,6 +1404,75 @@ async function main() {
       'Folders dialog dismissal with Escape',
       10000,
     );
+
+    // The Folders dialog may autofocus its name field and open Android's
+    // native IME. A synthetic DOM Escape closes the dialog but does not dismiss
+    // the system keyboard, which can leave the WebView viewport shortened and
+    // the bottom navigation outside the layout viewport. Dismiss the IME through
+    // Android only when it is actually visible, then wait for viewport recovery.
+    const foldersImeState = adb(['shell', 'dumpsys', 'input_method']);
+    if (/mInputShown=true|mIsInputViewShown=true/.test(foldersImeState)) {
+      // Do not send Android KEYCODE_BACK here: after the DOM Escape has already
+      // closed the dialog, a second Back can leave the app and resume Launcher.
+      // Blurring the focused dialog input asks WebView/Android to hide the IME
+      // without navigating away from the current Activity.
+      await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const active = document.activeElement;
+          if (active instanceof HTMLElement) active.blur();
+          if (document.body instanceof HTMLElement) document.body.focus();
+          return { activeElement: document.activeElement?.tagName || null };
+        })()`,
+      );
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          'document.documentElement.clientHeight > 650',
+        ),
+        'WebView blur dismissal and restored mobile viewport after Folders Escape',
+        10000,
+      );
+      const resumedActivity = adb(['shell', 'dumpsys', 'activity', 'activities']);
+      if (!resumedActivity.includes('com.messanger.e2e.debug')) {
+        fail('Android app lost foreground after dismissing the Folders IME');
+      }
+      log('dismissed the native Android IME by blurring the Folders input; app remained foreground');
+    }
+
+    // Confirm Escape released the actual touch surface, not merely the ARIA dialog.
+    // A stale backdrop or transparent pointer-capturing layer can leave the
+    // navigation visually present while preventing the Profile tap.
+    const profileNavHitTest = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const control = document.querySelector('[data-testid="primary-nav-profile"]');
+        if (!(control instanceof HTMLElement)) return { error: 'profile-nav-missing' };
+        const rect = control.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const stack = document.elementsFromPoint(x, y).slice(0, 8).map((element) => ({
+          tag: element.tagName,
+          testId: element.getAttribute('data-testid'),
+          id: element.id,
+          className: String(element.className || '').slice(0, 120),
+          pointerEvents: getComputedStyle(element).pointerEvents,
+          position: getComputedStyle(element).position,
+          zIndex: getComputedStyle(element).zIndex,
+        }));
+        const hit = document.elementFromPoint(x, y);
+        return {
+          bounds: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom },
+          viewport: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
+          hitBelongsToProfileNav: Boolean(hit && (hit === control || control.contains(hit))),
+          stack,
+        };
+      })()`,
+    );
+    if (!profileNavHitTest?.hitBelongsToProfileNav) {
+      fail(`Profile navigation is obstructed after Folders Escape: ${JSON.stringify(profileNavHitTest)}`);
+    }
+    log(`Profile navigation hit-test passed after Folders Escape: ${JSON.stringify(profileNavHitTest)}`);
 
     // Capture WebView-side failures around the lazy SettingsModal mount. A React render
     // exception can blank the root without producing a native Android crash.
