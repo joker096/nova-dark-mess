@@ -763,7 +763,14 @@
     "otpActivate": "Aktywuj",
     "otpNoSecret": "Brak dostępnego sekretu TOTP",
     "otpActivated": "Uwierzytelnianie dwuskładnikowe włączone",
-    "otpInvalidCode": "Nieprawidłowy kod"
+    "otpInvalidCode": "Nieprawidłowy kod",
+    "backupPassphraseLabel": "Hasło",
+    "backupFileLabel": "Plik kopii zapasowej",
+    "cloudEndpointOptional": "Adres usługi w chmurze (opcjonalnie)",
+    "bearerTokenPlaceholder": "Token Bearer (opcjonalny, przechowywany w pamięci)",
+    "bearerTokenLabel": "Token Bearer",
+    "cloudBackupUploadHint": "Kopia zapasowa zostanie przesłana zamiast zapisania lokalnie.",
+    "changeLanguage": "Zmień język"
   },
   "profile": {
     "title": "Profil",
