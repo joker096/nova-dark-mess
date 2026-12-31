@@ -2485,13 +2485,13 @@ html[data-theme='dark'] body .nova-onboarding-wizard {
 
 /* Legacy kit palette tokens removed; remaining layout rules use canonical Velvet variables. */
 
-/* Flat graphite canvas instead of the old obsidian gradient. */
+/* App canvas and ambient treatment stay aligned with the active theme tokens. */
 html[data-theme='dark'] body {
   background-color: var(--nova-canvas);
-  background-image: none;
+  background-image: var(--nova-bg-ambient);
 }
 
-/* Flat surfaces: the kit uses solid fills and almost no glass. */
+/* Glass surfaces stay readable and subdued in Android WebView. */
 html[data-theme='dark'] .nova-glass-surface,
 html[data-theme='light'] .nova-glass-surface {
   background: var(--nova-surface);
@@ -2502,7 +2502,7 @@ html[data-theme='light'] .nova-glass-surface {
 }
 
 html[data-theme='dark'] .nova-glass-nav {
-  background: #1a1a1a;
+  background: var(--nova-glass-nav-bg);
   border-color: transparent;
   box-shadow: 0 10px 28px rgb(0 0 0 / 35%);
   -webkit-backdrop-filter: none;
@@ -2515,7 +2515,7 @@ html[data-theme='light'] .nova-glass-nav {
   box-shadow: 0 10px 28px rgb(0 0 0 / 10%);
 }
 
-/* Chat list: flat full-width rows with alternating graphite stripes. */
+/* Compact chat list rows use the canonical surface scale. */
 html[data-theme='dark'] .nova-chat-list-screen,
 html[data-theme='light'] .nova-chat-list-screen {
   background: var(--nova-canvas);
@@ -2554,7 +2554,7 @@ html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row[data-active='
   box-shadow: none;
 }
 
-/* Search pill from the kit: grey capsule with a trailing magnifier. */
+/* Search field uses the canonical surface and accent. */
 html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div {
   background: var(--nova-surface-high);
   border-radius: 999px;
@@ -2663,7 +2663,7 @@ html[data-theme='dark'] .nova-chat-header [data-testid="chat-header-name"] {
   color: var(--nova-accent-color);
 }
 
-/* Primary CTA: solid orange-red rounded rectangle from the kit. */
+/* Primary CTA uses the selected crimson preset. */
 .nova-action-cta {
   background: var(--nova-action-color) !important;
   background-image: none !important;
@@ -2685,9 +2685,9 @@ html[data-theme='dark'] .nova-chat-header [data-testid="chat-header-name"] {
   border-radius: 9999px;
 }
 
-/* Mobile dock: dark #1a1a1a bar, crimson active icon. */
+/* Mobile dock: translucent obsidian bar with crimson active icon. */
 .nova-primary-nav {
-  background: #1a1a1a;
+  background: var(--nova-glass-nav-bg);
   border: 1px solid rgb(255 255 255 / 6%);
   border-radius: 20px;
   padding: 6px;
@@ -2721,7 +2721,7 @@ html[data-theme='light'] .nova-primary-nav button:not([aria-current="page"]) {
 
 /* Onboarding inherits both light and dark surfaces from the canonical Velvet tokens. */
 
-/* Normal chat rows (data-testid chat-row-*) become flat kit list rows. */
+/* Normal chat rows keep the compact, semantic surface treatment. */
 html[data-theme='dark'] .nova-chat-list-screen > div:has([data-testid^="chat-row-"]) {
   padding-left: 0;
   padding-right: 0;
@@ -2979,7 +2979,7 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
   .nova-chat-composer .nova-action-cta { width: 44px !important; height: 44px !important; border-radius: 9999px !important; }
 }
 
-/* Outgoing crimson bubble: dark ink for every nested label, graphite link card. */
+/* Outgoing crimson bubble uses accessible light text and semantic link-card colors. */
 .nova-message-bubble-out {
   --nova-text-primary: var(--nova-text-on-accent);
   --nova-text-secondary: color-mix(in srgb, var(--nova-text-on-accent) 82%, transparent);
