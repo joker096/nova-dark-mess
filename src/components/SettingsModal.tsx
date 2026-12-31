@@ -132,6 +132,8 @@ interface SettingsModalProps {
   onOpenBotChat?: (botId: string) => void;
   /** Opens the Mesh Map screen. */
   onOpenMeshMap?: () => void;
+  /** Optional section anchor to reveal when Settings opens from a contextual entry point. */
+  initialSettingId?: string | null;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -146,12 +148,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onBotInstallHandled,
   onOpenBotChat,
   onOpenMeshMap,
+  initialSettingId,
 }) => {
   const { t } = useLanguage();
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
   const { canUse } = usePremium();
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
+
   const [settingsQuery, setSettingsQuery] = useState('');
+
+  // Profile Settings entries open this modal at their corresponding section.
+  useEffect(() => {
+    if (!isOpen || !initialSettingId) return;
+    setSettingsQuery('');
+    const target = document.getElementById(initialSettingId);
+    if (target instanceof HTMLElement && typeof target.scrollIntoView === 'function') {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [isOpen, initialSettingId]);
   const [isPrivacyCenterOpen, setIsPrivacyCenterOpen] = useState(false);
   const {
     identity,
