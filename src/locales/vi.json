@@ -111,7 +111,9 @@
     "savePermissions": "Lưu quyền",
     "username": "Tên người dùng",
     "namePlaceholder": "Tên bot",
-    "descriptionPlaceholder": "Mô tả tùy chọn"
+    "descriptionPlaceholder": "Mô tả tùy chọn",
+    "fileReadFailed": "Không thể đọc tệp",
+    "invalidManifestFile": "Tệp kê khai bot không hợp lệ"
   },
   "moderation": {
     "title": "Kiểm duyệt và khiếu nại",
@@ -814,7 +816,22 @@
     "googleDriveBackupRestored": "Đã khôi phục bản sao lưu",
     "googleDriveRestoreFailed": "Khôi phục thất bại: {{error}}",
     "googleDriveBackupDeleted": "Đã xóa bản sao lưu",
-    "googleDriveDeleteFailed": "Xóa thất bại: {{error}}"
+    "googleDriveDeleteFailed": "Xóa thất bại: {{error}}",
+    "relayUrlSchemeRequired": "URL máy chuyển tiếp phải bắt đầu bằng http:// hoặc https://",
+    "cloudBackupUrlSchemeRequired": "URL đám mây phải bắt đầu bằng http:// hoặc https://",
+    "encryptedBackupUploaded": "Đã tải bản sao lưu được mã hóa lên đám mây",
+    "backupExported": "Đã xuất bản sao lưu",
+    "backupExportFailed": "Xuất thất bại",
+    "cloudBackupUrlRequired": "Trước tiên hãy nhập URL bản sao lưu trên đám mây",
+    "cloudBackupDownloaded": "Đã tải {{size}} KB từ đám mây",
+    "backupDownloadFailed": "Tải xuống thất bại",
+    "backupFileRequired": "Chọn tệp .nova-backup",
+    "backupFileInvalid": "Đây không phải tệp .nova-backup",
+    "backupImported": "Đã nhập bản sao lưu",
+    "backupImportFailed": "Nhập thất bại",
+    "twoFactorSecretMissing": "Không có mã bí mật TOTP",
+    "twoFactorActivated": "Đã bật xác thực hai yếu tố",
+    "twoFactorInvalidCode": "Mã không hợp lệ"
   },
   "profile": {
     "title": "Hồ sơ",
