@@ -49,7 +49,7 @@ export function saveFabSide(side: FabSide): void {
  * JavaScript only selects the preset so inline styles cannot override it.
  */
 export const ACCENT_COLORS: Record<'default' | 'sapphire' | 'amethyst' | 'emerald', string> = {
-  default: '#f4a135',
+  default: '#9f1239',
   sapphire: '#2C5EA8',
   amethyst: '#7A4BB8',
   emerald: '#1E825E',
@@ -79,8 +79,8 @@ const ACCENT_PRESET_BY_COLOR: Record<string, keyof typeof ACCENT_COLORS> = {
   '#367252': 'emerald',
 };
 
-// Migrate retired blue, teal and pink defaults to Mess&Anger's obsidian-crimson identity.
-// Named Sapphire, Amethyst and Emerald presets remain available; legacy orange maps to warm Amethyst.
+// Migrate retired palettes to Mess&Anger's canonical obsidian-crimson identity.
+// Named Sapphire, Amethyst and Emerald presets remain available; legacy orange maps to Amethyst.
 const LEGACY_ACCENT_COLORS: Record<string, string> = {
   '#318bb9': ACCENT_COLORS.default,
   '#205b7d': ACCENT_COLORS.sapphire,
