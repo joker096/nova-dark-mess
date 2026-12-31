@@ -1405,6 +1405,25 @@ async function main() {
       10000,
     );
 
+    // The Folders dialog may autofocus its name field and open Android's
+    // native IME. A synthetic DOM Escape closes the dialog but does not dismiss
+    // the system keyboard, which can leave the WebView viewport shortened and
+    // the bottom navigation outside the layout viewport. Dismiss the IME through
+    // Android only when it is actually visible, then wait for viewport recovery.
+    const foldersImeState = adb(['shell', 'dumpsys', 'input_method']);
+    if (/mInputShown=true|mIsInputViewShown=true/.test(foldersImeState)) {
+      adb(['shell', 'input', 'keyevent', '4']);
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          'document.documentElement.clientHeight > 650',
+        ),
+        'Android IME dismissal and restored mobile viewport after Folders Escape',
+        10000,
+      );
+      log('dismissed the native Android IME opened by the Folders dialog');
+    }
+
     // Confirm Escape released the actual touch surface, not merely the ARIA dialog.
     // A stale backdrop or transparent pointer-capturing layer can leave the
     // navigation visually present while preventing the Profile tap.
