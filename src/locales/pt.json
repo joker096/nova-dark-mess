@@ -734,7 +734,12 @@
     "googleDriveBackupRestored": "Backup restaurado com sucesso",
     "googleDriveRestoreFailed": "Falha ao restaurar: {{error}}",
     "googleDriveBackupDeleted": "Backup excluído",
-    "googleDriveDeleteFailed": "Falha ao excluir: {{error}}"
+    "googleDriveDeleteFailed": "Falha ao excluir: {{error}}",
+    "otpSetupHint": "Insira o código de 6 dígitos do seu aplicativo autenticador para ativar a autenticação de dois fatores.",
+    "otpActivate": "Ativar",
+    "otpNoSecret": "Segredo TOTP indisponível",
+    "otpActivated": "Autenticação de dois fatores ativada",
+    "otpInvalidCode": "Código inválido"
   },
   "profile": {
     "title": "Perfil",
