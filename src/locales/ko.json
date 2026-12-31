@@ -454,7 +454,32 @@
     "screenShare": "화면 공유",
     "record": "기록",
     "stopRecording": "녹음 중지",
-    "activeCall": "Call with {{name}}"
+    "activeCall": "{{name}} 님과 통화",
+    "connectionFailed": "연결 실패",
+    "ringing": "전화 거는 중…",
+    "voiceUnavailable": "음성 통화를 사용할 수 없습니다",
+    "videoUnavailable": "영상 통화를 사용할 수 없습니다",
+    "voiceConnected": "연결됨 • HD 오디오",
+    "videoConnected": "연결됨 • HD 오디오 및 비디오",
+    "cameraPreview": "카메라 미리보기",
+    "microphoneOn": "마이크 켜짐",
+    "microphoneMuted": "마이크 음소거됨",
+    "filterActive": "필터: {{filter}}",
+    "filterTooltip": "비디오 필터 (현재: {{filter}})",
+    "frontCamera": "전면 카메라",
+    "backCamera": "후면 카메라 (0.5x)",
+    "packetLoss": "패킷 손실: {{value}}%",
+    "hdAudio": "HD 오디오",
+    "hdVideo": "HD 1080p 비디오",
+    "video1080p60": "1080p 60fps",
+    "filterStudio": "스튜디오",
+    "filterCyber": "사이버",
+    "filterNoir": "느와르",
+    "rtt": "RTT: {{value}}ms",
+    "turnCameraOff": "카메라 끄기",
+    "turnCameraOn": "카메라 켜기",
+    "endVoiceCall": "음성 통화 종료",
+    "endVideoCall": "영상 통화 종료"
   },
   "wallpaper": {
     "title": "채팅 배경화면",
@@ -1800,7 +1825,9 @@
     "pickContact": "Call",
     "searchPlaceholder": "Search contacts",
     "startGroup": "Start a group call",
-    "empty": "No calls yet"
+    "empty": "No calls yet",
+    "muteSpeaker": "스피커 음소거",
+    "enableSpeaker": "스피커 켜기"
   },
   "contacts": {
     "import": "Import contacts (.vcf)"
