@@ -708,6 +708,35 @@ describe('server: encrypted backup API', () => {
     expect(downloaded.json).toEqual({ ok: false, reason: 'no backup found' });
   });
 
+  it('treats structurally invalid JSON backup records as missing without crashing', async () => {
+    const invalidRecords = [
+      { destination: 'null-backup-record', content: 'null' },
+      { destination: 'missing-blob-backup-record', content: JSON.stringify({
+        expiresAt: Date.now() + 60_000,
+        storedAt: new Date().toISOString(),
+        size: 1,
+      }) },
+      { destination: 'wrong-blob-backup-record', content: JSON.stringify({
+        blob: 42,
+        expiresAt: Date.now() + 60_000,
+        storedAt: new Date().toISOString(),
+        size: 2,
+      }) },
+    ];
+
+    for (const item of invalidRecords) {
+      const recordDir = path.join(TMP_ROOT, 'backups', item.destination);
+      fs.mkdirSync(recordDir, { recursive: true });
+      const recordPath = path.join(recordDir, 'backup.json');
+      fs.writeFileSync(recordPath, item.content);
+
+      const downloaded = await call('GET', `/api/backup/download?destination=${item.destination}`);
+      expect(downloaded.status).toBe(404);
+      expect(downloaded.json).toEqual({ ok: false, reason: 'no backup found' });
+      expect(fs.existsSync(recordPath)).toBe(false);
+    }
+  });
+
   it('rejects invalid download destinations without exposing filesystem paths', async () => {
     const response = await call('GET', '/api/backup/download?destination=..%2F..%2Foutside');
     expect(response.status).toBe(400);
