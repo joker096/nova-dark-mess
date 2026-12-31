@@ -111,7 +111,9 @@
     "savePermissions": "บันทึกสิทธิ์",
     "username": "ชื่อผู้ใช้",
     "namePlaceholder": "ชื่อบอต",
-    "descriptionPlaceholder": "คำอธิบายเพิ่มเติม (ไม่บังคับ)"
+    "descriptionPlaceholder": "คำอธิบายเพิ่มเติม (ไม่บังคับ)",
+    "fileReadFailed": "ไม่สามารถอ่านไฟล์ได้",
+    "invalidManifestFile": "ไฟล์ Manifest ของบอตไม่ถูกต้อง"
   },
   "moderation": {
     "title": "การกลั่นกรองและการอุทธรณ์",
@@ -814,7 +816,22 @@
     "googleDriveBackupRestored": "กู้คืนข้อมูลสำรองสำเร็จ",
     "googleDriveRestoreFailed": "กู้คืนไม่สำเร็จ: {{error}}",
     "googleDriveBackupDeleted": "ลบข้อมูลสำรองแล้ว",
-    "googleDriveDeleteFailed": "ลบไม่สำเร็จ: {{error}}"
+    "googleDriveDeleteFailed": "ลบไม่สำเร็จ: {{error}}",
+    "relayUrlSchemeRequired": "URL รีเลย์ต้องขึ้นต้นด้วย http:// หรือ https://",
+    "cloudBackupUrlSchemeRequired": "URL คลาวด์ต้องขึ้นต้นด้วย http:// หรือ https://",
+    "encryptedBackupUploaded": "อัปโหลดข้อมูลสำรองที่เข้ารหัสไปยังคลาวด์แล้ว",
+    "backupExported": "ส่งออกข้อมูลสำรองแล้ว",
+    "backupExportFailed": "ส่งออกไม่สำเร็จ",
+    "cloudBackupUrlRequired": "กรุณาป้อน URL ของข้อมูลสำรองบนคลาวด์ก่อน",
+    "cloudBackupDownloaded": "ดาวน์โหลด {{size}} KB จากคลาวด์แล้ว",
+    "backupDownloadFailed": "ดาวน์โหลดไม่สำเร็จ",
+    "backupFileRequired": "เลือกไฟล์ .nova-backup",
+    "backupFileInvalid": "ไฟล์นี้ไม่ใช่ไฟล์ .nova-backup",
+    "backupImported": "นำเข้าข้อมูลสำรองแล้ว",
+    "backupImportFailed": "นำเข้าไม่สำเร็จ",
+    "twoFactorSecretMissing": "ไม่มีรหัสลับ TOTP",
+    "twoFactorActivated": "เปิดใช้การยืนยันตัวตนสองขั้นตอนแล้ว",
+    "twoFactorInvalidCode": "รหัสไม่ถูกต้อง"
   },
   "profile": {
     "title": "โปรไฟล์",
