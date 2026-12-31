@@ -2092,6 +2092,13 @@ async function main() {
       log('persisted PIN gate was correctly re-entered after Dynamic Type reload and unlocked with the test PIN');
     }
 
+    // A full WebView reload restores the PIN gate and returns navigation to
+    // Chats; do not assume the pre-reload Profile/Settings route survived.
+    // Recreate the route explicitly before testing Settings dismissal and Back.
+    await clickTestId('primary-nav-profile');
+    await waitForVisibleTestId('profile-header', 'Profile after Dynamic Type reload PIN unlock', 10000);
+    await clickTestId('profile-open-settings');
+    await waitForVisibleTestId('settings-dialog', 'Settings dialog after Dynamic Type reload PIN unlock', 10000);
     await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
