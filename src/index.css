@@ -2985,7 +2985,7 @@ html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([d
 /* Round chat-row avatars with a Crimson ring. */
 html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]) > div:first-child > div {
   border-radius: 9999px !important;
-  outline: 2px solid #f4a135;
+  outline: 2px solid var(--nova-accent-bright);
   outline-offset: 2px;
   border: 0 !important;
   box-shadow: none !important;
