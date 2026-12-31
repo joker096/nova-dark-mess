@@ -792,10 +792,12 @@ export default function App() {
   };
 
   const openChannel = (channelId?: string) => {
+    setPendingCommentsPostId(null);
     if (typeof channelId === 'string' && channelId) {
       setActiveChannelId(channelId);
+      navigate('channel-kyiv', { channelId });
+      return;
     }
-    setPendingCommentsPostId(null);
     navigate('channels');
   };
 
@@ -1095,7 +1097,11 @@ export default function App() {
             channels={channels}
             activeChannelId={activeChannelId}
             onSelectChannel={openChannel}
-            onCreateChannel={handleCreateChannel}
+            onCreateChannel={(draft) => {
+              const channel = handleCreateChannel(draft);
+              if (channel) navigate('channel-kyiv', { channelId: channel.id });
+              return channel;
+            }}
             onTogglePopular={handleToggleChannelPopular}
             onDeleteChannels={handleDeleteChannels}
             onBack={goBack}
