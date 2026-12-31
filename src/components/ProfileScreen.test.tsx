@@ -27,6 +27,7 @@ vi.mock('../context/LanguageContext', () => ({
       if (key === 'profile.voiceMessage') return `Voice message (${opts?.duration})`;
       if (key === 'profile.newDevice') return 'New device';
       if (key === 'profile.thisDevice') return 'This device';
+      if (key === 'profile.qrCodeLabel') return 'QR code';
       if (key === 'profile.scanQrWithCamera') return 'Scan QR with camera';
       if (key === 'profile.stopCameraScan') return 'Stop camera scan';
       if (key === 'profile.linkNewDevice') return 'Link a new device';
@@ -479,7 +480,7 @@ describe('ProfileScreen - QR and security modals', () => {
       await Promise.resolve();
     });
     expect(screen.getByRole('dialog')).toBeTruthy();
-    expect(screen.getByAltText('QR Code').getAttribute('src')).toBe(
+    expect(screen.getByAltText('QR code').getAttribute('src')).toBe(
       'data:image/png;base64,abc123',
     );
 
