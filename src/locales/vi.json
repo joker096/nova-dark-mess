@@ -113,7 +113,10 @@
     "namePlaceholder": "Tên bot",
     "descriptionPlaceholder": "Mô tả tùy chọn",
     "fileReadFailed": "Không thể đọc tệp",
-    "invalidManifestFile": "Tệp kê khai bot không hợp lệ"
+    "invalidManifestFile": "Tệp kê khai bot không hợp lệ",
+    "installFailed": "Cài đặt thất bại",
+    "localBotName": "Bot cục bộ",
+    "localBotCreateFailed": "Không thể tạo bot cục bộ"
   },
   "moderation": {
     "title": "Kiểm duyệt và khiếu nại",
@@ -831,7 +834,11 @@
     "backupImportFailed": "Nhập thất bại",
     "twoFactorSecretMissing": "Không có mã bí mật TOTP",
     "twoFactorActivated": "Đã bật xác thực hai yếu tố",
-    "twoFactorInvalidCode": "Mã không hợp lệ"
+    "twoFactorInvalidCode": "Mã không hợp lệ",
+    "fontSizeSmall": "Nhỏ",
+    "fontSizeMedium": "Trung bình",
+    "fontSizeLarge": "Lớn",
+    "exampleOperator": "Ví dụ"
   },
   "profile": {
     "title": "Hồ sơ",
