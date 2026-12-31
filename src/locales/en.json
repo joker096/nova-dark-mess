@@ -934,7 +934,7 @@
     "exportMyData": "Export My Data",
     "exportMyDataDesc": "Download a copy of your profile, settings and stored messages as JSON.",
     "exporting": "Preparing export…",
-    "exportDone": "Export saved as {fileName}",
+    "exportDone": "Export saved as {{fileName}}",
     "exportFailed": "Export failed",
     "dataBackup": "Backup & Restore",
     "exportBackup": "Export Backup",
@@ -1124,7 +1124,12 @@
     "fontSizeSmall": "Small",
     "fontSizeMedium": "Medium",
     "fontSizeLarge": "Large",
-    "exampleOperator": "Example"
+    "exampleOperator": "Example",
+    "otpSetupHint": "Enter the 6-digit code from your authenticator app to activate 2FA.",
+    "otpActivate": "Activate",
+    "otpNoSecret": "No TOTP secret available",
+    "otpActivated": "2FA activated",
+    "otpInvalidCode": "Invalid code"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",
