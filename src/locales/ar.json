@@ -113,7 +113,10 @@
     "namePlaceholder": "اسم الروبوت",
     "descriptionPlaceholder": "وصف اختياري",
     "fileReadFailed": "تعذّر قراءة الملف",
-    "invalidManifestFile": "ملف بيان الروبوت غير صالح"
+    "invalidManifestFile": "ملف بيان الروبوت غير صالح",
+    "installFailed": "فشل التثبيت",
+    "localBotName": "روبوت محلي",
+    "localBotCreateFailed": "تعذّر إنشاء روبوت محلي"
   },
   "moderation": {
     "title": "الإشراف والاستئناف",
@@ -835,7 +838,11 @@
     "backupImportFailed": "فشل الاستيراد",
     "twoFactorSecretMissing": "لا يتوفر سر TOTP",
     "twoFactorActivated": "تم تفعيل المصادقة الثنائية",
-    "twoFactorInvalidCode": "الرمز غير صالح"
+    "twoFactorInvalidCode": "الرمز غير صالح",
+    "fontSizeSmall": "صغير",
+    "fontSizeMedium": "متوسط",
+    "fontSizeLarge": "كبير",
+    "exampleOperator": "مثال"
   },
   "profile": {
     "title": "الملف الشخصي",
