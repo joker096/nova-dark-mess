@@ -6,7 +6,7 @@ import es from '../../locales/es.json';
 import fr from '../../locales/fr.json';
 import hi from '../../locales/hi.json';
 import id from '../../locales/id.json';
-import it from '../../locales/it.json';
+import itLocale from '../../locales/it.json';
 import ja from '../../locales/ja.json';
 import ko from '../../locales/ko.json';
 import nl from '../../locales/nl.json';
@@ -28,7 +28,7 @@ const locales = [
   ['fr', fr.settings],
   ['hi', hi.settings],
   ['id', id.settings],
-  ['it', it.settings],
+  ['it', itLocale.settings],
   ['ja', ja.settings],
   ['ko', ko.settings],
   ['nl', nl.settings],
