@@ -714,7 +714,7 @@
     "exportMyData": "Xuất dữ liệu của tôi",
     "exportMyDataDesc": "Tải xuống bản sao hồ sơ, cài đặt và tin nhắn đã lưu của bạn dưới dạng JSON.",
     "exporting": "Đang chuẩn bị xuất…",
-    "exportDone": "Đã lưu bản xuất dưới tên {fileName}",
+    "exportDone": "Đã lưu bản xuất dưới tên {{fileName}}",
     "exportFailed": "Xuất thất bại",
     "accounts": {
       "title": "Tài khoản",
@@ -838,7 +838,12 @@
     "fontSizeSmall": "Nhỏ",
     "fontSizeMedium": "Trung bình",
     "fontSizeLarge": "Lớn",
-    "exampleOperator": "Ví dụ"
+    "exampleOperator": "Ví dụ",
+    "otpSetupHint": "Nhập mã gồm 6 chữ số từ ứng dụng xác thực để bật xác thực hai yếu tố.",
+    "otpActivate": "Kích hoạt",
+    "otpNoSecret": "Không có mã bí mật TOTP",
+    "otpActivated": "Đã bật xác thực hai yếu tố",
+    "otpInvalidCode": "Mã không hợp lệ"
   },
   "profile": {
     "title": "Hồ sơ",
