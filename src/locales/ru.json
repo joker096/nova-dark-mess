@@ -906,7 +906,7 @@
     "exportMyData": "Экспорт моих данных",
     "exportMyDataDesc": "Скачать копию профиля, настроек и сохранённых сообщений в формате JSON.",
     "exporting": "Подготовка экспорта…",
-    "exportDone": "Экспорт сохранён как {fileName}",
+    "exportDone": "Экспорт сохранён как {{fileName}}",
     "exportFailed": "Не удалось выполнить экспорт",
     "dataBackup": "Бэкап и восстановление",
     "exportBackup": "Экспорт бэкапа",
@@ -1114,7 +1114,12 @@
     "fontSizeSmall": "Маленький",
     "fontSizeMedium": "Средний",
     "fontSizeLarge": "Большой",
-    "exampleOperator": "Пример"
+    "exampleOperator": "Пример",
+    "otpSetupHint": "Введите 6-значный код из приложения-аутентификатора, чтобы включить двухфакторную аутентификацию.",
+    "otpActivate": "Активировать",
+    "otpNoSecret": "Секрет TOTP недоступен",
+    "otpActivated": "Двухфакторная аутентификация включена",
+    "otpInvalidCode": "Неверный код"
   },
   "profile": {
     "title": "Профиль",
