@@ -843,7 +843,14 @@
     "otpActivate": "Aktivieren",
     "otpNoSecret": "Kein TOTP-Schlüssel verfügbar",
     "otpActivated": "Zwei-Faktor-Authentifizierung aktiviert",
-    "otpInvalidCode": "Ungültiger Code"
+    "otpInvalidCode": "Ungültiger Code",
+    "backupPassphraseLabel": "Passphrase",
+    "backupFileLabel": "Sicherungsdatei",
+    "cloudEndpointOptional": "Cloud-Endpunkt (optional)",
+    "bearerTokenPlaceholder": "Bearer-Token (optional, bleibt im Arbeitsspeicher)",
+    "bearerTokenLabel": "Bearer-Token",
+    "cloudBackupUploadHint": "Das Backup wird hochgeladen statt lokal gespeichert.",
+    "changeLanguage": "Sprache ändern"
   },
   "profile": {
     "title": "Profil",
