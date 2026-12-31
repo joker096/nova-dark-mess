@@ -641,7 +641,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     } finally {
       setGdriveLinking(false);
     }
-  }, []);
+  }, [t]);
 
   const handleGDriveDisconnect = useCallback(async () => {
     setGdriveLoading(true);
@@ -656,7 +656,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     } finally {
       setGdriveLoading(false);
     }
-  }, []);
+  }, [t]);
 
   const handleGDriveBackup = useCallback(async () => {
     if (!gdriveConnected) return;
@@ -678,7 +678,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     } finally {
       setGdriveLoading(false);
     }
-  }, [gdriveConnected]);
+  }, [gdriveConnected, t]);
 
   const handleGDriveRefresh = useCallback(async () => {
     if (!gdriveConnected) return;
@@ -693,7 +693,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     } finally {
       setGdriveLoading(false);
     }
-  }, [gdriveConnected]);
+  }, [gdriveConnected, t]);
 
   const handleGDriveRestore = useCallback(async (backupId: string) => {
     if (!gdriveConnected) return;
@@ -707,7 +707,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     } finally {
       setGdriveLoading(false);
     }
-  }, [gdriveConnected]);
+  }, [gdriveConnected, t]);
 
   const handleGDriveDelete = useCallback(async (backupId: string) => {
     if (!gdriveConnected) return;
@@ -722,7 +722,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     } finally {
       setGdriveLoading(false);
     }
-  }, [gdriveConnected]);
+  }, [gdriveConnected, t]);
 
   const formatBytes = (bytes: number): string => {
     if (bytes === 0) return '0 B';
