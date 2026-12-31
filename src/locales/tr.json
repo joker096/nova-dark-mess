@@ -814,7 +814,12 @@
     "googleDriveBackupRestored": "Yedek başarıyla geri yüklendi",
     "googleDriveRestoreFailed": "Geri yükleme başarısız: {{error}}",
     "googleDriveBackupDeleted": "Yedek silindi",
-    "googleDriveDeleteFailed": "Silme başarısız: {{error}}"
+    "googleDriveDeleteFailed": "Silme başarısız: {{error}}",
+    "otpSetupHint": "İki faktörlü kimlik doğrulamayı etkinleştirmek için kimlik doğrulama uygulamanızdaki 6 haneli kodu girin.",
+    "otpActivate": "Etkinleştir",
+    "otpNoSecret": "TOTP gizli anahtarı kullanılamıyor",
+    "otpActivated": "İki faktörlü kimlik doğrulama etkinleştirildi",
+    "otpInvalidCode": "Geçersiz kod"
   },
   "profile": {
     "title": "Profil",
