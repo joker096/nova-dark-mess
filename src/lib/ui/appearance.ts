@@ -216,7 +216,7 @@ export function applyAppTheme(theme: AppTheme): void {
   root.setAttribute('data-theme', effectiveTheme);
   root.style.colorScheme = effectiveTheme;
   const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  themeColorMeta?.setAttribute('content', effectiveTheme === 'light' ? '#fafafa' : '#3f3f3f');
+  themeColorMeta?.setAttribute('content', effectiveTheme === 'light' ? '#fafaf9' : '#0c0a09');
   body.className =
     'antialiased selection:bg-[var(--nova-accent-color)]/30 selection:text-[var(--fixed-white-100)]';
   body.style.backgroundColor = 'var(--nova-canvas)';

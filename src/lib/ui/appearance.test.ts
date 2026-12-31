@@ -99,9 +99,9 @@ describe('default app theme', () => {
     document.head.append(meta);
 
     applyAppTheme('dark');
-    expect(meta.content).toBe('#3f3f3f');
+    expect(meta.content).toBe('#0c0a09');
     applyAppTheme('light');
-    expect(meta.content).toBe('#fafafa');
+    expect(meta.content).toBe('#fafaf9');
 
     meta.remove();
   });
