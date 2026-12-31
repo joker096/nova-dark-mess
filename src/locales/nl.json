@@ -516,7 +516,7 @@
     "presenceHashing": "Hash de vingerafdruk vóór verzending",
     "presenceTtl_short": "45 sec",
     "presenceTtl_normal": "2 minuten",
-    "presenceTtl_long": "5 min",
+    "presenceTtl_long": "5 minuten",
     "webrtcRelayOnly": "Verberg mijn IP in gesprekken (TURN-relay)",
     "webrtcRelayOnlyHint": "Leidt gespreksmedia via een relay zodat de ander jouw IP-adres nooit ziet. Vereist een eigen TURN-server; zonder kunnen gesprekken mogelijk geen verbinding maken.",
     "anonymity": "Anonimiteit",
