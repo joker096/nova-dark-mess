@@ -573,6 +573,22 @@ async function main() {
     120000,
   );
 
+  // The headless emulator has a hardware keyboard attached. Android hides the
+  // software IME by default in that configuration, so adb input text can reach
+  // WebView without ever opening the on-screen keyboard. Enable the native
+  // accessibility setting for this disposable CI emulator before IME checks.
+  const originalShowImeWithHardKeyboard = adbQuiet([
+    'shell', 'settings', 'get', 'secure', 'show_ime_with_hard_keyboard',
+  ]).trim();
+  adb(['shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1']);
+  const showImeWithHardKeyboard = adbQuiet([
+    'shell', 'settings', 'get', 'secure', 'show_ime_with_hard_keyboard',
+  ]).trim();
+  if (showImeWithHardKeyboard !== '1') {
+    fail(`Could not enable software IME alongside the emulator hardware keyboard: ${showImeWithHardKeyboard}`);
+  }
+  log(`software IME enabled for native keyboard coverage (previous setting: ${originalShowImeWithHardKeyboard || 'unset'})`);
+
   if (SKIP_INSTALL) {
     log('skipping install (SKIP_INSTALL=1)');
   } else {
