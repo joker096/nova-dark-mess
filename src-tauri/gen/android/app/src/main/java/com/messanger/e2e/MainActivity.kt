@@ -173,7 +173,10 @@ class MainActivity : TauriActivity() {
     // shell applies the same insets natively and the CSS side zeroes its own
     // safe-area variables (see native-safe-insets in index.css).
     val content = findViewById<android.view.View>(android.R.id.content)
-    ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
+    val decorView = window.decorView
+    // Tauri's content hierarchy may install its own inset handling. Observe IME
+    // insets at the decor root so they cannot be lost before reaching this activity.
+    ViewCompat.setOnApplyWindowInsetsListener(decorView) { _, insets ->
       val safeAreaTypes =
         WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
       val safeAreas = insets.getInsets(safeAreaTypes)
@@ -183,7 +186,7 @@ class MainActivity : TauriActivity() {
       // With edge-to-edge enabled, Android 15+ reports IME insets instead of
       // shrinking the content automatically. Apply the larger bottom inset to
       // the native container so the WebView viewport moves above the keyboard.
-      view.setPadding(
+      content.setPadding(
         safeAreas.left,
         safeAreas.top,
         safeAreas.right,
@@ -192,8 +195,8 @@ class MainActivity : TauriActivity() {
       Log.d(
         "NovaImeInsets",
         "safe=" + safeAreas + " ime=" + imeInsets + " appliedBottom=" + appliedBottom +
-          " content=" + view.width + "x" + view.height +
-          " padding=" + view.paddingLeft + "," + view.paddingTop + "," + view.paddingRight + "," + view.paddingBottom +
+          " content=" + content.width + "x" + content.height +
+          " padding=" + content.paddingLeft + "," + content.paddingTop + "," + content.paddingRight + "," + content.paddingBottom +
           " webView=" + appWebView?.width + "x" + appWebView?.height,
       )
       // Zero every inset already applied natively before dispatching to WebView;
@@ -203,6 +206,6 @@ class MainActivity : TauriActivity() {
         .setInsets(imeType, Insets.NONE)
         .build()
     }
-    content.requestApplyInsets()
+    decorView.requestApplyInsets()
   }
 }
