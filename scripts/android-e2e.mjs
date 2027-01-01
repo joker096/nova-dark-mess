@@ -861,13 +861,27 @@ async function main() {
           const y = rect.top + rect.height / 2;
           if (isPrimaryNav) {
             const navRect = nav.getBoundingClientRect();
-            const withinViewport = rect.left >= 0 && rect.top >= 0 &&
-              rect.right <= document.documentElement.clientWidth &&
-              rect.bottom <= document.documentElement.clientHeight;
+            // The Android IME can shrink the visual viewport while the layout
+            // viewport (documentElement.clientHeight) remains at full device height.
+            // Fixed bottom navigation follows the visible viewport, so validate
+            // against visualViewport when available rather than the stale layout size.
+            const visibleViewport = window.visualViewport;
+            const viewportLeft = visibleViewport?.offsetLeft ?? 0;
+            const viewportTop = visibleViewport?.offsetTop ?? 0;
+            const viewportRight = viewportLeft + (visibleViewport?.width ?? document.documentElement.clientWidth);
+            const viewportBottom = viewportTop + (visibleViewport?.height ?? document.documentElement.clientHeight);
+            const withinViewport = rect.left >= viewportLeft && rect.top >= viewportTop &&
+              rect.right <= viewportRight && rect.bottom <= viewportBottom;
             const withinNav = rect.left >= navRect.left && rect.right <= navRect.right &&
               rect.top >= navRect.top && rect.bottom <= navRect.bottom;
-            if (!withinViewport || !withinNav || navRect.bottom < document.documentElement.clientHeight * 0.75) {
-              return { error: 'primary navigation is not at the visible viewport bottom', rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height }, nav: { x: navRect.x, y: navRect.y, width: navRect.width, height: navRect.height } };
+            if (!withinViewport || !withinNav || navRect.bottom < viewportBottom * 0.75) {
+              return {
+                error: 'primary navigation is not at the visible viewport bottom',
+                rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+                nav: { x: navRect.x, y: navRect.y, width: navRect.width, height: navRect.height },
+                viewport: { left: viewportLeft, top: viewportTop, right: viewportRight, bottom: viewportBottom,
+                  layoutWidth: document.documentElement.clientWidth, layoutHeight: document.documentElement.clientHeight },
+              };
             }
           }
           const hit = document.elementFromPoint(x, y);
