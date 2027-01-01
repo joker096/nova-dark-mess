@@ -15,6 +15,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : TauriActivity() {
@@ -152,48 +153,75 @@ class MainActivity : TauriActivity() {
   }
 
   /**
-   * Android 15+ enforces edge-to-edge for this target SDK, so adjustResize
-   * alone does not resize the activity's full-screen decor. Observe the IME
-   * on the actual Tauri WebView and size that view inside its measured parent.
+   * Android 15+ keeps the edge-to-edge activity window full height when the
+   * IME opens. Tauri/AndroidX may install inset handling on the WebView subtree,
+   * so observe insets at the decor root after Tauri has attached its WebView.
+   * Resize the native WebView itself and clear the handled insets for Chromium.
    */
   private fun installImeViewportHandling(webView: WebView) {
-    ViewCompat.setOnApplyWindowInsetsListener(webView) { view, insets ->
-      val safeAreaTypes =
-        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+    val decorView = window.decorView
+    val safeAreaTypes =
+      WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+    val imeType = WindowInsetsCompat.Type.ime()
+
+    fun applyInsets(insets: WindowInsetsCompat) {
+      if (appWebView !== webView) return
+
       val safeAreas = insets.getInsets(safeAreaTypes)
-      val imeType = WindowInsetsCompat.Type.ime()
       val imeInsets = insets.getInsets(imeType)
       val appliedBottom = maxOf(safeAreas.bottom, imeInsets.bottom)
-      val parent = view.parent as? android.view.ViewGroup
-      val params = view.layoutParams
+      val parent = webView.parent as? android.view.ViewGroup ?: return
+      val params = webView.layoutParams as? android.view.ViewGroup.MarginLayoutParams ?: return
+      if (parent.height <= 0) return
 
-      if (parent != null && parent.height > 0 && params is android.view.ViewGroup.MarginLayoutParams) {
-        params.leftMargin = safeAreas.left
-        params.topMargin = safeAreas.top
-        params.rightMargin = safeAreas.right
-        params.bottomMargin = appliedBottom
-        params.height = (
-          parent.height - parent.paddingTop - parent.paddingBottom -
-            safeAreas.top - appliedBottom
-          ).coerceAtLeast(0)
-        view.layoutParams = params
-      }
+      params.leftMargin = safeAreas.left
+      params.topMargin = safeAreas.top
+      params.rightMargin = safeAreas.right
+      params.bottomMargin = appliedBottom
+      params.height = (
+        parent.height - parent.paddingTop - parent.paddingBottom -
+          safeAreas.top - appliedBottom
+        ).coerceAtLeast(0)
+      webView.layoutParams = params
 
-      Log.e(
+      Log.i(
         "NovaImeInsets",
         "safe=$safeAreas ime=$imeInsets appliedBottom=$appliedBottom " +
-          "parent=${parent?.width}x${parent?.height} webView=${view.width}x${view.height} " +
+          "parent=${parent.width}x${parent.height} webView=${webView.width}x${webView.height} " +
           "targetHeight=${params.height}",
       )
+    }
 
-      // Insets are now reflected in the WebView's native bounds; do not apply
-      // the same safe-area or IME offset a second time inside Chromium.
+    ViewCompat.setOnApplyWindowInsetsListener(decorView) { _, insets ->
+      applyInsets(insets)
+      // Insets are reflected in the native WebView bounds; do not let Chromium
+      // apply the same system-bar or IME offsets a second time.
       WindowInsetsCompat.Builder(insets)
         .setInsets(safeAreaTypes, Insets.NONE)
         .setInsets(imeType, Insets.NONE)
         .build()
     }
-    webView.post { ViewCompat.requestApplyInsets(webView) }
+
+    ViewCompat.setWindowInsetsAnimationCallback(
+      decorView,
+      object : WindowInsetsAnimationCompat.Callback(
+        WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE,
+      ) {
+        override fun onProgress(
+          insets: WindowInsetsCompat,
+          runningAnimations: MutableList<WindowInsetsAnimationCompat>,
+        ): WindowInsetsCompat {
+          applyInsets(insets)
+          return insets
+        }
+      },
+    )
+
+    // Install after Tauri's WebView creation callback has returned; this keeps
+    // our root listener from being replaced during native view attachment.
+    decorView.post {
+      if (appWebView === webView) ViewCompat.requestApplyInsets(decorView)
+    }
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
