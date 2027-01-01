@@ -58,7 +58,6 @@ describe('Android App Links manifest', () => {
     expect(webViewCreated).toBeGreaterThanOrEqual(0);
     expect(imeHandlerInstalled).toBeGreaterThan(webViewCreated);
     expect(androidMainActivity.split('override fun onCreate(')).toHaveLength(2);
-      .toHaveLength(1);
   });
 
   it('uses the canonical app host and never claims the retired domain', () => {
