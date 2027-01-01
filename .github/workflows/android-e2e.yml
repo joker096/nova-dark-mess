@@ -187,8 +187,10 @@ jobs:
       - name: Run Android end-to-end checks
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          # Match the app's targetSdk=37 so IME behavior is tested under the target platform.
-          api-level: 37
+          # The emulator runner currently requests the unavailable `platforms;android-37` package.
+          # Keep targetSdk/compileSdk at 37, but run the emulator on the latest
+          # provisionable API (36) until the runner supports the API 37 image.
+          api-level: 36
           target: default
           arch: x86_64
           profile: pixel_6
