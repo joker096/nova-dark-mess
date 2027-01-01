@@ -782,7 +782,7 @@ async function main() {
         const rect = element.getBoundingClientRect();
         return rect.width > 0 && rect.height > 0;
       };
-      return Array.from(document.querySelectorAll('[data-testid="${testId}"]')).some(isVisible);
+      return Array.from(document.querySelectorAll('[data-testid="' + ${JSON.stringify(testId)} + '"]')).some(isVisible);
     })()`;
 
     const waitForTestId = (testId, label, timeoutMs = 30000) =>
@@ -812,7 +812,7 @@ async function main() {
             const rect = element.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0;
           };
-          const isPrimaryNav = testId.startsWith('primary-nav-');
+          const isPrimaryNav = ${JSON.stringify(testId)}.startsWith('primary-nav-');
           const nav = isPrimaryNav ? document.querySelector('[data-testid="primary-navigation"]') : null;
           const candidates = isPrimaryNav && nav
             ? Array.from(nav.querySelectorAll('[data-testid="' + ${JSON.stringify(testId)} + '"]'))
@@ -861,7 +861,7 @@ async function main() {
             }
             const rect = element.getBoundingClientRect();            return rect.width > 0 && rect.height > 0;
           };
-          const input = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
+          const input = Array.from(document.querySelectorAll('[data-testid="' + ${JSON.stringify(testId)} + '"]')).find(isVisible);
           if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)) return false;
           const prototype = input instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
           const setter = Object.getOwnPropertyDescriptor(prototype, 'value')?.set;
