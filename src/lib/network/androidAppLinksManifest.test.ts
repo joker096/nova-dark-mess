@@ -27,28 +27,25 @@ describe('Android App Links manifest', () => {
     expect(explicitResize).toBeGreaterThan(tauriOnCreate);
   });
 
-  it('applies IME and safe-area insets to the edge-to-edge content view', () => {
+  it('receives IME insets at the decor root and applies safe areas to content', () => {
     expect(androidMainActivity).toContain(
       'val content = findViewById<android.view.View>(android.R.id.content)',
     );
+    expect(androidMainActivity).toContain('val decorView = window.decorView');
     expect(androidMainActivity).toContain(
-      'ViewCompat.setOnApplyWindowInsetsListener(content)',
+      'ViewCompat.setOnApplyWindowInsetsListener(decorView)',
     );
+    expect(androidMainActivity).toContain('content.setPadding(');
+    expect(androidMainActivity).toContain('decorView.requestApplyInsets()');
     expect(androidMainActivity).toContain('val safeAreaTypes =');
     expect(androidMainActivity).toContain(
       'WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()',
     );
     expect(androidMainActivity).toContain('val imeType = WindowInsetsCompat.Type.ime()');
     expect(androidMainActivity).toContain('val imeInsets = insets.getInsets(imeType)');
-    expect(androidMainActivity).toContain(
-      'maxOf(safeAreas.bottom, imeInsets.bottom)',
-    );
-    expect(androidMainActivity).toContain(
-      '.setInsets(safeAreaTypes, Insets.NONE)',
-    );
-    expect(androidMainActivity).toContain(
-      '.setInsets(imeType, Insets.NONE)',
-    );
+    expect(androidMainActivity).toContain('maxOf(safeAreas.bottom, imeInsets.bottom)');
+    expect(androidMainActivity).toContain('.setInsets(safeAreaTypes, Insets.NONE)');
+    expect(androidMainActivity).toContain('.setInsets(imeType, Insets.NONE)');
     expect(androidMainActivity).not.toContain('WindowInsetsCompat.CONSUMED');
   });
 
