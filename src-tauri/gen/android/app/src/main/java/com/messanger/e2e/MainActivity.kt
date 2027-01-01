@@ -3,6 +3,7 @@ package com.messanger.e2e
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.util.Log
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -178,6 +179,7 @@ class MainActivity : TauriActivity() {
       val safeAreas = insets.getInsets(safeAreaTypes)
       val imeType = WindowInsetsCompat.Type.ime()
       val imeInsets = insets.getInsets(imeType)
+      val appliedBottom = maxOf(safeAreas.bottom, imeInsets.bottom)
       // With edge-to-edge enabled, Android 15+ reports IME insets instead of
       // shrinking the content automatically. Apply the larger bottom inset to
       // the native container so the WebView viewport moves above the keyboard.
@@ -185,7 +187,14 @@ class MainActivity : TauriActivity() {
         safeAreas.left,
         safeAreas.top,
         safeAreas.right,
-        maxOf(safeAreas.bottom, imeInsets.bottom),
+        appliedBottom,
+      )
+      Log.d(
+        "NovaImeInsets",
+        "safe=" + safeAreas + " ime=" + imeInsets + " appliedBottom=" + appliedBottom +
+          " content=" + view.width + "x" + view.height +
+          " padding=" + view.paddingLeft + "," + view.paddingTop + "," + view.paddingRight + "," + view.paddingBottom +
+          " webView=" + appWebView?.width + "x" + appWebView?.height,
       )
       // Zero every inset already applied natively before dispatching to WebView;
       // this prevents duplicate safe-area/IME padding while preserving updates.
