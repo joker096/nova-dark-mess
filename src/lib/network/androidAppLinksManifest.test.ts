@@ -28,9 +28,10 @@ describe('Android App Links manifest', () => {
   });
 
   it('applies IME and safe-area insets directly to the native WebView viewport', () => {
-    expect(androidMainActivity).toContain('installImeViewportHandling(webView)');
+    expect(androidMainActivity).toContain('val content = findViewById<android.view.View>(android.R.id.content)');
+    expect(androidMainActivity).toContain('val decorView = window.decorView');
     expect(androidMainActivity).toContain(
-      'ViewCompat.setOnApplyWindowInsetsListener(webView)',
+      'ViewCompat.setOnApplyWindowInsetsListener(decorView)',
     );
     expect(androidMainActivity).toContain('val safeAreaTypes =');
     expect(androidMainActivity).toContain(
@@ -39,12 +40,15 @@ describe('Android App Links manifest', () => {
     expect(androidMainActivity).toContain('val imeType = WindowInsetsCompat.Type.ime()');
     expect(androidMainActivity).toContain('val imeInsets = insets.getInsets(imeType)');
     expect(androidMainActivity).toContain('maxOf(safeAreas.bottom, imeInsets.bottom)');
-    expect(androidMainActivity).toContain('params.bottomMargin = appliedBottom');
-    expect(androidMainActivity).toContain('params.height = (');
+    expect(androidMainActivity).toContain(
+      'content.setPadding(safeAreas.left, safeAreas.top, safeAreas.right, appliedBottom)',
+    );
     expect(androidMainActivity).toContain('ViewCompat.setWindowInsetsAnimationCallback(');
     expect(androidMainActivity).toContain('WindowInsetsAnimationCompat.Callback(');
     expect(androidMainActivity).toContain('WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE');
-    expect(androidMainActivity).toContain('ViewCompat.requestApplyInsets(webView)');
+    expect(androidMainActivity).toContain('decorView.requestApplyInsets()');
+    expect(androidMainActivity).toContain('"NovaImeInsetsRoot"');
+    expect(androidMainActivity).toContain('insets.isVisible(imeType)');
     expect(androidMainActivity).toContain('.setInsets(safeAreaTypes, Insets.NONE)');
     expect(androidMainActivity).toContain('.setInsets(imeType, Insets.NONE)');
     expect(androidMainActivity).not.toContain('WindowInsetsCompat.CONSUMED');
