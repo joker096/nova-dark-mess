@@ -27,11 +27,12 @@ describe('Android App Links manifest', () => {
     expect(explicitResize).toBeGreaterThan(tauriOnCreate);
   });
 
-  it('installs IME and safe-area inset handling on the content root after WebView creation', () => {
+  it('captures IME and safe-area insets at the decor root after WebView creation', () => {
     expect(androidMainActivity).toContain('val content = findViewById<android.view.View>(android.R.id.content)');
+    expect(androidMainActivity).toContain('val decor = window.decorView');
     expect(androidMainActivity).toContain('private fun installImeInsetsHandling()');
     expect(androidMainActivity).toContain(
-      'ViewCompat.setOnApplyWindowInsetsListener(content)',
+      'ViewCompat.setOnApplyWindowInsetsListener(decor)',
     );
     expect(androidMainActivity).toContain('val safeAreaTypes =');
     expect(androidMainActivity).toContain(
@@ -46,15 +47,14 @@ describe('Android App Links manifest', () => {
     expect(androidMainActivity).toContain('ViewCompat.setWindowInsetsAnimationCallback(');
     expect(androidMainActivity).toContain('WindowInsetsAnimationCompat.Callback(');
     expect(androidMainActivity).toContain('WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE');
-    expect(androidMainActivity).toContain('ViewCompat.requestApplyInsets(view)');
-    expect(androidMainActivity).toContain('ViewCompat.requestApplyInsets(content)');
-    expect(androidMainActivity).toContain('content.addOnAttachStateChangeListener(');
-    expect(androidMainActivity).toContain('content.post {');
+    expect(androidMainActivity).toContain('ViewCompat.requestApplyInsets(decor)');
+    expect(androidMainActivity).toContain('decor.post {');
     expect(androidMainActivity).toContain('"NovaImeInsetsContent"');
     expect(androidMainActivity).toContain('insets.isVisible(imeType)');
     expect(androidMainActivity).toContain('.setInsets(safeAreaTypes, Insets.NONE)');
     expect(androidMainActivity).toContain('.setInsets(imeType, Insets.NONE)');
     expect(androidMainActivity).not.toContain('WindowInsetsCompat.CONSUMED');
+    expect(androidMainActivity).not.toContain('content.addOnAttachStateChangeListener(');
 
     const webViewCreated = androidMainActivity.indexOf('super.onWebViewCreate(webView)');
     const imeHandlerInstalled = androidMainActivity.indexOf('installImeInsetsHandling()');
