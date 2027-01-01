@@ -818,7 +818,8 @@ async function main() {
             ? Array.from(nav.querySelectorAll('[data-testid="' + ${JSON.stringify(testId)} + '"]'))
             : Array.from(document.querySelectorAll('[data-testid="' + ${JSON.stringify(testId)} + '"]'));
           const control = candidates.find(isVisible);
-          if (!control || control.disabled) return null;
+          if (!control) return { error: 'visible navigation target not found', candidateCount: candidates.length, navFound: Boolean(nav) };
+          if (control.disabled) return { error: 'navigation target is disabled', disabled: control.disabled, ariaLabel: control.getAttribute('aria-label') };
           // Never scroll the absolutely positioned bottom dock: scrolling its
           // ancestor moves the dock away from the viewport edge and mis-maps
           // the subsequent native touch. Ordinary controls may still scroll.
@@ -840,11 +841,31 @@ async function main() {
             }
           }
           const hit = document.elementFromPoint(x, y);
-          if (!hit || !(hit === control || control.contains(hit))) return null;
+          if (!hit || !(hit === control || control.contains(hit))) {
+            return {
+              error: 'touch target center is obstructed',
+              point: { x, y },
+              hit: hit ? {
+                tag: hit.tagName,
+                testId: hit.getAttribute?.('data-testid') ?? null,
+                ariaLabel: hit.getAttribute?.('aria-label') ?? null,
+                className: typeof hit.className === 'string' ? hit.className.slice(0, 180) : null,
+              } : null,
+              control: {
+                tag: control.tagName,
+                testId: control.getAttribute('data-testid'),
+                ariaLabel: control.getAttribute('aria-label'),
+                disabled: control.disabled,
+              },
+              rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+              nav: nav ? { x: nav.getBoundingClientRect().x, y: nav.getBoundingClientRect().y, width: nav.getBoundingClientRect().width, height: nav.getBoundingClientRect().height } : null,
+              viewport: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
+            };
+          }
           return { x, y };
         })()`,
       );
-      if (!target) fail(`could not locate an unobstructed touch target for ${testId}`);
+      if (!target || target.error) fail(`could not locate an unobstructed touch target for ${testId}: ${JSON.stringify(target)}`);
       await cdpTouchTap(targets.webSocketDebuggerUrl, target.x, target.y);
       log(`dispatched Android WebView touch tap for ${testId} at ${Math.round(target.x)},${Math.round(target.y)}`);
     };
