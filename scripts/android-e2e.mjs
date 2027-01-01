@@ -813,9 +813,17 @@ async function main() {
             return rect.width > 0 && rect.height > 0;
           };
           const isPrimaryNav = ${JSON.stringify(testId)}.startsWith('primary-nav-');
-          const nav = isPrimaryNav ? document.querySelector('[data-testid="primary-navigation"]') : null;
-          const candidates = isPrimaryNav && nav
-            ? Array.from(nav.querySelectorAll('[data-testid="' + ${JSON.stringify(testId)} + '"]'))
+          const navCandidates = isPrimaryNav
+            ? Array.from(document.querySelectorAll('[data-testid="primary-navigation"]'))
+            : [];
+          // ChatsScreen is intentionally mounted twice: once in the hidden
+          // desktop sidebar and once in the mobile single-pane view. Select
+          // the visible navigation instance instead of the first DOM match.
+          const nav = navCandidates.find(isVisible) ?? null;
+          const candidates = isPrimaryNav
+            ? (nav
+                ? Array.from(nav.querySelectorAll('[data-testid="' + ${JSON.stringify(testId)} + '"]'))
+                : [])
             : Array.from(document.querySelectorAll('[data-testid="' + ${JSON.stringify(testId)} + '"]'));
           const control = candidates.find(isVisible);
           if (!control) {
@@ -839,7 +847,7 @@ async function main() {
               }
               return { isHTMLElement: candidate instanceof HTMLElement, disabled: candidate.disabled, chain };
             });
-            return { error: 'visible navigation target not found', candidateCount: candidates.length, navFound: Boolean(nav), visibilityDiagnostics };
+            return { error: 'visible navigation target not found', candidateCount: candidates.length, navFound: Boolean(nav), navCandidateCount: navCandidates.length, visibilityDiagnostics };
           }
           if (control.disabled) return { error: 'navigation target is disabled', disabled: control.disabled, ariaLabel: control.getAttribute('aria-label') };
           // Never scroll the absolutely positioned bottom dock: scrolling its
