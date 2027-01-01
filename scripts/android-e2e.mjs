@@ -812,14 +812,33 @@ async function main() {
             const rect = element.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0;
           };
-          const control = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
+          const isPrimaryNav = testId.startsWith('primary-nav-');
+          const nav = isPrimaryNav ? document.querySelector('[data-testid="primary-navigation"]') : null;
+          const candidates = isPrimaryNav && nav
+            ? Array.from(nav.querySelectorAll('[data-testid="${testId}"]'))
+            : Array.from(document.querySelectorAll('[data-testid="${testId}"]'));
+          const control = candidates.find(isVisible);
           if (!control || control.disabled) return null;
-          // Mobile dialogs may place primary actions below the fold. Scroll the
-          // nearest scrollable ancestor before checking the actual touch point.
-          control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+          // Never scroll the absolutely positioned bottom dock: scrolling its
+          // ancestor moves the dock away from the viewport edge and mis-maps
+          // the subsequent native touch. Ordinary controls may still scroll.
+          if (!isPrimaryNav) {
+            control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+          }
           const rect = control.getBoundingClientRect();
           const x = rect.left + rect.width / 2;
           const y = rect.top + rect.height / 2;
+          if (isPrimaryNav) {
+            const navRect = nav.getBoundingClientRect();
+            const withinViewport = rect.left >= 0 && rect.top >= 0 &&
+              rect.right <= document.documentElement.clientWidth &&
+              rect.bottom <= document.documentElement.clientHeight;
+            const withinNav = rect.left >= navRect.left && rect.right <= navRect.right &&
+              rect.top >= navRect.top && rect.bottom <= navRect.bottom;
+            if (!withinViewport || !withinNav || navRect.bottom < document.documentElement.clientHeight * 0.75) {
+              return { error: 'primary navigation is not at the visible viewport bottom', rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height }, nav: { x: navRect.x, y: navRect.y, width: navRect.width, height: navRect.height } };
+            }
+          }
           const hit = document.elementFromPoint(x, y);
           if (!hit || !(hit === control || control.contains(hit))) return null;
           return { x, y };
