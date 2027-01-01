@@ -151,22 +151,7 @@ class MainActivity : TauriActivity() {
     }
   }
 
-  override fun onCreate(savedInstanceState: Bundle?) {
-    enableEdgeToEdge()
-    super.onCreate(savedInstanceState)
-
-    // Tauri/edge-to-edge setup must not leave the native IME in adjustPan/overlay mode.
-    // Keep the activity's WebView viewport resizable when the software keyboard opens.
-    window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-
-    // Status/navigation bar strips inherit the window background.
-    window.setBackgroundDrawable(ColorDrawable(Color.parseColor("#090A0E")))
-
-    // The app canvas is always dark, so system bar icons must stay light even
-    // when the device itself is set to a light theme.
-    WindowInsetsControllerCompat(window, window.decorView).apply {
-      isAppearanceLightStatusBars = false
-      isAppea  /**
+  /**
    * Android 15+ enforces edge-to-edge for this target SDK, so adjustResize
    * alone does not resize the activity's full-screen decor. Observe the IME
    * on the actual Tauri WebView and size that view inside its measured parent.
