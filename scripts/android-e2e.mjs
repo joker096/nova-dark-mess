@@ -2663,16 +2663,24 @@ async function main() {
       adb(['shell', 'input', 'tap', String(composerTapX), String(candidate.y)]);
       log(`native composer tap dispatched at ${composerTapX},${candidate.y} (${candidate.label})`);
       composerFocused = await waitFor(
-        () => cdpEvaluate(
-          targets.webSocketDebuggerUrl,
-          `(() => { const isVisible = (element) => { if (!(element instanceof HTMLElement)) return false; for (let node = element; node; node = node.parentElement) { const style = getComputedStyle(node); if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false; } const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }; const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(isVisible); const input = screen && Array.from(screen.querySelectorAll('[data-testid="chat-message-input"]')).find((item) => item instanceof HTMLTextAreaElement && isVisible(item) && !item.disabled && !item.readOnly); return !!input && document.activeElement === input; })()`,
-        ),
-        `native Android touch (${candidate.label}) to focus the visible composer`,
-        1800,
+        () => {
+          const domFocus = cdpEvaluate(
+            targets.webSocketDebuggerUrl,
+            `(() => { const isVisible = (element) => { if (!(element instanceof HTMLElement)) return false; for (let node = element; node; node = node.parentElement) { const style = getComputedStyle(node); if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false; } const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }; const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(isVisible); const input = screen && Array.from(screen.querySelectorAll('[data-testid="chat-message-input"]')).find((item) => item instanceof HTMLTextAreaElement && isVisible(item) && !item.disabled && !item.readOnly); return !!input && document.activeElement === input; })()`,
+          );
+          if (domFocus) return true;
+          // Some Android WebView/IME combinations show the native keyboard
+          // and route hardware text input while activeElement temporarily
+          // reports BODY. The following text-delivery assertion remains the
+          // authoritative proof that this exact composer received input.
+          return /mInputShown=true|mIsInputViewShown=true/.test(adbQuiet(['shell', 'dumpsys', 'input_method']));
+        },
+        `native Android touch (${candidate.label}) to activate the visible composer and IME`,
+        2500,
         200,
       ).then(() => true).catch(() => false);
       if (composerFocused) {
-        log(`native composer received touch focus using ${candidate.label}`);
+        log(`native composer activated by touch using ${candidate.label}; DOM focus or native IME visibility confirmed`);
         break;
       }
     }
