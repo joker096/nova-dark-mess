@@ -228,7 +228,5 @@ class MainActivity : TauriActivity() {
       isAppearanceLightStatusBars = false
       isAppearanceLightNavigationBars = false
     }
-  }}
-    decorView.requestApplyInsets()
   }
 }
