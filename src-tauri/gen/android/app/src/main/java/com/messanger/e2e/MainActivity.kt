@@ -33,6 +33,7 @@ class MainActivity : TauriActivity() {
 
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
+    installImeInsetsHandling()
     appWebView = webView
     retrySystemFontScaleUntilAppPageReady(webView, attemptsRemaining = 40)
     startSystemFontScaleMonitor(webView)
@@ -151,32 +152,27 @@ class MainActivity : TauriActivity() {
     }
   }
 
-  override fun onCreate(savedInstanceState: Bundle?) {
-    enableEdgeToEdge()
-    super.onCreate(savedInstanceState)
-
-    // Keep adjustResize as a fallback on Android versions that still resize
-    // the window automatically; Android 15+ is handled by WebView IME insets.
-    window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-
-    // Observe IME insets at the decor root, before Tauri's child hierarchy.
+  /**
+   * Install after Tauri creates its WebView so the content root owns IME insets.
+   * Padding the content root changes the actual WebView measure/viewport.
+   */
+  private fun installImeInsetsHandling() {
     val content = findViewById<android.view.View>(android.R.id.content)
-    val decorView = window.decorView
     val safeAreaTypes =
       WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
     val imeType = WindowInsetsCompat.Type.ime()
 
-    fun applyRootInsets(insets: WindowInsetsCompat): WindowInsetsCompat {
+    fun applyContentInsets(insets: WindowInsetsCompat): WindowInsetsCompat {
       val safeAreas = insets.getInsets(safeAreaTypes)
       val imeInsets = insets.getInsets(imeType)
       val appliedBottom = maxOf(safeAreas.bottom, imeInsets.bottom)
       content.setPadding(safeAreas.left, safeAreas.top, safeAreas.right, appliedBottom)
       Log.i(
-        "NovaImeInsetsRoot",
-        "imeVisible=\${insets.isVisible(imeType)} safe=\$safeAreas ime=\$imeInsets " +
-          "content=\${content.width}x\${content.height} " +
-          "padding=\${content.paddingLeft},\${content.paddingTop},\${content.paddingRight},\${content.paddingBottom} " +
-          "webView=\${appWebView?.width}x\${appWebView?.height}",
+        "NovaImeInsetsContent",
+        "imeVisible=${insets.isVisible(imeType)} safe=$safeAreas ime=$imeInsets " +
+          "content=${content.width}x${content.height} " +
+          "padding=${content.paddingLeft},${content.paddingTop},${content.paddingRight},${content.paddingBottom} " +
+          "webView=${appWebView?.width}x${appWebView?.height}",
       )
       return WindowInsetsCompat.Builder(insets)
         .setInsets(safeAreaTypes, Insets.NONE)
@@ -184,21 +180,29 @@ class MainActivity : TauriActivity() {
         .build()
     }
 
-    ViewCompat.setOnApplyWindowInsetsListener(decorView) { _, insets ->
-      applyRootInsets(insets)
+    ViewCompat.setOnApplyWindowInsetsListener(content) { _, insets ->
+      applyContentInsets(insets)
     }
     ViewCompat.setWindowInsetsAnimationCallback(
-      decorView,
+      content,
       object : WindowInsetsAnimationCompat.Callback(
         WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE,
       ) {
         override fun onProgress(
           insets: WindowInsetsCompat,
           runningAnimations: MutableList<WindowInsetsAnimationCompat>,
-        ): WindowInsetsCompat = applyRootInsets(insets)
+        ): WindowInsetsCompat = applyContentInsets(insets)
       },
     )
-    decorView.requestApplyInsets()
+    content.requestApplyInsets()
+  }
+  override fun onCreate(savedInstanceState: Bundle?) {
+    enableEdgeToEdge()
+    super.onCreate(savedInstanceState)
+
+    // Keep adjustResize as a fallback on Android versions that still resize
+    // the window automatically; Android 15+ is handled by WebView IME insets.
+    window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
     // Status/navigation bar strips inherit the window background.
     window.setBackgroundDrawable(ColorDrawable(Color.parseColor("#090A0E")))
