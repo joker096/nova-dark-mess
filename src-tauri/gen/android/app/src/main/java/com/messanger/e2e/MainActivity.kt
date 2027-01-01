@@ -159,7 +159,6 @@ class MainActivity : TauriActivity() {
    * Resize the native WebView itself and clear the handled insets for Chromium.
    */
   private fun installImeViewportHandling(webView: WebView) {
-    val decorView = window.decorView
     val safeAreaTypes =
       WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
     val imeType = WindowInsetsCompat.Type.ime()
@@ -192,10 +191,14 @@ class MainActivity : TauriActivity() {
       )
     }
 
-    ViewCompat.setOnApplyWindowInsetsListener(decorView) { _, insets ->
+    // Tauri's decor/root view does not reliably dispatch IME insets on
+    // Android 15+ edge-to-edge windows. Observe them on the actual WebView,
+    // after Tauri has created and attached it, then resize that view directly.
+    ViewCompat.setOnApplyWindowInsetsListener(webView) { _, insets ->
       applyInsets(insets)
-      // Insets are reflected in the native WebView bounds; do not let Chromium
-      // apply the same system-bar or IME offsets a second time.
+      // The native WebView bounds now account for system bars and IME.
+      // Clear those offsets before Chromium receives them to avoid double
+      // shrinking its CSS viewport.
       WindowInsetsCompat.Builder(insets)
         .setInsets(safeAreaTypes, Insets.NONE)
         .setInsets(imeType, Insets.NONE)
@@ -203,7 +206,7 @@ class MainActivity : TauriActivity() {
     }
 
     ViewCompat.setWindowInsetsAnimationCallback(
-      decorView,
+      webView,
       object : WindowInsetsAnimationCompat.Callback(
         WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE,
       ) {
@@ -217,10 +220,8 @@ class MainActivity : TauriActivity() {
       },
     )
 
-    // Install after Tauri's WebView creation callback has returned; this keeps
-    // our root listener from being replaced during native view attachment.
-    decorView.post {
-      if (appWebView === webView) ViewCompat.requestApplyInsets(decorView)
+    webView.post {
+      if (appWebView === webView) ViewCompat.requestApplyInsets(webView)
     }
   }
 
