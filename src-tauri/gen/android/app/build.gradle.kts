@@ -17,7 +17,7 @@ val tauriProperties = Properties().apply {
 // Release signing (Google Play upload key).
 // Values come from src-tauri/gen/android/keystore.properties, which is
 // gitignored, or from environment variables for CI. The key must be the one
-// Play already accepted (alias `messandanger`, SHA1 5E:1B:A8:21:…:90:E4) —
+// Play upload certificate fingerprints are validated by scripts/deploy-android.ps1; keep this Gradle comment fingerprint-free to avoid a stale conflicting SHA-1.
 // any other key is rejected with "app bundle is signed with the wrong key".
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 val keystoreProperties = Properties().apply {
