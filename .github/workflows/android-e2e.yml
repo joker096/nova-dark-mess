@@ -187,10 +187,9 @@ jobs:
       - name: Run Android end-to-end checks
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          # Diagnostic comparison: API 35 checks whether the API 36 emulator's
-          # zero-height IME insets are image-specific. App compileSdk/targetSdk
-          # remain 37; this changes only the E2E emulator image.
-          api-level: 35
+          # Validate the native IME activation fix on the target API 36 image.
+          # App compileSdk/targetSdk remain 37.
+          api-level: 36
           target: default
           arch: x86_64
           profile: pixel_6
