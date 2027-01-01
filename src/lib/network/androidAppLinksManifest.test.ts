@@ -49,7 +49,7 @@ describe('Android App Links manifest', () => {
     expect(androidMainActivity).toContain('.setInsets(safeAreaTypes, Insets.NONE)');
     expect(androidMainActivity).toContain('.setInsets(imeType, Insets.NONE)');
     expect(androidMainActivity).not.toContain('WindowInsetsCompat.CONSUMED');
-    expect(androidMainActivity.match(/override fun onCreate\\(savedInstanceState: Bundle\\?\\)/g))
+    expect(androidMainActivity.match(/override fun onCreate\(savedInstanceState: Bundle\?\)/g))
       .toHaveLength(1);
   });
 
