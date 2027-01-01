@@ -1447,7 +1447,43 @@ async function main() {
       })()`,
     );
     await clickTestId('primary-nav-profile');
-    await waitForVisibleTestId('profile-header', 'Profile screen before opening Settings', 15000);
+    try {
+      await waitForVisibleTestId('profile-header', 'Profile screen before opening Settings', 15000);
+    } catch (error) {
+      const diagnostic = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const nav = Array.from(document.querySelectorAll('[data-testid="primary-navigation"]')).find(visible);
+          const profileButton = nav?.querySelector('[data-testid="primary-nav-profile"]');
+          return {
+            profileHeaderCount: document.querySelectorAll('[data-testid="profile-header"]').length,
+            visibleProfileHeader: Array.from(document.querySelectorAll('[data-testid="profile-header"]')).some(visible),
+            nav: nav ? { rect: (() => { const r = nav.getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height}; })(), text: (nav.innerText || '').slice(0,240) } : null,
+            profileButton: profileButton ? { visible: visible(profileButton), ariaCurrent: profileButton.getAttribute('aria-current'), ariaSelected: profileButton.getAttribute('aria-selected'), rect: (() => { const r = profileButton.getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height}; })() } : null,
+            visibleScreens: Array.from(document.querySelectorAll('[data-testid]')).filter((e) => visible(e) && /screen$|profile|chats/i.test(e.getAttribute('data-testid') || '')).map((e) => e.getAttribute('data-testid')).slice(0,40),
+            bodyText: (document.body.innerText || '').slice(-900),
+            rootText: (document.querySelector('#root')?.innerText || '').slice(0,900),
+            settingsErrors: window.__androidE2ESettingsErrors || [],
+            url: location.href,
+          };
+        })()`,
+      ).catch((diagnosticError) => ({ diagnosticError: diagnosticError.message }));
+      try {
+        await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-profile-navigation-failure.png', 'Profile navigation failure state');
+      } catch (captureError) {
+        log(`profile failure screenshot unavailable: ${captureError.message}`);
+      }
+      fail(`Profile navigation did not render its screen: ${JSON.stringify(diagnostic)}; ${error.message}`);
+    }
     await clickTestId('profile-open-settings');
     let settingsDialog;
     try {
