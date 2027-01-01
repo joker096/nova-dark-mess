@@ -57,7 +57,7 @@ describe('Android App Links manifest', () => {
     const imeHandlerInstalled = androidMainActivity.indexOf('installImeInsetsHandling()');
     expect(webViewCreated).toBeGreaterThanOrEqual(0);
     expect(imeHandlerInstalled).toBeGreaterThan(webViewCreated);
-    expect(androidMainActivity.match(/override fun onCreate\\(savedInstanceState: Bundle\\?\\)/g))
+    expect(androidMainActivity.split('override fun onCreate(')).toHaveLength(2);
       .toHaveLength(1);
   });
 
