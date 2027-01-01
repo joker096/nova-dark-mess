@@ -818,7 +818,29 @@ async function main() {
             ? Array.from(nav.querySelectorAll('[data-testid="' + ${JSON.stringify(testId)} + '"]'))
             : Array.from(document.querySelectorAll('[data-testid="' + ${JSON.stringify(testId)} + '"]'));
           const control = candidates.find(isVisible);
-          if (!control) return { error: 'visible navigation target not found', candidateCount: candidates.length, navFound: Boolean(nav) };
+          if (!control) {
+            const visibilityDiagnostics = candidates.map((candidate) => {
+              const chain = [];
+              for (let node = candidate; node && chain.length < 8; node = node.parentElement) {
+                const style = getComputedStyle(node);
+                const rect = node.getBoundingClientRect();
+                chain.push({
+                  tag: node.tagName,
+                  testId: node.getAttribute?.('data-testid') ?? null,
+                  className: typeof node.className === 'string' ? node.className.slice(0, 160) : null,
+                  display: style.display,
+                  visibility: style.visibility,
+                  opacity: style.opacity,
+                  width: rect.width,
+                  height: rect.height,
+                  x: rect.x,
+                  y: rect.y,
+                });
+              }
+              return { isHTMLElement: candidate instanceof HTMLElement, disabled: candidate.disabled, chain };
+            });
+            return { error: 'visible navigation target not found', candidateCount: candidates.length, navFound: Boolean(nav), visibilityDiagnostics };
+          }
           if (control.disabled) return { error: 'navigation target is disabled', disabled: control.disabled, ariaLabel: control.getAttribute('aria-label') };
           // Never scroll the absolutely positioned bottom dock: scrolling its
           // ancestor moves the dock away from the viewport edge and mis-maps
