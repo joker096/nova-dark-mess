@@ -27,11 +27,11 @@ describe('Android App Links manifest', () => {
     expect(explicitResize).toBeGreaterThan(tauriOnCreate);
   });
 
-  it('applies IME and safe-area insets directly to the native WebView viewport', () => {
+  it('installs IME and safe-area inset handling on the content root after WebView creation', () => {
     expect(androidMainActivity).toContain('val content = findViewById<android.view.View>(android.R.id.content)');
-    expect(androidMainActivity).toContain('val decorView = window.decorView');
+    expect(androidMainActivity).toContain('private fun installImeInsetsHandling()');
     expect(androidMainActivity).toContain(
-      'ViewCompat.setOnApplyWindowInsetsListener(decorView)',
+      'ViewCompat.setOnApplyWindowInsetsListener(content)',
     );
     expect(androidMainActivity).toContain('val safeAreaTypes =');
     expect(androidMainActivity).toContain(
@@ -46,13 +46,18 @@ describe('Android App Links manifest', () => {
     expect(androidMainActivity).toContain('ViewCompat.setWindowInsetsAnimationCallback(');
     expect(androidMainActivity).toContain('WindowInsetsAnimationCompat.Callback(');
     expect(androidMainActivity).toContain('WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE');
-    expect(androidMainActivity).toContain('decorView.requestApplyInsets()');
-    expect(androidMainActivity).toContain('"NovaImeInsetsRoot"');
+    expect(androidMainActivity).toContain('content.requestApplyInsets()');
+    expect(androidMainActivity).toContain('"NovaImeInsetsContent"');
     expect(androidMainActivity).toContain('insets.isVisible(imeType)');
     expect(androidMainActivity).toContain('.setInsets(safeAreaTypes, Insets.NONE)');
     expect(androidMainActivity).toContain('.setInsets(imeType, Insets.NONE)');
     expect(androidMainActivity).not.toContain('WindowInsetsCompat.CONSUMED');
-    expect(androidMainActivity.match(/override fun onCreate\(savedInstanceState: Bundle\?\)/g))
+
+    const webViewCreated = androidMainActivity.indexOf('super.onWebViewCreate(webView)');
+    const imeHandlerInstalled = androidMainActivity.indexOf('installImeInsetsHandling()');
+    expect(webViewCreated).toBeGreaterThanOrEqual(0);
+    expect(imeHandlerInstalled).toBeGreaterThan(webViewCreated);
+    expect(androidMainActivity.match(/override fun onCreate\\(savedInstanceState: Bundle\\?\\)/g))
       .toHaveLength(1);
   });
 
