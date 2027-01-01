@@ -10,6 +10,7 @@ import android.os.Handler
 import android.os.Looper
 import android.webkit.WebView
 import android.view.WindowManager
+import android.os.Build
 import java.util.Locale
 import androidx.activity.enableEdgeToEdge
 import androidx.core.graphics.Insets
@@ -178,15 +179,23 @@ class MainActivity : TauriActivity() {
       WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
     val imeType = WindowInsetsCompat.Type.ime()
 
-    fun applyContentInsets(insets: WindowInsetsCompat): WindowInsetsCompat {
+    fun applyContentInsets(insets: WindowInsetsCompat, source: String): WindowInsetsCompat {
       val safeAreas = insets.getInsets(safeAreaTypes)
       val imeInsets = insets.getInsets(imeType)
       val appliedBottom = maxOf(safeAreas.bottom, imeInsets.bottom)
       content.setPadding(safeAreas.left, safeAreas.top, safeAreas.right, appliedBottom)
+      val platformRootInsets = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) decor.rootWindowInsets else null
+      val platformIme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        platformRootInsets?.getInsets(android.view.WindowInsets.Type.ime())
+      } else null
+      val platformImeVisible = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        platformRootInsets?.isVisible(android.view.WindowInsets.Type.ime())
+      } else null
       Log.i(
         "NovaImeInsetsContent",
-        "imeVisible=${insets.isVisible(imeType)} safe=$safeAreas ime=$imeInsets " +
-          "decor=${decor.width}x${decor.height} content=${content.width}x${content.height} " +
+        "source=$source compatVisible=${insets.isVisible(imeType)} compatIme=$imeInsets " +
+          "platformVisible=$platformImeVisible platformIme=$platformIme " +
+          "safe=$safeAreas decor=${decor.width}x${decor.height} content=${content.width}x${content.height} " +
           "padding=${content.paddingLeft},${content.paddingTop},${content.paddingRight},${content.paddingBottom} " +
           "webView=${appWebView?.width}x${appWebView?.height}",
       )
@@ -199,7 +208,7 @@ class MainActivity : TauriActivity() {
     // The decor root sees the platform insets before the WebView subtree.
     // Consuming them here prevents a second, conflicting resize downstream.
     ViewCompat.setOnApplyWindowInsetsListener(decor) { _, insets ->
-      applyContentInsets(insets)
+      applyContentInsets(insets, "apply")
     }
     ViewCompat.setWindowInsetsAnimationCallback(
       decor,
@@ -209,7 +218,7 @@ class MainActivity : TauriActivity() {
         override fun onProgress(
           insets: WindowInsetsCompat,
           runningAnimations: MutableList<WindowInsetsAnimationCompat>,
-        ): WindowInsetsCompat = applyContentInsets(insets)
+        ): WindowInsetsCompat = applyContentInsets(insets, "animation")
       },
     )
     decor.post {
