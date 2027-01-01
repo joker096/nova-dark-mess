@@ -190,9 +190,11 @@ jobs:
           # Validate the native IME activation fix on the target API 36 image.
           # App compileSdk/targetSdk remain 37.
           api-level: 36
-          target: default
+          # Use the Google APIs Android 16 image for a more representative Pixel IME stack.
+          target: google_apis
           arch: x86_64
           profile: pixel_6
+          enable-hw-keyboard: false
           # A pixel_6 AVD asks for a 7+ GB userdata partition, which the runner
           # cannot always provide next to the build outputs. 2 GB is ample for
           # installing one debug APK and running the checks.

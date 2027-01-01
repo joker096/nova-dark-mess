@@ -2624,7 +2624,6 @@ async function main() {
     }
     adb(['shell', 'ime', 'enable', softwareIme]);
     adb(['shell', 'ime', 'set', softwareIme]);
-    adb(['shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1']);
     const selectedIme = adbQuiet(['shell', 'settings', 'get', 'secure', 'default_input_method']).trim();
     if (selectedIme !== softwareIme) {
       fail(`Android emulator did not select the requested software IME: ${JSON.stringify({ requested: softwareIme, selected: selectedIme, available: availableImeIds })}`);
@@ -2697,15 +2696,6 @@ async function main() {
       8000,
       250,
     );
-    // Android 16 emulator images with a virtual hardware keyboard can leave the
-    // IME surface's insets-animation leash hidden even while dumpsys reports
-    // the IME visible. KEYCODE_SOFT_INPUT (229) is the documented platform
-    // workaround: it nudges the leash into the visible state after focus.
-    // Keep the real viewport-resize assertion below; this does not bypass it.
-    if (originalDisplay.apiLevel >= 36) {
-      adb(['shell', 'input', 'keyevent', '229']);
-      log('requested Android 16 software IME surface activation (KEYCODE_SOFT_INPUT)');
-    }
     adb(['shell', 'input', 'text', 'composercheck']);
     await waitFor(
       () => cdpEvaluate(
