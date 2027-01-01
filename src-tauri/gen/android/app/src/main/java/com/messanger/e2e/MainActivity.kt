@@ -33,8 +33,8 @@ class MainActivity : TauriActivity() {
 
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
-    installImeInsetsHandling()
     appWebView = webView
+    installImeInsetsHandling()
     retrySystemFontScaleUntilAppPageReady(webView, attemptsRemaining = 40)
     startSystemFontScaleMonitor(webView)
   }
@@ -194,7 +194,25 @@ class MainActivity : TauriActivity() {
         ): WindowInsetsCompat = applyContentInsets(insets)
       },
     )
-    content.requestApplyInsets()
+    // Tauri can create the WebView before the decor hierarchy has completed
+    // attachment. A request made at that point is dropped on some Android 16
+    // edge-to-edge builds, leaving the WebView at its full height when the IME
+    // appears. Request again once the content root is attached and laid out.
+    content.addOnAttachStateChangeListener(object : android.view.View.OnAttachStateChangeListener {
+      override fun onViewAttachedToWindow(view: android.view.View) {
+        Log.i("NovaImeInsetsInstall", "content root attached; requesting initial insets")
+        ViewCompat.requestApplyInsets(view)
+      }
+
+      override fun onViewDetachedFromWindow(view: android.view.View) = Unit
+    })
+    content.post {
+      Log.i(
+        "NovaImeInsetsInstall",
+        "content attached=${ViewCompat.isAttachedToWindow(content)} size=${content.width}x${content.height}",
+      )
+      ViewCompat.requestApplyInsets(content)
+    }
   }
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
