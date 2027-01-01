@@ -167,11 +167,13 @@ class MainActivity : TauriActivity() {
   }
 
   /**
-   * Install after Tauri creates its WebView so the content root owns IME insets.
-   * Padding the content root changes the actual WebView measure/viewport.
+   * Install after Wry attaches its WebView. Intercept insets at the decor root,
+   * before AppCompat/WebView can consume the IME geometry, then resize the
+   * content root so the measured WebView viewport follows the keyboard.
    */
   private fun installImeInsetsHandling() {
     val content = findViewById<android.view.View>(android.R.id.content)
+    val decor = window.decorView
     val safeAreaTypes =
       WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
     val imeType = WindowInsetsCompat.Type.ime()
@@ -184,7 +186,7 @@ class MainActivity : TauriActivity() {
       Log.i(
         "NovaImeInsetsContent",
         "imeVisible=${insets.isVisible(imeType)} safe=$safeAreas ime=$imeInsets " +
-          "content=${content.width}x${content.height} " +
+          "decor=${decor.width}x${decor.height} content=${content.width}x${content.height} " +
           "padding=${content.paddingLeft},${content.paddingTop},${content.paddingRight},${content.paddingBottom} " +
           "webView=${appWebView?.width}x${appWebView?.height}",
       )
@@ -194,11 +196,13 @@ class MainActivity : TauriActivity() {
         .build()
     }
 
-    ViewCompat.setOnApplyWindowInsetsListener(content) { _, insets ->
+    // The decor root sees the platform insets before the WebView subtree.
+    // Consuming them here prevents a second, conflicting resize downstream.
+    ViewCompat.setOnApplyWindowInsetsListener(decor) { _, insets ->
       applyContentInsets(insets)
     }
     ViewCompat.setWindowInsetsAnimationCallback(
-      content,
+      decor,
       object : WindowInsetsAnimationCompat.Callback(
         WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE,
       ) {
@@ -208,24 +212,13 @@ class MainActivity : TauriActivity() {
         ): WindowInsetsCompat = applyContentInsets(insets)
       },
     )
-    // Tauri can create the WebView before the decor hierarchy has completed
-    // attachment. A request made at that point is dropped on some Android 16
-    // edge-to-edge builds, leaving the WebView at its full height when the IME
-    // appears. Request again once the content root is attached and laid out.
-    content.addOnAttachStateChangeListener(object : android.view.View.OnAttachStateChangeListener {
-      override fun onViewAttachedToWindow(view: android.view.View) {
-        Log.i("NovaImeInsetsInstall", "content root attached; requesting initial insets")
-        ViewCompat.requestApplyInsets(view)
-      }
-
-      override fun onViewDetachedFromWindow(view: android.view.View) = Unit
-    })
-    content.post {
+    decor.post {
       Log.i(
         "NovaImeInsetsInstall",
-        "content attached=${ViewCompat.isAttachedToWindow(content)} size=${content.width}x${content.height}",
+        "decor attached=${ViewCompat.isAttachedToWindow(decor)} size=${decor.width}x${decor.height} " +
+          "contentAttached=${ViewCompat.isAttachedToWindow(content)} contentSize=${content.width}x${content.height}",
       )
-      ViewCompat.requestApplyInsets(content)
+      ViewCompat.requestApplyInsets(decor)
     }
   }
   override fun onCreate(savedInstanceState: Bundle?) {
