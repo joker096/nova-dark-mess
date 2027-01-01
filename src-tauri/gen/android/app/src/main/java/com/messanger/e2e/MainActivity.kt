@@ -20,6 +20,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : TauriActivity() {
   private var appWebView: WebView? = null
+  private var imeViewportLayoutListener: android.view.ViewTreeObserver.OnGlobalLayoutListener? = null
   private val fontScaleMonitorHandler = Handler(Looper.getMainLooper())
   private var fontScaleMonitor: Runnable? = null
   private val fontScaleMonitorIntervalMs = 2_000L
@@ -124,6 +125,12 @@ class MainActivity : TauriActivity() {
 
   override fun onDestroy() {
     stopSystemFontScaleMonitor()
+    appWebView?.let { webView ->
+      imeViewportLayoutListener?.let { listener ->
+        webView.viewTreeObserver.takeIf { it.isAlive }?.removeOnGlobalLayoutListener(listener)
+      }
+    }
+    imeViewportLayoutListener = null
     appWebView = null
     super.onDestroy()
   }
@@ -154,9 +161,9 @@ class MainActivity : TauriActivity() {
 
   /**
    * Android 15+ keeps the edge-to-edge activity window full height when the
-   * IME opens. Tauri/AndroidX may install inset handling on the WebView subtree,
-   * so observe insets at the decor root after Tauri has attached its WebView.
-   * Resize the native WebView itself and clear the handled insets for Chromium.
+   * IME opens. Observe IME insets on the WebView and also read root insets during
+   * global layout: edge-to-edge dispatch can skip the child listener. Resize the
+   * native WebView itself and clear handled insets for Chromium.
    */
   private fun installImeViewportHandling(webView: WebView) {
     val safeAreaTypes =
@@ -220,6 +227,26 @@ class MainActivity : TauriActivity() {
       },
     )
 
+    // Some Android 15 edge-to-edge/Tauri combinations update rootWindowInsets
+    // without dispatching onApplyWindowInsets to the WebView. Global layout is
+    // triggered by the IME transition, so read the root snapshot as a fallback.
+    val layoutListener = android.view.ViewTreeObserver.OnGlobalLayoutListener {
+      if (appWebView === webView) {
+        val rootInsets = ViewCompat.getRootWindowInsets(webView)
+        if (rootInsets != null) {
+          applyInsets(rootInsets)
+          Log.i(
+            "NovaImeInsetsFallback",
+            "imeVisible=${rootInsets.isVisible(imeType)} ime=${rootInsets.getInsets(imeType)} " +
+              "root=${webView.rootView.width}x${webView.rootView.height}",
+          )
+        } else {
+          Log.w("NovaImeInsetsFallback", "rootWindowInsets unavailable during global layout")
+        }
+      }
+    }
+    imeViewportLayoutListener = layoutListener
+    webView.viewTreeObserver.addOnGlobalLayoutListener(layoutListener)
     webView.post {
       if (appWebView === webView) ViewCompat.requestApplyInsets(webView)
     }
