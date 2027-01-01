@@ -33,6 +33,7 @@ class MainActivity : TauriActivity() {
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
     appWebView = webView
+    installImeViewportHandling(webView)
     retrySystemFontScaleUntilAppPageReady(webView, attemptsRemaining = 40)
     startSystemFontScaleMonitor(webView)
   }
@@ -165,47 +166,69 @@ class MainActivity : TauriActivity() {
     // when the device itself is set to a light theme.
     WindowInsetsControllerCompat(window, window.decorView).apply {
       isAppearanceLightStatusBars = false
-      isAppearanceLightNavigationBars = false
-    }
-
-    // Keep the webview out from under the status bar, cutout and gesture bar.
-    // Chrome WebViews before 140 report zero for env(safe-area-inset-*), so the
-    // shell applies the same insets natively and the CSS side zeroes its own
-    // safe-area variables (see native-safe-insets in index.css).
-    val content = findViewById<android.view.View>(android.R.id.content)
-    val decorView = window.decorView
-    // Tauri's content hierarchy may install its own inset handling. Observe IME
-    // insets at the decor root so they cannot be lost before reaching this activity.
-    ViewCompat.setOnApplyWindowInsetsListener(decorView) { _, insets ->
+      isAppea  /**
+   * Android 15+ enforces edge-to-edge for this target SDK, so adjustResize
+   * alone does not resize the activity's full-screen decor. Observe the IME
+   * on the actual Tauri WebView and size that view inside its measured parent.
+   */
+  private fun installImeViewportHandling(webView: WebView) {
+    ViewCompat.setOnApplyWindowInsetsListener(webView) { view, insets ->
       val safeAreaTypes =
         WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
       val safeAreas = insets.getInsets(safeAreaTypes)
       val imeType = WindowInsetsCompat.Type.ime()
       val imeInsets = insets.getInsets(imeType)
       val appliedBottom = maxOf(safeAreas.bottom, imeInsets.bottom)
-      // With edge-to-edge enabled, Android 15+ reports IME insets instead of
-      // shrinking the content automatically. Apply the larger bottom inset to
-      // the native container so the WebView viewport moves above the keyboard.
-      content.setPadding(
-        safeAreas.left,
-        safeAreas.top,
-        safeAreas.right,
-        appliedBottom,
-      )
-      Log.d(
+      val parent = view.parent as? android.view.ViewGroup
+      val params = view.layoutParams
+
+      if (parent != null && parent.height > 0 && params is android.view.ViewGroup.MarginLayoutParams) {
+        params.leftMargin = safeAreas.left
+        params.topMargin = safeAreas.top
+        params.rightMargin = safeAreas.right
+        params.bottomMargin = appliedBottom
+        params.height = (
+          parent.height - parent.paddingTop - parent.paddingBottom -
+            safeAreas.top - appliedBottom
+          ).coerceAtLeast(0)
+        view.layoutParams = params
+      }
+
+      Log.e(
         "NovaImeInsets",
-        "safe=" + safeAreas + " ime=" + imeInsets + " appliedBottom=" + appliedBottom +
-          " content=" + content.width + "x" + content.height +
-          " padding=" + content.paddingLeft + "," + content.paddingTop + "," + content.paddingRight + "," + content.paddingBottom +
-          " webView=" + appWebView?.width + "x" + appWebView?.height,
+        "safe=$safeAreas ime=$imeInsets appliedBottom=$appliedBottom " +
+          "parent=${parent?.width}x${parent?.height} webView=${view.width}x${view.height} " +
+          "targetHeight=${params.height}",
       )
-      // Zero every inset already applied natively before dispatching to WebView;
-      // this prevents duplicate safe-area/IME padding while preserving updates.
+
+      // Insets are now reflected in the WebView's native bounds; do not apply
+      // the same safe-area or IME offset a second time inside Chromium.
       WindowInsetsCompat.Builder(insets)
         .setInsets(safeAreaTypes, Insets.NONE)
         .setInsets(imeType, Insets.NONE)
         .build()
     }
+    webView.post { ViewCompat.requestApplyInsets(webView) }
+  }
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    enableEdgeToEdge()
+    super.onCreate(savedInstanceState)
+
+    // Keep adjustResize as a fallback on Android versions that still resize
+    // the window automatically; Android 15+ is handled by WebView IME insets.
+    window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+
+    // Status/navigation bar strips inherit the window background.
+    window.setBackgroundDrawable(ColorDrawable(Color.parseColor("#090A0E")))
+
+    // The app canvas is always dark, so system bar icons must stay light even
+    // when the device itself is set to a light theme.
+    WindowInsetsControllerCompat(window, window.decorView).apply {
+      isAppearanceLightStatusBars = false
+      isAppearanceLightNavigationBars = false
+    }
+  }}
     decorView.requestApplyInsets()
   }
 }
