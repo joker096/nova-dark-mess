@@ -815,8 +815,8 @@ async function main() {
           const isPrimaryNav = testId.startsWith('primary-nav-');
           const nav = isPrimaryNav ? document.querySelector('[data-testid="primary-navigation"]') : null;
           const candidates = isPrimaryNav && nav
-            ? Array.from(nav.querySelectorAll('[data-testid="${testId}"]'))
-            : Array.from(document.querySelectorAll('[data-testid="${testId}"]'));
+            ? Array.from(nav.querySelectorAll('[data-testid="' + ${JSON.stringify(testId)} + '"]'))
+            : Array.from(document.querySelectorAll('[data-testid="' + ${JSON.stringify(testId)} + '"]'));
           const control = candidates.find(isVisible);
           if (!control || control.disabled) return null;
           // Never scroll the absolutely positioned bottom dock: scrolling its
