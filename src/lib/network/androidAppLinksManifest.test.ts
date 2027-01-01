@@ -27,16 +27,11 @@ describe('Android App Links manifest', () => {
     expect(explicitResize).toBeGreaterThan(tauriOnCreate);
   });
 
-  it('receives IME insets at the decor root and applies safe areas to content', () => {
+  it('applies IME and safe-area insets to the native WebView viewport', () => {
+    expect(androidMainActivity).toContain('installImeViewportHandling(webView)');
     expect(androidMainActivity).toContain(
-      'val content = findViewById<android.view.View>(android.R.id.content)',
+      'ViewCompat.setOnApplyWindowInsetsListener(webView)',
     );
-    expect(androidMainActivity).toContain('val decorView = window.decorView');
-    expect(androidMainActivity).toContain(
-      'ViewCompat.setOnApplyWindowInsetsListener(decorView)',
-    );
-    expect(androidMainActivity).toContain('content.setPadding(');
-    expect(androidMainActivity).toContain('decorView.requestApplyInsets()');
     expect(androidMainActivity).toContain('val safeAreaTypes =');
     expect(androidMainActivity).toContain(
       'WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()',
@@ -44,9 +39,14 @@ describe('Android App Links manifest', () => {
     expect(androidMainActivity).toContain('val imeType = WindowInsetsCompat.Type.ime()');
     expect(androidMainActivity).toContain('val imeInsets = insets.getInsets(imeType)');
     expect(androidMainActivity).toContain('maxOf(safeAreas.bottom, imeInsets.bottom)');
+    expect(androidMainActivity).toContain('params.bottomMargin = appliedBottom');
+    expect(androidMainActivity).toContain('params.height = (');
+    expect(androidMainActivity).toContain('ViewCompat.requestApplyInsets(webView)');
     expect(androidMainActivity).toContain('.setInsets(safeAreaTypes, Insets.NONE)');
     expect(androidMainActivity).toContain('.setInsets(imeType, Insets.NONE)');
     expect(androidMainActivity).not.toContain('WindowInsetsCompat.CONSUMED');
+    expect(androidMainActivity.match(/override fun onCreate\(savedInstanceState: Bundle\?\)/g))
+      .toHaveLength(1);
   });
 
   it('uses the canonical app host and never claims the retired domain', () => {
