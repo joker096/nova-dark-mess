@@ -33,8 +33,22 @@ class MainActivity : TauriActivity() {
 
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
+    Log.i(
+      "NovaImeInsetsLifecycle",
+      "onWebViewCreate attached=${webView.isAttachedToWindow} parent=${webView.parent} size=${webView.width}x${webView.height}",
+    )
     appWebView = webView
-    installImeInsetsHandling()
+    // Wry calls onWebViewCreate() before setContentView(webView). Defer inset
+    // installation until this callback returns and Wry has attached the WebView.
+    webView.post {
+      val content = findViewById<android.view.View>(android.R.id.content)
+      Log.i(
+        "NovaImeInsetsLifecycle",
+        "deferred install webViewAttached=${webView.isAttachedToWindow} parent=${webView.parent} " +
+          "contentAttached=${content?.isAttachedToWindow} contentSize=${content?.width}x${content?.height}",
+      )
+      if (appWebView === webView) installImeInsetsHandling()
+    }
     retrySystemFontScaleUntilAppPageReady(webView, attemptsRemaining = 40)
     startSystemFontScaleMonitor(webView)
   }
@@ -215,6 +229,7 @@ class MainActivity : TauriActivity() {
     }
   }
   override fun onCreate(savedInstanceState: Bundle?) {
+    Log.i("NovaImeInsetsLifecycle", "onCreate before super; decorAttached=${window.decorView.isAttachedToWindow}")
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
 
