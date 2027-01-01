@@ -16,11 +16,11 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsAnimationCompat
+import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : TauriActivity() {
   private var appWebView: WebView? = null
-  private var imeViewportLayoutListener: android.view.ViewTreeObserver.OnGlobalLayoutListener? = null
   private val fontScaleMonitorHandler = Handler(Looper.getMainLooper())
   private var fontScaleMonitor: Runnable? = null
   private val fontScaleMonitorIntervalMs = 2_000L
@@ -35,7 +35,6 @@ class MainActivity : TauriActivity() {
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
     appWebView = webView
-    installImeViewportHandling(webView)
     retrySystemFontScaleUntilAppPageReady(webView, attemptsRemaining = 40)
     startSystemFontScaleMonitor(webView)
   }
@@ -125,12 +124,6 @@ class MainActivity : TauriActivity() {
 
   override fun onDestroy() {
     stopSystemFontScaleMonitor()
-    appWebView?.let { webView ->
-      imeViewportLayoutListener?.let { listener ->
-        webView.viewTreeObserver.takeIf { it.isAlive }?.removeOnGlobalLayoutListener(listener)
-      }
-    }
-    imeViewportLayoutListener = null
     appWebView = null
     super.onDestroy()
   }
@@ -159,99 +152,6 @@ class MainActivity : TauriActivity() {
     }
   }
 
-  /**
-   * Android 15+ keeps the edge-to-edge activity window full height when the
-   * IME opens. Observe IME insets on the WebView and also read root insets during
-   * global layout: edge-to-edge dispatch can skip the child listener. Resize the
-   * native WebView itself and clear handled insets for Chromium.
-   */
-  private fun installImeViewportHandling(webView: WebView) {
-    val safeAreaTypes =
-      WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-    val imeType = WindowInsetsCompat.Type.ime()
-
-    fun applyInsets(insets: WindowInsetsCompat) {
-      if (appWebView !== webView) return
-
-      val safeAreas = insets.getInsets(safeAreaTypes)
-      val imeInsets = insets.getInsets(imeType)
-      val appliedBottom = maxOf(safeAreas.bottom, imeInsets.bottom)
-      val parent = webView.parent as? android.view.ViewGroup ?: return
-      val params = webView.layoutParams as? android.view.ViewGroup.MarginLayoutParams ?: return
-      if (parent.height <= 0) return
-
-      params.leftMargin = safeAreas.left
-      params.topMargin = safeAreas.top
-      params.rightMargin = safeAreas.right
-      params.bottomMargin = appliedBottom
-      params.height = (
-        parent.height - parent.paddingTop - parent.paddingBottom -
-          safeAreas.top - appliedBottom
-        ).coerceAtLeast(0)
-      webView.layoutParams = params
-
-      Log.i(
-        "NovaImeInsets",
-        "safe=$safeAreas ime=$imeInsets appliedBottom=$appliedBottom " +
-          "parent=${parent.width}x${parent.height} webView=${webView.width}x${webView.height} " +
-          "targetHeight=${params.height}",
-      )
-    }
-
-    // Tauri's decor/root view does not reliably dispatch IME insets on
-    // Android 15+ edge-to-edge windows. Observe them on the actual WebView,
-    // after Tauri has created and attached it, then resize that view directly.
-    ViewCompat.setOnApplyWindowInsetsListener(webView) { _, insets ->
-      applyInsets(insets)
-      // The native WebView bounds now account for system bars and IME.
-      // Clear those offsets before Chromium receives them to avoid double
-      // shrinking its CSS viewport.
-      WindowInsetsCompat.Builder(insets)
-        .setInsets(safeAreaTypes, Insets.NONE)
-        .setInsets(imeType, Insets.NONE)
-        .build()
-    }
-
-    ViewCompat.setWindowInsetsAnimationCallback(
-      webView,
-      object : WindowInsetsAnimationCompat.Callback(
-        WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE,
-      ) {
-        override fun onProgress(
-          insets: WindowInsetsCompat,
-          runningAnimations: MutableList<WindowInsetsAnimationCompat>,
-        ): WindowInsetsCompat {
-          applyInsets(insets)
-          return insets
-        }
-      },
-    )
-
-    // Some Android 15 edge-to-edge/Tauri combinations update rootWindowInsets
-    // without dispatching onApplyWindowInsets to the WebView. Global layout is
-    // triggered by the IME transition, so read the root snapshot as a fallback.
-    val layoutListener = android.view.ViewTreeObserver.OnGlobalLayoutListener {
-      if (appWebView === webView) {
-        val rootInsets = ViewCompat.getRootWindowInsets(webView)
-        if (rootInsets != null) {
-          applyInsets(rootInsets)
-          Log.i(
-            "NovaImeInsetsFallback",
-            "imeVisible=${rootInsets.isVisible(imeType)} ime=${rootInsets.getInsets(imeType)} " +
-              "root=${webView.rootView.width}x${webView.rootView.height}",
-          )
-        } else {
-          Log.w("NovaImeInsetsFallback", "rootWindowInsets unavailable during global layout")
-        }
-      }
-    }
-    imeViewportLayoutListener = layoutListener
-    webView.viewTreeObserver.addOnGlobalLayoutListener(layoutListener)
-    webView.post {
-      if (appWebView === webView) ViewCompat.requestApplyInsets(webView)
-    }
-  }
-
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
@@ -259,6 +159,47 @@ class MainActivity : TauriActivity() {
     // Keep adjustResize as a fallback on Android versions that still resize
     // the window automatically; Android 15+ is handled by WebView IME insets.
     window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+
+    // Observe IME insets at the decor root, before Tauri's child hierarchy.
+    val content = findViewById<android.view.View>(android.R.id.content)
+    val decorView = window.decorView
+    val safeAreaTypes =
+      WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+    val imeType = WindowInsetsCompat.Type.ime()
+
+    fun applyRootInsets(insets: WindowInsetsCompat): WindowInsetsCompat {
+      val safeAreas = insets.getInsets(safeAreaTypes)
+      val imeInsets = insets.getInsets(imeType)
+      val appliedBottom = maxOf(safeAreas.bottom, imeInsets.bottom)
+      content.setPadding(safeAreas.left, safeAreas.top, safeAreas.right, appliedBottom)
+      Log.i(
+        "NovaImeInsetsRoot",
+        "imeVisible=\${insets.isVisible(imeType)} safe=\$safeAreas ime=\$imeInsets " +
+          "content=\${content.width}x\${content.height} " +
+          "padding=\${content.paddingLeft},\${content.paddingTop},\${content.paddingRight},\${content.paddingBottom} " +
+          "webView=\${appWebView?.width}x\${appWebView?.height}",
+      )
+      return WindowInsetsCompat.Builder(insets)
+        .setInsets(safeAreaTypes, Insets.NONE)
+        .setInsets(imeType, Insets.NONE)
+        .build()
+    }
+
+    ViewCompat.setOnApplyWindowInsetsListener(decorView) { _, insets ->
+      applyRootInsets(insets)
+    }
+    ViewCompat.setWindowInsetsAnimationCallback(
+      decorView,
+      object : WindowInsetsAnimationCompat.Callback(
+        WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE,
+      ) {
+        override fun onProgress(
+          insets: WindowInsetsCompat,
+          runningAnimations: MutableList<WindowInsetsAnimationCompat>,
+        ): WindowInsetsCompat = applyRootInsets(insets)
+      },
+    )
+    decorView.requestApplyInsets()
 
     // Status/navigation bar strips inherit the window background.
     window.setBackgroundDrawable(ColorDrawable(Color.parseColor("#090A0E")))
