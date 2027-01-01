@@ -1362,9 +1362,13 @@ async function main() {
       }
     } finally {
       restoreDisplayConfiguration(originalDisplay);
+      // The responsive screenshot helper applies a CDP device-metrics override.
+      // Restoring Android's wm size/density does not clear that WebView override;
+      // clear it before deriving coordinates for real Android navigation taps.
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.clearDeviceMetricsOverride', {});
       await sleep(1000);
     }
-    log('responsive WebView geometry verified at 320/360/390/412dp; original Android display configuration restored');
+    log('responsive WebView geometry verified at 320/360/390/412dp; Android display and WebView device metrics restored');
 
     // Exercise the actual mobile navigation controls, not hidden desktop panels.
     // The Channels tab opens its mobile list; Back returns to the Chats list.
