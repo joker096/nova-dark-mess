@@ -46,7 +46,10 @@ describe('Android App Links manifest', () => {
     expect(androidMainActivity).toContain('ViewCompat.setWindowInsetsAnimationCallback(');
     expect(androidMainActivity).toContain('WindowInsetsAnimationCompat.Callback(');
     expect(androidMainActivity).toContain('WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE');
-    expect(androidMainActivity).toContain('content.requestApplyInsets()');
+    expect(androidMainActivity).toContain('ViewCompat.requestApplyInsets(view)');
+    expect(androidMainActivity).toContain('ViewCompat.requestApplyInsets(content)');
+    expect(androidMainActivity).toContain('content.addOnAttachStateChangeListener(');
+    expect(androidMainActivity).toContain('content.post {');
     expect(androidMainActivity).toContain('"NovaImeInsetsContent"');
     expect(androidMainActivity).toContain('insets.isVisible(imeType)');
     expect(androidMainActivity).toContain('.setInsets(safeAreaTypes, Insets.NONE)');
