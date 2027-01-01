@@ -2564,6 +2564,12 @@ async function main() {
       nativeKeyboardLayout.composerBottom > nativeKeyboardLayout.viewportHeight + 1
     ) {
       const inputMethodDump = adbQuiet(['shell', 'dumpsys', 'input_method']);
+      const imeLifecycleLog = adbQuiet([
+        'logcat', '-d', '-s',
+        'NovaImeInsetsLifecycle:I',
+        'NovaImeInsetsInstall:I',
+        'NovaImeInsetsContent:I',
+      ]);
       const windowDumpLines = adbQuiet(['shell', 'dumpsys', 'window', 'windows']).split(/\\r?\\n/);
       const imeWindowIndex = windowDumpLines.findIndex((line) => /InputMethod|LatinIME|Gboard/i.test(line));
       const imeWindowDiagnostics = imeWindowIndex >= 0
@@ -2574,6 +2580,7 @@ async function main() {
         after: nativeKeyboardLayout,
         softwareIme: { selected: adbQuiet(['shell', 'settings', 'get', 'secure', 'default_input_method']).trim(), installed: availableImeIds },
         inputMethodState: inputMethodDump.split(/\\r?\\n/).filter((line) => /mInputShown|mIsInputViewShown|mShowRequested|mImeWindowVis|mCurMethodId|mCurToken|mServedView|mNextServedView/i.test(line)).slice(0, 30),
+        imeLifecycleLog: imeLifecycleLog.split(/\\r?\\n/).slice(-80),
         imeWindow: imeWindowDiagnostics,
       }));
     }
