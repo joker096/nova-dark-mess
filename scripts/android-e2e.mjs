@@ -2516,9 +2516,9 @@ async function main() {
     if (nativeComposerTarget.width < 40 || nativeComposerTarget.height < 24) {
       fail('Native composer target is not large enough for a reliable touch: ' + JSON.stringify(nativeComposerTarget));
     }
-    const composerWindowLines = adb(['shell', 'dumpsys', 'window', 'displays']).split(/\\r?\\n/);
+    const composerWindowLines = adb(['shell', 'dumpsys', 'window', 'displays']).split(/\r?\n/);
     const composerStatusBarLine = composerWindowLines.find((line) => line.includes('type=statusBars') && line.includes('frame='));
-    const composerStatusBarFrame = composerStatusBarLine?.match(/frame=\\[\\d+,\\d+\\]\\[\\d+,(\\d+)\\]/);
+    const composerStatusBarFrame = composerStatusBarLine?.match(/frame=\[\d+,\d+\]\[\d+,(\d+)\]/);
     if (!composerStatusBarFrame) fail('Could not determine status-bar inset before tapping the native composer');
     const composerTopInsetPx = Number(composerStatusBarFrame[1]);
     const composerScale = originalDisplay.density / 160;
