@@ -1,0 +1,124 @@
+name: Android ARM64 Device Debug APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-arm64-debug-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-arm64-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout exact workflow ref
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Free up disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+          sudo rm -rf "$ANDROID_HOME/ndk/2"[0-5].* "$ANDROID_HOME/sources" "$ANDROID_HOME/system-images/android-2"[0-9]
+          sudo docker image prune --all --force || true
+          df -h /
+
+      - name: Setup Java JDK 17
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Android SDK
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK_ROOT" ]; then
+            echo "Android SDK not found at $SDK_ROOT" >&2
+            exit 1
+          fi
+          SDKMANAGER=$(command -v sdkmanager || true)
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -maxdepth 4 -type f -name sdkmanager 2>/dev/null | head -n 1)
+          fi
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found under $SDK_ROOT" >&2
+            exit 1
+          fi
+          "$SDKMANAGER" --version
+          {
+            echo "ANDROID_HOME=$SDK_ROOT"
+            echo "ANDROID_SDK_ROOT=$SDK_ROOT"
+            echo "SDKMANAGER=$SDKMANAGER"
+          } >> "$GITHUB_ENV"
+
+      - name: Install Android platform, build-tools and NDK
+        run: |
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --install "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.0.12077973" "platform-tools"
+          {
+            echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973"
+            echo "NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973"
+          } >> "$GITHUB_ENV"
+
+      - name: Setup Rust for Android ARM64
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # pinned commit
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Android ARM64 debug APK
+        run: |
+          rm -rf src-tauri/gen/android/.gradle src-tauri/gen/android/build src-tauri/gen/android/app/build
+          npx tauri android build --apk --debug --target aarch64
+
+      - name: Locate and verify ARM64 APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_PATH=$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -path '*debug*' | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            echo "ARM64 debug APK not found" >&2
+            find src-tauri/gen/android/app/build/outputs -type f >&2 || true
+            exit 1
+          fi
+          if ! unzip -Z1 "$APK_PATH" | grep -q '^lib/arm64-v8a/.*\.so$'; then
+            echo "APK does not contain ARM64 native libraries: $APK_PATH" >&2
+            unzip -Z1 "$APK_PATH" | grep '^lib/' >&2 || true
+            exit 1
+          fi
+          if ! unzip -p "$APK_PATH" assets/index.html > "$RUNNER_TEMP/android-apk-index.html"; then
+            echo "Could not read packaged Android frontend assets." >&2
+            exit 1
+          fi
+          if ! cmp -s dist/index.html "$RUNNER_TEMP/android-apk-index.html"; then
+            echo "Packaged Android index.html does not match freshly built dist/index.html." >&2
+            exit 1
+          fi
+          if grep -Fqi 'fonts.googleapis.com' "$RUNNER_TEMP/android-apk-index.html" || grep -Fqi 'fonts.gstatic.com' "$RUNNER_TEMP/android-apk-index.html"; then
+            echo "Packaged Android frontend still references an external font host." >&2
+            exit 1
+          fi
+          echo "ANDROID_APK=$APK_PATH" >> "$GITHUB_ENV"
+          echo "Verified ARM64 APK: $APK_PATH"
+          unzip -Z1 "$APK_PATH" | grep '^lib/arm64-v8a/.*\.so$'
+
+      - name: Upload ARM64 debug APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-arm64-device-debug-apk
+          path: ${{ env.ANDROID_APK }}
+          retention-days: 7
