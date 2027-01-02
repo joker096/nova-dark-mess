@@ -152,6 +152,9 @@ export class P2PManager {
   private unsubscribeSignaling: (() => void) | null = null;
   private preKeyStore: PreKeyStoreState | null = null;
   private initialized = false;
+  private localInitialization: Promise<void> | null = null;
+  private onlineInitialization: Promise<void> | null = null;
+  private localInitialized = false;
   private closed = false;
 
   constructor(options: P2PManagerOptions) {
@@ -184,19 +187,56 @@ export class P2PManager {
     });
   }
 
+  /**
+   * Prepare the local identity and prekey store without opening signaling or
+   * requiring internet access. Nearby-only transports can use this before
+   * exchanging authenticated peer bootstrap material over a local link.
+   */
+  public async initializeLocal(): Promise<void> {
+    if (this.closed) throw new Error('P2P manager is closed.');
+    if (this.localInitialized) return;
+
+    const pending = this.localInitialization ?? (async () => {
+      await this.ensurePreKeys();
+      if (this.closed) throw new Error('P2P manager is closed.');
+      this.localInitialized = true;
+    })();
+    this.localInitialization = pending;
+
+    try {
+      await pending;
+    } finally {
+      if (this.localInitialization === pending) this.localInitialization = null;
+    }
+  }
+
+  /**
+   * Initialize the existing online P2P path. Local crypto readiness is shared
+   * with initializeLocal(), but signaling remains an explicit second step.
+   */
   public async initialize(): Promise<void> {
     if (this.closed) throw new Error('P2P manager is closed.');
     if (this.initialized) return;
-    await this.ensurePreKeys();
-    if (this.closed) throw new Error('P2P manager is closed.');
-    // Prekey requests are signaling messages: without a connected client they
-    // sit in the outbox forever and the first send can never build a session.
-    await this.signaling.connect();
-    if (this.closed) {
-      this.signaling.close();
-      throw new Error('P2P manager is closed.');
+
+    const pending = this.onlineInitialization ?? (async () => {
+      await this.initializeLocal();
+      if (this.closed) throw new Error('P2P manager is closed.');
+      // Prekey requests are signaling messages: without a connected client they
+      // sit in the outbox forever and the first online send cannot build a session.
+      await this.signaling.connect();
+      if (this.closed) {
+        this.signaling.close();
+        throw new Error('P2P manager is closed.');
+      }
+      this.initialized = true;
+    })();
+    this.onlineInitialization = pending;
+
+    try {
+      await pending;
+    } finally {
+      if (this.onlineInitialization === pending) this.onlineInitialization = null;
     }
-    this.initialized = true;
   }
 
   private createPreKeyStore(): PreKeyStoreState {
