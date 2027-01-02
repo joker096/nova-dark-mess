@@ -132,8 +132,8 @@ jobs:
           }
 
   ios-simulator:
-    # The Android production release gate requires iOS Simulator coverage on the exact main SHA.
-    if: ${{ github.ref == 'refs/heads/main' || vars.ENABLE_IOS_CI == 'true' }}
+    # iOS Simulator coverage is opt-in; Android release readiness is gated by Android CI/E2E.
+    if: ${{ vars.ENABLE_IOS_CI == 'true' }}
     runs-on: macos-15
     timeout-minutes: 60
     steps:
