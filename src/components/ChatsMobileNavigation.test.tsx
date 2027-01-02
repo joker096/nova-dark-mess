@@ -92,6 +92,16 @@ describe('PrimaryNavigation', () => {
     expect(screen.getByRole('button', { name: 'Chats' })).toBeEnabled();
   });
 
+  it('does not render a zero unread count as text', () => {
+    const itemsWithZeroBadge = createItems().map(item =>
+      item.key === 'chats' ? { ...item, badge: 0 } : item
+    );
+    render(<PrimaryNavigation items={itemsWithZeroBadge} />);
+
+    expect(screen.getByRole('button', { name: 'Chats' })).not.toHaveTextContent('0');
+    expect(screen.queryByLabelText('0 unread')).not.toBeInTheDocument();
+  });
+
   it('shows unread badge when badge prop is provided', () => {
     const itemsWithBadge = createItems().map(item =>
       item.key === 'chats' ? { ...item, badge: 5 } : item
