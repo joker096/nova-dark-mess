@@ -3392,10 +3392,6 @@ const longPressTimerRef = useRef<number | null>(null);
       setIsStickerDrawerOpen(true);
       return;
     }
-    if (type === 'location') {
-      setIsLocationModalOpen(true);
-      return;
-    }
 
     const messageId = 'm-' + Date.now();
     let newMsg: ChatMessage = {
