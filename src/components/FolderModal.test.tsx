@@ -119,6 +119,9 @@ describe('FolderModal - create folder save', () => {
     const onSave = vi.fn();
     render(<FolderModal isOpen folders={[]} chats={CHATS} editingFolder={null} onSave={onSave} onDelete={vi.fn()} onClose={vi.fn()} />);
     const nameInput = screen.getByPlaceholderText('foldersObj.namePlaceholder');
+    expect(nameInput).not.toHaveAttribute('data-inline-focus');
+    expect(nameInput).toHaveClass('nova-folder-name-input', 'focus:outline-none');
+    expect(nameInput).not.toHaveClass('shadow-inner');
     fireEvent.change(nameInput, { target: { value: 'Crypto' } });
     fireEvent.click(screen.getByRole('button', { name: 'foldersObj.createButton' }));
     expect(onSave).toHaveBeenCalledTimes(1);

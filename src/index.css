@@ -3234,3 +3234,14 @@ html[data-theme='light'] .nova-search-pill input::placeholder { color: var(--nov
   gap: 3px !important;
   font-size: 12px !important;
 }
+
+
+/* Folder name input: one crisp accent border, without stacked global outlines. */
+.nova-folder-name-input:focus,
+.nova-folder-name-input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: var(--nova-accent-color) !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
