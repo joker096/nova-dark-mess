@@ -50,7 +50,7 @@ import {
 import { KATIE_SHARED_MEDIA, loadCreatedGroups, registerCreatedGroups, saveCreatedGroups } from '../data/mockMessengerData';
 import { chatRepository } from '../lib/chats/chatRepository';
 import { LinkPreview, extractLinkPreviewUrls } from './LinkPreview';
-import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData } from '../types/messenger';
+import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData } from '../types/messenger';
 import { translateText, getUserPreferredLanguage } from '../lib/translation/translate';
 import type { BotCommand } from '../lib/bots/types';
 import { BotSession } from '../lib/bots/session';
@@ -107,7 +107,6 @@ import {
 import { renderMarkdown } from '../lib/markdown';
 import { NovaIconButton, NovaMenu, NovaTooltip } from '../lib/ui';
 import { PollBubble } from './chat/PollBubble';
-import { LocationPickerModal } from './LocationPickerModal';
 import { LocationBubble } from './chat/LocationBubble';
 import { ACCENT_COLORS, applyAccentColor } from '../lib/ui/appearance';
 import { Avatar } from '../lib/ui';
@@ -1685,7 +1684,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   );
   const [isFileModalOpen, setIsFileModalOpen] = useState(false);
   const [isPollModalOpen, setIsPollModalOpen] = useState(false);
-  const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [isStickerDrawerOpen, setIsStickerDrawerOpen] = useState(false);
   // Sticker view settings live on the device: keep them in sync with the picker
   // so bubbles and channel posts follow what the user chose.
@@ -3612,46 +3610,6 @@ const longPressTimerRef = useRef<number | null>(null);
     };
     setMessages((prev) => [...prev, newMsg]);
     setReplyingTo(null);
-
-    scheduleTimeout(() => {
-      setMessages((prev) =>
-        prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
-      );
-    }, 600);
-  };
-
-  const handleSendLocation = (location: LocationData) => {
-    const messageId = 'm-' + Date.now();
-    const newMsg: ChatMessage = {
-      id: messageId,
-      senderId: 'me',
-      text: `📍 ${location.title}`,
-      location,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      isRead: false,
-      expiresAt: disappearAfter ? Date.now() + disappearAfter * 1000 : viewOnceMode ? Date.now() + 5000 : undefined,
-            viewOnce: viewOnceMode || undefined,
-      replyTo: replyingTo
-        ? {
-            id: replyingTo.id,
-            text: replyingTo.text || (replyingTo.voiceNote ? t('chat.voiceMessage') : t('chat.photoAttachment')),
-            senderName: replyingTo.senderId === 'me' ? t('common.you') : profile.name,
-          }
-        : undefined,
-    };
-    setMessages((prev) => [...prev, newMsg]);
-    setReplyingTo(null);
-    triggerPinnedToast(location.isLive ? 'Live location shared' : 'Location sent');
-
-    if (isGroupChat) {
-      scheduleTimeout(() => {
-        setMessages((prev) =>
-          prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
-        );
-      }, 600);
-      chatRepository.appendMessages(chatId, [newMsg]);
-      return;
-    }
 
     scheduleTimeout(() => {
       setMessages((prev) =>
@@ -6028,13 +5986,6 @@ const longPressTimerRef = useRef<number | null>(null);
         isOpen={isPollModalOpen}
         onClose={() => setIsPollModalOpen(false)}
         onCreatePoll={handleCreatePoll}
-      />
-
-      {/* LOCATION PICKER MODAL */}
-      <LocationPickerModal
-        isOpen={isLocationModalOpen}
-        onClose={() => setIsLocationModalOpen(false)}
-        onSendLocation={handleSendLocation}
       />
 
       {/* FORWARD RECIPIENT MODAL */}
