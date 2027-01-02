@@ -1618,7 +1618,6 @@ const movieCatalogBot: BotModule = {
           if (movie) {
             await addToHistory(ctx, userId, movie.id);
             await sendMovieAsPhoto(ctx, chat.id, movie, lang);
-            await ctx.sendMessage(chat.id, '▶️ <b>Select a verified viewing link:</b>', { keyboard: createLocalizedMovieKeyboard(movie, lang) });
           } else {
             await ctx.answerCallbackQuery(queryId, { text: 'Movie not found', showAlert: true });
           }
