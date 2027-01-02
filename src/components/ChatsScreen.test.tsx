@@ -684,12 +684,16 @@ describe('ChatsScreen - messenger composition system', () => {
 
 
 describe('ChatsScreen - empty-state new conversation entry', () => {
-  it('opens the New Conversation dialog from the empty-state CTA', () => {
-    renderChats();
-    const search = screen.getByTestId('chats-search-bar-container').querySelector('input') as HTMLInputElement;
-    fireEvent.change(search, { target: { value: 'no-matching-chat-android-e2e' } });
-    expect(screen.getByTestId('chats-empty-new-chat')).toBeTruthy();
-    fireEvent.click(screen.getByTestId('chats-empty-new-chat'));
-    expect(screen.getByRole('dialog', { name: 'chat.newConversation' })).toBeTruthy();
+  it('opens the New Conversation dialog when the account has no chats', async () => {
+    const { chatRepository } = await import('../lib/chats/chatRepository');
+    const listChats = vi.spyOn(chatRepository, 'listChats').mockReturnValue([]);
+    try {
+      renderChats();
+      expect(screen.getByTestId('chats-empty-new-chat')).toBeTruthy();
+      fireEvent.click(screen.getByTestId('chats-empty-new-chat'));
+      expect(screen.getByRole('dialog', { name: 'chat.newConversation' })).toBeTruthy();
+    } finally {
+      listChats.mockRestore();
+    }
   });
 });
