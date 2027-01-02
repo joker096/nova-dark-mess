@@ -70,7 +70,7 @@ jobs:
               filename.startsWith('src/') ||
               filename.startsWith('src-tauri/') ||
               filename.startsWith('public/icons/') ||
-              /^public\\/icon-[^/]*\\.png$/.test(filename)
+              (filename.startsWith('public/icon-') && filename.endsWith('.png'))
             );
             core.setOutput('run_android_e2e', relevant ? 'true' : 'false');
             core.info(`Android E2E required for this PR: ${relevant}`);
