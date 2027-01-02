@@ -70,7 +70,7 @@ const MOVIES: Movie[] = [
     director: 'Frank Darabont',
     actors: ['Tim Robbins', 'Morgan Freeman', 'Bob Gunton'],
     streamUrls: [
-      { name: 'YouTube', url: 'https://www.youtube.com/watch?v=6hB3S9bIaco', source: 'youtube', verified: true },
+      { name: 'YouTube', url: 'https://www.youtube.com/watch?v=6hB3S9bIaco', source: 'youtube', verified: false },
     ],
   },
   {
@@ -84,7 +84,7 @@ const MOVIES: Movie[] = [
     director: 'Francis Ford Coppola',
     actors: ['Marlon Brando', 'Al Pacino', 'James Caan'],
     streamUrls: [
-      { name: 'YouTube', url: 'https://www.youtube.com/watch?v=sY1S34973zA', source: 'youtube', verified: true },
+      { name: 'YouTube', url: 'https://www.youtube.com/watch?v=sY1S34973zA', source: 'youtube', verified: false },
     ],
   },
   {
@@ -98,7 +98,7 @@ const MOVIES: Movie[] = [
     director: 'George A. Romero',
     actors: ['Duane Jones', 'Judith O\'Dea', 'Karl Hardman'],
     streamUrls: [
-      { name: 'YouTube', url: 'https://www.youtube.com/watch?v=7QkC5r4nY8U', source: 'youtube', verified: true },
+      { name: 'YouTube', url: 'https://www.youtube.com/watch?v=7QkC5r4nY8U', source: 'youtube', verified: false },
     ],
   },
   {
