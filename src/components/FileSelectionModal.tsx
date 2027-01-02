@@ -378,6 +378,13 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
           )}
           {activeTab === 'images' ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {SIMULATED_IMAGES.length === 0 && (
+                <div className="col-span-full flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--fixed-white-15)] px-4 py-10 text-center">
+                  <ImageIcon className="h-8 w-8 text-[var(--fixed-white-40)]" />
+                  <p className="text-sm font-medium text-[var(--fixed-white-80)]">No photos selected</p>
+                  <p className="text-xs text-[var(--fixed-white-50)]">Choose photos from your device to attach them to this chat.</p>
+                </div>
+              )}
               {SIMULATED_IMAGES.map((img) => {
                 const isSelected = selectedImageIds.includes(img.id);
                 return (
@@ -423,6 +430,13 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
             </div>
           ) : (
             <div className="space-y-2">
+              {SIMULATED_DOCS.length === 0 && (
+                <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--fixed-white-15)] px-4 py-10 text-center">
+                  <FileText className="h-8 w-8 text-[var(--fixed-white-40)]" />
+                  <p className="text-sm font-medium text-[var(--fixed-white-80)]">No documents selected</p>
+                  <p className="text-xs text-[var(--fixed-white-50)]">Choose a document from your device to attach it to this chat.</p>
+                </div>
+              )}
               {SIMULATED_DOCS.map((doc) => {
                 const isSelected = selectedDocId === doc.id;
                 return (
