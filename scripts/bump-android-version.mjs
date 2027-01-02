@@ -3,43 +3,60 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const packagePath = path.join(root, "package.json");
 const files = [
-  path.join(root, "package.json"),
-  path.join(root, "src-tauri", "Cargo.toml"),
-  path.join(root, "src-tauri", "tauri.conf.json"),
+  {
+    path: packagePath,
+    label: "package.json",
+    pattern: /^(\s*"version"\s*:\s*")\d+\.\d+\.\d+(")/m,
+  },
+  {
+    path: path.join(root, "src-tauri", "Cargo.toml"),
+    label: "src-tauri/Cargo.toml",
+    pattern: /^(\s*version\s*=\s*")\d+\.\d+\.\d+(")/m,
+  },
+  {
+    path: path.join(root, "src-tauri", "tauri.conf.json"),
+    label: "src-tauri/tauri.conf.json",
+    pattern: /^(\s*"version"\s*:\s*")\d+\.\d+\.\d+(")/m,
+  },
 ];
 
-function bumpVersion(v) {
-  const parts = v.split(".");
-  if (parts.length !== 3 || !parts.every((p) => /^\d+$/.test(p))) {
-    throw new Error(`Unexpected version format: ${v}`);
+function bumpPatch(version) {
+  const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
+  if (!match) {
+    throw new Error(`Unexpected package.json version: ${version}`);
   }
-  parts[2] = String(Number(parts[2]) + 1); // patch bump
-  return parts.join(".");
+
+  const patch = Number(match[3]);
+  if (!Number.isSafeInteger(patch) || patch >= Number.MAX_SAFE_INTEGER) {
+    throw new Error(`Patch version cannot be incremented safely: ${version}`);
+  }
+
+  return `${match[1]}.${match[2]}.${patch + 1}`;
 }
 
-let newVersion = "";
-for (const file of files) {
-  let content = fs.readFileSync(file, "utf8");
-  const before = content;
+const packageJson = JSON.parse(fs.readFileSync(packagePath, "utf8"));
+const newVersion = bumpPatch(packageJson.version);
 
-  // Match "version": "x.y.z"  (package.json, tauri.conf.json)
-  // Match version = "x.y.z"   (Cargo.toml)
-  content = content.replace(
-    /(version["\s:=]+["'])(\d+\.\d+\.\d+)(["'])/,
-    (m, prefix, ver, suffix) => {
-      newVersion = bumpVersion(ver);
-      return `${prefix}${newVersion}${suffix}`;
-    }
+// Prepare and validate every update before writing any file. package.json is
+// the single source of truth; Cargo and Tauri are synchronized to that version.
+const updates = files.map(({ path: filePath, label, pattern }) => {
+  const original = fs.readFileSync(filePath, "utf8");
+  if (!pattern.test(original)) {
+    throw new Error(`No root/package version field found in ${label}`);
+  }
+
+  const updated = original.replace(
+    pattern,
+    (_match, prefix, suffix) => `${prefix}${newVersion}${suffix}`
   );
+  return { filePath, label, updated };
+});
 
-  if (content === before) {
-    console.error(`No version found in ${file}`);
-    process.exit(1);
-  }
-
-  fs.writeFileSync(file, content);
-  console.log(`Bumped ${path.relative(root, file)} → ${newVersion}`);
+for (const { filePath, label, updated } of updates) {
+  fs.writeFileSync(filePath, updated);
+  console.log(`Synchronized ${label} → ${newVersion}`);
 }
 
-console.log(`\nNew version: ${newVersion}`);
+console.log(`\nNew synchronized version: ${newVersion}`);

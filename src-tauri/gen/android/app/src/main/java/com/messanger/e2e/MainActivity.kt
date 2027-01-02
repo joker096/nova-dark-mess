@@ -3,16 +3,20 @@ package com.messanger.e2e
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.util.Log
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.webkit.WebView
+import android.view.WindowManager
+import android.os.Build
 import java.util.Locale
 import androidx.activity.enableEdgeToEdge
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : TauriActivity() {
@@ -30,7 +34,22 @@ class MainActivity : TauriActivity() {
 
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
+    Log.i(
+      "NovaImeInsetsLifecycle",
+      "onWebViewCreate attached=${webView.isAttachedToWindow} parent=${webView.parent} size=${webView.width}x${webView.height}",
+    )
     appWebView = webView
+    // Wry calls onWebViewCreate() before setContentView(webView). Defer inset
+    // installation until this callback returns and Wry has attached the WebView.
+    webView.post {
+      val content = findViewById<android.view.View>(android.R.id.content)
+      Log.i(
+        "NovaImeInsetsLifecycle",
+        "deferred install webViewAttached=${webView.isAttachedToWindow} parent=${webView.parent} " +
+          "contentAttached=${content?.isAttachedToWindow} contentSize=${content?.width}x${content?.height}",
+      )
+      if (appWebView === webView) installImeInsetsHandling()
+    }
     retrySystemFontScaleUntilAppPageReady(webView, attemptsRemaining = 40)
     startSystemFontScaleMonitor(webView)
   }
@@ -148,9 +167,77 @@ class MainActivity : TauriActivity() {
     }
   }
 
+  /**
+   * Install after Wry attaches its WebView. Intercept insets at the decor root,
+   * before AppCompat/WebView can consume the IME geometry, then resize the
+   * content root so the measured WebView viewport follows the keyboard.
+   */
+  private fun installImeInsetsHandling() {
+    val content = findViewById<android.view.View>(android.R.id.content)
+    val decor = window.decorView
+    val safeAreaTypes =
+      WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+    val imeType = WindowInsetsCompat.Type.ime()
+
+    fun applyContentInsets(insets: WindowInsetsCompat, source: String): WindowInsetsCompat {
+      val safeAreas = insets.getInsets(safeAreaTypes)
+      val imeInsets = insets.getInsets(imeType)
+      val appliedBottom = maxOf(safeAreas.bottom, imeInsets.bottom)
+      content.setPadding(safeAreas.left, safeAreas.top, safeAreas.right, appliedBottom)
+      val platformRootInsets = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) decor.rootWindowInsets else null
+      val platformIme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        platformRootInsets?.getInsets(android.view.WindowInsets.Type.ime())
+      } else null
+      val platformImeVisible = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        platformRootInsets?.isVisible(android.view.WindowInsets.Type.ime())
+      } else null
+      Log.i(
+        "NovaImeInsetsContent",
+        "source=$source compatVisible=${insets.isVisible(imeType)} compatIme=$imeInsets " +
+          "platformVisible=$platformImeVisible platformIme=$platformIme " +
+          "safe=$safeAreas decor=${decor.width}x${decor.height} content=${content.width}x${content.height} " +
+          "padding=${content.paddingLeft},${content.paddingTop},${content.paddingRight},${content.paddingBottom} " +
+          "webView=${appWebView?.width}x${appWebView?.height}",
+      )
+      return WindowInsetsCompat.Builder(insets)
+        .setInsets(safeAreaTypes, Insets.NONE)
+        .setInsets(imeType, Insets.NONE)
+        .build()
+    }
+
+    // The decor root sees the platform insets before the WebView subtree.
+    // Consuming them here prevents a second, conflicting resize downstream.
+    ViewCompat.setOnApplyWindowInsetsListener(decor) { _, insets ->
+      applyContentInsets(insets, "apply")
+    }
+    ViewCompat.setWindowInsetsAnimationCallback(
+      decor,
+      object : WindowInsetsAnimationCompat.Callback(
+        WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE,
+      ) {
+        override fun onProgress(
+          insets: WindowInsetsCompat,
+          runningAnimations: MutableList<WindowInsetsAnimationCompat>,
+        ): WindowInsetsCompat = applyContentInsets(insets, "animation")
+      },
+    )
+    decor.post {
+      Log.i(
+        "NovaImeInsetsInstall",
+        "decor attached=${ViewCompat.isAttachedToWindow(decor)} size=${decor.width}x${decor.height} " +
+          "contentAttached=${ViewCompat.isAttachedToWindow(content)} contentSize=${content.width}x${content.height}",
+      )
+      ViewCompat.requestApplyInsets(decor)
+    }
+  }
   override fun onCreate(savedInstanceState: Bundle?) {
+    Log.i("NovaImeInsetsLifecycle", "onCreate before super; decorAttached=${window.decorView.isAttachedToWindow}")
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+
+    // Keep adjustResize as a fallback on Android versions that still resize
+    // the window automatically; Android 15+ is handled by WebView IME insets.
+    window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
     // Status/navigation bar strips inherit the window background.
     window.setBackgroundDrawable(ColorDrawable(Color.parseColor("#090A0E")))
@@ -161,34 +248,5 @@ class MainActivity : TauriActivity() {
       isAppearanceLightStatusBars = false
       isAppearanceLightNavigationBars = false
     }
-
-    // Keep the webview out from under the status bar, cutout and gesture bar.
-    // Chrome WebViews before 140 report zero for env(safe-area-inset-*), so the
-    // shell applies the same insets natively and the CSS side zeroes its own
-    // safe-area variables (see native-safe-insets in index.css).
-    val content = findViewById<android.view.View>(android.R.id.content)
-    ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
-      val safeAreaTypes =
-        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-      val safeAreas = insets.getInsets(safeAreaTypes)
-      val imeType = WindowInsetsCompat.Type.ime()
-      val imeInsets = insets.getInsets(imeType)
-      // With edge-to-edge enabled, Android 15+ reports IME insets instead of
-      // shrinking the content automatically. Apply the larger bottom inset to
-      // the native container so the WebView viewport moves above the keyboard.
-      view.setPadding(
-        safeAreas.left,
-        safeAreas.top,
-        safeAreas.right,
-        maxOf(safeAreas.bottom, imeInsets.bottom),
-      )
-      // Zero every inset already applied natively before dispatching to WebView;
-      // this prevents duplicate safe-area/IME padding while preserving updates.
-      WindowInsetsCompat.Builder(insets)
-        .setInsets(safeAreaTypes, Insets.NONE)
-        .setInsets(imeType, Insets.NONE)
-        .build()
-    }
-    content.requestApplyInsets()
   }
 }

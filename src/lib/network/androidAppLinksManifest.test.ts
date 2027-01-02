@@ -18,14 +18,21 @@ const server = readFileSync(resolve(process.cwd(), 'server.js'), 'utf8');
 describe('Android App Links manifest', () => {
   it('requests Android window resize for native keyboard insets', () => {
     expect(androidManifest).toContain('android:windowSoftInputMode="adjustResize"');
+
+    const tauriOnCreate = androidMainActivity.indexOf('super.onCreate(savedInstanceState)');
+    const explicitResize = androidMainActivity.indexOf(
+      'window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)',
+    );
+    expect(tauriOnCreate).toBeGreaterThanOrEqual(0);
+    expect(explicitResize).toBeGreaterThan(tauriOnCreate);
   });
 
-  it('applies IME and safe-area insets to the edge-to-edge content view', () => {
+  it('captures IME and safe-area insets at the decor root after WebView creation', () => {
+    expect(androidMainActivity).toContain('val content = findViewById<android.view.View>(android.R.id.content)');
+    expect(androidMainActivity).toContain('val decor = window.decorView');
+    expect(androidMainActivity).toContain('private fun installImeInsetsHandling()');
     expect(androidMainActivity).toContain(
-      'val content = findViewById<android.view.View>(android.R.id.content)',
-    );
-    expect(androidMainActivity).toContain(
-      'ViewCompat.setOnApplyWindowInsetsListener(content)',
+      'ViewCompat.setOnApplyWindowInsetsListener(decor)',
     );
     expect(androidMainActivity).toContain('val safeAreaTypes =');
     expect(androidMainActivity).toContain(
@@ -33,16 +40,27 @@ describe('Android App Links manifest', () => {
     );
     expect(androidMainActivity).toContain('val imeType = WindowInsetsCompat.Type.ime()');
     expect(androidMainActivity).toContain('val imeInsets = insets.getInsets(imeType)');
+    expect(androidMainActivity).toContain('maxOf(safeAreas.bottom, imeInsets.bottom)');
     expect(androidMainActivity).toContain(
-      'maxOf(safeAreas.bottom, imeInsets.bottom)',
+      'content.setPadding(safeAreas.left, safeAreas.top, safeAreas.right, appliedBottom)',
     );
-    expect(androidMainActivity).toContain(
-      '.setInsets(safeAreaTypes, Insets.NONE)',
-    );
-    expect(androidMainActivity).toContain(
-      '.setInsets(imeType, Insets.NONE)',
-    );
+    expect(androidMainActivity).toContain('ViewCompat.setWindowInsetsAnimationCallback(');
+    expect(androidMainActivity).toContain('WindowInsetsAnimationCompat.Callback(');
+    expect(androidMainActivity).toContain('WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE');
+    expect(androidMainActivity).toContain('ViewCompat.requestApplyInsets(decor)');
+    expect(androidMainActivity).toContain('decor.post {');
+    expect(androidMainActivity).toContain('"NovaImeInsetsContent"');
+    expect(androidMainActivity).toContain('insets.isVisible(imeType)');
+    expect(androidMainActivity).toContain('.setInsets(safeAreaTypes, Insets.NONE)');
+    expect(androidMainActivity).toContain('.setInsets(imeType, Insets.NONE)');
     expect(androidMainActivity).not.toContain('WindowInsetsCompat.CONSUMED');
+    expect(androidMainActivity).not.toContain('content.addOnAttachStateChangeListener(');
+
+    const webViewCreated = androidMainActivity.indexOf('super.onWebViewCreate(webView)');
+    const imeHandlerInstalled = androidMainActivity.indexOf('installImeInsetsHandling()');
+    expect(webViewCreated).toBeGreaterThanOrEqual(0);
+    expect(imeHandlerInstalled).toBeGreaterThan(webViewCreated);
+    expect(androidMainActivity.split('override fun onCreate(')).toHaveLength(2);
   });
 
   it('uses the canonical app host and never claims the retired domain', () => {

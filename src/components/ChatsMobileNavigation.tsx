@@ -22,7 +22,7 @@ interface PrimaryNavigationProps {
  */
 export function PrimaryNavigation({ items }: PrimaryNavigationProps) {
   return (
-    <div className="absolute bottom-0 safe-bottom-nav inset-x-0 z-30 flex justify-center px-3 pointer-events-none lg:hidden">
+    <div className="fixed bottom-0 safe-bottom-nav inset-x-0 z-30 flex justify-center px-3 pointer-events-none lg:hidden">
       <nav
         data-testid="primary-navigation"
         aria-label="Primary navigation"

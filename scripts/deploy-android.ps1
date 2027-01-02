@@ -34,6 +34,10 @@ $CARGO_TOML = Join-Path $ROOT 'src-tauri\Cargo.toml'
 $RELEASE_NOTES = Join-Path $ROOT 'RELEASE_NOTES.md'
 $ANDROID_DIR = Join-Path $ROOT 'src-tauri\gen\android'
 
+# Highest version already uploaded to Google Play, including releases still under review.
+# Version codes cannot be reused after an AAB is uploaded, even if its review is pending or the rollout has not started.
+$HIGHEST_UPLOADED_PLAY_VERSION = '1.0.87'
+
 # Keep the already-published Google Play package ID stable for app updates.
 # Debug/emulator builds use the separate .debug application ID suffix.
 if ($Channel -eq 'release') {
@@ -71,9 +75,6 @@ $ARTIFACTS = Join-Path $ROOT 'dist\android'
 $EXPECTED_UPLOAD_SHA1 = 'FB:7A:94:21:B4:CE:82:1D:7B:43:94:2B:4F:BF:08:BB:C5:68:3D:44'
 $EXPECTED_UPLOAD_SHA256 = 'EB:4E:9B:87:7D:A0:3E:CF:F2:A6:0D:D4:91:C0:A2:39:61:60:08:58:8A:A4:BA:47:D7:E5:F9:90:EE:B5:F8:AC'
 $EXPECTED_UPLOAD_ALIAS = 'messandanger'
-# Highest version already uploaded to Google Play, including releases still under review.
-# Version codes cannot be reused after an AAB is uploaded, even if its review is pending or the rollout has not started.
-$HIGHEST_UPLOADED_PLAY_VERSION = '1.0.87'
 
 $keystoreProps = @{}
 if (Test-Path -LiteralPath $KEYSTORE_PROPS) {
