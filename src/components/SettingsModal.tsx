@@ -3058,9 +3058,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 type="button"
                                 data-testid={`bot-permissions-required-${bot.manifest.id}`}
                                 onClick={() => requestInstall(bot.manifest)}
-                                className="min-h-11 px-2 py-2 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[10px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95"
+                                aria-label={t('bot.permissionsRequired')}
+                                title={t('bot.permissionsRequired')}
+                                className="group inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95"
                               >
-                                {t('bot.permissionsRequired')}
+                                <ShieldAlert className="h-4 w-4" aria-hidden="true" />
                               </button>
                               {onOpenBotChat && (
                                 <button
