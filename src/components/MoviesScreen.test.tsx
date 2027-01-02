@@ -36,6 +36,14 @@ describe('MoviesScreen', () => {
     expect(screen.queryByTestId('movie-card-velvet-noise')).toBeNull();
   });
 
+  it('uses the semantic on-accent foreground for the featured movie CTA', () => {
+    render(<MoviesScreen />);
+    const featuredAction = screen.getByTestId('movie-open-aurora');
+    expect(featuredAction.className).toContain('bg-[var(--nova-accent)]');
+    expect(featuredAction.className).toContain('text-[var(--nova-text-on-accent)]');
+    expect(featuredAction.className).not.toContain('text-[#1a1a1a]');
+  });
+
   it('opens a movie card and adds it to continue watching', () => {
     render(<MoviesScreen />);
     fireEvent.click(screen.getByTestId('movie-open-aurora'));

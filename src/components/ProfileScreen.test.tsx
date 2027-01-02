@@ -742,6 +742,10 @@ describe('ProfileScreen - device linking', () => {
 
     expect(screen.getByTestId('camera-video-preview')).toBeTruthy();
     expect(screen.getByText('Stop camera scan')).toBeTruthy();
+    const captureButton = screen.getByTestId('capture-qr-button');
+    expect(captureButton.className).toContain('bg-[var(--nova-accent)]');
+    expect(captureButton.className).toContain('text-[var(--nova-text-on-accent)]');
+    expect(captureButton.className).not.toContain('text-[var(--nova-text-primary)]');
 
     await act(async () => {
       fireEvent.click(screen.getByTestId('capture-qr-button'));

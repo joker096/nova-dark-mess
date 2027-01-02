@@ -512,7 +512,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                       type="button"
                       data-testid={`movie-open-${heroMovie.id}`}
                       onClick={() => openMovie(heroMovie)}
-                      className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-[var(--nova-accent-color)] px-4 text-xs font-bold text-[#1a1a1a] transition active:scale-95"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-[var(--nova-accent)] px-4 text-xs font-bold text-[var(--nova-text-on-accent)] transition active:scale-95"
                     >
                       {ru ? 'Подробнее' : 'Details'}
                     </button>

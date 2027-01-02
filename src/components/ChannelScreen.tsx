@@ -1397,18 +1397,18 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
       {/* Reply Preview Bar - shows when composing a comment */}
       {commentingPost && commentDraft && (
-        <div className="px-4 py-2 bg-[var(--nova-surface-raised)]/95 border-t border-b border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-between text-xs z-20 backdrop-blur-xl shadow-lg animate-in slide-in-from-bottom-2 duration-150">
+        <div className="px-4 py-2 bg-[var(--nova-surface-raised)]/95 border-t border-b border-[var(--nova-accent)]/40 flex items-center justify-between text-xs z-20 backdrop-blur-xl shadow-lg animate-in slide-in-from-bottom-2 duration-150">
           <div
             onClick={() => postsScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
             className="flex items-center gap-2.5 truncate cursor-pointer group flex-1 mr-2"
             title={t('channel.replyPreviewTitle', { defaultValue: 'Replying to post' })}
           >
-            <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0 border border-[var(--nova-accent-color,#ff4e18)]/30">
+            <div className="w-6 h-6 rounded-full bg-[var(--nova-accent)]/20 flex items-center justify-center text-[var(--nova-accent)] shrink-0 border border-[var(--nova-accent)]/30">
               <MessageCircle className="w-3.5 h-3.5" />
             </div>
             <div className="truncate flex-1">
               <div className="flex items-center gap-1.5">
-                <span className="text-[var(--nova-accent-color,#ff4e18)] font-bold text-[12px] group-hover:underline">
+                <span className="text-[var(--nova-accent)] font-bold text-[12px] group-hover:underline">
                   {t('channel.replyingTo', { defaultValue: 'Replying to' })} {commentingPost.title || t('channel.post')}
                 </span>
                 <span className="text-[11px] text-[var(--nova-text-muted)]">· Click to jump</span>
