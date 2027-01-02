@@ -8,6 +8,15 @@ import {
   verifyIdentitySignature,
 } from '../src/lib/crypto/identity';
 import { isRetiredRelayUrl } from '../src/lib/network/relayEndpointPolicy';
+import { createAnonTransport } from '../src/lib/anon/transport';
+import {
+  acceptInvitation,
+  contactFromOffer,
+  createInvitation,
+  receiveContactOffers,
+  receiveInboxMessages,
+  sendContactMessage,
+} from '../src/lib/anon/pairing';
 
 const CONFIG = parseDotenv(readFileSync('.env.example', 'utf8'));
 const APP_ORIGIN = new URL(required('VITE_PUBLIC_APP_URL')).origin;
@@ -250,6 +259,88 @@ async function verifySignedForwarding(endpoint: URL): Promise<void> {
   }
 }
 
+/**
+ * Exercises the real encrypted queue path across two independent relay hosts.
+ * Both peers provision primary + standby inboxes. We then make the primary
+ * sender transport fail closed and require delivery through the recipient's
+ * standby queue on the second provider.
+ */
+async function verifyQueueFailover(primaryUrl: URL, standbyUrl: URL): Promise<void> {
+  assert(hostKey(primaryUrl) !== hostKey(standbyUrl),
+    'Queue failover requires two different relay hosts.');
+
+  const primary = createAnonTransport({ relayUrl: primaryUrl.origin, jitter: false });
+  const standby = createAnonTransport({ relayUrl: standbyUrl.origin, jitter: false });
+  let alice: Awaited<ReturnType<typeof createInvitation>> = null;
+  let bob: Awaited<ReturnType<typeof acceptInvitation>> = null;
+
+  try {
+    alice = await createInvitation(
+      primary,
+      primaryUrl.origin,
+      undefined,
+      undefined,
+      'Nova live failover probe',
+      { transport: standby, relayUrl: standbyUrl.origin },
+    );
+    assert(alice?.inbox.standby, 'Alice standby queue was not created on the second relay.');
+
+    bob = await acceptInvitation(
+      primary,
+      alice.invite,
+      'Nova live failover receiver',
+      { transport: standby, relayUrl: standbyUrl.origin },
+      standby,
+    );
+    assert(bob?.offerSent, 'Bob contact offer was not delivered to Alice primary queue.');
+    assert(bob.contact.inbox.standby, 'Bob standby queue was not created on the second relay.');
+
+    const offers = await receiveContactOffers(primary, alice.inbox);
+    assert(offers.length === 1, 'Alice did not receive Bob contact offer on the primary relay.');
+    const aliceContact = contactFromOffer(alice.inbox, offers[0]);
+    assert(aliceContact, 'Could not create Alice contact from Bob offer.');
+
+    // Simulate a hard primary enqueue outage without modifying either provider.
+    const unavailablePrimary = { ...primary, enqueue: async () => null };
+    const marker = 'nova-live-failover-' + randomBytes(12).toString('hex');
+    const sent = await sendContactMessage(
+      unavailablePrimary,
+      aliceContact,
+      marker,
+      { standbyTransport: standby },
+    );
+    assert(sent, 'Message was not accepted by the standby relay after primary failure.');
+
+    const primaryDelivery = await receiveInboxMessages(primary, bob.contact.inbox);
+    assert(!primaryDelivery.some((message) => message.body === marker),
+      'Failover probe unexpectedly appeared on the primary queue.');
+
+    const standbyDelivery = await receiveInboxMessages(standby, bob.contact.inbox.standby);
+    assert(standbyDelivery.some((message) => message.body === marker),
+      'Encrypted message was not delivered from the second relay standby queue.');
+  } finally {
+    const cleanup: Promise<unknown>[] = [];
+    if (alice) {
+      cleanup.push(Promise.resolve(primary.deleteQueue?.(
+        alice.inbox.queueId, alice.inbox.recipientToken, alice.inbox.signingKey,
+      )));
+      if (alice.inbox.standby) cleanup.push(Promise.resolve(standby.deleteQueue?.(
+        alice.inbox.standby.queueId, alice.inbox.standby.recipientToken, alice.inbox.standby.signingKey,
+      )));
+    }
+    if (bob) {
+      cleanup.push(Promise.resolve(primary.deleteQueue?.(
+        bob.contact.inbox.queueId, bob.contact.inbox.recipientToken, bob.contact.inbox.signingKey,
+      )));
+      if (bob.contact.inbox.standby) cleanup.push(Promise.resolve(standby.deleteQueue?.(
+        bob.contact.inbox.standby.queueId, bob.contact.inbox.standby.recipientToken,
+        bob.contact.inbox.standby.signingKey,
+      )));
+    }
+    await Promise.allSettled(cleanup);
+  }
+}
+
 async function main(): Promise<void> {
   const queueUrls = QUEUE_URLS.map(apiOrigin);
   const apiUrls = API_URLS.map(apiOrigin);
@@ -288,11 +379,16 @@ async function main(): Promise<void> {
     await recordCheck('two-peer Ed25519 signaling ' + endpoint.host,
       () => verifySignedForwarding(endpoint), failures);
   }
+  await recordCheck(
+    'encrypted queue delivery with primary failure -> standby ' + queueUrls[0].host + ' -> ' + queueUrls[1].host,
+    () => verifyQueueFailover(queueUrls[0], queueUrls[1]),
+    failures,
+  );
 
   if (failures.length > 0) {
     throw new Error('Live relay checks failed: ' + failures.join(', '));
   }
-  console.log('All configured relay hosts passed live health, CORS and signed signaling verification.');
+  console.log('All configured relay hosts passed live health, CORS, signed signaling and encrypted queue failover verification.');
 }
 
 main().catch((error) => {
