@@ -166,6 +166,21 @@ describe('ChatScreen - message rendering', () => {
     expect(document.getElementById('msg-m1')).toBeNull();
   });
 
+  it('constrains a long bot name before the header action buttons', () => {
+    const originalName = CONTACT_PROFILES.katie.name;
+    CONTACT_PROFILES.katie.name = 'Movie Catalog 🎬';
+
+    try {
+      renderChat({ ...baseProps, botId: 'movie_catalog' });
+      const name = screen.getByTestId('chat-header-name');
+      expect(name.parentElement).toHaveClass('min-w-0', 'flex-1');
+      expect(name).toHaveClass('truncate');
+      expect(screen.getByRole('button', { name: 'bot.start' })).toBeTruthy();
+    } finally {
+      CONTACT_PROFILES.katie.name = originalName;
+    }
+  });
+
   it('does not show an online avatar badge when the contact is offline', async () => {
     const originalStatus = CONTACT_PROFILES.katie.status;
     CONTACT_PROFILES.katie.status = 'Offline';
