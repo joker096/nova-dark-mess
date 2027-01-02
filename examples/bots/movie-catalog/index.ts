@@ -1,7 +1,7 @@
 /**
  * Movie Catalog Bot — L1 local bot.
- * Free & legal movie catalog with verified streaming links.
- * Sources: YouTube Movies (free), Archive.org, Tubi, Pluto TV, Crackle, Plex Free, Public Domain.
+ * Movie discovery catalog; viewing links are shown only when verified.
+ * Viewing links are optional and displayed only when explicitly marked as verified.
  */
 import type { BotContext, BotModule } from '../../../src/lib/bots/runtime';
 import { movieCatalogBotManifest } from './manifest';
@@ -31,7 +31,7 @@ interface StreamSource {
   name: string;
   url: string;
   source: 'youtube' | 'archive' | 'tubi' | 'pluto' | 'crackle' | 'plex' | 'public_domain';
-  verified: boolean; // only true for manually verified legal sources
+  verified: boolean; // true only after manual URL/source review; platform authorization can change
 }
 
 interface UserData {
@@ -49,13 +49,13 @@ interface HistoryEntry {
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Legal Free Streaming Sources (manually verified)
+// Optional viewing sources (manually reviewed)
 // ──────────────────────────────────────────────────────────────────────────────
 
-// Only include sources that are legally free (ad-supported or public domain)
+// Include only URLs that have been manually reviewed; re-check destination terms and availability
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Movie Database — Curated Legal Free Movies
+// Movie Catalog — curated movie entries
 // ──────────────────────────────────────────────────────────────────────────────
 
 const MOVIES: Movie[] = [
@@ -70,8 +70,7 @@ const MOVIES: Movie[] = [
     director: 'Frank Darabont',
     actors: ['Tim Robbins', 'Morgan Freeman', 'Bob Gunton'],
     streamUrls: [
-      { name: 'YouTube Movies (Free)', url: 'https://www.youtube.com/watch?v=6hB3S9bIaco', source: 'youtube', verified: true },
-      { name: 'Internet Archive', url: 'https://archive.org/details/TheShawshankRedemption', source: 'archive', verified: true },
+      { name: 'YouTube', url: 'https://www.youtube.com/watch?v=6hB3S9bIaco', source: 'youtube', verified: true },
     ],
   },
   {
@@ -85,8 +84,7 @@ const MOVIES: Movie[] = [
     director: 'Francis Ford Coppola',
     actors: ['Marlon Brando', 'Al Pacino', 'James Caan'],
     streamUrls: [
-      { name: 'YouTube Movies (Free)', url: 'https://www.youtube.com/watch?v=sY1S34973zA', source: 'youtube', verified: true },
-      { name: 'Internet Archive', url: 'https://archive.org/details/TheGodfather_202301', source: 'archive', verified: true },
+      { name: 'YouTube', url: 'https://www.youtube.com/watch?v=sY1S34973zA', source: 'youtube', verified: true },
     ],
   },
   {
@@ -95,13 +93,12 @@ const MOVIES: Movie[] = [
     year: 1968,
     genre: ['Horror', 'Thriller'],
     rating: 7.9,
-    description: 'A group of people hide from bloodthirsty zombies in a rural Pennsylvania farmhouse. Public domain classic.',
+    description: 'A group of people hide from bloodthirsty zombies in a rural Pennsylvania farmhouse.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/akZz1YdqBQ3lML1Lq3DBGCKpk13.jpg',
     director: 'George A. Romero',
     actors: ['Duane Jones', 'Judith O\'Dea', 'Karl Hardman'],
     streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/NightOfTheLivingDead', source: 'public_domain', verified: true },
-      { name: 'YouTube Movies (Free)', url: 'https://www.youtube.com/watch?v=7QkC5r4nY8U', source: 'youtube', verified: true },
+      { name: 'YouTube', url: 'https://www.youtube.com/watch?v=7QkC5r4nY8U', source: 'youtube', verified: true },
     ],
   },
   {
@@ -110,12 +107,11 @@ const MOVIES: Movie[] = [
     year: 1940,
     genre: ['Comedy', 'Romance'],
     rating: 8.0,
-    description: 'A newspaper editor uses every trick in the book to keep his ace reporter ex-wife from remarrying. Public domain.',
+    description: 'A newspaper editor uses every trick in the book to keep his ace reporter ex-wife from remarrying.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     director: 'Howard Hawks',
     actors: ['Cary Grant', 'Rosalind Russell', 'Ralph Bellamy'],
     streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/HisGirlFriday', source: 'public_domain', verified: true },
     ],
   },
   {
@@ -124,12 +120,11 @@ const MOVIES: Movie[] = [
     year: 1940,
     genre: ['Comedy', 'Drama', 'War'],
     rating: 8.4,
-    description: 'Dictator Adenoid Hynkel tries to expand his empire while a poor Jewish barber tries to avoid persecution. Public domain.',
+    description: 'Dictator Adenoid Hynkel tries to expand his empire while a poor Jewish barber tries to avoid persecution.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     director: 'Charlie Chaplin',
     actors: ['Charlie Chaplin', 'Paulette Goddard', 'Jack Oakie'],
     streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/TheGreatDictator', source: 'public_domain', verified: true },
     ],
   },
   {
@@ -138,12 +133,11 @@ const MOVIES: Movie[] = [
     year: 1927,
     genre: ['Sci-Fi', 'Drama'],
     rating: 8.3,
-    description: 'In a futuristic urban dystopia, the wealthy elite rule over the working class. Silent film masterpiece, public domain in some regions.',
+    description: 'In a futuristic urban dystopia, the wealthy elite rule over the working class.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     director: 'Fritz Lang',
     actors: ['Brigitte Helm', 'Alfred Abel', 'Gustav Fröhlich'],
     streamUrls: [
-      { name: 'Internet Archive', url: 'https://archive.org/details/Metropolis', source: 'archive', verified: true },
     ],
   },
   {
@@ -152,10 +146,9 @@ const MOVIES: Movie[] = [
     year: 1922,
     genre: ['Horror', 'Fantasy'],
     rating: 8.0,
-    description: 'A vampire terrorizes the crew of a sailing vessel. Silent horror classic, public domain.',
+    description: 'A vampire terrorizes the crew of a sailing vessel.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/Nosferatu', source: 'public_domain', verified: true },
     ],
   },
   {
@@ -164,10 +157,9 @@ const MOVIES: Movie[] = [
     year: 1926,
     genre: ['Action', 'Comedy', 'War'],
     rating: 8.2,
-    description: 'A Civil War engineer pursues his stolen locomotive. Buster Keaton masterpiece, public domain.',
+    description: 'A Civil War engineer pursues his stolen locomotive.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/TheGeneral', source: 'public_domain', verified: true },
     ],
   },
   {
@@ -176,10 +168,9 @@ const MOVIES: Movie[] = [
     year: 1923,
     genre: ['Comedy', 'Thriller'],
     rating: 8.1,
-    description: 'A country boy tries to make good in the city. Harold Lloyd silent comedy, public domain.',
+    description: 'A country boy tries to make good in the city.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/SafetyLast', source: 'public_domain', verified: true },
     ],
   },
   {
@@ -188,10 +179,9 @@ const MOVIES: Movie[] = [
     year: 1921,
     genre: ['Comedy', 'Drama', 'Family'],
     rating: 8.2,
-    description: 'The Tramp cares for an abandoned child. Charlie Chaplin masterpiece, public domain.',
+    description: 'The Tramp cares for an abandoned child.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/TheKid', source: 'public_domain', verified: true },
     ],
   },
   {
@@ -200,10 +190,9 @@ const MOVIES: Movie[] = [
     year: 1924,
     genre: ['Comedy', 'Mystery'],
     rating: 8.2,
-    description: 'A projectionist dreams he is a detective. Buster Keaton classic, public domain.',
+    description: 'A projectionist dreams he is a detective.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/SherlockJr', source: 'public_domain', verified: true },
     ],
   },
   {
@@ -215,7 +204,6 @@ const MOVIES: Movie[] = [
     description: 'A prospector goes to the Klondike during the gold rush. Charlie Chaplin classic.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
-      { name: 'Internet Archive', url: 'https://archive.org/details/TheGoldRush', source: 'archive', verified: true },
     ],
   },
   {
@@ -227,7 +215,6 @@ const MOVIES: Movie[] = [
     description: 'The Tramp struggles in modern industrial society. Charlie Chaplin.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
-      { name: 'Internet Archive', url: 'https://archive.org/details/ModernTimes', source: 'archive', verified: true },
     ],
   },
   {
@@ -239,7 +226,6 @@ const MOVIES: Movie[] = [
     description: 'The Tramp falls for a blind flower girl. Charlie Chaplin masterpiece.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
-      { name: 'Internet Archive', url: 'https://archive.org/details/CityLights', source: 'archive', verified: true },
     ],
   },
   {
@@ -251,7 +237,6 @@ const MOVIES: Movie[] = [
     description: 'Rufus T. Firefly is named president of Freedonia. Marx Brothers classic.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
-      { name: 'Internet Archive', url: 'https://archive.org/details/DuckSoup', source: 'archive', verified: true },
     ],
   },
 ];
@@ -271,7 +256,6 @@ const ALLOWED_DOMAINS = new Set([
   'youtube.com',
   'www.youtube.com',
   'youtu.be',
-  'archive.org',
   'tubi.tv',
   'www.tubi.tv',
   'pluto.tv',
@@ -478,7 +462,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'getting_started',
     question: 'Is this bot free to use?',
-    answer: 'Yes, completely free. The bot only provides links to legal free streaming sources (ad-supported or public domain). We don\'t charge anything and don\'t host any content.'
+    answer: 'The bot itself is free to use and does not host movie content. It provides catalog information and may display viewing links when a source is marked as verified. Availability and terms are determined by each destination platform.'
   },
   {
     category: 'getting_started',
@@ -488,22 +472,22 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'watching',
     question: 'How do I watch a movie?',
-    answer: '1. Find a movie via Popular, Genres, Search, or Random\n2. Tap the movie title to see details\n3. Click a source button (▶️ YouTube, 📚 Archive.org, 📺 Tubi, etc.)\n4. The link opens in your browser/app — no download needed.'
+    answer: '1. Find a movie via Popular, Genres, Search, or Random\n2. Tap the movie title to see details\n3. Select a viewing-source button when one is shown; only verified URLs are listed\n4. The link opens on the destination platform — no download is provided.'
   },
   {
     category: 'watching',
     question: 'Why are there ads when I watch?',
-    answer: 'All sources are legal free services that are ad-supported (YouTube Movies, Tubi, Pluto TV, Crackle, Plex Free). Ads support the content creators and platforms. Public domain films on Archive.org have no ads.'
+    answer: 'The catalog may include links to third-party platforms. Their access rules, pricing, advertising, and regional availability can change; check each platform for current details.'
   },
   {
     category: 'watching',
     question: 'Can I watch offline?',
-    answer: 'No, the bot only provides streaming links. You need an internet connection. Some platforms (YouTube, Tubi) offer offline download in their official apps — check the source platform.'
+    answer: 'No. The bot provides catalog information and may link to a destination platform when a verified viewing URL is available. Any offline feature is controlled by that platform.'
   },
   {
     category: 'watching',
     question: 'The link doesn\'t work / video unavailable',
-    answer: 'Streaming availability changes by region and time. Try a different source for the same movie (multiple sources listed when available). If all fail, the movie may no longer be free — try another title.'
+    answer: 'Viewing-link availability can change by region and time. Only explicitly verified URLs are listed. Check the destination platform for current availability, or try another title.'
   },
   {
     category: 'features',
@@ -523,22 +507,22 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'features',
     question: 'What is Inline Mode?',
-    answer: 'Type @moviecatalog_bot <query> in any chat to search and share movies directly. Results show as cards with streaming buttons — no need to open the bot.'
+    answer: 'Type @moviecatalog_bot <query> in any chat to search and share movie cards directly. A viewing link appears only when a verified URL is available — no need to open the bot.'
   },
   {
     category: 'features',
     question: 'Can I get notifications for new movies?',
-    answer: 'Not yet. Future update: /notify <genre> to get alerts when new free movies are added in your favorite genres.'
+    answer: 'Not yet. Future update: /notify <genre> to get alerts when new titles are added in your favorite genres.'
   },
   {
     category: 'legal_safety',
     question: 'Is this legal?',
-    answer: 'Yes. We only index links to authorized free sources: YouTube Movies (Free), Internet Archive (Public Domain), Tubi, Pluto TV, Crackle, Plex Free. No pirated, torrent, or unauthorized streams.'
+    answer: 'The catalog is intended for discovery and does not host streams. A link is shown only when it is marked as verified and passes the URL allowlist; check the destination platform\'s authorization, terms, and availability in your region.'
   },
   {
     category: 'legal_safety',
     question: 'Do you host the movies?',
-    answer: 'No. We only provide curated links to the official platforms. All content is hosted by YouTube, Archive.org, Tubi, Pluto TV, Crackle, or Plex.'
+    answer: 'No. The bot does not host movies or streams. It provides catalog information and may show a viewing link when a URL is explicitly marked as verified. Availability and authorization are determined by the destination platform.'
   },
   {
     category: 'legal_safety',
@@ -548,7 +532,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'legal_safety',
     question: 'Are the links safe?',
-    answer: 'All links are manually verified and restricted to known legal domains. URL validation blocks any non-whitelisted domains. Click with confidence.'
+    answer: 'The bot displays only links marked as verified that also pass its URL allowlist checks. This does not guarantee a platform\'s current availability or terms; check the destination before watching.'
   },
   {
     category: 'troubleshooting',
@@ -563,7 +547,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'troubleshooting',
     question: 'Movie not found in search',
-    answer: 'Our catalog focuses on legally free movies. Many recent/popular films aren\'t free legally. Try genre browsing or random for discoveries.'
+    answer: 'The catalog lists movie information; a viewing link is shown only when an explicitly verified URL is available. Regional availability and access terms depend on the destination platform. Try genre browsing or random for discoveries.'
   },
 ];
 
@@ -584,48 +568,48 @@ type SupportedLang = 'en' | 'ru' | 'uk' | 'de' | 'es' | 'tr' | 'id' | 'vi' | 'ar
 const TRANSLATIONS: Record<string, Record<SupportedLang, string>> = {
   // Main Menu
   'welcome': {
-    en: '🎬 <b>Welcome to Movie Catalog Bot!</b>\n\nBrowse <b>free & legal</b> movies from verified sources:\n• YouTube Movies (Free with ads)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAll links are manually verified for safety. No pirated content.',
-    ru: '🎬 <b>Добро пожаловать в Movie Catalog Bot!</b>\n\nСмотрите <b>бесплатные и законные</b> фильмы из проверенных источников:\n• YouTube Movies (Бесплатно с рекламой)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nВсе ссылки проверены вручную. Никакого пиратского контента.',
-    uk: '🎬 <b>Ласкаво просимо до Movie Catalog Bot!</b>\n\nПереглядайте <b>безкоштовні та легальні</b> фільми з перевірених джерел:\n• YouTube Movies (Безкоштовно з рекламою)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nУсі посилання перевірені вручну. Жодного піратського контенту.',
-    de: '🎬 <b>Willkommen beim Movie Catalog Bot!</b>\n\nDurchsuchen Sie <b>kostenlose & legale</b> Filme aus verifizierten Quellen:\n• YouTube Movies (Kostenlos mit Werbung)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlle Links sind manuell geprüft. Keine piratierten Inhalte.',
-    es: '🎬 <b>¡Bienvenido a Movie Catalog Bot!</b>\n\nExplora <b>películas gratis y legales</b> de fuentes verificadas:\n• YouTube Movies (Gratis con anuncios)\n• Internet Archive (Dominio público)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTodos los enlaces están verificados manualmente. Sin contenido pirateado.',
-    tr: '🎬 <b>Movie Catalog Bot\'a Hoş Geldiniz!</b>\n\nDoğrulanmış kaynaklardan <b>ücretsiz ve yasal</b> filmler göz atın:\n• YouTube Movies (Reklamlı Ücretsiz)\n• Internet Archive (Kamu Malı)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTüm linkler manuel olarak doğrulandı. Hızır içerik yok.',
-    id: '🎬 <b>Selamat Datang di Movie Catalog Bot!</b>\n\nJelajahi <b>film gratis & legal</b> dari sumber terverifikasi:\n• YouTube Movies (Gratis dengan iklan)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nSemua link diverifikasi manual. Tidak ada konten bajakan.',
-    vi: '🎬 <b>Chào mừng đến với Movie Catalog Bot!</b>\n\nDuyệt <b>phim miễn phí & hợp pháp</b> từ các nguồn đã xác minh:\n• YouTube Movies (Miễn phí có quảng cáo)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTất cả link được xác minh thủ công. Không có nội dung vi phạm bản quyền.',
-    ar: '🎬 <b>مرحباً بك في Movie Catalog Bot!</b>\n\nتصفح <b>أفلام مجانية وقانونية</b> من مصادر موثوقة:\n• YouTube Movies (مجاني مع إعلانات)\n• Internet Archive (الملكية العامة)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nتم التحقق من جميع الروابط يدوياً. لا يوجد محتوى مقرصن.',
-    th: '🎬 <b>ยินดีต้อนรับสู่ Movie Catalog Bot!</b>\n\nค้นหา <b>หนังฟรีและถูกกฎหมาย</b> จากแหล่งที่ตรวจสอบแล้ว:\n• YouTube Movies (ฟรีมีโฆษณา)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nลิงก์ทั้งหมดได้รับการตรวจสอบด้วยตนเอง ไม่มีเนื้อหาลักลอบ',
-    fr: '🎬 <b>Bienvenue sur Movie Catalog Bot!</b>\n\nParcourez des <b>films gratuits et légaux</b> depuis des sources vérifiées:\n• YouTube Movies (Gratuit avec pub)\n• Internet Archive (Domaine public)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTous les liens sont vérifiés manuellement. Aucun contenu piraté.',
-    pt: '🎬 <b>Bem-vindo ao Movie Catalog Bot!</b>\n\nNavegue por <b>filmes grátis e legais</b> de fontes verificadas:\n• YouTube Movies (Grátis com anúncios)\n• Internet Archive (Domínio Público)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTodos os links são verificados manualmente. Sem conteúdo pirata.',
-    it: '🎬 <b>Benvenuto in Movie Catalog Bot!</b>\n\nSfoglia <b>film gratis e legali</b> da fonti verificate:\n• YouTube Movies (Gratis con pubblicità)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTutti i link sono verificati manualmente. Nessun contenuto pirata.',
-    pl: '🎬 <b>Witaj w Movie Catalog Bot!</b>\n\nPrzeglądaj <b>darmowe i legalne</b> filmy ze zweryfikowanych źródeł:\n• YouTube Movies (Darmowe z reklamami)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nWszystkie linki są weryfikowane ręcznie. Brak treści piratowanych.',
-    nl: '🎬 <b>Welkom bij Movie Catalog Bot!</b>\n\nBrowse <b>gratis & legale</b> films uit geverifieerde bronnen:\n• YouTube Movies (Gratis met advertenties)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlle links zijn handmatig gecontroleerd. Geen gepirateerde content.',
-    sv: '🎬 <b>Välkommen till Movie Catalog Bot!</b>\n\nBläddra <b>gratis & lagliga</b> filmer från verifierade källor:\n• YouTube Movies (Gratis med annonser)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlla länkar är manuellt verifierade. Inget piratmaterial.',
-    zh: '🎬 <b>欢迎使用 Movie Catalog Bot!</b>\n\n浏览来自验证来源的 <b>免费合法</b> 电影：\n• YouTube Movies (免费含广告)\n• Internet Archive (公共领域)\n• Tubi, Pluto TV, Crackle, Plex Free\n\n所有链接均为人工验证。无盗版内容。',
-    ja: '🎬 <b>Movie Catalog Botへようこそ！</b>\n\n検証済みソースから <b>無料&合法</b> な映画をブラウズ:\n• YouTube Movies (広告付き無料)\n• Internet Archive (パブリックドメイン)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nすべてのリンクは手動で検証済み。海賊版コンテンツなし。',
-    ko: '🎬 <b>Movie Catalog Bot에 오신 것을 환영합니다!</b>\n\n검증된 소스에서 <b>무료 & 합법</b> 영화를 둘러보세요:\n• YouTube Movies (광고 포함 무료)\n• Internet Archive (퍼블릭 도메인)\n• Tubi, Pluto TV, Crackle, Plex Free\n\n모든 링크는 수동으로 검증되었습니다. 불법 콘텐츠 없음.',
-    hi: '🎬 <b>Movie Catalog Bot में आपका स्वागत है!</b>\n\nसत्यापित स्रोतों से <b>मुफ़्त और कानूनी</b> फिल्में ब्राउज़ करें:\n• YouTube Movies (विज्ञापन के साथ मुफ़्त)\n• Internet Archive (पब्लिक डोमेन)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nसभी लिंक मैन्युअली वेरिफाइड हैं। कोई पायरेटेड कंटेंट नहीं।',
+    en: '🎬 <b>Welcome to Movie Catalog Bot!</b>\n\nExplore movie entries and details. Viewing links appear only when a verified source is available. Availability may vary by region.',
+    ru: '🎬 <b>Добро пожаловать в Movie Catalog Bot!</b>\n\nИзучайте фильмы и информацию о них. Ссылки для просмотра отображаются только при наличии проверенного источника. Доступность зависит от региона.',
+    uk: '🎬 <b>Ласкаво просимо до Movie Catalog Bot!</b>\n\nПереглядайте фільми та інформацію про них. Посилання для перегляду з’являються лише за наявності перевіреного джерела. Доступність залежить від регіону.',
+    de: '🎬 <b>Willkommen beim Movie Catalog Bot!</b>\n\nEntdecken Sie Filme und ihre Informationen. Wiedergabelinks werden nur angezeigt, wenn eine Quelle überprüft wurde. Die Verfügbarkeit kann je nach Region variieren.',
+    es: '🎬 <b>¡Bienvenido a Movie Catalog Bot!</b>\n\nExplora películas y sus detalles. Los enlaces para verlas solo aparecen cuando hay una fuente verificada. La disponibilidad puede variar según la región.',
+    tr: '🎬 <b>Movie Catalog Bot’a Hoş Geldiniz!</b>\n\nFilmleri ve ayrıntılarını keşfedin. İzleme bağlantıları yalnızca doğrulanmış bir kaynak varsa gösterilir. Kullanılabilirlik bölgeye göre değişebilir.',
+    id: '🎬 <b>Selamat Datang di Movie Catalog Bot!</b>\n\nJelajahi film dan detailnya. Tautan tontonan hanya ditampilkan jika sumber telah diverifikasi. Ketersediaan dapat berbeda menurut wilayah.',
+    vi: '🎬 <b>Chào mừng đến với Movie Catalog Bot!</b>\n\nKhám phá phim và thông tin chi tiết. Liên kết xem chỉ xuất hiện khi có nguồn đã được xác minh. Tính khả dụng có thể khác nhau theo khu vực.',
+    ar: '🎬 <b>مرحباً بك في Movie Catalog Bot!</b>\n\nاستكشف الأفلام وتفاصيلها. لا تظهر روابط المشاهدة إلا عند توفر مصدر تم التحقق منه. قد يختلف التوفر حسب المنطقة.',
+    th: '🎬 <b>ยินดีต้อนรับสู่ Movie Catalog Bot!</b>\n\nค้นพบภาพยนตร์และรายละเอียด ลิงก์รับชมจะแสดงเมื่อมีแหล่งที่ผ่านการตรวจสอบเท่านั้น ความพร้อมใช้งานอาจแตกต่างกันตามภูมิภาค',
+    fr: '🎬 <b>Bienvenue sur Movie Catalog Bot !</b>\n\nDécouvrez des films et leurs informations. Les liens de visionnage ne s’affichent que lorsqu’une source est vérifiée. La disponibilité peut varier selon la région.',
+    pt: '🎬 <b>Bem-vindo ao Movie Catalog Bot!</b>\n\nExplore filmes e seus detalhes. Os links para assistir só aparecem quando há uma fonte verificada. A disponibilidade pode variar conforme a região.',
+    it: '🎬 <b>Benvenuto in Movie Catalog Bot!</b>\n\nEsplora film e dettagli. I link per la visione vengono mostrati solo quando è disponibile una fonte verificata. La disponibilità può variare in base alla regione.',
+    pl: '🎬 <b>Witaj w Movie Catalog Bot!</b>\n\nOdkrywaj filmy i ich szczegóły. Linki do oglądania pojawiają się tylko wtedy, gdy dostępne jest zweryfikowane źródło. Dostępność może zależeć od regionu.',
+    nl: '🎬 <b>Welkom bij Movie Catalog Bot!</b>\n\nOntdek films en hun details. Kijklinks worden alleen getoond wanneer er een geverifieerde bron beschikbaar is. Beschikbaarheid kan per regio verschillen.',
+    sv: '🎬 <b>Välkommen till Movie Catalog Bot!</b>\n\nUtforska filmer och deras information. Visningslänkar visas bara när en verifierad källa finns. Tillgängligheten kan variera beroende på region.',
+    zh: '🎬 <b>欢迎使用 Movie Catalog Bot！</b>\n\n探索电影及其详情。只有在存在经过验证的来源时才会显示观看链接。可用情况可能因地区而异。',
+    ja: '🎬 <b>Movie Catalog Botへようこそ！</b>\n\n映画とその詳細を探しましょう。確認済みのソースがある場合にのみ視聴リンクが表示されます。利用可能状況は地域によって異なります。',
+    ko: '🎬 <b>Movie Catalog Bot에 오신 것을 환영합니다!</b>\n\n영화와 상세 정보를 살펴보세요. 검증된 출처가 있는 경우에만 시청 링크가 표시됩니다. 이용 가능 여부는 지역에 따라 다를 수 있습니다.',
+    hi: '🎬 <b>Movie Catalog Bot में आपका स्वागत है!</b>\n\nफ़िल्में और उनकी जानकारी देखें। देखने के लिंक केवल सत्यापित स्रोत उपलब्ध होने पर दिखाए जाते हैं। उपलब्धता क्षेत्र के अनुसार अलग हो सकती है.',
   },
   'help': {
-    en: '🎬 <b>Movie Catalog Bot — Commands</b>\n\n/start — Open main menu\n/popular — Top rated movies\n/genres — Browse by genre\n/search <query> — Search movies\n/random — Random recommendation\n/watchlist — Your saved movies\n/history — Recently viewed\n/faq — FAQ & Help\n/help — This help\n\n💡 <b>Inline mode:</b> Type @moviecatalog_bot <query> in any chat\n\n⚖️ <b>Legal notice:</b> All links point to authorized free sources. We don\'t host content — we only index legal free streams.',
-    ru: '🎬 <b>Movie Catalog Bot — Команды</b>\n\n/start — Главное меню\n/popular — Топ фильмов\n/genres — По жанрам\n/search <запрос> — Поиск\n/random — Случайная рекомендация\n/watchlist — Ваши сохраненные фильмы\n/history — История просмотров\n/faq — FAQ и помощь\n/help — Эта помощь\n\n💡 <b>Инлайн-режим:</b> Напишите @moviecatalog_bot <запрос> в любом чате\n\n⚖️ <b>Юридическое уведомление:</b> Все ссылки ведут на авторизованные бесплатные источники. Мы не хостим контент — только индексируем легальные бесплатные стримы.',
-    uk: '🎬 <b>Movie Catalog Bot — Команди</b>\n\n/start — Головне меню\n/popular — Топ фільмів\n/genres — За жанрами\n/search <запит> — Пошук\n/random — Випадкова рекомендація\n/watchlist — Ваші збережені фільми\n/history — Історія переглядів\n/faq — FAQ та допомога\n/help — Ця довідка\n\n💡 <b>Інлайн-режим:</b> Напишіть @moviecatalog_bot <запит> у будь-якому чаті\n\n⚖️ <b>Правове повідомлення:</b> Усі посилання ведуть на авторизовані безкоштовні джерела. Ми не хостимо контент — лише індексуємо легальні безкоштовні стріми.',
-    de: '🎬 <b>Movie Catalog Bot — Befehle</b>\n\n/start — Hauptmenü\n/popular — Top-Filme\n/genres — Nach Genre\n/search <query> — Suchen\n/random — Zufällige Empfehlung\n/watchlist — Ihre gespeicherten Filme\n/history — Kürzlich angesehen\n/faq — FAQ & Hilfe\n/help — Diese Hilfe\n\n💡 <b>Inline-Modus:</b> @moviecatalog_bot <query> in jedem Chat eingeben\n\n⚖️ <b>Rechtlicher Hinweis:</b> Alle Links verweisen auf autorisierte kostenlose Quellen. Wir hosten keine Inhalte — wir indexieren nur legale kostenlose Streams.',
-    es: '🎬 <b>Movie Catalog Bot — Comandos</b>\n\n/start — Menú principal\n/popular — Películas mejor valoradas\n/genres — Por género\n/search <consulta> — Buscar\n/random — Recomendación aleatoria\n/watchlist — Tus películas guardadas\n/history — Vistos recientemente\n/faq — FAQ y Ayuda\n/help — Esta ayuda\n\n💡 <b>Modo Inline:</b> Escribe @moviecatalog_bot <consulta> en cualquier chat\n\n⚖️ <b>Aviso legal:</b> Todos los enlaces apuntan a fuentes gratuitas autorizadas. No alojamos contenido — solo indexamos streams legales gratuitos.',
-    tr: '🎬 <b>Movie Catalog Bot — Komutlar</b>\n\n/start — Ana menü\n/popular — En popüler filmler\n/genres — Türüne göre\n/search <sorgu> — Ara\n/random — Rastgele öneri\n/watchlist — Kaydedilen filmleriniz\n/history — Son izlenenler\n/faq — SSS ve Yardım\n/help — Bu yardım\n\n💡 <b>Inline Modu:</b> Herhangi bir sohbette @moviecatalog_bot <sorgu> yazın\n\n⚖️ <b>Yasal Uyarı:</b> Tüm linkler yetkili ücretsiz kaynakları işaret eder. İçerik barındırmazız — sadece yasal ücretsiz yayınları indeksleriz.',
-    id: '🎬 <b>Movie Catalog Bot — Perintah</b>\n\n/start — Menu utama\n/popular — Film terpopuler\n/genres — Berdasar genre\n/search <kueri> — Cari\n/random — Rekomendasi acak\n/watchlist — Film tersimpan\n/history — Baru dilihat\n/faq — FAQ & Bantuan\n/help — Bantuan ini\n\n💡 <b>Mode Inline:</b> Ketik @moviecatalog_bot <kueri> di chat manapun\n\n⚖️ <b>Pemberitahuan Hukum:</b> Semua link mengarah ke sumber gratis resmi. Kami tidak hosting konten — hanya mengindeks stream legal gratis.',
-    vi: '🎬 <b>Movie Catalog Bot — Lệnh</b>\n\n/start — Menu chính\n/popular — Phim hàng đầu\n/genres — Theo thể loại\n/search <truy vấn> — Tìm kiếm\n/random — Đề xuất ngẫu nhiên\n/watchlist — Phim đã lưu\n/history — Đã xem gần đây\n/faq — FAQ & Trợ giúp\n/help — Trợ giúp này\n\n💡 <b>Chế độ Inline:</b> Gõ @moviecatalog_bot <truy vấn> trong bất kỳ chat nào\n\n⚖️ <b>Thông báo pháp lý:</b> Tất cả link trỏ đến nguồn miễn phí được ủy quyền. Chúng tôi không lưu trữ nội dung — chỉ lập chỉ mục các stream hợp pháp miễn phí.',
-    ar: '🎬 <b>Movie Catalog Bot — الأوامر</b>\n\n/start — القائمة الرئيسية\n/popular — أعلى الأفلام تقييمًا\n/genres — حسب النوع\n/search <استعلام> — بحث\n/random — توصية عشوائية\n/watchlist — أفلامك المحفوظة\n/history — المشاهدة الأخيرة\n/faq — الأسئلة الشائعة والمساعدة\n/help — هذه المساعدة\n\n💡 <b>الوضع المضمن:</b> اكتب @moviecatalog_bot <استعلام> في أي دردشة\n\n⚖️ <b>إشعار قانوني:</b> جميع الروابط تشير إلى مصادر مجانية معتمدة. نحن لا نستضيف المحتوى — نكتفي بفهرسة التدفقات المجانية القانونية.',
-    th: '🎬 <b>Movie Catalog Bot — คำสั่ง</b>\n\n/start — เมนูหลัก\n/popular — หนังยอดนิยม\n/genres — จัดตามแนวหนัง\n/search <คำค้น> — ค้นหา\n/random — แนะนำแบบสุ่ม\n/watchlist — หนังที่บันทึก\n/history — ดูล่าสุด\n/faq — คำถามพบบ่อยและช่วยเหลือ\n/help — ช่วยเหลือนี้\n\n💡 <b>โหมด Inline:</b> พิมพ์ @moviecatalog_bot <คำค้น> ในแชทใดก็ได้\n\n⚖️ <b>ข้อความทางกฎหมาย:</b> ลิงก์ทั้งหมดชี้ไปยังแหล่งฟรีที่ได้รับอนุญาต เราไม่โฮสต์เนื้อหา — เราเพียงแค่จัดทำดัชนีสตรีมฟรีที่合法',
-    fr: '🎬 <b>Movie Catalog Bot — Commandes</b>\n\n/start — Menu principal\n/popular — Films les mieux notés\n/genres — Par genre\n/search <requête> — Rechercher\n/random — Recommandation aléatoire\n/watchlist — Vos films sauvegardés\n/history — Vus récemment\n/faq — FAQ et Aide\n/help — Cette aide\n\n💡 <b>Mode Inline:</b> Tapez @moviecatalog_bot <requête> dans n\'importe quel chat\n\n⚖️ <b>Mention légale:</b> Tous les liens pointent vers des sources gratuites autorisées. Nous n\'hébergeons pas de contenu — nous indexons seulement les streams légaux gratuits.',
-    pt: '🎬 <b>Movie Catalog Bot — Comandos</b>\n\n/start — Menu principal\n/popular — Filmes mais bem avaliados\n/genres — Por gênero\n/search <consulta> — Buscar\n/random — Recomendação aleatória\n/watchlist — Seus filmes salvos\n/history — Vistos recentemente\n/faq — FAQ e Ajuda\n/help — Esta ajuda\n\n💡 <b>Modo Inline:</b> Digite @moviecatalog_bot <consulta> em qualquer chat\n\n⚖️ <b>Aviso legal:</b> Todos os links apontam para fontes gratuitas autorizadas. Não hospedamos conteúdo — apenas indexamos streams legais gratuitos.',
-    it: '🎬 <b>Movie Catalog Bot — Comandi</b>\n\n/start — Menu principale\n/popular — Film più votati\n/genres — Per genere\n/search <query> — Cerca\n/random — Consigli casuali\n/watchlist — I tuoi film salvati\n/history — Visti di recente\n/faq — FAQ e Aiuto\n/help — Questo aiuto\n\n💡 <b>Modalità Inline:</b> Scrivi @moviecatalog_bot <query> in qualsiasi chat\n\n⚖️ <b>Avviso legale:</b> Tutti i link puntano a fonti gratuite autorizzate. Non ospitiamo contenuti — indicizziamo solo stream legali gratuiti.',
-    pl: '🎬 <b>Movie Catalog Bot — Komendy</b>\n\n/start — Menu główne\n/popular — Najlepiej oceniane filmy\n/genres — Według gatunku\n/search <zapytanie> — Szukaj\n/random — Losowa rekomendacja\n/watchlist — Twoje zapisane filmy\n/history — Ostatnio oglądane\n/faq — FAQ i Pomoc\n/help — Ta pomoc\n\n💡 <b>Tryb Inline:</b> Wpisz @moviecatalog_bot <zapytanie> w dowolnym czacie\n\n⚖️ <b>Uwaga prawna:</b> Wszystkie linki prowadzą do autoryzowanych darmowych źródeł. Nie hostujemy treści — tylko indeksujemy darmowe streamy legalne.',
-    nl: '🎬 <b>Movie Catalog Bot — Commando\'s</b>\n\n/start — Hoofdmenu\n/popular — Top films\n/genres — Per genre\n/search <query> — Zoeken\n/random — Willekeurige aanbeveling\n/watchlist — Je opgeslagen films\n/history — Recent bekeken\n/faq — FAQ & Hulp\n/help — Deze hulp\n\n💡 <b>Inline modus:</b> Typ @moviecatalog_bot <query> in elke chat\n\n⚖️ <b>Legale mededeling:</b> Alle links wijzen naar geautoriseerde gratis bronnen. We hosten geen content — we indexeren alleen legale gratis streams.',
-    sv: '🎬 <b>Movie Catalog Bot — Kommandon</b>\n\n/start — Huvudmeny\n/popular — Mest populära filmer\n/genres — Efter genre\n/search <fråga> — Sök\n/random — Slumpmässig rekommendation\n/watchlist — Dina sparade filmer\n/history — Senast sedda\n/faq — FAQ & Hjälp\n/help — Denna hjälp\n\n💡 <b>Inlineläge:</b> Skriv @moviecatalog_bot <fråga> i vilken chatt som helst\n\n⚖️ <b>Rättslig meddelande:</b> Alla länkar pekar på auktoriserade gratis källor. Vi värdar inte innehåll — vi indexerar bara legala gratis strömmar.',
-    zh: '🎬 <b>Movie Catalog Bot — 命令</b>\n\n/start — 打开主菜单\n/popular — 热门电影\n/genres — 按类型浏览\n/search <查询> — 搜索电影\n/random — 随机推荐\n/watchlist — 你的收藏\n/history — 观看历史\n/faq — 常见问题/帮助\n/help — 此帮助\n\n💡 <b>内联模式:</b> 在任意聊天中输入 @moviecatalog_bot <查询>\n\n⚖️ <b>法律声明:</b> 所有链接指向授权免费来源。我们不托管内容 — 仅索引合法免费流。',
-    ja: '🎬 <b>Movie Catalog Bot — コマンド</b>\n\n/start — メインメニューを開く\n/popular — 人気映画\n/genres — ジャンルで探す\n/search <クエリ> — 映画を検索\n/random — ランダムなおすすめ\n/watchlist — 保存した映画\n/history — 最近見た映画\n/faq — FAQとヘルプ\n/help — このヘルプ\n\n💡 <b>インラインモード:</b> どのチャットでも @moviecatalog_bot <クエリ> と入力\n\n⚖️ <b>法的通知:</b> すべてのリンクは認可された無料ソースを指します。コンテンツはホストせず、合法的な無料ストリームのみをインデックスしています。',
-    ko: '🎬 <b>Movie Catalog Bot — 명령어</b>\n\n/start — 메인 메뉴\n/popular — 인기 영화\n/genres — 장르별 탐색\n/search <검색어> — 영화 검색\n/random — 랜덤 추천\n/watchlist — 저장한 영화\n/history — 최근 본 영화\n/faq — FAQ와 도움말\n/help — 이 도움말\n\n💡 <b>인라인 모드:</b> 아무 채팅에서나 @moviecatalog_bot <검색어> 입력\n\n⚖️ <b>법적 고지:</b> 모든 링크는 승인된 무료 소스를 가리킵니다. 콘텐츠를 호스팅하지 않으며, 합법적인 무료 스트림만 인덱싱합니다.',
-    hi: '🎬 <b>Movie Catalog Bot — कमांड</b>\n\n/start — मुख्य मेनू\n/popular — टॉप रेटेड फिल्में\n/genres — शैली के अनुसार\n/search <क्वेरी> — फिल्में खोजें\n/random — रैंडम सिफारिश\n/watchlist — आपके सहेजे गए फिल्में\n/history — हाल ही में देखी गई\n/faq — अक्सर पूछे जाने वाले प्रश्न और मदद\n/help — यह मदद\n\n💡 <b>इनलाइन मोड:</b> किसी भी चैट में @moviecatalog_bot <क्वेरी> टाइप करें\n\n⚖️ <b>कानूनी नोटिस:</b> सभी लिंक अधिकृत मुफ्त स्रोतों को इंगित करते हैं। हम कंटेंट होस्ट नहीं करते — केवल कानूनी मुफ्त स्ट्रीम को इंडेक्स करते हैं।',
+    en: '🎬 <b>Movie Catalog Bot — Commands</b>\n\n/start — Open main menu\n/popular — Top rated movies\n/genres — Browse by genre\n/search <query> — Search movies\n/random — Random recommendation\n/watchlist — Your saved movies\n/history — Recently viewed\n/faq — FAQ & Help\n/help — This help\n\n💡 <b>Inline mode:</b> Type @moviecatalog_bot <query> in any chat\n\n⚖️ <b>Viewing links:</b> Links appear only when a source is explicitly marked as verified. The bot does not host movies or streams; check the destination platform for current availability and authorization.',
+    ru: '🎬 <b>Movie Catalog Bot — Команды</b>\n\n/start — Главное меню\n/popular — Топ фильмов\n/genres — По жанрам\n/search <запрос> — Поиск\n/random — Случайная рекомендация\n/watchlist — Ваши сохраненные фильмы\n/history — История просмотров\n/faq — FAQ и помощь\n/help — Эта помощь\n\n💡 <b>Инлайн-режим:</b> Напишите @moviecatalog_bot <запрос> в любом чате\n\n⚖️ <b>Ссылки для просмотра:</b> отображаются только для источников, явно отмеченных как проверенные. Бот не размещает фильмы или трансляции; актуальную доступность и разрешение на просмотр проверяйте на платформе назначения.',
+    uk: '🎬 <b>Movie Catalog Bot — Команди</b>\n\n/start — Головне меню\n/popular — Топ фільмів\n/genres — За жанрами\n/search <запит> — Пошук\n/random — Випадкова рекомендація\n/watchlist — Ваші збережені фільми\n/history — Історія переглядів\n/faq — FAQ та допомога\n/help — Ця довідка\n\n💡 <b>Інлайн-режим:</b> Напишіть @moviecatalog_bot <запит> у будь-якому чаті\n\n⚖️ <b>Посилання для перегляду:</b> відображаються лише для джерел, явно позначених як перевірені. Бот не розміщує фільми чи трансляції; актуальну доступність і дозвіл на перегляд перевіряйте на платформі призначення.',
+    de: '🎬 <b>Movie Catalog Bot — Befehle</b>\n\n/start — Hauptmenü\n/popular — Top-Filme\n/genres — Nach Genre\n/search <query> — Suchen\n/random — Zufällige Empfehlung\n/watchlist — Ihre gespeicherten Filme\n/history — Kürzlich angesehen\n/faq — FAQ & Hilfe\n/help — Diese Hilfe\n\n💡 <b>Inline-Modus:</b> @moviecatalog_bot <query> in jedem Chat eingeben\n\n⚖️ <b>Wiedergabelinks:</b> Links werden nur angezeigt, wenn eine Quelle ausdrücklich als überprüft markiert ist. Der Bot hostet keine Filme oder Streams; aktuelle Verfügbarkeit und Berechtigung richten sich nach der Zielplattform.',
+    es: '🎬 <b>Movie Catalog Bot — Comandos</b>\n\n/start — Menú principal\n/popular — Películas mejor valoradas\n/genres — Por género\n/search <consulta> — Buscar\n/random — Recomendación aleatoria\n/watchlist — Tus películas guardadas\n/history — Vistos recientemente\n/faq — FAQ y Ayuda\n/help — Esta ayuda\n\n💡 <b>Modo Inline:</b> Escribe @moviecatalog_bot <consulta> en cualquier chat\n\n⚖️ <b>Enlaces para ver:</b> solo se muestran cuando una fuente está marcada explícitamente como verificada. El bot no aloja películas ni emisiones; consulta la plataforma de destino para conocer la disponibilidad y autorización actuales.',
+    tr: '🎬 <b>Movie Catalog Bot — Komutlar</b>\n\n/start — Ana menü\n/popular — En popüler filmler\n/genres — Türüne göre\n/search <sorgu> — Ara\n/random — Rastgele öneri\n/watchlist — Kaydedilen filmleriniz\n/history — Son izlenenler\n/faq — SSS ve Yardım\n/help — Bu yardım\n\n💡 <b>Inline Modu:</b> Herhangi bir sohbette @moviecatalog_bot <sorgu> yazın\n\n⚖️ <b>İzleme bağlantıları:</b> yalnızca açıkça doğrulanmış olarak işaretlenen kaynaklar gösterilir. Bot film veya yayın barındırmaz; güncel kullanılabilirlik ve izinler için hedef platformu kontrol edin.',
+    id: '🎬 <b>Movie Catalog Bot — Perintah</b>\n\n/start — Menu utama\n/popular — Film terpopuler\n/genres — Berdasar genre\n/search <kueri> — Cari\n/random — Rekomendasi acak\n/watchlist — Film tersimpan\n/history — Baru dilihat\n/faq — FAQ & Bantuan\n/help — Bantuan ini\n\n💡 <b>Mode Inline:</b> Ketik @moviecatalog_bot <kueri> di chat manapun\n\n⚖️ <b>Tautan tontonan:</b> hanya ditampilkan jika sumber secara jelas ditandai telah diverifikasi. Bot tidak menghosting film atau streaming; periksa platform tujuan untuk ketersediaan dan izin terbaru.',
+    vi: '🎬 <b>Movie Catalog Bot — Lệnh</b>\n\n/start — Menu chính\n/popular — Phim hàng đầu\n/genres — Theo thể loại\n/search <truy vấn> — Tìm kiếm\n/random — Đề xuất ngẫu nhiên\n/watchlist — Phim đã lưu\n/history — Đã xem gần đây\n/faq — FAQ & Trợ giúp\n/help — Trợ giúp này\n\n💡 <b>Chế độ Inline:</b> Gõ @moviecatalog_bot <truy vấn> trong bất kỳ chat nào\n\n⚖️ <b>Liên kết xem:</b> chỉ hiển thị khi nguồn được đánh dấu rõ ràng là đã xác minh. Bot không lưu trữ phim hoặc luồng phát; hãy kiểm tra nền tảng đích để biết tình trạng khả dụng và quyền truy cập hiện tại.',
+    ar: '🎬 <b>Movie Catalog Bot — الأوامر</b>\n\n/start — القائمة الرئيسية\n/popular — أعلى الأفلام تقييمًا\n/genres — حسب النوع\n/search <استعلام> — بحث\n/random — توصية عشوائية\n/watchlist — أفلامك المحفوظة\n/history — المشاهدة الأخيرة\n/faq — الأسئلة الشائعة والمساعدة\n/help — هذه المساعدة\n\n💡 <b>الوضع المضمن:</b> اكتب @moviecatalog_bot <استعلام> في أي دردشة\n\n⚖️ <b>روابط المشاهدة:</b> لا تظهر إلا عندما يُعلَّم المصدر صراحةً بأنه تم التحقق منه. لا يستضيف الروبوت الأفلام أو البث؛ تحقق من المنصة الوجهة لمعرفة التوفر والتصريح الحاليين.',
+    th: '🎬 <b>Movie Catalog Bot — คำสั่ง</b>\n\n/start — เมนูหลัก\n/popular — หนังยอดนิยม\n/genres — จัดตามแนวหนัง\n/search <คำค้น> — ค้นหา\n/random — แนะนำแบบสุ่ม\n/watchlist — หนังที่บันทึก\n/history — ดูล่าสุด\n/faq — คำถามพบบ่อยและช่วยเหลือ\n/help — ช่วยเหลือนี้\n\n💡 <b>โหมด Inline:</b> พิมพ์ @moviecatalog_bot <คำค้น> ในแชทใดก็ได้\n\n⚖️ <b>ลิงก์รับชม:</b> จะแสดงเฉพาะเมื่อมีการระบุแหล่งที่มาว่าผ่านการตรวจสอบอย่างชัดเจน บอตไม่ได้โฮสต์ภาพยนตร์หรือสตรีม โปรดตรวจสอบความพร้อมใช้งานและสิทธิ์ล่าสุดจากแพลตฟอร์มปลายทาง',
+    fr: '🎬 <b>Movie Catalog Bot — Commandes</b>\n\n/start — Menu principal\n/popular — Films les mieux notés\n/genres — Par genre\n/search <requête> — Rechercher\n/random — Recommandation aléatoire\n/watchlist — Vos films sauvegardés\n/history — Vus récemment\n/faq — FAQ et Aide\n/help — Cette aide\n\n💡 <b>Mode Inline:</b> Tapez @moviecatalog_bot <requête> dans n\'importe quel chat\n\n⚖️ <b>Liens de visionnage :</b> ils ne s’affichent que lorsqu’une source est explicitement marquée comme vérifiée. Le bot n’héberge ni films ni flux ; consultez la plateforme de destination pour connaître la disponibilité et les autorisations actuelles.',
+    pt: '🎬 <b>Movie Catalog Bot — Comandos</b>\n\n/start — Menu principal\n/popular — Filmes mais bem avaliados\n/genres — Por gênero\n/search <consulta> — Buscar\n/random — Recomendação aleatória\n/watchlist — Seus filmes salvos\n/history — Vistos recentemente\n/faq — FAQ e Ajuda\n/help — Esta ajuda\n\n💡 <b>Modo Inline:</b> Digite @moviecatalog_bot <consulta> em qualquer chat\n\n⚖️ <b>Links para assistir:</b> são exibidos apenas quando uma fonte está explicitamente marcada como verificada. O bot não hospeda filmes nem transmissões; consulte a plataforma de destino para verificar a disponibilidade e as permissões atuais.',
+    it: '🎬 <b>Movie Catalog Bot — Comandi</b>\n\n/start — Menu principale\n/popular — Film più votati\n/genres — Per genere\n/search <query> — Cerca\n/random — Consigli casuali\n/watchlist — I tuoi film salvati\n/history — Visti di recente\n/faq — FAQ e Aiuto\n/help — Questo aiuto\n\n💡 <b>Modalità Inline:</b> Scrivi @moviecatalog_bot <query> in qualsiasi chat\n\n⚖️ <b>Link per la visione:</b> vengono mostrati solo quando una fonte è contrassegnata esplicitamente come verificata. Il bot non ospita film né streaming; controlla la piattaforma di destinazione per disponibilità e autorizzazioni aggiornate.',
+    pl: '🎬 <b>Movie Catalog Bot — Komendy</b>\n\n/start — Menu główne\n/popular — Najlepiej oceniane filmy\n/genres — Według gatunku\n/search <zapytanie> — Szukaj\n/random — Losowa rekomendacja\n/watchlist — Twoje zapisane filmy\n/history — Ostatnio oglądane\n/faq — FAQ i Pomoc\n/help — Ta pomoc\n\n💡 <b>Tryb Inline:</b> Wpisz @moviecatalog_bot <zapytanie> w dowolnym czacie\n\n⚖️ <b>Linki do oglądania:</b> są wyświetlane tylko wtedy, gdy źródło zostało wyraźnie oznaczone jako zweryfikowane. Bot nie hostuje filmów ani transmisji; sprawdź aktualną dostępność i uprawnienia na platformie docelowej.',
+    nl: '🎬 <b>Movie Catalog Bot — Commando\'s</b>\n\n/start — Hoofdmenu\n/popular — Top films\n/genres — Per genre\n/search <query> — Zoeken\n/random — Willekeurige aanbeveling\n/watchlist — Je opgeslagen films\n/history — Recent bekeken\n/faq — FAQ & Hulp\n/help — Deze hulp\n\n💡 <b>Inline modus:</b> Typ @moviecatalog_bot <query> in elke chat\n\n⚖️ <b>Kijklinks:</b> worden alleen getoond wanneer een bron expliciet als geverifieerd is gemarkeerd. De bot host geen films of streams; controleer de doelplatform voor actuele beschikbaarheid en toestemming.',
+    sv: '🎬 <b>Movie Catalog Bot — Kommandon</b>\n\n/start — Huvudmeny\n/popular — Mest populära filmer\n/genres — Efter genre\n/search <fråga> — Sök\n/random — Slumpmässig rekommendation\n/watchlist — Dina sparade filmer\n/history — Senast sedda\n/faq — FAQ & Hjälp\n/help — Denna hjälp\n\n💡 <b>Inlineläge:</b> Skriv @moviecatalog_bot <fråga> i vilken chatt som helst\n\n⚖️ <b>Visningslänkar:</b> visas endast när en källa uttryckligen har markerats som verifierad. Boten lagrar inga filmer eller strömmar; kontrollera målplattformen för aktuell tillgänglighet och behörighet.',
+    zh: '🎬 <b>Movie Catalog Bot — 命令</b>\n\n/start — 打开主菜单\n/popular — 热门电影\n/genres — 按类型浏览\n/search <查询> — 搜索电影\n/random — 随机推荐\n/watchlist — 你的收藏\n/history — 观看历史\n/faq — 常见问题/帮助\n/help — 此帮助\n\n💡 <b>内联模式:</b> 在任意聊天中输入 @moviecatalog_bot <查询>\n\n⚖️ <b>观看链接：</b>只有在来源被明确标记为已验证时才会显示。机器人不托管电影或流媒体；请在目标平台确认当前可用性和授权情况。',
+    ja: '🎬 <b>Movie Catalog Bot — コマンド</b>\n\n/start — メインメニューを開く\n/popular — 人気映画\n/genres — ジャンルで探す\n/search <クエリ> — 映画を検索\n/random — ランダムなおすすめ\n/watchlist — 保存した映画\n/history — 最近見た映画\n/faq — FAQとヘルプ\n/help — このヘルプ\n\n💡 <b>インラインモード:</b> どのチャットでも @moviecatalog_bot <クエリ> と入力\n\n⚖️ <b>視聴リンク:</b> ソースが明示的に確認済みとマークされている場合のみ表示されます。ボットは映画や配信をホストしません。現在の利用可否と許諾はリンク先のプラットフォームでご確認ください。',
+    ko: '🎬 <b>Movie Catalog Bot — 명령어</b>\n\n/start — 메인 메뉴\n/popular — 인기 영화\n/genres — 장르별 탐색\n/search <검색어> — 영화 검색\n/random — 랜덤 추천\n/watchlist — 저장한 영화\n/history — 최근 본 영화\n/faq — FAQ와 도움말\n/help — 이 도움말\n\n💡 <b>인라인 모드:</b> 아무 채팅에서나 @moviecatalog_bot <검색어> 입력\n\n⚖️ <b>시청 링크:</b> 출처가 명시적으로 확인됨으로 표시된 경우에만 표시됩니다. 봇은 영화나 스트리밍을 호스팅하지 않습니다. 최신 이용 가능 여부와 권한은 대상 플랫폼에서 확인하세요.',
+    hi: '🎬 <b>Movie Catalog Bot — कमांड</b>\n\n/start — मुख्य मेनू\n/popular — टॉप रेटेड फिल्में\n/genres — शैली के अनुसार\n/search <क्वेरी> — फिल्में खोजें\n/random — रैंडम सिफारिश\n/watchlist — आपके सहेजे गए फिल्में\n/history — हाल ही में देखी गई\n/faq — अक्सर पूछे जाने वाले प्रश्न और मदद\n/help — यह मदद\n\n💡 <b>इनलाइन मोड:</b> किसी भी चैट में @moviecatalog_bot <क्वेरी> टाइप करें\n\n⚖️ <b>देखने के लिंक:</b> केवल तभी दिखाए जाते हैं जब किसी स्रोत को स्पष्ट रूप से सत्यापित चिह्नित किया गया हो। बॉट फ़िल्में या स्ट्रीम होस्ट नहीं करता; वर्तमान उपलब्धता और अनुमति के लिए गंतव्य प्लेटफ़ॉर्म देखें।',
   },
   // FAQ category labels
   'faq_getting_started': { en: '🚀 Getting Started', ru: '🚀 Начало работы', uk: '🚀 Початок роботи', de: '🚀 Erste Schritte', es: '🚀 Primeros Pasos', tr: '🚀 Başlangıç', id: '🚀 Memulai', vi: '🚀 Bắt Đầu', ar: '🚀 البدء', th: '🚀 เริ่มต้นใช้งาน', fr: '🚀 Premiers Pas', pt: '🚀 Primeiros Passos', it: '🚀 Primi Passi', pl: '🚀 Pierwsze Kroki', nl: '🚀 Aan de Slag', sv: '🚀 Komma Igång', zh: '🚀 入门指南', ja: '🚀 はじめに', ko: '🚀 시작하기', hi: '🚀 शुरुआत' },
@@ -636,7 +620,8 @@ const TRANSLATIONS: Record<string, Record<SupportedLang, string>> = {
   // Common buttons
   'main_menu': { en: '🏠 Main Menu', ru: '🏠 Главное меню', uk: '🏠 Головне меню', de: '🏠 Hauptmenü', es: '🏠 Menú Principal', tr: '🏠 Ana Menü', id: '🏠 Menu Utama', vi: '🏠 Menu Chính', ar: '🏠 القائمة الرئيسية', th: '🏠 เมนูหลัก', fr: '🏠 Menu Principal', pt: '🏠 Menu Principal', it: '🏠 Menu Principale', pl: '🏠 Menu Główne', nl: '🏠 Hoofdmenu', sv: '🏠 Huvudmeny', zh: '🏠 主菜单', ja: '🏠 メインメニュー', ko: '🏠 메인 메뉴', hi: '🏠 मुख्य मेनू' },
   'poster': { en: 'Poster', ru: 'Постер', uk: 'Постер', de: 'Poster', es: 'Póster', tr: 'Afiş', id: 'Poster', vi: 'Poster', ar: 'ملصق', th: 'โปสเตอร์', fr: 'Affiche', pt: 'Cartaz', it: 'Poster', pl: 'Plakat', nl: 'Poster', sv: 'Poster', zh: '海报', ja: 'ポスター', ko: '포스터', hi: 'पोस्टर' },
-  'legalSources': { en: 'Legal free sources:', ru: 'Законные бесплатные источники:', uk: 'Законні безкоштовні джерела:', de: 'Legale kostenlose Quellen:', es: 'Fuentes legales gratuitas:', tr: 'Yasal ücretsiz kaynaklar:', id: 'Sumber legal gratis:', vi: 'Nguồn hợp pháp miễn phí:', ar: 'مصادر قانونية مجانية:', th: 'แหล่งที่มาถูกกฎหมายฟรี:', fr: 'Sources légales gratuites :', pt: 'Fontes legais gratuitas:', it: 'Fonti legali gratuite:', pl: 'Legalne darmowe źródła:', nl: 'Wettelijke gratis bronnen:', sv: 'Lagliga fria källor:', zh: '合法免费来源：', ja: '合法無料ソース：', ko: '합법적 무료 소스:', hi: 'कानूनी मुफ्त स्रोत:' },
+  'noFreeSources': { en: 'No verified viewing link is currently listed for this title. Check the destination platforms separately.', ru: 'Для этого фильма пока нет проверенной ссылки для просмотра. Проверьте каталоги платформ отдельно.', uk: 'Для цього фільму наразі немає перевіреного посилання для перегляду. Перевірте каталоги платформ окремо.', de: 'Für diesen Titel ist derzeit kein verifizierter Wiedergabelink aufgeführt. Prüfen Sie die Plattformkataloge separat.', es: 'Actualmente no hay ningún enlace de visualización verificado para este título. Consulta los catálogos de las plataformas por separado.', tr: 'Bu başlık için şu anda doğrulanmış bir izleme bağlantısı yok. Platform kataloglarını ayrıca kontrol edin.', id: 'Saat ini belum ada tautan tontonan terverifikasi untuk judul ini. Periksa katalog platform secara terpisah.', vi: 'Hiện chưa có liên kết xem đã xác minh cho phim này. Hãy kiểm tra riêng danh mục của các nền tảng.', ar: 'لا يوجد حاليًا رابط مشاهدة موثّق لهذا العنوان. تحقق من كتالوجات المنصات بشكل منفصل.', th: 'ขณะนี้ยังไม่มีลิงก์รับชมที่ผ่านการตรวจสอบสำหรับเรื่องนี้ โปรดตรวจสอบแคตตาล็อกของแต่ละแพลตฟอร์มแยกต่างหาก', fr: 'Aucun lien de visionnage vérifié n’est actuellement répertorié pour ce titre. Consultez séparément les catalogues des plateformes.', pt: 'Atualmente não há link de visualização verificado para este título. Consulte os catálogos das plataformas separadamente.', it: 'Al momento non è presente alcun link di visione verificato per questo titolo. Controlla separatamente i cataloghi delle piattaforme.', pl: 'Obecnie nie ma zweryfikowanego linku do oglądania tego tytułu. Sprawdź osobno katalogi platform.', nl: 'Er staat momenteel geen geverifieerde kijklink voor deze titel vermeld. Controleer de catalogi van platforms afzonderlijk.', sv: 'Det finns för närvarande ingen verifierad visningslänk för den här titeln. Kontrollera plattformarnas kataloger separat.', zh: '目前尚未列出此影片的已验证观看链接。请分别查看各平台的目录。', ja: 'この作品の確認済み視聴リンクは現在掲載されていません。各プラットフォームのカタログを別途ご確認ください。', ko: '현재 이 작품에 대해 확인된 시청 링크가 등록되어 있지 않습니다. 각 플랫폼의 카탈로그를 별도로 확인하세요.', hi: 'इस शीर्षक के लिए अभी कोई सत्यापित देखने का लिंक सूचीबद्ध नहीं है। प्लेटफ़ॉर्म कैटलॉग अलग-अलग देखें।' },
+  'legalSources': { en: 'Verified viewing links:', ru: 'Проверенные ссылки для просмотра:', uk: 'Перевірені посилання для перегляду:', de: 'Verifizierte Wiedergabelinks:', es: 'Enlaces de visualización verificados:', tr: 'Doğrulanmış izleme bağlantıları:', id: 'Tautan tontonan terverifikasi:', vi: 'Liên kết xem đã xác minh:', ar: 'روابط مشاهدة تم التحقق منها:', th: 'ลิงก์รับชมที่ผ่านการตรวจสอบ:', fr: 'Liens de visionnage vérifiés :', pt: 'Links de visualização verificados:', it: 'Link di visione verificati:', pl: 'Zweryfikowane linki do oglądania:', nl: 'Geverifieerde kijklinks:', sv: 'Verifierade visningslänkar:', zh: '已验证的观看链接：', ja: '確認済みの視聴リンク：', ko: '확인된 시청 링크:', hi: 'सत्यापित देखने के लिंक:' },
   'back_categories': { en: '⬅️ Back to Categories', ru: '⬅️ Назад к категориям', uk: '⬅️ Назад до категорій', de: '⬅️ Zurück zu Kategorien', es: '⬅️ Volver a Categorías', tr: '⬅️ Kategorilere Geri', id: '⬅️ Kembali ke Kategori', vi: '⬅️ Quay Lại Danh Mục', ar: '⬅️ العودة للأقسام', th: '⬅️ กลับไปยังหมวดหมู่', fr: '⬅️ Retour aux Catégories', pt: '⬅️ Voltar às Categorias', it: '⬅️ Torna alle Categorie', pl: '⬅️ Powrót do Kategorii', nl: '⬅️ Terug naar Categorieën', sv: '⬅️ Tillbaka till Kategorier', zh: '⬅️ 返回分类', ja: '⬅️ カテゴリに戻る', ko: '⬅️ 카테고리로 돌아가기', hi: '⬅️ श्रेणियों पर वापस' },
   'watchlist_btn': { en: '➕ Watchlist', ru: '➕ В закладки', uk: '➕ У закладки', de: '➕ Merkliste', es: '➕ Lista de Seguimiento', tr: '➕ İzleme Listesi', id: '➕ Daftar Tontonan', vi: '➕ Danh Sách Theo Dõi', ar: '➕ قائمة المشاهدة', th: '➕ รายการดู', fr: '➕ Liste de Lecture', pt: '➕ Lista de Assistir', it: '➕ Lista da Guardare', pl: '➕ Lista Obserwowanych', nl: '➕ Watchlist', sv: '➕ Bevakningslista', zh: '➕ 观看清单', ja: '➕ ウォッチリスト', ko: '➕ 시청목록', hi: '➕ वॉचलिस्ट' },
   'random_btn': { en: '🎲 Random', ru: '🎲 Случайно', uk: '🎲 Випадково', de: '🎲 Zufällig', es: '🎲 Aleatorio', tr: '🎲 Rastgele', id: '🎲 Acak', vi: '🎲 Ngẫu Nhiên', ar: '🎲 عشوائي', th: '🎲 สุ่ม', fr: '🎲 Aléatoire', pt: '🎲 Aleatório', it: '🎲 Casuale', pl: '🎲 Losowe', nl: '🎲 Willekeurig', sv: '🎲 Slumpmässigt', zh: '🎲 随机', ja: '🎲 ランダム', ko: '🎲 랜덤', hi: '🎲 यादृच्छिक' },
@@ -716,7 +701,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
     it: { title: 'La notte dei morti viventi', description: 'Un gruppo si nasconde da zombi assetati di sangue in una fattoria in Pennsylvania. Classico di pubblico dominio.', genre: ['Orrore', 'Thriller'] },
     pl: { title: 'Noc żywych trupów', description: 'Grupa ludzi chowa się przed chciwymi krwi zombie na farmie w Pensylwanii. Klasyka domeny publicznej.', genre: ['Horror', 'Thriller'] },
     nl: { title: 'Night of the Living Dead', description: 'Een groep mensen schuilt voor bloeddorstige zombies op een boerderij in Pennsylvania. Publiek domein klassieker.', genre: ['Horror', 'Thriller'] },
-    sv: { title: 'Night of the Living Dead', description: 'En grupp människor gömmar sig från blodtörstiga zombies på en gård i Pennsylvania. Public domain-klassiker.', genre: ['Skräck', 'Thriller'] },
+    sv: { title: 'Night of the Living Dead', description: 'En grupp människor gömmar sig från blodtörstiga zombies på en gård i Pennsylvania.', genre: ['Skräck', 'Thriller'] },
     zh: { title: '活死人之夜', description: '一群人在宾夕法尼亚州的农舍里躲避嗜血僵尸。公共领域经典。', genre: ['恐怖', '惊悚'] },
     ja: { title: 'ナイト・オブ・ザ・リビングデッド', description: '人々がペンシルベニアの農場で喰らうゾンビから隠れる。パブリックドメインの古典。', genre: ['ホラー', 'スリラー'] },
     ko: { title: '살아있는 시체들의 밤', description: '사람들이 펜실베이니아 농장에서 피에 굶주린 좀비들을 피해 숨는다. 퍼블릭 도메인 고전.', genre: ['공포', '스릴러'] },
@@ -725,7 +710,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
   '4': { // His Girl Friday
     ru: { title: 'Его девушка пятая', description: 'Редактор газеты использует все уловки, чтобы удержать свою ас-репортера бывшую жену от повторного брака. Общественное достояние.', genre: ['Комедия', 'Романтика'] },
     uk: { title: 'Його дівчина п\'ята', description: 'Редактор газети використовує всі трюки, щоб утримати свою ас-репортера колишню дружину від повторного шлюбу. Публічний дім.', genre: ['Комедія', 'Романтика'] },
-    de: { title: 'Sein Mädchen Freitag', description: 'Ein Zeitungsredakteur nutzt alle Tricks, um seine Ex-Frau vor der Wiederheirat zu bewahren. Public Domain.', genre: ['Komödie', 'Romanze'] },
+    de: { title: 'Sein Mädchen Freitag', description: 'Ein Zeitungsredakteur nutzt alle Tricks, um seine Ex-Frau vor der Wiederheirat zu bewahren.', genre: ['Komödie', 'Romanze'] },
     es: { title: 'Su chica del viernes', description: 'Un editor usa todos los trucos para evitar que su ex esposa se case de nuevo. Dominio público.', genre: ['Comedia', 'Romance'] },
     tr: { title: 'Onun Cuma Kızı', description: 'Bir gazeteci eski karısının tekrar evlenmesini engellemek için her yolu dener. Kamu malı.', genre: ['Komedi', 'Romantik'] },
     id: { title: 'His Girl Friday', description: 'Editor koran menggunakan semua trik untuk mencekah mantan istrinya menikah lagi. Domain publik.', genre: ['Komedi', 'Romansa'] },
@@ -737,7 +722,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
     it: { title: 'La sua ragazza del venerdì', description: 'Un editore usa tutti i trucchi per impedire alla sua ex-moglie di risposarsi. Pubblico dominio.', genre: ['Commedia', 'Romance'] },
     pl: { title: 'Jej piątek', description: 'Redaktor gazety stosuje wszelkie triki, by powstrzymać byłą żonę przed ponownym wychodzeniem za mąż. Domena publiczna.', genre: ['Komedia', 'Romans'] },
     nl: { title: 'His Girl Friday', description: 'Een krantenredacteur gebruikt alle trucs om zijn ex-vrouw te weerhouden van hertrouwen. Publiek domein.', genre: ['Komiek', 'Romantiek'] },
-    sv: { title: 'Hans tjej fredag', description: 'En tidningsredaktör använder alla knep för att hålla tillbaka sin ex-fru från att gifta sig igen. Public domain.', genre: ['Komedi', 'Romantik'] },
+    sv: { title: 'Hans tjej fredag', description: 'En tidningsredaktör använder alla knep för att hålla tillbaka sin ex-fru från att gifta sig igen.', genre: ['Komedi', 'Romantik'] },
     zh: { title: '星期五的女郎', description: '报纸编辑使出浑身解数阻止前妻再婚。公共领域经典。', genre: ['喜剧', '爱情'] },
     ja: { title: '彼の金曜日の女', description: '新聞記者が元妻の再婚を阻止するためにあらゆる手を尽くす。パブリックドメイン。', genre: ['コメディ', 'ロマンス'] },
     ko: { title: '그 여자의 금요일', description: '신문 편집장이 전 아내가 재혼하지 못하게 하려고 온갖 수를 쓴다. 퍼블릭 도메인.', genre: ['코미디', '로맨스'] },
@@ -746,7 +731,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
   '5': { // The Great Dictator
     ru: { title: 'Великий диктатор', description: 'Диктатор Аденоид Гинкель пытается расширить свою империю, пока бедный еврейский парикмахер пытается избежать преследования. Общественное достояние.', genre: ['Комедия', 'Драма', 'Военное'] },
     uk: { title: 'Великий диктатор', description: 'Диктатор Аденоїд Гінкель намагається розширити свою імперію, мiж часом бiдний жидiвський перукар намагається уникнути переслiдувань. Публічний дом.', genre: ['Комедія', 'Драма', 'Вiйськове'] },
-    de: { title: 'Der große Diktator', description: 'Diktator Adenoid Hynkel versucht, sein Imperium zu erweitern, während ein armer jüdischer Friseur versucht, Verfolgung zu entgehen. Public Domain.', genre: ['Komödie', 'Drama', 'Krieg'] },
+    de: { title: 'Der große Diktator', description: 'Diktator Adenoid Hynkel versucht, sein Imperium zu erweitern, während ein armer jüdischer Friseur versucht, Verfolgung zu entgehen.', genre: ['Komödie', 'Drama', 'Krieg'] },
     es: { title: 'El gran dictador', description: 'El dictador Adenoide Hynkel intenta expandir su imperio mientras un pobre barbero judío evita la persecución. Dominio público.', genre: ['Comedia', 'Drama', 'Guerra'] },
     tr: { title: 'Büyük Diktatör', description: 'Diktatör Adenoid Hynkel imparatorluğunu genişletmeye çalışırken fakir bir Yahudi berberi takipten kaçmaya çalışır. Kamu malı.', genre: ['Komedi', 'Dram', 'Savaş'] },
     id: { title: 'The Great Dictator', description: 'Diktator Adenoid Hynkel mencoba memperluas kekuasaannya sementara tukang cukur Yahudi miskin mencoba menghindari penganiayaan. Domain publik.', genre: ['Komedi', 'Drama', 'Perang'] },
@@ -758,7 +743,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
     it: { title: 'Il Grande Dittatore', description: 'Il dittatore Adenoid Hynkel cerca di espandere il suo impero mentre un povero barbiere ebreo cerca di sfuggire alla persecuzione. Pubblico dominio.', genre: ['Commedia', 'Drammatico', 'Guerra'] },
     pl: { title: 'Wielki Dyktaor', description: 'Dyktator Adenoid Hynkel próbuje rozszerzyć imperium, podczas gdy ubogi żydowskie fryzjerstwo ucieka przed prześladowaniem. Domena publiczna.', genre: ['Komedia', 'Dramat', 'Wojna'] },
     nl: { title: 'De Grote Dictator', description: 'Dictator Adenoid Hynkel probeert zijn rijk uit te breiden terwijl een arme joodse kapper vervolging probeert te ontgaan. Publiek domein.', genre: ['Komiek', 'Drama', 'Oorlog'] },
-    sv: { title: 'Den store dikten', description: 'Diktatorn Adenoid Hynkel försöker utöka sitt imperium medan en fattig judisk barberare försöker undanflykt förföljelse. Public domain.', genre: ['Komedi', 'Drama', 'Krig'] },
+    sv: { title: 'Den store dikten', description: 'Diktatorn Adenoid Hynkel försöker utöka sitt imperium medan en fattig judisk barberare försöker undanflykt förföljelse.', genre: ['Komedi', 'Drama', 'Krig'] },
     zh: { title: '大独裁者', description: '独裁者阿德诺伊德·欣克尔试图扩张帝国，而一位贫穷的犹太理发师试图逃避迫害。公共领域经典。', genre: ['喜剧', '剧情', '战争'] },
     ja: { title: '独裁者', description: '独裁者アデノイド・ヒンクルが帝国拡大を図る一方、貧しいユダヤ人の床屋が迫害から逃れようとする。パブリックドメイン。', genre: ['コメディ', 'ドラマ', '戦争'] },
     ko: { title: '위대한 독재자', description: '독재자 아데노이드 힌클이 제국을 확장하려 하고 가난한 유대인 이발사가 박해를 피하려 한다. 퍼블릭 도메인.', genre: ['코미디', '드라마', '전쟁'] },
@@ -767,7 +752,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
   '6': { // Metropolis
     ru: { title: 'Метрополис', description: 'В футуристическом городском антиутопии богатая элита управляет рабочим классом. Немое киношедевр, общественное достояние в некоторых регионах.', genre: ['Фантастика', 'Драма'] },
     uk: { title: 'Метрополіс', description: 'У футуристичному міському антиутопії багата еліта керує робітничим класом. Німе кіношедевр, публічний домен у деяких регіонах.', genre: ['Фантастика', 'Драма'] },
-    de: { title: 'Metropolis', description: 'In einer futuristischen städtischen Dystopie regiert die reiche Elite über die Arbeiterklasse. Stummfilm-Meisterwerk, in manchen Regionen Public Domain.', genre: ['Sci-Fi', 'Drama'] },
+    de: { title: 'Metropolis', description: 'In einer futuristischen städtischen Dystopie regiert die reiche Elite über die Arbeiterklasse.', genre: ['Sci-Fi', 'Drama'] },
     es: { title: 'Metrópolis', description: 'En una distopía urbana futurista, la élite rica gobierna a la clase trabajadora. Obra maestra del cine mudo, dominio público en algunas regiones.', genre: ['Ciencia Ficción', 'Drama'] },
     tr: { title: 'Metropolis', description: 'Geleceksel bir kentsel distopiyada zengin elit işçi sınıfı üzerinde hükümder. Sessiz film başyapıtı, bazı bölgelerde kamu malı.', genre: ['Bilim Kurgu', 'Dram'] },
     id: { title: 'Metropolis', description: 'Dalam distopia urban futuristik, elit kaya menguasai kelas pekerja. Karya masterpiece film bisu, domain publik di beberapa wilayah.', genre: ['Sci-Fi', 'Drama'] },
@@ -779,7 +764,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
     it: { title: 'Metropolis', description: 'In una distopia urbana futuristica, l\'élite ricca governa la classe operaia. Capolavoro del muto, pubblico dominio in alcune regioni.', genre: ['Fantascienza', 'Drammatico'] },
     pl: { title: 'Metropolis', description: 'W futurystycznej miejskiej antytopii bogata elita rządzą klasą robotniczą. Arcydzieło kina niemego, domena publiczna w niektórych regionach.', genre: ['Sci-Fi', 'Dramat'] },
     nl: { title: 'Metropolis', description: 'In een futuristische stedelijke dystopie heerst de rijke elite over de arbeidersklasse. Stille film meesterwerk, publiek domein in sommige regio\'s.', genre: ['Sciencefictie', 'Drama'] },
-    sv: { title: 'Metropolis', description: 'I en futuristisk urban dystopi styr den rika eliten över arbetarklassen. Tystfilmens mästverk, public domain i vissa regioner.', genre: ['Sci-Fi', 'Drama'] },
+    sv: { title: 'Metropolis', description: 'I en futuristisk urban dystopi styr den rika eliten över arbetarklassen.', genre: ['Sci-Fi', 'Drama'] },
     zh: { title: '大都会', description: '在未来都市反乌托邦中，富有的精英统治着工人阶级。无声电影杰作，部分地区属公共领域。', genre: ['科幻', '剧情'] },
     ja: { title: 'メトロポリス', description: '未来の都市ディストピアで、富裕なエリートが労働者階級を支配する。無声映画の傑作、一部地域でパブリックドメイン。', genre: ['SF', 'ドラマ'] },
     ko: { title: '메트로폴리스', description: '미래 도시 디스토피아에서 부유한 엘리트가 노동자 계급을 지배한다. 무성 영화 걸작, 일부 지역 퍼블릭 도메인.', genre: ['SF', '드라마'] },
@@ -788,7 +773,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
   '7': { // Nosferatu
     ru: { title: 'Носферату', description: 'Вампир терроризирует экипаж парусного судна. Немой ужас-классика, общественное достояние.', genre: ['Ужасы', 'Фэнтези'] },
     uk: { title: 'Носферату', description: 'Вампір тероризує екіпаж вітрильника. Німий жах-класика, публічний домен.', genre: ['Жахи', 'Фентезі'] },
-    de: { title: 'Nosferatu', description: 'Ein Vampir terrorisiert die Besatzung eines Segelschiffs. Stummfilm-Horror-Klassiker, Public Domain.', genre: ['Horror', 'Fantasy'] },
+    de: { title: 'Nosferatu', description: 'Ein Vampir terrorisiert die Besatzung eines Segelschiffs.', genre: ['Horror', 'Fantasy'] },
     es: { title: 'Nosferatu', description: 'Un vampiro aterroriza a la tripulación de un velero. Clásico del terror mudo, dominio público.', genre: ['Terror', 'Fantasía'] },
     tr: { title: 'Nosferatu', description: 'Bir vampir, bir yelkenli geminin mürettebatını terrorize eder. Sessiz film korku klasik, kamu malı.', genre: ['Korku', 'Fantastik'] },
     id: { title: 'Nosferatu', description: 'Vampir menakuti-nakuti awak kapal layar. Klasik horor film bisu, domain publik.', genre: ['Horor', 'Fantasi'] },
@@ -800,7 +785,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
     it: { title: 'Nosferatu', description: 'Un vampiro terrorizza l\'equipaggio di un veliero. Classico dell\'orrore muto, pubblico dominio.', genre: ['Orrore', 'Fantasy'] },
     pl: { title: 'Nosferatu', description: 'Wampir terrorzuje załógę żaglowca. Klasyka niemego horroru, domena publiczna.', genre: ['Horror', 'Fantastyka'] },
     nl: { title: 'Nosferatu', description: 'Een vampire terroriseert de bemanning van een zeilschip. Stille film horror klassieker, publiek domein.', genre: ['Horror', 'Fantasie'] },
-    sv: { title: 'Nosferatu', description: 'En vampyr terroriserar besättningen på ett segelfartyg. Tystfilmskräsckklassiker, public domain.', genre: ['Skräck', 'Fantasy'] },
+    sv: { title: 'Nosferatu', description: 'En vampyr terroriserar besättningen på ett segelfartyg.', genre: ['Skräck', 'Fantasy'] },
     zh: { title: '诺斯费拉图', description: '吸血鬼恐吓帆船船员。无声恐怖片经典，公共领域。', genre: ['恐怖', '奇幻'] },
     ja: { title: 'ノスフェラトゥ', description: '吸血鬼が帆船の乗組員を脅かす。無声ホラーの古典、パブリックドメイン。', genre: ['ホラー', 'ファンタジー'] },
     ko: { title: '노스페라투', description: '흡혈귀가 범선 선원을 위협한다. 무성 공포 영화 고전, 퍼블릭 도메인.', genre: ['공포', '판타지'] },
@@ -809,7 +794,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
   '8': { // The General
     ru: { title: 'Генерал', description: 'Инженер Гражданской войны преследует свою украденную локомотив. Шедевр Бастера Китона, общественное достояние.', genre: ['Боевик', 'Комедия', 'Военное'] },
     uk: { title: 'Генерал', description: 'Інженер Громадянської війни переслідує свою вкрадену локомотив. Шедевр Бастера Кітона, публічний домен.', genre: ['Бойовик', 'Комедія', 'Військове'] },
-    de: { title: 'Der General', description: 'Ein Bürgerkriegsingenieur jagt seine gestohlene Lokomotive. Buster Keaton Meisterwerk, Public Domain.', genre: ['Action', 'Komödie', 'Krieg'] },
+    de: { title: 'Der General', description: 'Ein Bürgerkriegsingenieur jagt seine gestohlene Lokomotive.', genre: ['Action', 'Komödie', 'Krieg'] },
     es: { title: 'El General', description: 'Un ingeniero de la Guerra Civil persigue su locomotora robada. Obra maestra de Buster Keaton, dominio público.', genre: ['Acción', 'Comedia', 'Guerra'] },
     tr: { title: 'General', description: 'İç savaş mühendisi çalınan lokomotifini kovalar. Buster Keaton başyapıtı, kamu malı.', genre: ['Aksiyon', 'Komedi', 'Savaş'] },
     id: { title: 'The General', description: 'Insinyur Perang Saudara mengejar lokomotif pencuriannya. Karya agung Buster Keaton, domain publik.', genre: ['Aksi', 'Komedi', 'Perang'] },
@@ -821,7 +806,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
     it: { title: 'Il Generale', description: 'Un ingegnere della Guerra Civile insegue la sua locomotiva rubata. Capolavoro di Buster Keaton, pubblico dominio.', genre: ['Azione', 'Commedia', 'Guerra'] },
     pl: { title: 'Generał', description: 'Inżynier wojny domowej goni skradzioną Lokomotywę. Arcydzieło Buster Keatona, domena publiczna.', genre: ['Akcja', 'Komedia', 'Wojna'] },
     nl: { title: 'De Generaal', description: 'Een burgeroorlogsinvesteerder jaagt zijn gestolen locomotief. Buster Keaton meesterwerk, publiek domein.', genre: ['Actie', 'Komiek', 'Oorlog'] },
-    sv: { title: 'General', description: 'En inborgarrkrigsingenjör jagar sin stulna lokomotiv. Buster Keatons mästerverk, public domain.', genre: ['Handling', 'Komedi', 'Krig'] },
+    sv: { title: 'General', description: 'En inborgarrkrigsingenjör jagar sin stulna lokomotiv.', genre: ['Handling', 'Komedi', 'Krig'] },
     zh: { title: '将军号', description: '内战工程师追踪被盗的火车头。巴斯特·基顿杰作，公共领域。', genre: ['动作', '喜剧', '战争'] },
     ja: { title: '将軍', description: '南北戦争の技師が盗まれた機関車を追う。バスター・キートンの傑作、パブリックドメイン。', genre: ['アクション', 'コメディ', '戦争'] },
     ko: { title: '제너럴', description: '남북전쟁 기술자가 도난당한 기관차를 추격한다. 버스터 키튼 걸작, 퍼블릭 도메인.', genre: ['액션', '코미디', '전쟁'] },
@@ -830,7 +815,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
   '9': { // Safety Last!
     ru: { title: 'Берегись автомобиля', description: 'Просто парень пытается добиться успеха в большом городе. Немой комедийный шедевр Гарольда Ллойда, общественное достояние.', genre: ['Комедия', 'Триллер'] },
     uk: { title: 'Обережись автомобіля', description: 'Простий хлопець намагається досягти успіху в великому місті. Німа комедійна шедевр Гарольда Ллойда, публічний домен.', genre: ['Комедія', 'Трилер'] },
-    de: { title: 'Safety Last!', description: 'Ein Landei versucht, in der Großstadt Fuß zu fassen. Harold Lloyd Stummfilm-Komödie, Public Domain.', genre: ['Komödie', 'Thriller'] },
+    de: { title: 'Safety Last!', description: 'Ein Landei versucht, in der Großstadt Fuß zu fassen.', genre: ['Komödie', 'Thriller'] },
     es: { title: '¡Seguridad ante todo!', description: 'Un chico del campo intenta triunfar en la gran ciudad. Comedia muda de Harold Lloyd, dominio público.', genre: ['Comedia', 'Thriller'] },
     tr: { title: 'Güvenlik Son!', description: 'Bir köy çocuğu büyük şehirde ayak bulmaya çalışır. Harold Lloyd sessiz film komedi, kamu malı.', genre: ['Komedi', 'Gerilim'] },
     id: { title: 'Safety Last!', description: 'Seorang anak desa berusaha sukses di kota besar. Komedi film bisu Harold Lloyd, domain publik.', genre: ['Komedi', 'Thriller'] },
@@ -842,7 +827,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
     it: { title: 'Safety Last!', description: 'Un contadino cerca fortuna in città. Commedia muta di Harold Lloyd, pubblico dominio.', genre: ['Commedia', 'Thriller'] },
     pl: { title: 'Safety Last!', description: 'Wieśniak próbuje odnieść sukces w wielkim mieście. Komedia Niema Harolda Lloyda, domena publiczna.', genre: ['Komedia', 'Thriller'] },
     nl: { title: 'Safety Last!', description: 'Een plattelander probeert geluk te maken in de grote stad. Harold Lloyd stille film komiek, publiek domein.', genre: ['Komiek', 'Thriller'] },
-    sv: { title: 'Safety Last!', description: 'En landsbyunge försöker lyckas i storstaden. Harold Lloyds tystfilmskomedi, public domain.', genre: ['Komedi', 'Thriller'] },
+    sv: { title: 'Safety Last!', description: 'En landsbyunge försöker lyckas i storstaden.', genre: ['Komedi', 'Thriller'] },
     zh: { title: '喜剧之王', description: '乡下小伙子闯荡大城市。哈罗德·劳埃德无声喜剧杰作，公共领域。', genre: ['喜剧', '惊悚'] },
     ja: { title: '安全最後', description: '田舍の青年が大都会で成功を目指す。ハロルド・ロイドの無声喜劇傑作、パブリックドメイン。', genre: ['コメディ', 'スリラー'] },
     ko: { title: '세이프티 라스트!', description: '시골 청년이 대도시에서 성공하려 한다. 해롤드 로이드 무성 코미디 걸작, 퍼블릭 도메인.', genre: ['코미디', '스릴러'] },
@@ -851,7 +836,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
   '10': { // The Kid
     ru: { title: 'Малыш', description: 'Бродяга заботится об брошенном ребенке. Шедевр Чарли Чаплина, общественное достояние.', genre: ['Комедия', 'Драма', 'Семейное'] },
     uk: { title: 'Малюк', description: 'Бродяга дбає про покинуту дитину. Шедевр Чарлі Чапліна, публічний домен.', genre: ['Комедія', 'Драма', 'Сімейне'] },
-    de: { title: 'Der Vagabund und das Kind', description: 'Der Tramp kümmert sich um ein verlassenes Kind. Charlie Chaplin Meisterwerk, Public Domain.', genre: ['Komödie', 'Drama', 'Familie'] },
+    de: { title: 'Der Vagabund und das Kind', description: 'Der Tramp kümmert sich um ein verlassenes Kind.', genre: ['Komödie', 'Drama', 'Familie'] },
     es: { title: 'El Chico', description: 'El vagabundo cuida a un niño abandonado. Obra maestra de Chaplin, dominio público.', genre: ['Comedia', 'Drama', 'Familiar'] },
     tr: { title: 'Çocuk', description: 'Çapkın terk edilmiş bir çocuğa bakar. Chaplin başyapıtı, kamu malı.', genre: ['Komedi', 'Dram', 'Aile'] },
     id: { title: 'The Kid', description: 'Kembara merawat anak yang ditinggal. Karya agung Chaplin, domain publik.', genre: ['Komedi', 'Drama', 'Keluarga'] },
@@ -863,7 +848,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
     it: { title: 'Il Monello', description: 'Il vagabondo accudisce un bambino abbandonato. Capolavoro di Chaplin, pubblico dominio.', genre: ['Commedia', 'Drammatico', 'Famiglia'] },
     pl: { title: 'Dziecko', description: 'Włóczęga opiekuje się porzuconym dzieckiem. Arcydzieło Chaplina, domena publiczna.', genre: ['Komedia', 'Dramat', 'Rodzinny'] },
     nl: { title: 'The Kid', description: 'De landloper zorgt voor een achtergelaten kind. Chaplin meesterwerk, publiek domein.', genre: ['Komiek', 'Drama', 'Gezin'] },
-    sv: { title: 'Kid', description: 'Vagabunden tar hand om ett övergivet barn. Chaplins mästerverk, public domain.', genre: ['Komedi', 'Drama', 'Familj'] },
+    sv: { title: 'Kid', description: 'Vagabunden tar hand om ett övergivet barn.', genre: ['Komedi', 'Drama', 'Familj'] },
     zh: { title: '淘金记', description: '流浪汉照顾被遗弃的孩子。卓别林杰作，公共领域。', genre: ['喜剧', '剧情', '家庭'] },
     ja: { title: 'キッド', description: '放浪者が捨て子を育てる。チャップリンの傑作、パブリックドメイン。', genre: ['コメディ', 'ドラマ', '家族'] },
     ko: { title: '키드', description: '방랑자가 버려진 아이를 돌본다. 채플린 걸작, 퍼블릭 도메인.', genre: ['코미디', '드라마', '가족'] },
@@ -872,7 +857,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
   '11': { // Sherlock Jr.
     ru: { title: 'Шерлок-младший', description: 'Кинооператор мечтает, что он детектив. Классика Бастера Китона, общественное достояние.', genre: ['Комедия', 'Детектив'] },
     uk: { title: 'Шерлок-молодший', description: 'Кінооператор мріє, що він детектив. Класика Бастера Кітона, публічний домен.', genre: ['Комедія', 'Детектив'] },
-    de: { title: 'Sherlock Jr.', description: 'Ein Filmvorführer träumt, er sei Detektiv. Buster Keaton Klassiker, Public Domain.', genre: ['Komödie', 'Mystery'] },
+    de: { title: 'Sherlock Jr.', description: 'Ein Filmvorführer träumt, er sei Detektiv.', genre: ['Komödie', 'Mystery'] },
     es: { title: 'Sherlock Jr.', description: 'Un proyector sueña que es detective. Clásico de Keaton, dominio público.', genre: ['Comedia', 'Misterio'] },
     tr: { title: 'Sherlock Jr.', description: 'Bir film gösterici dedektif olduğunu hayal eder. Buster Keaton klasik, kamu malı.', genre: ['Komedi', 'Gizem'] },
     id: { title: 'Sherlock Jr.', description: 'Seorang operator bioskop bermimpi ia detektif. Klasik Keaton, domain publik.', genre: ['Komedi', 'Misteri'] },
@@ -884,7 +869,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
     it: { title: 'Sherlock Jr.', description: 'Un proiettista sogna di essere un detective. Classico di Keaton, pubblico dominio.', genre: ['Commedia', 'Giallo'] },
     pl: { title: 'Sherlock Jr.', description: 'Operator kinowy marzy, by być detektywem. Klasyk Keatona, domena publiczna.', genre: ['Komedia', 'Kryminał'] },
     nl: { title: 'Sherlock Jr.', description: 'Een filmvorsteler droomt dat hij detective is. Keaton klassieker, publiek domein.', genre: ['Komiek', 'Mysterie'] },
-    sv: { title: 'Sherlock Jr.', description: 'En filmvisare drömmer om att vara detektiv. Keatons klassiker, public domain.', genre: ['Komedi', 'Mysterium'] },
+    sv: { title: 'Sherlock Jr.', description: 'En filmvisare drömmer om att vara detektiv.', genre: ['Komedi', 'Mysterium'] },
     zh: { title: '福尔摩斯二世', description: '放映员梦想成为侦探。基顿经典，公共领域。', genre: ['喜剧', '悬疑'] },
     ja: { title: 'シャーロック・ジュニア', description: '映写技師が探偵になる夢を見る。キートンの古典、パブリックドメイン。', genre: ['コメディ', 'ミステリー'] },
     ko: { title: '셜록 주니어', description: '영사기사가 탐정이 되는 꿈을 꾼다. 키튼 고전, 퍼블릭 도메인.', genre: ['코미디', '미스터리'] },
@@ -991,7 +976,7 @@ function getLocalizedMovie(movie: Movie, lang: SupportedLang): { title: string; 
 function formatLocalizedMovieCard(movie: Movie, lang: SupportedLang): string {
   const localized = getLocalizedMovie(movie, lang);
   const genres = localized.genre.join(', ');
-  const sources = movie.streamUrls.filter(s => s.verified).map(s => `✅ ${s.name}`).join('\n');
+  const sources = sanitizeStreamSources(movie.streamUrls).map(s => `✅ ${s.name}`).join('\n') || t('noFreeSources', lang);
   const posterLine = movie.posterUrl ? `🖼 <a href="${movie.posterUrl}">${t('poster', lang)}</a>\n` : '';
   return `🎬 <b>${localized.title}</b> (${movie.year})\n` +
     `⭐ ${movie.rating}/10 | ${genres}\n` +
@@ -1026,7 +1011,7 @@ function createLocalizedMovieKeyboard(movie: Movie, lang: SupportedLang): any[][
 function formatMovieCaption(movie: Movie, lang: SupportedLang): string {
   const localized = getLocalizedMovie(movie, lang);
   const genres = localized.genre.join(', ');
-  const sources = movie.streamUrls.filter(s => s.verified).map(s => `✅ ${s.name}`).join('\n');
+  const sources = sanitizeStreamSources(movie.streamUrls).map(s => `✅ ${s.name}`).join('\n') || t('noFreeSources', lang);
   return `🎬 <b>${localized.title}</b> (${movie.year})\n` +
     `⭐ ${movie.rating}/10 | ${genres}\n` +
     `📖 ${localized.description}\n\n` +
@@ -1292,7 +1277,7 @@ const movieCatalogBot: BotModule = {
 
         if (cmd === 'popular') {
           await ctx.sendMessage(chatId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated movies in the catalog:`,
             { keyboard: createTranslatedPopularKeyboard(0, lang) }
           );
           return;
@@ -1402,7 +1387,7 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'main_menu') {
           await ctx.editMessage(chat.id, messageId,
-            '🎬 <b>Movie Catalog Bot</b>\n\nBrowse free & legal movies:',
+            '🎬 <b>Movie Catalog Bot</b>\n\nBrowse movie entries and details:',
             { keyboard: createTranslatedMainKeyboard(lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1411,7 +1396,7 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'popular') {
           await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated movies in the catalog:`,
             { keyboard: createTranslatedPopularKeyboard(0, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1543,7 +1528,7 @@ const movieCatalogBot: BotModule = {
             if (parts[3] === 'rating' && parts[4] !== 'all') filters.rating = parseFloat(parts[4]);
           }
           await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated movies in the catalog:`,
             { keyboard: createPopularKeyboard(page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1557,7 +1542,7 @@ const movieCatalogBot: BotModule = {
           if (parts[2] === 'year' && parts[3] !== 'all') filters.year = parts[3];
           if (parts[2] === 'rating' && parts[3] !== 'all') filters.rating = parseFloat(parts[3]);
           await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated movies in the catalog:`,
             { keyboard: createPopularKeyboard(page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1633,7 +1618,7 @@ const movieCatalogBot: BotModule = {
           if (movie) {
             await addToHistory(ctx, userId, movie.id);
             await sendMovieAsPhoto(ctx, chat.id, movie, lang);
-            await ctx.sendMessage(chat.id, '▶️ <b>Select a legal source to watch:</b>', { keyboard: createLocalizedMovieKeyboard(movie, lang) });
+            await ctx.sendMessage(chat.id, '▶️ <b>Select a verified viewing link:</b>', { keyboard: createLocalizedMovieKeyboard(movie, lang) });
           } else {
             await ctx.answerCallbackQuery(queryId, { text: 'Movie not found', showAlert: true });
           }
