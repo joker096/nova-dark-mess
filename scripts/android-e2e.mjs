@@ -45,6 +45,8 @@ const SKIP_INSTALL = process.env.SKIP_INSTALL === '1';
 const E2E_PIN = process.env.ANDROID_E2E_PIN || String(randomInt(1000, 10000));
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// Bound every adb subprocess so a wedged emulator cannot hold the E2E job indefinitely.
+const ADB_COMMAND_TIMEOUT_MS = 30_000;
 
 function normalizeThemeColor(value) {
   const color = String(value ?? '').trim().toLowerCase();
@@ -170,12 +172,21 @@ function normalizeThemeTokens(state) {
 }
 
 function adb(args, options = {}) {
-  return execFileSync(ADB, args, {
-    encoding: 'utf8',
-    maxBuffer: 32 * 1024 * 1024,
-    stdio: ['ignore', 'pipe', 'pipe'],
-    ...options,
-  });
+  const timeout = options.timeout ?? ADB_COMMAND_TIMEOUT_MS;
+  try {
+    return execFileSync(ADB, args, {
+      encoding: 'utf8',
+      maxBuffer: 32 * 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      ...options,
+      timeout,
+    });
+  } catch (error) {
+    if (error.code === 'ETIMEDOUT') {
+      throw new Error(`ADB command timed out after ${timeout}ms: adb ${args.join(' ')}`);
+    }
+    throw error;
+  }
 }
 
 function adbQuiet(args) {
@@ -207,7 +218,7 @@ async function capturePng(wsUrl, description) {
     return { png: Buffer.from(captured.data, 'base64'), source: 'WebView' };
   } catch (error) {
     log(`WebView screenshot unavailable for ${description}: ${error.message}; falling back to adb screencap`);
-    const png = execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 32 * 1024 * 1024 });
+    const png = execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 32 * 1024 * 1024, timeout: 15_000 });
     return { png, source: 'Android emulator framebuffer' };
   }
 }
@@ -1061,6 +1072,7 @@ async function main() {
       }));
       const failureScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
         maxBuffer: 16 * 1024 * 1024,
+        timeout: 15_000,
       });
       writeFileSync(screenshotPath('android-e2e-onboarding-completion-failure.png'), failureScreenshot);
       fail(`onboarding did not leave the completion screen: ${JSON.stringify(state)}; ${error.message}`);
@@ -2706,7 +2718,7 @@ async function main() {
       8000,
       200,
     );
-    const nativeKeyboardPng = execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 32 * 1024 * 1024 });
+    const nativeKeyboardPng = execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 32 * 1024 * 1024, timeout: 15_000 });
     assertPng(nativeKeyboardPng, 'native Android keyboard');
     writeFileSync(screenshotPath('android-e2e-native-keyboard.png'), nativeKeyboardPng);
     log('captured full Android framebuffer with the native keyboard visible');
