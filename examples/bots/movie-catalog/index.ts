@@ -108,7 +108,6 @@ const MOVIES: Movie[] = [
     genre: ['Comedy', 'Romance'],
     rating: 8.0,
     description: 'A newspaper editor uses every trick in the book to keep his ace reporter ex-wife from remarrying.',
-    posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     director: 'Howard Hawks',
     actors: ['Cary Grant', 'Rosalind Russell', 'Ralph Bellamy'],
     streamUrls: [
@@ -121,7 +120,6 @@ const MOVIES: Movie[] = [
     genre: ['Comedy', 'Drama', 'War'],
     rating: 8.4,
     description: 'Dictator Adenoid Hynkel tries to expand his empire while a poor Jewish barber tries to avoid persecution.',
-    posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     director: 'Charlie Chaplin',
     actors: ['Charlie Chaplin', 'Paulette Goddard', 'Jack Oakie'],
     streamUrls: [
@@ -134,7 +132,6 @@ const MOVIES: Movie[] = [
     genre: ['Sci-Fi', 'Drama'],
     rating: 8.3,
     description: 'In a futuristic urban dystopia, the wealthy elite rule over the working class.',
-    posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     director: 'Fritz Lang',
     actors: ['Brigitte Helm', 'Alfred Abel', 'Gustav Fröhlich'],
     streamUrls: [
@@ -147,7 +144,6 @@ const MOVIES: Movie[] = [
     genre: ['Horror', 'Fantasy'],
     rating: 8.0,
     description: 'A vampire terrorizes the crew of a sailing vessel.',
-    posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
     ],
   },
@@ -158,7 +154,6 @@ const MOVIES: Movie[] = [
     genre: ['Action', 'Comedy', 'War'],
     rating: 8.2,
     description: 'A Civil War engineer pursues his stolen locomotive.',
-    posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
     ],
   },
@@ -169,7 +164,6 @@ const MOVIES: Movie[] = [
     genre: ['Comedy', 'Thriller'],
     rating: 8.1,
     description: 'A country boy tries to make good in the city.',
-    posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
     ],
   },
@@ -180,7 +174,6 @@ const MOVIES: Movie[] = [
     genre: ['Comedy', 'Drama', 'Family'],
     rating: 8.2,
     description: 'The Tramp cares for an abandoned child.',
-    posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
     ],
   },
@@ -191,7 +184,6 @@ const MOVIES: Movie[] = [
     genre: ['Comedy', 'Mystery'],
     rating: 8.2,
     description: 'A projectionist dreams he is a detective.',
-    posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
     ],
   },
@@ -202,7 +194,6 @@ const MOVIES: Movie[] = [
     genre: ['Comedy', 'Adventure'],
     rating: 8.1,
     description: 'A prospector goes to the Klondike during the gold rush. Charlie Chaplin classic.',
-    posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
     ],
   },
@@ -213,7 +204,6 @@ const MOVIES: Movie[] = [
     genre: ['Comedy', 'Drama'],
     rating: 8.5,
     description: 'The Tramp struggles in modern industrial society. Charlie Chaplin.',
-    posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
     ],
   },
@@ -224,7 +214,6 @@ const MOVIES: Movie[] = [
     genre: ['Comedy', 'Romance', 'Drama'],
     rating: 8.5,
     description: 'The Tramp falls for a blind flower girl. Charlie Chaplin masterpiece.',
-    posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
     ],
   },
@@ -235,7 +224,6 @@ const MOVIES: Movie[] = [
     genre: ['Comedy', 'War'],
     rating: 7.7,
     description: 'Rufus T. Firefly is named president of Freedonia. Marx Brothers classic.',
-    posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     streamUrls: [
     ],
   },
