@@ -278,6 +278,16 @@ function getRandomMovie(): Movie {
   return MOVIES[Math.floor(Math.random() * MOVIES.length)];
 }
 
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>\"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '\"': '&quot;',
+    "'": '&#39;',
+  })[char] ?? char);
+}
+
 function searchMovies(query: string): Movie[] {
   const q = query.toLowerCase().trim();
   if (!q) return [];
@@ -1288,13 +1298,13 @@ const movieCatalogBot: BotModule = {
           const results = searchMovies(query);
           if (results.length === 0) {
             await ctx.sendMessage(chatId,
-              `🔍 No results for "<b>${query}</b>"\n\nTry a different search term.`,
+              `🔍 No results for "<b>${escapeHtml(query)}</b>"\n\nTry a different search term.`,
               { keyboard: [[{ text: '🔍 Search Again', callback_data: 'search' }, { text: '🏠 Main Menu', callback_data: 'main_menu' }]] }
             );
             return;
           }
           await ctx.sendMessage(chatId,
-            `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
+            `🔍 <b>Search Results for "${escapeHtml(query)}"</b> (${results.length} found):`,
             { keyboard: createSearchResultsKeyboard(results, query, 0) }
           );
           return;
@@ -1555,7 +1565,7 @@ const movieCatalogBot: BotModule = {
           }
           const results = searchMovies(query);
           await ctx.editMessage(chat.id, messageId,
-            `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
+            `🔍 <b>Search Results for "${escapeHtml(query)}"</b> (${results.length} found):`,
             { keyboard: createSearchResultsKeyboard(results, query, page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1571,7 +1581,7 @@ const movieCatalogBot: BotModule = {
           if (parts[3] === 'rating' && parts[4] !== 'all') filters.rating = parseFloat(parts[4]);
           const results = searchMovies(query);
           await ctx.editMessage(chat.id, messageId,
-            `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
+            `🔍 <b>Search Results for "${escapeHtml(query)}"</b> (${results.length} found):`,
             { keyboard: createSearchResultsKeyboard(results, query, page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
