@@ -2501,9 +2501,44 @@ async function main() {
     }
 
     // A brand-new account must be guided to start a conversation, not manage an empty folder.
+    const emptyChatCtaBefore = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `Array.from(document.querySelectorAll('[data-testid="chats-empty-new-chat"]')).map((element) => {
+        const rect = element.getBoundingClientRect();
+        return { visible: rect.width > 0 && rect.height > 0, text: element.innerText, x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+      })`,
+    );
+    log(`empty-state New Chat CTA candidates before native tap: ${JSON.stringify(emptyChatCtaBefore)}`);
     await clickTestId('chats-empty-new-chat');
     // Exercise the primary New Chat entry point and capture its real Android UI.
-    await waitForTestId('new-conversation-dialog', 'accessible New Conversation dialog');
+    try {
+      await waitForTestId('new-conversation-dialog', 'accessible New Conversation dialog');
+    } catch (error) {
+      const diagnostic = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const describe = (element) => {
+            const rect = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            return {
+              visible: rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > 0,
+              rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+              display: style.display,
+              visibility: style.visibility,
+              opacity: style.opacity,
+              parent: element.parentElement?.getAttribute('data-testid') ?? element.parentElement?.className?.toString?.().slice(0, 100),
+            };
+          };
+          return {
+            emptyCtas: Array.from(document.querySelectorAll('[data-testid="chats-empty-new-chat"]')).map(describe),
+            dialogs: Array.from(document.querySelectorAll('[data-testid="new-conversation-dialog"]')).map(describe),
+            chatsScreens: Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).map(describe),
+            activeElement: document.activeElement?.outerHTML?.slice(0, 300) ?? null,
+          };
+        })()`,
+      );
+      fail(`empty-state New Chat CTA did not open the dialog: ${JSON.stringify(diagnostic)}; ${error.message}`);
+    }
     const dialogLayout = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
