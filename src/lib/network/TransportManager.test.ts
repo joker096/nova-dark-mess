@@ -263,6 +263,42 @@ describe('TransportManager', () => {
     expect(handler).toHaveBeenCalledWith(testData);
   });
 
+  it('unsubscribes only the matching incoming-message registration', () => {
+    const webrtc = createMockBackend('webrtc', { priority: 1 });
+    const tm = new TransportManager({ backends: [webrtc] });
+    const handler = vi.fn();
+    const unsubscribeFirst = tm.onMessage(handler);
+    const unsubscribeSecond = tm.onMessage(handler);
+    const payload = new Uint8Array([7, 8, 9]);
+
+    webrtc.onMessage?.(payload);
+    expect(handler).toHaveBeenCalledTimes(2);
+
+    unsubscribeFirst();
+    unsubscribeFirst();
+    webrtc.onMessage?.(payload);
+    expect(handler).toHaveBeenCalledTimes(3);
+
+    unsubscribeSecond();
+    webrtc.onMessage?.(payload);
+    expect(handler).toHaveBeenCalledTimes(3);
+  });
+
+  it('unsubscribes transport status handlers idempotently', async () => {
+    const webrtc = createMockBackend('webrtc', { priority: 1 });
+    const tm = new TransportManager({ backends: [webrtc] });
+    const handler = vi.fn();
+    const unsubscribe = tm.onStatusChange(handler);
+
+    await tm.connect();
+    expect(handler).toHaveBeenCalled();
+
+    unsubscribe();
+    unsubscribe();
+    handler.mockClear();
+    await tm.disconnect();
+    expect(handler).not.toHaveBeenCalled();
+  });
   it('starts and stops probing', async () => {
     const webrtc = createMockBackend('webrtc', { priority: 1 });
     const tm = new TransportManager({

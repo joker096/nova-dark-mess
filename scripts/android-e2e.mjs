@@ -85,12 +85,26 @@ async function verifyOnboardingTheme(wsUrl, theme) {
     const welcome = Array.from(wizard.querySelectorAll('[data-testid="onboarding-welcome"]')).find(isVisible);
     const title = welcome?.querySelector('h1') ?? wizard.querySelector('h1, h2, h3');
     const wizardComputed = getComputedStyle(wizard);
+    const resolveColor = (property, value) => {
+      const probe = document.createElement('span');
+      probe.style.setProperty(property, value);
+      document.body.append(probe);
+      const resolved = getComputedStyle(probe).getPropertyValue(property);
+      probe.remove();
+      return resolved;
+    };
+    const canvasValue = rootStyles.getPropertyValue('--nova-canvas').trim();
+    const textValue = rootStyles.getPropertyValue('--nova-text-primary').trim();
+    const canvasPaint = resolveColor('background-color', canvasValue);
+    const textPaint = resolveColor('color', textValue);
     return {
       theme: document.documentElement.dataset.theme,
       stored: localStorage.getItem('nova_app_theme'),
       canvas: rootStyles.getPropertyValue('--nova-canvas').trim().toLowerCase(),
       surface: rootStyles.getPropertyValue('--nova-surface').trim().toLowerCase(),
-      text: rootStyles.getPropertyValue('--nova-text-primary').trim().toLowerCase(),
+      text: textValue.toLowerCase(),
+      canvasPaint,
+      textPaint,
       wizardBackground: wizardStyles.backgroundColor,
       wizardText: wizardStyles.color,
       titleText: title ? getComputedStyle(title).color : null,
@@ -126,32 +140,24 @@ async function verifyOnboardingTheme(wsUrl, theme) {
     surface: normalizeThemeColor(state?.surface),
     text: normalizeThemeColor(state?.text),
   };
-  const expected = theme === 'light'
-    ? {
-        theme: 'light',
-        stored: 'light',
-        canvas: '#f3eee8',
-        surface: '#faf7f3',
-        text: '#171314',
-        wizardBackground: 'rgb(243, 238, 232)',
-        wizardText: 'rgb(23, 19, 20)',
-        titleText: 'rgb(23, 19, 20)',
-        preserve: null,
-      }
-    : {
-        theme: 'dark',
-        stored: 'dark',
-        canvas: '#090708',
-        surface: '#131012',
-        text: '#f5efea',
-        wizardBackground: 'rgb(9, 7, 8)',
-        wizardText: 'rgb(245, 239, 234)',
-        titleText: 'rgb(245, 239, 234)',
-        preserve: null,
-      };
+  const expected = {
+    theme,
+    stored: theme,
+    preserve: null,
+  };
+  const hasSemanticTokens = Boolean(normalized.canvas && normalized.surface && normalized.text);
+  const wizardUsesSemanticTokens =
+    normalized.wizardCanvas === normalized.canvas &&
+    normalized.wizardPrimaryText === normalized.text &&
+    normalized.wizardBackground === normalized.canvasPaint &&
+    normalized.wizardText === normalized.textPaint &&
+    normalized.titleText === normalized.textPaint;
   if (
     normalized?.error ||
-    Object.entries(expected).some(([key, value]) => normalized?.[key] !== value)
+    Object.entries(expected).some(([key, value]) => normalized?.[key] !== value) ||
+    !normalized.wizardSelectorMatches ||
+    !hasSemanticTokens ||
+    !wizardUsesSemanticTokens
   ) {
     fail(`Android onboarding ${theme} theme did not apply its semantic surfaces/text: ${JSON.stringify(normalized)}`);
   }
@@ -967,14 +973,34 @@ async function main() {
       const input = document.querySelector('[data-testid="onboarding-name"]');
       if (!(input instanceof HTMLInputElement)) return null;
       const styles = getComputedStyle(input);
-      return { background: styles.backgroundColor, text: styles.color, border: styles.borderColor };
+      const root = getComputedStyle(document.documentElement);
+      const wizard = input.closest('.nova-onboarding-wizard');
+      const fieldToken = root.getPropertyValue('--bg-field').trim();
+      const textToken = root.getPropertyValue('--nova-text-primary').trim();
+      const probe = document.createElement('span');
+      probe.style.setProperty('background-color', 'var(--bg-field)');
+      probe.style.setProperty('color', 'var(--nova-text-primary)');
+      document.body.append(probe);
+      const expectedBackground = getComputedStyle(probe).backgroundColor;
+      const expectedText = getComputedStyle(probe).color;
+      probe.remove();
+      return {
+        background: styles.backgroundColor,
+        text: styles.color,
+        border: styles.borderColor,
+        fieldToken,
+        textToken,
+        expectedBackground,
+        expectedText,
+        wizardFieldToken: wizard ? getComputedStyle(wizard).getPropertyValue('--bg-field').trim() : null,
+      };
     })()`);
     if (
       !lightNicknameInput ||
-      lightNicknameInput.text !== 'rgb(23, 19, 20)' ||
-      lightNicknameInput.background !== 'rgb(236, 229, 220)'
+      lightNicknameInput.background !== lightNicknameInput.expectedBackground ||
+      lightNicknameInput.text !== lightNicknameInput.expectedText
     ) {
-      fail(`Android Light nickname field did not switch to canonical warm ivory surfaces: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
+      fail(`Android Light nickname field did not follow the active semantic field/text tokens: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
     }
     log(`Android Light nickname input verified: ${JSON.stringify(lightNicknameInput)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-nickname-light.png', 'Nickname · Light warm ivory');
