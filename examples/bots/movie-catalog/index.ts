@@ -405,8 +405,9 @@ function createPopularKeyboard(page = 0, filters: { year?: string; rating?: numb
   });
 
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `popular_page:${page - 1}` });
-  if (start + perPage < movies.length) nav.push({ text: 'Next ➡️', callback_data: `popular_page:${page + 1}` });
+  const filterState = `filter:${filters.year || 'all'}:${filters.rating ?? 'all'}`;
+  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `popular_page:${page - 1}:${filterState}` });
+  if (start + perPage < movies.length) nav.push({ text: 'Next ➡️', callback_data: `popular_page:${page + 1}:${filterState}` });
   if (nav.length > 0) keyboard.push(nav);
 
   addFilterButtons(keyboard, 'popular', lang);
@@ -427,8 +428,9 @@ function createSearchResultsKeyboard(movies: Movie[], query: string, page = 0, f
   });
 
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
-  if (start + perPage < filteredMovies.length) nav.push({ text: 'Next ➡️', callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
+  const filterState = `filter:${filters.year || 'all'}:${filters.rating ?? 'all'}`;
+  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}:${filterState}` });
+  if (start + perPage < filteredMovies.length) nav.push({ text: 'Next ➡️', callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}:${filterState}` });
   if (nav.length > 0) keyboard.push(nav);
 
   addFilterButtons(keyboard, `search:${encodeURIComponent(query)}`, lang);
@@ -1519,8 +1521,8 @@ const movieCatalogBot: BotModule = {
           const page = parseInt(parts[1], 10);
           const filters: { year?: string; rating?: number } = {};
           if (parts[2] === 'filter') {
-            if (parts[3] === 'year' && parts[4] !== 'all') filters.year = parts[4];
-            if (parts[3] === 'rating' && parts[4] !== 'all') filters.rating = parseFloat(parts[4]);
+            if (parts[3] !== 'all') filters.year = parts[3];
+            if (parts[4] !== 'all') filters.rating = parseFloat(parts[4]);
           }
           await ctx.editMessage(chat.id, messageId,
             `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated movies in the catalog:`,
@@ -1560,8 +1562,8 @@ const movieCatalogBot: BotModule = {
           const query = decodeURIComponent(parts[2]);
           const filters: { year?: string; rating?: number } = {};
           if (parts[3] === 'filter') {
-            if (parts[4] === 'year' && parts[5] !== 'all') filters.year = parts[5];
-            if (parts[4] === 'rating' && parts[5] !== 'all') filters.rating = parseFloat(parts[5]);
+            if (parts[4] !== 'all') filters.year = parts[4];
+            if (parts[5] !== 'all') filters.rating = parseFloat(parts[5]);
           }
           const results = searchMovies(query);
           await ctx.editMessage(chat.id, messageId,
