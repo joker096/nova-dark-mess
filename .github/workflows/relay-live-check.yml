@@ -1,17 +1,8 @@
 name: Relay live verification
 
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/relay-live-check.yml'
-      - '.env.example'
-      - 'scripts/verify-relay-live.ts'
-      - 'server.js'
-      - 'src/server.test.ts'
-      - 'src/lib/crypto/identity.ts'
-      - 'src/lib/network/relayEndpointPolicy.ts'
-      - 'cloudflare/relay-worker/**'
-      - 'docs/relay-free-hosting.md'
+  # Live probes contact externally hosted relay infrastructure. Keep this
+  # workflow manual so a PR cannot trigger network traffic without approval.
   workflow_dispatch:
 
 permissions:
