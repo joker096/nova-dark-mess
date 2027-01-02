@@ -512,7 +512,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'legal_safety',
     question: 'Is this legal?',
-    answer: 'The catalog is intended for discovery and does not host streams. A link is shown only when it is marked as verified and passes the URL allowlist; check the destination platform\'s authorization, terms, and availability in your region.'
+    answer: 'The catalog is for movie discovery and does not host streams. The verified flag and URL allowlist are technical checks only; they do not establish copyright authorization or legality. Check the destination platform\'s rights information, terms, and availability in your region.'
   },
   {
     category: 'legal_safety',
