@@ -52,88 +52,9 @@ interface SimulatedDoc {
   file?: File;
 }
 
-const SIMULATED_IMAGES: SimulatedImage[] = [
-  {
-    id: 'img1',
-    title: 'Harry\'s Bar Patio',
-    url: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80',
-    size: '2.1 MB',
-    dimensions: '1920 × 1080',
-  },
-  {
-    id: 'img2',
-    title: 'Summer Reunion Memories',
-    url: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=800&q=80',
-    size: '1.8 MB',
-    dimensions: '1440 × 960',
-  },
-  {
-    id: 'img3',
-    title: 'Sunset Beach Gathering',
-    url: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80',
-    size: '3.4 MB',
-    dimensions: '2048 × 1365',
-  },
-  {
-    id: 'img4',
-    title: 'Kyiv Downtown Evening',
-    url: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=800&q=80',
-    size: '2.7 MB',
-    dimensions: '1920 × 1280',
-  },
-  {
-    id: 'img5',
-    title: 'Coffee & Desserts',
-    url: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80',
-    size: '1.5 MB',
-    dimensions: '1280 × 850',
-  },
-  {
-    id: 'img6',
-    title: 'Nightclub & Cocktails',
-    url: 'https://images.unsplash.com/photo-1543007630-9710e4a00a20?auto=format&fit=crop&w=800&q=80',
-    size: '2.9 MB',
-    dimensions: '1920 × 1200',
-  },
-];
+const SIMULATED_IMAGES: SimulatedImage[] = [];
 
-const SIMULATED_DOCS: SimulatedDoc[] = [
-  {
-    id: 'doc1',
-    name: 'Harrys_Bar_Reservation_Sunday.pdf',
-    size: '1.2 MB',
-    type: 'pdf',
-    date: 'Today, 14:20',
-  },
-  {
-    id: 'doc2',
-    name: 'Summer_Trip_Schedule.pdf',
-    size: '2.4 MB',
-    type: 'pdf',
-    date: 'Yesterday, 19:45',
-  },
-  {
-    id: 'doc3',
-    name: 'Kyiv_Sightseeing_Guide.docx',
-    size: '860 KB',
-    type: 'doc',
-    date: 'Oct 28',
-  },
-  {
-    id: 'doc4',
-    name: 'Friends_Reunion_Budget.xlsx',
-    size: '420 KB',
-    type: 'sheet',
-    date: 'Oct 24',
-  },
-  {
-    id: 'doc5',
-    name: 'Party_Playlist_Archive.zip',
-    size: '18.5 MB',
-    type: 'zip',
-    date: 'Oct 20',
-  },
-];
+const SIMULATED_DOCS: SimulatedDoc[] = [];
 
 export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   isOpen,
@@ -142,7 +63,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   onStageAttachment,
 }) => {
   const [activeTab, setActiveTab] = useState<'images' | 'documents'>('images');
-  const [selectedImageIds, setSelectedImageIds] = useState<string[]>(['img1']);
+  const [selectedImageIds, setSelectedImageIds] = useState<string[]>([]);
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
   const [caption, setCaption] = useState('');
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -457,6 +378,13 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
           )}
           {activeTab === 'images' ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {SIMULATED_IMAGES.length === 0 && (
+                <div className="col-span-full flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--fixed-white-15)] px-4 py-10 text-center">
+                  <ImageIcon className="h-8 w-8 text-[var(--fixed-white-40)]" />
+                  <p className="text-sm font-medium text-[var(--fixed-white-80)]">No photos selected</p>
+                  <p className="text-xs text-[var(--fixed-white-50)]">Choose photos from your device to attach them to this chat.</p>
+                </div>
+              )}
               {SIMULATED_IMAGES.map((img) => {
                 const isSelected = selectedImageIds.includes(img.id);
                 return (
@@ -502,6 +430,13 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
             </div>
           ) : (
             <div className="space-y-2">
+              {SIMULATED_DOCS.length === 0 && (
+                <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--fixed-white-15)] px-4 py-10 text-center">
+                  <FileText className="h-8 w-8 text-[var(--fixed-white-40)]" />
+                  <p className="text-sm font-medium text-[var(--fixed-white-80)]">No documents selected</p>
+                  <p className="text-xs text-[var(--fixed-white-50)]">Choose a document from your device to attach it to this chat.</p>
+                </div>
+              )}
               {SIMULATED_DOCS.map((doc) => {
                 const isSelected = selectedDocId === doc.id;
                 return (
