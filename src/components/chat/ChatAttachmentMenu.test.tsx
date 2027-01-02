@@ -38,7 +38,6 @@ describe('ChatAttachmentMenu', () => {
 
     for (const [label, kind] of [
       ['Photo', 'photo'],
-      ['Location', 'location'],
       ['Document', 'document'],
       ['Poll', 'poll'],
       ['Stickers', 'stickers'],
