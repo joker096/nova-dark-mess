@@ -101,15 +101,15 @@ The system is designed so that **a bot chat is indistinguishable from a human ch
 ## 3. Movie Catalog Bot — Reference Implementation
 
 ### Overview
-A fully-featured **L1 local bot** demonstrating the platform's capabilities. Free, legal movie catalog with verified streaming links.
+An **L1 local bot** demonstrating catalog discovery. Viewing links are optional; a technical URL check does not establish that a film is currently available, free, or legally viewable in a particular region.
 
 ### Features Implemented
 
 #### Core Catalog
-- **15 curated movies** (public domain + YouTube Movies Free + Archive.org)
-- **Legal sources only**: YouTube Movies (Free), Internet Archive, Tubi, Pluto TV, Crackle, Plex Free
+- **15 movie discovery entries** with metadata and posters; viewing links are optional
+- **Viewing links**: optional; absent when no verified link is available
 - **URL safety validation** — all links checked against allowlisted domains
-- **Public domain classics**: Metropolis, Nosferatu, Chaplin/Keaton films, etc.
+- **Source validation**: outbound links restricted to an explicit domain allowlist
 
 #### User Features
 - `/start` — Main menu with categories
@@ -171,7 +171,7 @@ English, Russian, Ukrainian, German, Spanish, Turkish, Indonesian, Vietnamese, A
 | **E2EE by Default** | Bot chats use same Double Ratchet as human chats. Bot sees only granted chats. |
 | **Local-First** | Watchlist/history stored in encrypted local DB. Cloud sync opt-in, E2EE, user-controlled. |
 | **No Central Server** | L1 bots run entirely on-device. Zero network calls for core functionality. |
-| **Verified Legal Content** | All streaming links manually verified, domain-allowlisted. No pirated content. |
+| **Optional viewing links** | A URL passing the technical allowlist is not proof of current availability, licensing, or regional authorization. Users must verify the destination. |
 | **Full Localization** | 20 languages including RTL (Arabic). Movie content translated. |
 | **Offline-Ready** | Catalog data bundled; only streaming links need network. |
 | **Privacy by Design** | No analytics, tracking, ads in bot. Links open in browser — no referral tracking. |
@@ -251,11 +251,12 @@ B8 after each tier it gates
 | 14 | City Lights | 1931 | Comedy, Romance, Drama | 8.5 | Charlie Chaplin | Charlie Chaplin, Virginia Cherrill |
 | 15 | Duck Soup | 1933 | Comedy, War | 7.7 | Leo McCarey | Groucho Marx, Harpo Marx |
 
-### Streaming Sources (per movie)
-Each movie has 1-2 verified sources:
-- **YouTube Movies (Free)** — ad-supported, official
-- **Internet Archive** — public domain, no ads
-- **Tubi / Pluto TV / Crackle / Plex Free** — ad-supported, official (for applicable titles)
+### Viewing Links (per movie)
+Each entry may have zero or more optional viewing links. The `verified` flag and domain allowlist are technical publication gates only; they do not prove copyright authorization, current availability, or regional access. No title should be described as free or legal solely because it appears in this catalog.
+
+- Add a link only after reviewing the exact title-specific destination.
+- Re-check destination terms, rights information, and regional availability before publication.
+- Do not imply that a platform or title is available when no reviewed URL is present.
 
 ### Supported Languages (20)
 | Code | Language | Native Name | Flag |
@@ -303,8 +304,8 @@ Each movie has 1-2 verified sources:
 ## 8. Compliance & Legal
 
 - **GDPR/Privacy**: No PII collected. Local storage only. User controls data.
-- **Copyright**: Only links to authorized free sources. No hosting.
-- **Terms/Privacy**: Real documents at `https://mess.cvr.name/{terms,privacy}.html`
+- **Copyright**: The bot does not host films or streams. Viewing links appear only when a title-specific URL is explicitly marked as verified; users must check current rights, terms and regional availability with the destination platform.
+- **Terms/Privacy**: Do not use the retired `mess.cvr.name` host. Link only to current, published policy documents when an active public domain is configured.
 - **Russian Law (RF)**: Ads labeled with `erid`/ORD/EERI (when monetization enabled)
 - **Open Source**: Crypto stack auditable. No "security by obscurity."
 
@@ -331,7 +332,7 @@ Each movie has 1-2 verified sources:
 ## 10. Quick-Start for Article
 
 ### For Users
-> "Open Nova Dark Messenger → Settings → Bots → Install Movie Catalog → `/start` → Browse 15 free legal movies in your language."
+> "The Movie Catalog is a reference L1 bot example. Do not promise a user-facing install path or streaming availability until the bot-management flow and title-specific viewing links have been implemented and verified."
 
 ### For Developers
 > "Create `manifest.ts` + `index.ts` → Implement `BotModule.init(ctx)` → Use `ctx.onUpdate()` → `ctx.sendMessage()` with inline keyboard → Package as `nova://bot/...` link."
