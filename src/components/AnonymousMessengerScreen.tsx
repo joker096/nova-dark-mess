@@ -394,6 +394,7 @@ export const AnonymousMessengerScreen: React.FC<{
         relayUrl: 'URL relay',
         extraRelays: 'Дополнительные relay (через запятую или с новой строки)',
         relayMoved: 'Relay не отвечает — очередь перенесена на другой relay.',
+        relayRedundancyWarning: 'Настроен только один доступный relay. При его отказе автоматический перенос очередей будет недоступен. Добавьте резервный relay.',
         queueRotated: 'Очередь ротирована на следующий relay.',
         proxyUrl: 'URL proxy',
         relayId: 'ID relay для proxy',
@@ -494,6 +495,7 @@ export const AnonymousMessengerScreen: React.FC<{
         relayUrl: 'Relay URL',
         extraRelays: 'Extra relays (comma-separated or one per line)',
         relayMoved: 'The relay stopped answering, so the queue moved to another relay.',
+        relayRedundancyWarning: 'Only one relay is available. If it fails, automatic queue failover will not be possible. Add a backup relay.',
         queueRotated: 'Queue rotated to the next relay.',
         proxyUrl: 'Proxy URL',
         relayId: 'Relay ID at proxy',
@@ -2343,6 +2345,11 @@ export const AnonymousMessengerScreen: React.FC<{
                   />
                 </label>
               ))}
+              {settingsForm.relayUrl.trim() && relayEndpoints(settingsForm).filter((relay) => !settingsForm.tor || isOnionUrl(relay.url)).length < 2 && (
+                <p role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-200">
+                  {labels.relayRedundancyWarning}
+                </p>
+              )}
               <p className="text-[11px] leading-relaxed text-[var(--fixed-white-45)]">{labels.pushTokenHint}</p>
               <label className="flex items-center gap-2 text-xs text-[var(--fixed-white-60)]">
                 <input
