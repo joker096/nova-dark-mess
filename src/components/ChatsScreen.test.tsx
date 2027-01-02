@@ -681,3 +681,15 @@ describe('ChatsScreen - messenger composition system', () => {
     expect(screen.getByTestId('primary-navigation')).toBeTruthy();
   });
 });
+
+
+describe('ChatsScreen - empty-state new conversation entry', () => {
+  it('opens the New Conversation dialog from the empty-state CTA', () => {
+    renderChats();
+    const search = screen.getByTestId('chats-search-bar-container').querySelector('input') as HTMLInputElement;
+    fireEvent.change(search, { target: { value: 'no-matching-chat-android-e2e' } });
+    expect(screen.getByTestId('chats-empty-new-chat')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('chats-empty-new-chat'));
+    expect(screen.getByRole('dialog', { name: 'chat.newConversation' })).toBeTruthy();
+  });
+});
