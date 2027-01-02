@@ -4,12 +4,25 @@ on:
   # Live probes contact externally hosted relay infrastructure. Keep this
   # workflow manual so a PR cannot trigger network traffic without approval.
   workflow_dispatch:
+    inputs:
+      primary_relay_url:
+        description: Primary relay base URL (HTTPS), e.g. https://relay.example.com
+        required: true
+        type: string
+      standby_relay_url:
+        description: Independent standby relay base URL (HTTPS)
+        required: true
+        type: string
+      app_origin:
+        description: Public app origin allowed by relay CORS, e.g. https://app.example.com
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: relay-live-${{ github.event.pull_request.head.ref || github.ref_name }}
+  group: relay-live-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -20,7 +33,7 @@ jobs:
       - name: Checkout selected commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.sha }}
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -31,5 +44,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Verify both live relay hosts
+      - name: Verify explicitly selected live relay hosts
+        env:
+          VITE_PUBLIC_APP_URL: ${{ inputs.app_origin }}
+          VITE_ANON_RELAY_URL: ${{ inputs.primary_relay_url }}
+          VITE_ANON_RELAY_FALLBACK_URLS: ${{ inputs.standby_relay_url }}
+          VITE_NOVA_API_URL: ${{ inputs.primary_relay_url }}
+          VITE_NOVA_API_FALLBACK_URLS: ${{ inputs.standby_relay_url }}
+          VITE_SIGNALING_URL: ${{ inputs.primary_relay_url }}
+          VITE_SIGNALING_FALLBACK_URLS: ${{ inputs.standby_relay_url }}
         run: npx tsx scripts/verify-relay-live.ts

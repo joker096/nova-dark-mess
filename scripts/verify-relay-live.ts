@@ -19,10 +19,19 @@ import {
 } from '../src/lib/anon/pairing';
 
 const CONFIG = parseDotenv(readFileSync('.env.example', 'utf8'));
-const APP_ORIGIN = new URL(required('VITE_PUBLIC_APP_URL')).origin;
-const QUEUE_URLS = splitUrls(required('VITE_ANON_RELAY_URL'), CONFIG.VITE_ANON_RELAY_FALLBACK_URLS);
-const API_URLS = splitUrls(required('VITE_NOVA_API_URL'), CONFIG.VITE_NOVA_API_FALLBACK_URLS);
-const SIGNALING_URLS = splitUrls(required('VITE_SIGNALING_URL'), CONFIG.VITE_SIGNALING_FALLBACK_URLS);
+const APP_ORIGIN = new URL(process.env.VITE_PUBLIC_APP_URL || required('VITE_PUBLIC_APP_URL')).origin;
+const QUEUE_URLS = splitUrls(
+  process.env.VITE_ANON_RELAY_URL || required('VITE_ANON_RELAY_URL'),
+  process.env.VITE_ANON_RELAY_FALLBACK_URLS ?? CONFIG.VITE_ANON_RELAY_FALLBACK_URLS,
+);
+const API_URLS = splitUrls(
+  process.env.VITE_NOVA_API_URL || required('VITE_NOVA_API_URL'),
+  process.env.VITE_NOVA_API_FALLBACK_URLS ?? CONFIG.VITE_NOVA_API_FALLBACK_URLS,
+);
+const SIGNALING_URLS = splitUrls(
+  process.env.VITE_SIGNALING_URL || required('VITE_SIGNALING_URL'),
+  process.env.VITE_SIGNALING_FALLBACK_URLS ?? CONFIG.VITE_SIGNALING_FALLBACK_URLS,
+);
 
 function required(key: string): string {
   const value = CONFIG[key]?.trim();
@@ -59,6 +68,11 @@ function apiOrigin(url: URL): URL {
 }
 
 function signalingEndpoint(url: URL): URL {
+  // Accept either a relay base URL (https://host) or an explicit WSS endpoint.
+  // This keeps manual workflow inputs small while preserving strict WSS checks.
+  if (url.protocol === 'https:' && url.pathname === '/') {
+    url = new URL('/api/signaling', url.href.replace(/^https:/, 'wss:'));
+  }
   assert(url.protocol === 'wss:', 'Signaling endpoint must use WSS: ' + url.href);
   assert(url.pathname === '/api/signaling', 'Unexpected signaling path: ' + url.href);
   return url;
