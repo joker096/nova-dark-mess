@@ -310,6 +310,14 @@ describe('Velvet Monolith geometry and density', () => {
     expect(compatibilityCss).not.toContain('border-radius: 1.4rem');
   });
 
+  it('keeps channel reply-preview accents on the canonical Velvet preset token', () => {
+    const channelScreen = readSource('src/components/ChannelScreen.tsx');
+    expect(channelScreen).toContain('border-[var(--nova-accent)]/40');
+    expect(channelScreen).toContain('bg-[var(--nova-accent)]/20');
+    expect(channelScreen).toContain('text-[var(--nova-accent)]');
+    expect(channelScreen).not.toContain('#ff4e18');
+  });
+
   it('uses semantic theme tokens for the language selector in both themes', () => {
     const languageSwitcher = readSource('src/components/LanguageSwitcher.tsx');
     expect(languageSwitcher).toContain('var(--nova-field-bg)');
