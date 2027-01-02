@@ -354,39 +354,46 @@ function getMoviesByRating(minRating?: number): Movie[] {
 
 
 
+function filterMovies(movies: Movie[], filters: { year?: string; rating?: number }): Movie[] {
+  return movies.filter(movie => {
+    if (filters.year) {
+      const matchesYear = filters.year === '2020' ? movie.year >= 2020
+        : filters.year === '2010-2019' ? movie.year >= 2010 && movie.year <= 2019
+        : filters.year === '2000-2009' ? movie.year >= 2000 && movie.year <= 2009
+        : filters.year === 'pre2000' ? movie.year < 2000
+        : true;
+      if (!matchesYear) return false;
+    }
+    return filters.rating === undefined || movie.rating >= filters.rating;
+  });
+}
+
 function addFilterButtons(keyboard: any[][], baseCallback: string, _lang: string = 'en'): void {
+  // Filter callbacks include the page and, for search, the original query expected by the handlers.
+  const callbackPrefix = baseCallback === 'popular'
+    ? 'popular_filter:0'
+    : `search_filter:0:${baseCallback.slice('search:'.length)}`;
+  const callback = (kind: string, value: string) => `${callbackPrefix}:${kind}:${value}`;
   keyboard.push([
-    { text: '📅 Year: All', callback_data: `${baseCallback}_filter:year:all` },
-    { text: '⭐ Rating: All', callback_data: `${baseCallback}_filter:rating:all` },
+    { text: '📅 Year: All', callback_data: callback('year', 'all') },
+    { text: '⭐ Rating: All', callback_data: callback('rating', 'all') },
   ]);
   keyboard.push([
-    { text: '📅 2020+', callback_data: `${baseCallback}_filter:year:2020` },
-    { text: '📅 2010-2019', callback_data: `${baseCallback}_filter:year:2010-2019` },
-    { text: '📅 2000-2009', callback_data: `${baseCallback}_filter:year:2000-2009` },
-    { text: '📅 <2000', callback_data: `${baseCallback}_filter:year:pre2000` },
+    { text: '📅 2020+', callback_data: callback('year', '2020') },
+    { text: '📅 2010-2019', callback_data: callback('year', '2010-2019') },
+    { text: '📅 2000-2009', callback_data: callback('year', '2000-2009') },
+    { text: '📅 <2000', callback_data: callback('year', 'pre2000') },
   ]);
   keyboard.push([
-    { text: '⭐ 8.5+', callback_data: `${baseCallback}_filter:rating:8.5` },
-    { text: '⭐ 8.0+', callback_data: `${baseCallback}_filter:rating:8.0` },
-    { text: '⭐ 7.5+', callback_data: `${baseCallback}_filter:rating:7.5` },
-    { text: '⭐ 7.0+', callback_data: `${baseCallback}_filter:rating:7.0` },
+    { text: '⭐ 8.5+', callback_data: callback('rating', '8.5') },
+    { text: '⭐ 8.0+', callback_data: callback('rating', '8.0') },
+    { text: '⭐ 7.5+', callback_data: callback('rating', '7.5') },
+    { text: '⭐ 7.0+', callback_data: callback('rating', '7.0') },
   ]);
 }
 
 function createPopularKeyboard(page = 0, filters: { year?: string; rating?: number } = {}, lang: string = 'en'): any[][] {
-  let movies = MOVIES.slice();
-  
-  if (filters.year) {
-    switch (filters.year) {
-      case '2020': movies = getMoviesByYearRange(2020); break;
-      case '2010-2019': movies = getMoviesByYearRange(2010, 2019); break;
-      case '2000-2009': movies = getMoviesByYearRange(2000, 2009); break;
-      case 'pre2000': movies = getMoviesByYearRange(undefined, 1999); break;
-    }
-  }
-  if (filters.rating) {
-    movies = getMoviesByRating(filters.rating);
-  }
+  const movies = filterMovies(MOVIES, filters);
 
   const perPage = 5;
   const start = page * perPage;
@@ -408,19 +415,7 @@ function createPopularKeyboard(page = 0, filters: { year?: string; rating?: numb
 }
 
 function createSearchResultsKeyboard(movies: Movie[], query: string, page = 0, filters: { year?: string; rating?: number } = {}, lang: string = 'en'): any[][] {
-  let filteredMovies = movies.slice();
-  
-  if (filters.year) {
-    switch (filters.year) {
-      case '2020': filteredMovies = getMoviesByYearRange(2020); break;
-      case '2010-2019': filteredMovies = getMoviesByYearRange(2010, 2019); break;
-      case '2000-2009': filteredMovies = getMoviesByYearRange(2000, 2009); break;
-      case 'pre2000': filteredMovies = getMoviesByYearRange(undefined, 1999); break;
-    }
-  }
-  if (filters.rating) {
-    filteredMovies = getMoviesByRating(filters.rating);
-  }
+  const filteredMovies = filterMovies(movies, filters);
 
   const perPage = 5;
   const start = page * perPage;
