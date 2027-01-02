@@ -245,7 +245,7 @@ jobs:
               run.conclusion === 'success'
             );
             if (!passed('CI') || !passed('Android E2E (emulator)')) {
-              core.setFailed('Production publishing blocked: CI (including iOS Simulator) and Android Emulator E2E must both pass on the exact main commit.');
+              core.setFailed('Production publishing blocked: CI and Android Emulator E2E must both pass on the exact main commit.');
             }
 
       - name: Publish signed AAB to Google Play Production
