@@ -87,7 +87,7 @@ jobs:
 
       - name: Locate and verify ARM64 APK
         run: |
-          APK_PATH=$(find src-tauri/gen/android/app/build/outputs/apk -path '*aarch64*debug*' -name '*.apk' | head -n 1)
+          APK_PATH=$(find src-tauri/gen/android/app/build/outputs/apk -type f -path '*/debug/*.apk' -name '*.apk' | head -n 1)
           if [ -z "$APK_PATH" ]; then
             echo "ARM64 debug APK not found" >&2
             find src-tauri/gen/android/app/build/outputs -type f >&2 || true
