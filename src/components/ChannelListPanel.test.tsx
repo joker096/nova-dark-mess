@@ -73,6 +73,27 @@ describe('ChannelListPanel', () => {
     ).not.toHaveAttribute('aria-current');
   });
 
+  it('keeps the channel search icon in the input row without covering the placeholder', () => {
+    render(
+      <ChannelListPanel
+        channels={CHANNELS}
+        activeChannelId="my-channel"
+        onSelectChannel={vi.fn()}
+      />,
+    );
+
+    const searchInput = screen.getByPlaceholderText('Search channels...');
+    const searchField = searchInput.closest('.nova-search-pill');
+    const searchIcon = searchField?.querySelector('svg');
+
+    expect(searchField).toBeTruthy();
+    expect(searchIcon).toBeTruthy();
+    expect(searchIcon).not.toHaveClass('absolute');
+    expect(searchIcon).toHaveClass('shrink-0');
+    expect(searchInput).toHaveClass('min-w-0', 'flex-1');
+    expect(searchInput).not.toHaveClass('pl-9');
+  });
+
   it('selects a channel from the list', () => {
     const onSelectChannel = vi.fn();
     render(
